@@ -1,0 +1,23 @@
+{
+  "id": "glanduin",
+  "name": "Glanduin",
+  "kind": "river",
+  "versions": [
+    {
+      "period": { "from": { "age": "second", "year": 1 } },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [350, -182], [332, -183], [312, -184], [293, -188], [278, -191], [269, -186], [258, -180], [245, -174],
+          [231, -169], [214, -167], [202, -170], [192, -175]
+        ]
+      },
+      "confidence": "conjecture",
+      "note": "Course read off LotR Project's drawn map, from the Misty Mountains to Tharbad."
+    }
+  ],
+  "summary": "River that flows west out of the Misty Mountains and meets the Hoarwell at Tharbad, where the two become the Greyflood. Its marshy lower reaches are called the Swanfleet.",
+  "sources": [
+    { "work": "unfinished-tales", "ref": "'The History of Galadriel and Celeborn', Appendix D 'The Port of Lond Daer'" }
+  ]
+}

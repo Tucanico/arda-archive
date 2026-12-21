@@ -3,7 +3,7 @@
   "name": "Grey Havens",
   "names": [{ "name": "Mithlond", "lang": "sindarin", "meaning": "grey haven" }],
   "type": "haven",
-  "position": { "x": -157, "y": -3, "confidence": "inferred", "note": "At the head of the Gulf of Lune as drawn here. Sam rides home from the Havens in seven days, which at a pony's 25 miles a day puts them about 160 miles from Hobbiton; LotR Project's map has 169." },
+  "position": { "x": -165, "y": -5, "confidence": "inferred", "note": "At the head of the Gulf of Lune as drawn here. Sam rides home from the Havens in seven days, which at a pony's 25 miles a day puts them about 160 miles from Hobbiton; LotR Project's map has 169." },
   "existed": { "from": { "age": "second", "year": 1 } },
   "summary": "Círdan's harbour at the head of the Gulf of Lune, from which the Elves sail into the West. Frodo and Bilbo leave Middle-earth from here at the end of the Third Age.",
   "sources": [

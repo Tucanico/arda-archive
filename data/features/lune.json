@@ -1,0 +1,26 @@
+{
+  "id": "lune",
+  "name": "Lune",
+  "names": [{ "name": "Lhûn", "lang": "sindarin" }],
+  "kind": "river",
+  "versions": [
+    {
+      "period": { "from": { "age": "second", "year": 1 } },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [-161, 291], [-163, 272], [-166, 252], [-149, 250], [-132, 246], [-120, 235], [-112, 219], [-107, 205],
+          [-113, 188], [-114, 175], [-111, 163], [-106, 148], [-102, 129], [-100, 109], [-102, 94], [-109, 79],
+          [-117, 64], [-132, 50], [-146, 37], [-159, 23], [-164, 7], [-165, -5]
+        ]
+      },
+      "confidence": "conjecture",
+      "note": "Course read off LotR Project's drawn map: down from the hills north of the Blue Mountains to the Gulf of Lune at the Grey Havens."
+    }
+  ],
+  "summary": "River of north-western Eriador that flows down to the Gulf of Lune, reaching the sea at the Grey Havens. With the Brandywine it bounds Arthedain, the north-western of the three kingdoms of Arnor.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix A, I (iii) 'Eriador, Arnor, and the Heirs of Isildur'", "note": "Arthedain holds the land between the Brandywine and the Lune." },
+    { "work": "lotr", "ref": "Book VI, ch. 9 'The Grey Havens'" }
+  ]
+}

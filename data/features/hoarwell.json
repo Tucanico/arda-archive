@@ -1,0 +1,26 @@
+{
+  "id": "hoarwell",
+  "name": "Hoarwell",
+  "names": [{ "name": "Mitheithel", "lang": "sindarin", "meaning": "grey spring" }],
+  "kind": "river",
+  "versions": [
+    {
+      "period": { "from": { "age": "second", "year": 1 } },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [386, 129], [372, 117], [357, 104], [342, 89], [322, 74], [307, 59], [298, 45], [295, 30],
+          [293, 13], [291, -5], [295, -24], [295, -44], [291, -64], [288, -84], [287, -98], [273, -108],
+          [258, -118], [245, -125], [233, -138], [224, -148], [214, -158], [204, -167], [192, -175]
+        ]
+      },
+      "confidence": "conjecture",
+      "note": "Course read off LotR Project's drawn map, which runs the Hoarwell on past the Loudwater to Tharbad. In the story some call it the Greyflood once the Loudwater has joined it."
+    }
+  ],
+  "summary": "River that rises in the Ettenmoors north of Rivendell and runs south under the Last Bridge on the Great East Road. Joined by the Loudwater, it flows on to Tharbad, where it meets the Glanduin.",
+  "sources": [
+    { "work": "lotr", "ref": "Book I, ch. 12 'Flight to the Ford'", "note": "The Last Bridge over the Hoarwell." },
+    { "work": "lotr", "ref": "Appendix A, I (iii) 'Eriador, Arnor, and the Heirs of Isildur'", "note": "Rhudaur includes the Angle between the Hoarwell and the Loudwater." }
+  ]
+}

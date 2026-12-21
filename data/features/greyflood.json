@@ -1,0 +1,27 @@
+{
+  "id": "greyflood",
+  "name": "Greyflood",
+  "names": [{ "name": "Gwathló", "lang": "sindarin" }],
+  "kind": "river",
+  "versions": [
+    {
+      "period": { "from": { "age": "second", "year": 1 } },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [192, -175], [179, -182], [164, -192], [150, -200], [137, -209], [130, -222], [120, -235], [105, -244],
+          [102, -256], [90, -266], [76, -273], [66, -283], [56, -296], [51, -310], [48, -325], [44, -340],
+          [41, -355], [42, -366]
+        ]
+      },
+      "confidence": "conjecture",
+      "note": "Course read off LotR Project's drawn map, from Tharbad to the sea."
+    }
+  ],
+  "summary": "River formed at Tharbad, where the Hoarwell and the Glanduin meet, that flows south-west to the sea past the old haven of Lond Daer. Boromir loses his horse at its ford at Tharbad on his way north.",
+  "sources": [
+    { "work": "lotr", "ref": "Book II, ch. 3 'The Ring Goes South'", "note": "Boromir loses his horse at Tharbad, at the fording of the Greyflood." },
+    { "work": "unfinished-tales", "ref": "'The History of Galadriel and Celeborn', Appendix D 'The Port of Lond Daer'" },
+    { "work": "lotr", "ref": "Appendix A, I (iii) 'Eriador, Arnor, and the Heirs of Isildur'", "note": "Cardolan lies between the Brandywine and the Greyflood." }
+  ]
+}
