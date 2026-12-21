@@ -1,0 +1,107 @@
+# Project brief
+
+What this project is for, what has been decided and why, as of 2026-12-21. This file holds the
+background from the conversation that started the project. The details live elsewhere, so they
+aren't kept twice:
+
+- Data format: [data-model.md](data-model.md)
+- Content rules and checks: [CLAUDE.md](../CLAUDE.md)
+- Open work: [TODO.md](../TODO.md)
+- Current thread and next step: `SESSION.md` (local only, not in git)
+
+## Goal
+
+An interactive, zoomable map of Tolkien's world, in the spirit of the LotR Project's map, but
+covering all of Arda (every age, plus The Silmarillion, Unfinished Tales and The History of
+Middle-earth) rather than mainly The Lord of the Rings. It will be published and grown slowly, and it
+may well stop being only a map: timelines, family trees, people and events are all possible. That is
+why the data is the core of the project and the map is just one way to show it.
+
+Planned in levels, each building on the one before:
+
+1. A zoomable map with clickable places, search and a few routes.
+2. A real "Google Maps": a self-drawn vector map with labels that appear as you zoom, every named
+   place, dated journeys with a timeline slider, a layer per era (Beleriand in the First Age, Númenor
+   in the Second, the Third Age borders), inset maps where the books give detail (the Shire, Minas
+   Tirith, Moria, Helm's Deep, Erebor), and distances worked out from the books.
+3. Open-ended: 3D terrain, artwork per place. Below regional zoom the books give almost no detail,
+   so anything finer is invention and must be marked as such.
+
+The approach agreed: build level 1 in a way that lets its data grow into level 2.
+
+## Who draws the map
+
+Claude draws the base map: land and coast, rivers, mountains and forests as vector data in
+`data/features/`. Everything is placed from the books' distances, directions, travel times and
+descriptions, never traced from an existing map. First passes will be rough. After each region,
+render a preview image for the user to check, and improve region by region, starting with Eriador.
+Reading coordinates off an image is not reliable, so expect the user to correct placements.
+
+## Legal position
+
+This is a summary of the reasoning given to the user, not legal advice.
+
+- Tolkien's works are still under copyright: in the EU until 2044, and Christopher Tolkien's maps and
+  edited books (The Silmarillion, Unfinished Tales) for much longer. The site is an unofficial fan
+  reference that exists because it is tolerated.
+- Fan reference sites (LotR Project, Tolkien Gateway, the Encyclopedia of Arda) have run openly for
+  years. The rights holders go after money and copied material: a self-published Lord of the Rings
+  sequel was ordered destroyed a few years ago.
+- The closest precedent is the Harry Potter Lexicon case (Warner Bros. v. RDR Books, US, 2008): a
+  reference guide to a fictional world can be fair use, but the Lexicon's book lost because it copied
+  too much text word for word. Its free website was never stopped.
+- The EU has no broad fair use, only narrower rights such as quotation, so the rules below matter
+  even more there.
+
+Rules on top of the content rules in CLAUDE.md:
+
+- Don't look official: an original name, no logos or film fonts, and a disclaimer on every page:
+  "Unofficial fan project, not affiliated with the Tolkien Estate, Middle-earth Enterprises, Warner
+  Bros. or Amazon."
+- Keep it free: no merchandise, prints or paid tiers. Ads or donations to cover hosting are common
+  on fan sites, but each step toward income raises the risk. Talk to an IP lawyer before any income.
+- Reuse wiki text only when its license allows it (Wikipedia and Fandom are CC BY-SA: credit, and
+  share under the same license).
+- No AI images made to imitate a particular artist.
+- If a takedown notice arrives, comply first and ask questions later.
+
+## Name
+
+"Arda Archive", chosen on 2026-12-21 because it leaves room beyond a map.
+
+- A single word like "Arda" isn't protected by copyright. Whether it is a registered trademark for
+  websites is unknown: check EUIPO and USPTO before buying a domain (in TODO.md).
+- Search clash: ARDA is also the Association of Religion Data Archives (thearda.com).
+- Considered and dropped: Mathom House (too nerdy for the user), The Red Book (too much search
+  noise), Eä (hard to type and search), Hall of Fire (widely used), Arda Compendium, Arda Codex.
+- Avoid: Middle-earth, Tolkien and Lord of the Rings (trademarks, and they look official), Palantír
+  (a large company's trademark), Ardapedia (believed to be a German Tolkien wiki), Encyclopedia of
+  Arda (an existing site).
+
+## Publishing plan
+
+A free static site (for example GitHub Pages), the project's own code under an open license (not
+chosen yet), and data that grows one era, region or journey at a time. Nothing gets published, and no
+remote repository is created, without the user's explicit go.
+
+## Decisions so far
+
+- Data first, as one JSON file per entry: small diffs and slow growth, and every later view (map,
+  timeline, family tree) reads the same entries.
+- Miles on a flat plane with Hobbiton as the origin, so the books' distances can be checked directly.
+- The folder for kingdoms and lands is `regions` (first proposed as `realms`), because it holds both
+  realms and geographic lands such as Eriador.
+- Which region a place is in isn't stored: it follows from the place's position and the region's
+  borders at a given date.
+- Ages are named in words. The First Age gets no last year, because Tolkien's chronologies disagree.
+- TypeScript run directly by Node 24 (no build step), zod for the schema, `node --test` for tests.
+- Map library not chosen yet. Leaflet works with flat coordinates out of the box. MapLibre handles
+  labels better but expects longitude and latitude, so the miles would have to be converted.
+
+## Projects worth knowing
+
+- LotR Project (lotrproject.com): interactive map with character journeys. The model to go beyond.
+- Middle-earth DEM Project: a fan-made elevation model, a possible source for 3D terrain later
+  (check its license first).
+- Tolkien Gateway and the Encyclopedia of Arda: fan reference sites, useful for checking facts. Don't
+  copy their text.

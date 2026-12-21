@@ -1,0 +1,57 @@
+# Data model
+
+Everything lives in `data/` as JSON, one entry per file, named after its id (`data/places/bree.json`
+holds the entry with `"id": "bree"`). `npm run validate` checks all of it. The schema is
+[src/schema.ts](../src/schema.ts); the checks between entries are in [src/check.ts](../src/check.ts).
+
+## Conventions
+
+- **Ids**: lowercase ASCII words joined by hyphens (`great-east-road`). Other entries link to them and
+  they will become page addresses, so treat a rename as a migration.
+- **Coordinates**: miles on a flat plane, `x` east and `y` north, origin at Hobbiton. Distances in
+  the books can be checked against the map directly.
+- **Dates**: `{ "age": "third", "year": 3018, "month": 10, "day": 6 }`. Ages, in order: `lamps`,
+  `trees`, `first`, `second`, `third`, `fourth`. Month and day follow the Tale of Years (Shire
+  months, 30 days each) and are optional. `"approx": true` marks a date given as "about".
+- **Spans**: `{ "from": date, "to": date }`. A missing end means unknown or open. Two spans that only
+  touch (one ends in the year the next starts) don't overlap.
+- **Confidence**: every position and shape says how it was placed. `stated`: the books give it.
+  `inferred`: worked out from distances, directions or travel times in the books. `conjecture`: placed
+  by eye.
+- **Sources**: every entry cites at least one work from `data/sources.json`, by book and chapter
+  (or appendix and year), never by page, because page numbers differ between editions.
+- **Text**: summaries are our own words. Short quotes only, and always cited.
+
+## Collections
+
+Every entry has `id`, `name`, `summary` and `sources`, and can have `names`: other names, each with
+its language, an optional meaning and an optional `period` when it was used (Minas Anor became Minas
+Tirith).
+
+| Folder | What | Own fields |
+|---|---|---|
+| `places/` | Points: towns, fortresses, fords, hills | `type`, `position` (`x`, `y`, `confidence`, `note`), `existed` (span) |
+| `features/` | Land, rivers, lakes, mountains, forests, roads | `kind`, `versions` |
+| `regions/` | Realms (kingdoms) and lands (Eriador, Rhovanion) | `kind` (`realm` or `land`), `versions` |
+| `events/` | Battles, foundings, destructions, gatherings | `kind`, `date`, `end`, `places` (ids) |
+| `journeys/` | Ordered stops of a trip | `travellers`, `stops` |
+
+**Versions.** The world changes shape (Beleriand sinks, Númenor rises and drowns, borders move), so a
+feature or region holds a list of versions: each has an optional `period`, a GeoJSON-style
+`geometry` in miles, a `confidence` and a `note`. Versions of one entry must not overlap in time.
+Rivers, roads and walls are lines; land, lakes, forests, marshes, deserts and regions are polygons;
+mountains and hills can be either. Polygon rings end on their first point.
+
+**Stops.** Each stop has either a `place` id or an `at` position (`x`, `y`) for somewhere unnamed,
+plus an optional `date` and `note`. Dated stops must be in order.
+
+Which region a place belongs to isn't stored: it comes from the place's position and the region's
+borders at the date you're looking at.
+
+## What the validator rejects
+
+Schema errors (missing fields, unknown types, misspelt keys), an id that doesn't match its file name,
+a source not in `sources.json`, a link to a place that doesn't exist, an event or stop at a place
+before or after it existed, a Second or Third Age year after that age ended (3441 and 3021), a span
+or event that ends before it starts, journey stops out of order, open polygon rings, a geometry type
+that doesn't fit the kind, and overlapping versions.

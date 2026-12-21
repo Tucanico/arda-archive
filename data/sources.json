@@ -1,0 +1,20 @@
+[
+  { "id": "hobbit", "title": "The Hobbit", "author": "J.R.R. Tolkien", "published": 1937 },
+  { "id": "lotr", "title": "The Lord of the Rings", "author": "J.R.R. Tolkien", "published": 1954 },
+  { "id": "silmarillion", "title": "The Silmarillion", "author": "J.R.R. Tolkien", "editor": "Christopher Tolkien", "published": 1977 },
+  { "id": "unfinished-tales", "title": "Unfinished Tales", "author": "J.R.R. Tolkien", "editor": "Christopher Tolkien", "published": 1980 },
+  { "id": "letters", "title": "The Letters of J.R.R. Tolkien", "author": "J.R.R. Tolkien", "editor": "Humphrey Carpenter with Christopher Tolkien", "published": 1981 },
+  { "id": "home-1", "title": "The History of Middle-earth I: The Book of Lost Tales, Part One", "author": "J.R.R. Tolkien", "editor": "Christopher Tolkien", "published": 1983 },
+  { "id": "home-2", "title": "The History of Middle-earth II: The Book of Lost Tales, Part Two", "author": "J.R.R. Tolkien", "editor": "Christopher Tolkien", "published": 1984 },
+  { "id": "home-3", "title": "The History of Middle-earth III: The Lays of Beleriand", "author": "J.R.R. Tolkien", "editor": "Christopher Tolkien", "published": 1985 },
+  { "id": "home-4", "title": "The History of Middle-earth IV: The Shaping of Middle-earth", "author": "J.R.R. Tolkien", "editor": "Christopher Tolkien", "published": 1986 },
+  { "id": "home-5", "title": "The History of Middle-earth V: The Lost Road and Other Writings", "author": "J.R.R. Tolkien", "editor": "Christopher Tolkien", "published": 1987 },
+  { "id": "home-6", "title": "The History of Middle-earth VI: The Return of the Shadow", "author": "J.R.R. Tolkien", "editor": "Christopher Tolkien", "published": 1988 },
+  { "id": "home-7", "title": "The History of Middle-earth VII: The Treason of Isengard", "author": "J.R.R. Tolkien", "editor": "Christopher Tolkien", "published": 1989 },
+  { "id": "home-8", "title": "The History of Middle-earth VIII: The War of the Ring", "author": "J.R.R. Tolkien", "editor": "Christopher Tolkien", "published": 1990 },
+  { "id": "home-9", "title": "The History of Middle-earth IX: Sauron Defeated", "author": "J.R.R. Tolkien", "editor": "Christopher Tolkien", "published": 1992 },
+  { "id": "home-10", "title": "The History of Middle-earth X: Morgoth's Ring", "author": "J.R.R. Tolkien", "editor": "Christopher Tolkien", "published": 1993 },
+  { "id": "home-11", "title": "The History of Middle-earth XI: The War of the Jewels", "author": "J.R.R. Tolkien", "editor": "Christopher Tolkien", "published": 1994 },
+  { "id": "home-12", "title": "The History of Middle-earth XII: The Peoples of Middle-earth", "author": "J.R.R. Tolkien", "editor": "Christopher Tolkien", "published": 1996 },
+  { "id": "nature-of-middle-earth", "title": "The Nature of Middle-earth", "author": "J.R.R. Tolkien", "editor": "Carl F. Hostetter", "published": 2021 }
+]

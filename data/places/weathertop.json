@@ -1,0 +1,9 @@
+{
+  "id": "weathertop",
+  "name": "Weathertop",
+  "names": [{ "name": "Amon Sûl", "lang": "sindarin", "meaning": "hill of the wind" }],
+  "type": "hill",
+  "position": { "x": 175, "y": 12, "confidence": "conjecture", "note": "Placeholder until the base map is drawn." },
+  "summary": "Lone hill at the southern end of the Weather Hills, topped by the ruins of an old watchtower. The Nazgûl attack Frodo's company there and wound him.",
+  "sources": [{ "work": "lotr", "ref": "Book I, ch. 11 'A Knife in the Dark'" }]
+}

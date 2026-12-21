@@ -1,0 +1,8 @@
+{
+  "id": "bree",
+  "name": "Bree",
+  "type": "settlement",
+  "position": { "x": 95, "y": -5, "confidence": "conjecture", "note": "Placeholder until the base map is drawn." },
+  "summary": "Village east of the Shire where Men and hobbits live side by side, on the Great East Road. Its inn, the Prancing Pony, is where Frodo meets Strider.",
+  "sources": [{ "work": "lotr", "ref": "Book I, ch. 9 'At the Sign of the Prancing Pony'" }]
+}

@@ -1,0 +1,15 @@
+{
+  "id": "brandywine",
+  "name": "Brandywine",
+  "names": [{ "name": "Baranduin", "lang": "sindarin", "meaning": "golden-brown river" }],
+  "kind": "river",
+  "versions": [
+    {
+      "geometry": { "type": "LineString", "coordinates": [[10, 170], [30, 110], [45, 60], [48, 10], [50, -40], [40, -85], [60, -160], [40, -260], [10, -360]] },
+      "confidence": "conjecture",
+      "note": "Placeholder line until the base map is drawn."
+    }
+  ],
+  "summary": "River that runs south out of Lake Evendim to the sea and forms the eastern border of the Shire, with Buckland on its far bank.",
+  "sources": [{ "work": "lotr", "ref": "Prologue, 'Concerning Hobbits'" }]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "hobbiton",
+  "name": "Hobbiton",
+  "type": "settlement",
+  "position": { "x": 0, "y": 0, "confidence": "stated", "note": "Origin of the coordinate system, so exact by definition." },
+  "summary": "Hobbit village in the Westfarthing of the Shire. Bag End, the home of Bilbo and later Frodo Baggins, is dug into the Hill above it.",
+  "sources": [
+    { "work": "hobbit", "ref": "ch. 1 'An Unexpected Party'" },
+    { "work": "lotr", "ref": "Book I, ch. 1 'A Long-expected Party'" }
+  ]
+}

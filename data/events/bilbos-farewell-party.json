@@ -1,0 +1,12 @@
+{
+  "id": "bilbos-farewell-party",
+  "name": "Bilbo's farewell party",
+  "kind": "gathering",
+  "date": { "age": "third", "year": 3001, "month": 9, "day": 22 },
+  "places": ["hobbiton"],
+  "summary": "Bilbo celebrates his 111th birthday, and Frodo's coming of age, with a huge party, then vanishes with the Ring and leaves the Shire.",
+  "sources": [
+    { "work": "lotr", "ref": "Book I, ch. 1 'A Long-expected Party'" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 3001" }
+  ]
+}

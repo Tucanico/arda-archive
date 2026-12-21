@@ -1,0 +1,16 @@
+{
+  "id": "frodo-to-rivendell",
+  "name": "Frodo's journey from Bag End to Rivendell",
+  "travellers": ["Frodo Baggins", "Samwise Gamgee", "Peregrin Took", "Meriadoc Brandybuck"],
+  "stops": [
+    { "place": "hobbiton", "date": { "age": "third", "year": 3018, "month": 9, "day": 23 }, "note": "Leaves Bag End with Sam and Pippin." },
+    { "place": "bree", "date": { "age": "third", "year": 3018, "month": 9, "day": 29 }, "note": "Reaches the Prancing Pony at night and meets Strider." },
+    { "place": "weathertop", "date": { "age": "third", "year": 3018, "month": 10, "day": 6 }, "note": "The camp is attacked at night and Frodo is wounded." },
+    { "place": "rivendell", "date": { "age": "third", "year": 3018, "month": 10, "day": 20 }, "note": "Escapes across the Ford of Bruinen and is carried to Rivendell, where he wakes on the 24th." }
+  ],
+  "summary": "Frodo leaves the Shire with the Ring, joined by Merry at Crickhollow and guided by Strider from Bree, and reaches Rivendell hunted by the Nazgûl.",
+  "sources": [
+    { "work": "lotr", "ref": "Book I, ch. 3 'Three is Company' to ch. 12 'Flight to the Ford'" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 3018" }
+  ]
+}
