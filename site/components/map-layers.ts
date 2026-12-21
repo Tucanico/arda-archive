@@ -1,9 +1,45 @@
 import type { AddLayerObject } from "maplibre-gl";
 
-// Until the coast is drawn, the background stands for land.
-export const BACKGROUND = "#efe6d2";
+// The background is the Sea; land features are drawn over it.
+export const SEA = "#bfd3dc";
+const LAND = "#efe6d2";
 
+// In drawing order: land first, so everything else sits on it.
 export const LAYERS: AddLayerObject[] = [
+  {
+    id: "land",
+    type: "fill",
+    source: "features",
+    filter: ["==", ["get", "kind"], "land"],
+    paint: { "fill-color": LAND },
+  },
+  {
+    id: "coast",
+    type: "line",
+    source: "features",
+    filter: ["==", ["get", "kind"], "land"],
+    paint: { "line-color": "#6d8a99", "line-width": 1.2 },
+  },
+  {
+    id: "features-fill",
+    type: "fill",
+    source: "features",
+    // Multi-shapes count as their simple type here.
+    filter: ["all", ["==", ["geometry-type"], "Polygon"], ["!=", ["get", "kind"], "land"]],
+    paint: {
+      "fill-color": [
+        "match",
+        ["get", "kind"],
+        "lake", SEA,
+        "forest", "#9fb487",
+        "marsh", "#b8c4a0",
+        "desert", "#e6d3a3",
+        "mountains", "#b5a690",
+        "hills", "#cdbf9f",
+        "#cccccc",
+      ],
+    },
+  },
   {
     id: "regions-fill",
     type: "fill",
@@ -15,27 +51,6 @@ export const LAYERS: AddLayerObject[] = [
     type: "line",
     source: "regions",
     paint: { "line-color": "#8a6a45", "line-width": 1.5, "line-dasharray": [3, 2] },
-  },
-  {
-    id: "features-fill",
-    type: "fill",
-    source: "features",
-    // Multi-shapes count as their simple type here.
-    filter: ["==", ["geometry-type"], "Polygon"],
-    paint: {
-      "fill-color": [
-        "match",
-        ["get", "kind"],
-        "land", BACKGROUND,
-        "lake", "#a9c6e0",
-        "forest", "#9fb487",
-        "marsh", "#b8c4a0",
-        "desert", "#e6d3a3",
-        "mountains", "#b5a690",
-        "hills", "#cdbf9f",
-        "#cccccc",
-      ],
-    },
   },
   {
     id: "features-line",
