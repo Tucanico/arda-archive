@@ -38,6 +38,18 @@ The copy was made by a one-off script that isn't kept: from now on the file is e
 - The Tower Hills entry is at the middle of their hills, not at their marker for the towers, 29
   miles further south: the road to the Havens passes the Towers (Book VI, ch. 9).
 - The East Road west of the Shire is ours (see its entry): theirs stopped at the Far Downs.
+- Buckland is shorter. The High Hay is "well over twenty miles from end to end" (Book I, ch. 5); theirs
+  was 37. Haysend moved 11 miles north along the Brandywine, so the hedge is now 25 miles long, and
+  the Withywindle now joins the Brandywine there instead of running beside the hedge for 20 miles.
+  South of Haysend the Old Forest now reaches the river.
+- The Gap of Rohan is redrawn to the books' distances. Gandalf gives five leagues from the mouth of
+  the Deeping-coomb to the Fords of Isen and ten more to Isengard (Book III, ch. 8), and Edoras is
+  "forty leagues and more, as a bird flies" from the Fords (Book III, ch. 7). Theirs had 49, 52 and 110
+  miles; now Helm's Deep is 17 miles from the Fords, Isengard 30 and Edoras 122. Everything within
+  about 120 miles moved with them in one smooth stretch that leaves Edoras and Dunharrow in place: the
+  ends of the Misty Mountains and of the White Mountains, the Isen, the Adorn, the edge of Fangorn and
+  the road. Their Thrihyrne ran 39 miles from Helm's Deep toward the Fords; it now ends 2.5 miles
+  past Helm's Deep, which stands at the head of the coomb.
 
 ## Taken over by entries
 
