@@ -1,0 +1,34 @@
+{
+  "id": "misty-mountains",
+  "name": "Misty Mountains",
+  "names": [{ "name": "Hithaeglir", "lang": "sindarin", "meaning": "towers of mist" }],
+  "kind": "mountains",
+  "versions": [
+    {
+      "period": { "from": { "age": "second", "year": 1 } },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [251, 247], [263, 244], [293, 242], [322, 240], [352, 232], [376, 222], [379, 203], [376, 173],
+            [381, 143], [399, 124], [416, 99], [421, 74], [419, 35], [409, -5], [396, -44], [391, -84],
+            [376, -103], [364, -123], [354, -143], [344, -163], [332, -184], [317, -214], [307, -241], [293, -269],
+            [277, -289], [291, -303], [293, -320], [291, -340], [288, -365], [304, -382], [322, -389], [340, -389],
+            [358, -370], [368, -340], [372, -301], [376, -271], [381, -241], [393, -214], [409, -187], [421, -164],
+            [446, -143], [460, -103], [465, -64], [470, -24], [472, 15], [475, 55], [475, 94], [480, 133],
+            [478, 173], [480, 207], [480, 227], [460, 232], [431, 234], [396, 242], [367, 250], [332, 256],
+            [302, 264], [268, 262], [251, 254], [251, 247]
+          ]
+        ]
+      },
+      "confidence": "conjecture",
+      "note": "Outline drawn around the mountains on LotR Project's drawn map, from Mount Gundabad to Methedras, with the arm that runs west from Gundabad toward Carn Dûm. The Ettenmoors are left out."
+    }
+  ],
+  "summary": "The long range that runs north to south along the eastern edge of Eriador, from Mount Gundabad to Methedras above Isengard. The Fellowship fails to cross it by the pass under Caradhras and goes beneath it through Moria.",
+  "sources": [
+    { "work": "silmarillion", "ref": "'Of the Coming of the Elves and the Captivity of Melkor'", "note": "Hithaeglir, the Towers of Mist." },
+    { "work": "lotr", "ref": "Book II, ch. 3 'The Ring Goes South'", "note": "The attempt on the pass under Caradhras." },
+    { "work": "lotr", "ref": "Book III, ch. 2 'The Riders of Rohan'", "note": "Methedras, the last peak of the range." }
+  ]
+}

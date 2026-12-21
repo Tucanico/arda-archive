@@ -9,6 +9,7 @@
       "geometry": {
         "type": "LineString",
         "coordinates": [
+          [2, 92], [10, 90],
           [21, 86], [34, 87], [48, 84], [55, 74], [54, 62], [42, 55], [34, 47], [31, 35],
           [32, 25], [38, 15], [39, 5], [39, -7], [42, -29], [48, -44], [58, -51], [68, -59],
           [72, -72], [73, -84], [64, -95], [48, -111], [31, -125], [9, -135], [-8, -143], [-16, -155],
@@ -17,7 +18,7 @@
         ]
       },
       "confidence": "conjecture",
-      "note": "Course read off LotR Project's drawn map, from Lake Evendim (not drawn yet) to the sea."
+      "note": "Course read off LotR Project's drawn map, from Lake Evendim to the sea."
     }
   ],
   "summary": "River that runs south out of Lake Evendim to the sea and forms the eastern border of the Shire, with Buckland on its far bank.",

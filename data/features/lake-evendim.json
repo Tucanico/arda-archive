@@ -1,0 +1,27 @@
+{
+  "id": "lake-evendim",
+  "name": "Lake Evendim",
+  "names": [{ "name": "Nenuial", "lang": "sindarin" }],
+  "kind": "lake",
+  "versions": [
+    {
+      "period": { "from": { "age": "second", "year": 1 } },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-1, 110], [-4, 104], [-13, 102], [-16, 99], [-19, 94], [-22, 88], [-21, 81], [-13, 82],
+            [-8, 83], [-3, 85], [2, 92], [4, 95], [7, 99], [6, 104], [5, 113], [2, 113],
+            [-1, 110]
+          ]
+        ]
+      },
+      "confidence": "conjecture",
+      "note": "Shore read off LotR Project's drawn map. The Brandywine leaves it at the south-east."
+    }
+  ],
+  "summary": "Lake in the hills of northern Eriador. Elendil's city of Annúminas, the first seat of the kings of Arnor, stood beside it.",
+  "sources": [
+    { "work": "silmarillion", "ref": "'Of the Rings of Power and the Third Age'", "note": "Annúminas beside Lake Nenuial." }
+  ]
+}

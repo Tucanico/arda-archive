@@ -1,0 +1,37 @@
+{
+  "id": "ered-luin",
+  "name": "Ered Luin",
+  "names": [{ "name": "Ered Luin", "lang": "sindarin", "meaning": "blue mountains" }],
+  "kind": "mountains",
+  "versions": [
+    {
+      "period": { "from": { "age": "second", "year": 1 } },
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [
+            [
+              [-278, 260], [-291, 244], [-293, 227], [-278, 212], [-262, 198], [-250, 173], [-248, 133], [-245, 94],
+              [-244, 45], [-235, 5], [-218, -3], [-199, 0], [-195, 15], [-191, 55], [-189, 94], [-187, 133],
+              [-189, 168], [-201, 188], [-208, 222], [-203, 257], [-186, 274], [-156, 289], [-132, 299], [-109, 309],
+              [-114, 319], [-132, 317], [-156, 306], [-181, 308], [-206, 301], [-235, 291], [-268, 274], [-278, 260]
+            ]
+          ],
+          [
+            [
+              [-196, -44], [-211, -62], [-225, -79], [-238, -91], [-235, -113], [-225, -138], [-206, -158], [-181, -182],
+              [-151, -194], [-122, -187], [-112, -163], [-107, -138], [-90, -128], [-107, -118], [-132, -108], [-156, -93],
+              [-163, -69], [-156, -49], [-161, -32], [-183, -34], [-196, -44]
+            ]
+          ]
+        ]
+      },
+      "confidence": "conjecture",
+      "note": "Outline drawn around the mountains on LotR Project's drawn map, in two parts on either side of the Gulf of Lune."
+    }
+  ],
+  "summary": "The Blue Mountains, the range along the western edge of Eriador, split in two by the Gulf of Lune. Dwarves of Durin's line lived here in exile after the dragon took Erebor.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix A, III 'Durin's Folk'", "note": "Thráin II and Thorin dwell in exile in the Ered Luin." }
+  ]
+}
