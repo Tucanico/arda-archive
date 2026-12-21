@@ -18,9 +18,12 @@ const SHORE = 0.06;
 const INLAND = 0.3;
 const ROLLING = 0.25;
 // LotR Project's heights are in units of their own: about 30 for the Misty Mountains, 3 to 8 for
-// hills. Miles per unit, and the height where they give none nearby.
+// hills. Miles per unit, and the height where they give none nearby. The high ranges (from about 10
+// units up) are drawn up to TALLER times higher still, so they stand out as on their map; hills keep
+// their height.
 const MILES_PER_UNIT = 0.3;
 const UNKNOWN_HEIGHT = 10;
+const TALLER = 1.5;
 
 // Metres per mile of the map: MapLibre measures heights in metres of its own globe, where one degree
 // (2πR / 360 metres at the equator) is MILES_PER_DEGREE miles.
@@ -125,13 +128,29 @@ export class Relief {
     let h = lowland + ROLLING * fbm(x / 40, y / 40, octaves(40, 4));
 
     const edge = this.upland.at(x, y);
-    if (edge > -6) {
-      // From the edge up to the crest, wherever it is: a narrow range rises as high as a wide one.
+    if (edge > -8) {
+      // From the edge up to the crest, wherever it is: a narrow range rises as high as a wide one, on
+      // steady slopes from low foothills.
       const t = edge > 0 ? Math.min(1, edge / Math.max(1.5, this.crest.at(x, y))) : 0;
-      const body = edge > 0 ? 0.15 + 0.85 * t ** 0.8 : 0.15 * smoothstep(-6, 0, edge);
+      const body = edge > 0 ? 0.12 + 0.88 * t ** 0.9 : 0.12 * smoothstep(-8, 0, edge);
       const rough = this.roughness.at(x, y);
-      const crags = 1 - rough + rough * (0.25 + 0.95 * ridged(x / 16, y / 16, octaves(16, 6)));
-      h += this.heights.at(x, y) * MILES_PER_UNIT * body * crags * this.valeAt(x, y);
+      const units = this.heights.at(x, y);
+      const high = smoothstep(10, 25, units);
+      // Spurs and gullies running down the flanks of the high ranges: noise taken at the nearest point
+      // of the range's edge (one step down the slope of the distance to it) is the same all along each
+      // line from the edge inward. They fade out at the foot and toward the crest.
+      const [gx, gy] = [this.upland.at(x + 1, y) - this.upland.at(x - 1, y), this.upland.at(x, y + 1) - this.upland.at(x, y - 1)];
+      const length = Math.hypot(gx, gy) || 1;
+      const [nx, ny] = [x - (edge * gx) / length, y - (edge * gy) / length];
+      const flank = high * smoothstep(0.05, 0.3, t) * (1 - smoothstep(0.7, 1, t));
+      const spurs = 1 - 0.28 * flank * smoothstep(-0.5, 0.5, -fbm(nx / 7, ny / 7, octaves(7, 2)));
+      // Massifs and saddles along the crest, a little roughness all over and crags near the top.
+      const massifs =
+        1 + 0.35 * fbm(x / 30 + 5, y / 30 - 3, octaves(30, 3)) + 0.2 * fbm(x / 11 - 4, y / 11 + 8, octaves(11, 2)) +
+        0.1 * fbm(x / 5, y / 5, octaves(5, 3)) +
+        0.12 * smoothstep(0.5, 1, t) * (ridged(x / 4, y / 4, octaves(4, 2)) - 0.5);
+      const scale = MILES_PER_UNIT * (1 + (TALLER - 1) * high);
+      h += units * scale * body * (1 - rough + rough * spurs * massifs) * this.valeAt(x, y);
     }
     for (const p of this.peaks) {
       const d2 = ((x - p.x) ** 2 + (y - p.y) ** 2) / (p.r * p.r);
@@ -162,7 +181,6 @@ export class Relief {
     const [west, south, east, north] = this.bounds.map((v) => v * MILES_PER_DEGREE) as [number, number, number, number];
     return x >= west && x <= east && y >= south && y <= north;
   }
-
 
   // How much of the mountains' height is left in a vale cut into them: none on its line.
   private valeAt(x: number, y: number): number {

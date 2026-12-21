@@ -12,7 +12,7 @@ const COLOURS = {
   land: hex("#a49b72"),
   greener: hex("#959667"),
   yellower: hex("#ada06e"),
-  streak: hex("#c2b994"),
+  streak: hex("#cac29f"),
   cold: hex("#bdbaab"),
   dry: hex("#b5a57a"),
   arid: hex("#a6865f"),
@@ -46,8 +46,8 @@ const DRY_SOUTH: [number, number] = [-750.4, -963.7];
 const SUN_AZIMUTH = (285 * Math.PI) / 180;
 const SUN_ELEVATION = (28 * Math.PI) / 180;
 const TO_SUN = [Math.sin(SUN_AZIMUTH) * Math.cos(SUN_ELEVATION), Math.cos(SUN_AZIMUTH) * Math.cos(SUN_ELEVATION), Math.sin(SUN_ELEVATION)] as const;
-const AMBIENT = 0.5;
-const DIRECT = 0.75;
+const AMBIENT = 0.62;
+const DIRECT = 0.7;
 // Light on flat ground, which keeps its colour.
 const FLAT = AMBIENT + DIRECT * TO_SUN[2];
 // Light on a slope as a factor of the light on flat ground. Slopes facing the sun brighten only a
@@ -58,6 +58,8 @@ function lightOn(facing: number): number {
 }
 // Miles of ground west of a tile that can cast a shadow into it.
 const SHADOW_REACH = 30;
+// Slopes are lit as if this much steeper, for the strong light and shade of LotR Project's mountains.
+const RELIEF_LIGHT = 1.4;
 
 // Tiles already painted, for each relief. Kept here, not on the relief, so that a change to this file
 // paints them again in the dev server.
@@ -108,15 +110,17 @@ function paint(relief: Relief, tile: Tile): Uint8Array<ArrayBuffer> {
       }
       const east = (h(col + 1, row) - h(col - 1, row)) / (2 * metres);
       const north = (h(col, row - 1) - h(col, row + 1)) / (2 * metres);
-      const facing = (-east * TO_SUN[0] - north * TO_SUN[1] + TO_SUN[2]) / Math.hypot(east, north, 1);
-      const shade = 1 - 0.5 * smoothstep(0, 40, shadows[row * size + col] ?? 0);
+      const [litEast, litNorth] = [east * RELIEF_LIGHT, north * RELIEF_LIGHT];
+      const facing = (-litEast * TO_SUN[0] - litNorth * TO_SUN[1] + TO_SUN[2]) / Math.hypot(litEast, litNorth, 1);
+      const shade = 1 - 0.3 * smoothstep(0, 40, shadows[row * size + col] ?? 0);
       const light = lightOn(facing) * shade;
 
       let colour = ground(relief, x, y, pixel);
-      // Rock where the ground is steep and high, pale on the highest peaks.
+      // Rock over the high ranges from their lower slopes up, and on steep ground lower down; pale on
+      // the highest peaks.
       const miles = h(col, row) / METRES_PER_MILE;
-      const rock = smoothstep(0.2, 0.7, Math.hypot(east, north)) * smoothstep(0.8, 2.2, miles);
-      colour = mix(colour, mix(COLOURS.rock, COLOURS.snow, smoothstep(6, 10, miles)), rock * 0.9);
+      const rock = Math.max(smoothstep(1.5, 4.5, miles), smoothstep(0.3, 0.8, Math.hypot(east, north)) * smoothstep(0.8, 2.2, miles));
+      colour = mix(colour, mix(rockAt(x, y, miles, pixel), COLOURS.snow, smoothstep(9, 14, miles)), rock * 0.9);
       colour = plants(relief, x, y, pixel, colour, rock);
       colour = colour.map((c) => c * light) as Colour;
       colour = water(relief, x, y, pixel, colour);
@@ -124,6 +128,15 @@ function paint(relief: Relief, tile: Tile): Uint8Array<ArrayBuffer> {
     }
   }
   return png(size, size, rgb);
+}
+
+// Rock, grainy and in faint terraces of two miles' height that waver; the terraces fade out where they
+// would be closer than a few points.
+function rockAt(x: number, y: number, miles: number, pixel: number): Colour {
+  const level = (miles + 0.5 * fbm(x / 12, y / 12, octaves(12, pixel, 2))) / 2;
+  const terraces = 1 - 0.1 * (1 - smoothstep(1, 3, pixel)) * smoothstep(0.6, 1, level - Math.floor(level));
+  const grain = 1 + 0.08 * fbm(x / 2.5 + 7, y / 2.5, octaves(2.5, pixel, 2));
+  return COLOURS.rock.map((c) => c * terraces * grain) as Colour;
 }
 
 // Octaves of noise of this wavelength worth drawing at this pixel size: none finer than two pixels.
@@ -137,14 +150,20 @@ function ground(relief: Relief, x: number, y: number, pixel: number): Colour {
   let c = COLOURS.land;
   c = mix(c, COLOURS.greener, 0.8 * smoothstep(-0.2, 0.6, fbm(x / 260 + 11, y / 260 - 7, octaves(260, pixel, 3))));
   c = mix(c, COLOURS.yellower, 0.6 * smoothstep(-0.2, 0.6, fbm(x / 180 - 31, y / 180 + 5, octaves(180, pixel, 3))));
-  const mottle = 1 + 0.07 * fbm(x / 50, y / 50, octaves(50, pixel, 4));
+  // Mottled, and grainy down to the finest detail the tile can show.
+  const mottle = 1 + 0.07 * fbm(x / 50, y / 50, octaves(50, pixel, 4)) + 0.09 * fbm(x / 4 + 13, y / 4 - 2, octaves(4, pixel, 3));
   c = c.map((v) => v * mottle) as Colour;
-  // Pale streaks blown east-north-east, in broad bands that come and go: noise stretched along them,
-  // faded in and out by broader noise.
+  // Pale streaks blown east-north-east, in broad bands: noise stretched along them, stronger in some
+  // regions than others.
   const [along, across] = [0.98 * x + 0.21 * y, -0.21 * x + 0.98 * y];
-  const bands = smoothstep(0.05, 0.5, fbm(along / 150, across / 25, octaves(25, pixel, 2)));
-  const patches = smoothstep(-0.15, 0.35, fbm(x / 320 - 17, y / 320 + 4, octaves(320, pixel, 2)));
-  c = mix(c, COLOURS.streak, 0.7 * bands * patches);
+  // Within them, fine strands along their length.
+  // MapLibre shows tiles at up to about half their size in a tilted view, so where the streaks would be
+  // only a few points wide they fade to their average, not to pin-stripes.
+  const sharp = smoothstep(4, 8, 30 / pixel);
+  const bands = 0.35 + sharp * (smoothstep(-0.1, 0.45, fbm(along / 250, across / 30, octaves(30, 2 * pixel, 3))) - 0.35);
+  const patches = 0.45 + 0.55 * smoothstep(-0.35, 0.25, fbm(x / 320 - 17, y / 320 + 4, octaves(320, pixel, 2)));
+  const strands = 0.45 + 0.55 * smoothstep(-0.4, 0.4, fbm(along / 40 + 3, across / 2, octaves(2, 2 * pixel, 2)));
+  c = mix(c, COLOURS.streak, 0.8 * bands * patches * strands);
   c = mix(c, COLOURS.cold, 0.7 * smoothstep(COLD[0], COLD[1], y));
   c = mix(c, COLOURS.dry, 0.6 * smoothstep(-DRY_SOUTH[0], -DRY_SOUTH[1], -y));
   c = mix(c, COLOURS.arid, 0.85 * Math.min(1, relief.arid.at(x, y)));
@@ -156,18 +175,23 @@ function ground(relief: Relief, x: number, y: number, pixel: number): Colour {
 }
 
 // Woods as single trees, and shrubs scattered over the open land. Both are spaced by the pixel size,
-// so each zoom's tiles show them at about the same size on screen.
+// so each zoom's tiles show them at about the same size on screen. Woods thin out at ragged edges, with
+// a few trees beyond them: each tree looks for its wood a few miles off its own spot.
 function plants(relief: Relief, x: number, y: number, pixel: number, colour: Colour, rock: number): Colour {
   const { green, dark, gold } = relief.woods;
   const weights = { green: green.at(x, y), dark: dark.at(x, y), gold: gold.at(x, y) };
   const kind = (Object.keys(weights) as (keyof typeof WOODS)[]).reduce((a, b) => (weights[b] > weights[a] ? b : a));
   const wood = Math.min(1, weights.green + weights.dark + weights.gold);
-  if (wood > 0.02) {
-    colour = mix(colour, WOODS[kind].ground, 0.85 * wood);
-    const crown = canopy(x, y, Math.max(0.9, 2.4 * pixel), 0.6, (cx, cy) => 0.9 * Math.min(1, 1.2 * (green.at(cx, cy) + dark.at(cx, cy) + gold.at(cx, cy))));
-    if (crown.shadow) colour = colour.map((c) => c * 0.72) as Colour;
-    if (crown.cover > 0) colour = mix(colour, WOODS[kind].crown.map((c) => c * crown.light) as Colour, crown.cover);
-    return colour;
+  const woodsAt = (wx: number, wy: number) => green.at(wx, wy) + dark.at(wx, wy) + gold.at(wx, wy);
+  const near = wood > 0.02 || [[6, 0], [-6, 0], [0, 6], [0, -6]].some(([dx = 0, dy = 0]) => woodsAt(x + dx, y + dy) > 0.02);
+  if (near) {
+    colour = mix(colour, WOODS[kind].ground, 0.75 * wood);
+    const trees = canopy(x, y, Math.max(1.2, 4.2 * pixel), 0.5, (cx, cy) =>
+      0.85 * Math.min(1, 1.2 * woodsAt(cx + 5 * fbm(cx / 4, cy / 4, 1), cy + 5 * fbm(cx / 4 + 9, cy / 4 - 9, 1))),
+    );
+    if (trees.shadow) colour = colour.map((c) => c * 0.62) as Colour;
+    if (trees.cover > 0) colour = mix(colour, WOODS[kind].crown.map((c) => c * trees.light) as Colour, trees.cover);
+    if (wood > 0.02 || trees.cover > 0) return colour;
   }
   // Shrubs and copses in clusters, none on rock or bare plains, and few in the cold north.
   const bare = Math.min(1, relief.plain.at(x, y) + relief.ash.at(x, y) + relief.arid.at(x, y));
@@ -175,7 +199,7 @@ function plants(relief: Relief, x: number, y: number, pixel: number, colour: Col
   if (open < 0.1) return colour;
   const thickness = 0.7 * smoothstep(0.2, 0.7, fbm(x / 22 + 3, y / 22 + 9, octaves(22, pixel, 3)));
   if (thickness <= 0) return colour;
-  const shrub = canopy(x, y, Math.max(1, 3 * pixel), 0.45, () => thickness * open);
+  const shrub = canopy(x, y, Math.max(1.2, 4.2 * pixel), 0.45, () => thickness * open);
   if (shrub.shadow) colour = colour.map((c) => c * 0.85) as Colour;
   if (shrub.cover > 0) colour = mix(colour, COLOURS.shrub.map((c) => c * shrub.light) as Colour, shrub.cover);
   return colour;
@@ -202,7 +226,8 @@ function canopy(x: number, y: number, cell: number, size: number, density: (x: n
       southmost = cy;
       const up = Math.sqrt(1 - d2);
       const facing = (u * TO_SUN[0] + v * TO_SUN[1] + up * TO_SUN[2]);
-      best = { cover: Math.min(1, (1 - d2) * 4), light: lightOn(facing), shadow: best.shadow };
+      // Crowns are lit more strongly than the ground, so each tree stands out.
+      best = { cover: Math.min(1, (1 - d2) * 4), light: 0.62 + 0.7 * Math.max(0, facing), shadow: best.shadow };
     }
   }
   return best;

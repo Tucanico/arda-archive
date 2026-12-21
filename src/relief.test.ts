@@ -3,11 +3,14 @@ import { test } from "node:test";
 import { decodePng } from "./png.testing.ts";
 import { RELIEF_MAXZOOM, Relief, reliefTiles } from "./relief.ts";
 
-// A square island 400 miles across with a range, hills and a lake, in degrees as the page gets them.
+// A square island 400 miles across with a range, hills and a lake, in degrees as the page gets them,
+// and heights in LotR Project's units as the base map gives them: 30 along the range, 6 on the hills.
 type Ring = [number, number][];
 const box = (west: number, south: number, east: number, north: number): Ring =>
   [[west, south], [east, south], [east, north], [west, north], [west, south]].map(([x = 0, y = 0]) => [x / 1000, y / 1000]);
 const area = (kind: string, ring: Ring) => ({ geometry: { type: "Polygon", coordinates: [ring] }, properties: { kind } });
+const height = (x: number, y: number, h: number, rough: number) =>
+  ({ geometry: { type: "Point", coordinates: [x / 1000, y / 1000] }, properties: { kind: "height", h, rough } });
 const relief = new Relief([
   {
     features: [
@@ -15,6 +18,8 @@ const relief = new Relief([
       area("mountains", box(50, 150, 350, 200)),
       area("hills", box(150, 300, 250, 360)),
       area("lake", box(260, 40, 340, 100)),
+      ...[80, 140, 200, 260, 320].map((x) => height(x, 175, 30, 1)),
+      height(200, 330, 6, 0),
     ],
   },
 ]);

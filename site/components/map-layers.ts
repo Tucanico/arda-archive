@@ -82,8 +82,9 @@ function lineLayers(source: string): AddLayerObject[] {
       paint: { "line-color": ["match", ["get", "kind"], "hedge", "#6f8a5a", "#5a4a3a"], "line-width": 1.2 },
     },
     // Rivers are grey-blue with a pale edge.
-    riverLayer(`${source}-river-edges`, source, "#cfcbb2", 0.45, 1.5),
-    riverLayer(`${source}-rivers`, source, "#5b6f78", 0.95, 0),
+    // Thin rivers in a darker edge, as on LotR Project's map.
+    riverLayer(`${source}-river-edges`, source, "#4f636b", 0.85, 1.6),
+    riverLayer(`${source}-rivers`, source, "#8299a0", 1, 0),
     {
       id: `${source}-roads`,
       type: "line",
@@ -114,8 +115,8 @@ function riverLayer(id: string, source: string, colour: string, opacity: number,
       "line-opacity": opacity,
       "line-width": [
         "interpolate", ["exponential", 2], ["zoom"],
-        6, ["+", more, ["max", 0.5, ["*", ["to-number", ["coalesce", ["get", "w"], 1.5]], 0.09]]],
-        14, ["+", more, ["max", 1, ["*", ["to-number", ["coalesce", ["get", "w"], 1.5]], 23]]],
+        6, ["+", more, ["max", 0.3, ["*", ["to-number", ["coalesce", ["get", "w"], 1.5]], 0.05]]],
+        14, ["+", more, ["max", 0.6, ["*", ["to-number", ["coalesce", ["get", "w"], 1.5]], 13]]],
       ],
     },
   };
