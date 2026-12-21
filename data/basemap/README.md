@@ -61,6 +61,20 @@ The copy was made by a one-off script that isn't kept: from now on the file is e
   since moving the Gate further would put it south of the Isenmouthe. The Anduin, the Dead Marshes,
   the Nindalf, Henneth Annûn, the Cross-roads, Minas Morgul, Mount Doom and Barad-dûr stayed put.
 
+## Checked against the books and left as they are
+
+- Moria: Gandalf says it "cannot be less than forty miles from West-door to East-gate in a direct
+  line" (Book II, ch. 4); on the map it is about 70.
+- Mordor: summaries of *The Return of the King* (Book VI, ch. 2-3; the text itself wasn't available)
+  put Mount Doom nearly forty miles east of the Morgai and fifty to sixty from the Isenmouthe; the map
+  has 47 and 52. The 30 miles from Barad-dûr to Mount Doom that some sites give is their own reckoning,
+  not Tolkien's.
+- *Unfinished Tales* ("The Disaster of the Gladden Fields", notes) measures 392 leagues by road from
+  Osgiliath to Bree and 116 from Bree to Imladris; the map's roads are about 82% of both. Making the map
+  that much bigger would break *The Lord of the Rings*' own figures (the Shire's 40 leagues, Gandalf's
+  leagues at the Fords of Isen, Frodo's nights in Ithilien), so where the two disagree, *The Lord of the
+  Rings* wins.
+
 ## Taken over by entries
 
 A feature that gets an entry in `data/features/` leaves this file. So far: the coast
