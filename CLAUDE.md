@@ -11,13 +11,14 @@ It is a data set in `data/` with a validator, and an Astro site in `site/` (one 
 ## Content rules (the project must stay publishable)
 
 - Summaries are written in our own words. Short quotes only, always cited.
-- LotR Project's drawn map (lotrproject.com/map) is the reference for where things lie (the user's
-  decision, 2026-12-21). Read landmarks off it, convert them to miles with its place positions, and draw
-  our own coarse lines through them. Never copy another map's drawn lines or data wholesale. Check the
-  result against the books' distances, directions and travel times where they give any.
+- The base map is LotR Project's (lotrproject.com/map). Its geography was copied into `data/` with
+  LotR Project's permission, which the user obtained on 2026-12-21, on condition that we change it
+  afterwards (details in [data/basemap/README.md](data/basemap/README.md)). Keep the credit on the map.
+  Copy nothing from any other map, and none of LotR Project's text. Check changes against the books'
+  distances, directions and travel times where they give any.
 - No images from the films, games or illustrated editions.
 - Cite by book and chapter (or appendix and year), never by page.
-- `confidence` must be honest: `conjecture` for anything placed by eye or read off the reference map.
+- `confidence` must be honest: `conjecture` for anything placed by eye or taken from the base map.
 
 ## Contract
 

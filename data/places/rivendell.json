@@ -3,7 +3,7 @@
   "name": "Rivendell",
   "names": [{ "name": "Imladris", "lang": "sindarin", "meaning": "deep dale of the cleft" }],
   "type": "settlement",
-  "position": { "x": 325, "y": -2, "confidence": "conjecture", "note": "Placeholder until the base map is drawn." },
+  "position": { "x": 398.1, "y": 11.2, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
   "existed": { "from": { "age": "second", "year": 1697 } },
   "summary": "Elrond's refuge in a hidden valley at the western feet of the Misty Mountains, founded after the fall of Eregion. The Council that decides the fate of the Ring meets there.",
   "sources": [

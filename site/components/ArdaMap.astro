@@ -4,14 +4,17 @@
   import { Map as MapLibreMap, Marker, NavigationControl, setWorkerUrl } from "maplibre-gl";
   import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
   import "maplibre-gl/dist/maplibre-gl.css";
-  import type { MapData } from "../../src/geo.ts";
+  import type { BaseMap, MapData } from "../../src/geo.ts";
   import { LAYERS, SEA } from "./map-layers.ts";
 
   // MapLibre finds its worker through a URL built at run time, which Vite can't see to bundle.
   setWorkerUrl(workerUrl);
 
   async function start(container: HTMLElement) {
-    const data: MapData = await (await fetch("/map.json")).json();
+    const [data, basemap]: [MapData, BaseMap] = await Promise.all([
+      fetch("/map.json").then((r) => r.json()),
+      fetch("/basemap.json").then((r) => r.json()),
+    ]);
     const map = new MapLibreMap({
       container,
       style: {
@@ -33,6 +36,11 @@
       for (const name of ["regions", "features", "journeys"] as const) {
         map.addSource(name, { type: "geojson", data: data[name] });
       }
+      map.addSource("basemap", {
+        type: "geojson",
+        data: basemap,
+        attribution: 'Map data from <a href="https://lotrproject.com/map/">LotR Project</a>, used with permission',
+      });
       for (const layer of LAYERS) map.addLayer(layer);
 
       // Labels are HTML for now: MapLibre's own labels need font files served with the site.

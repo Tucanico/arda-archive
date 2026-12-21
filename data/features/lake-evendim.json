@@ -10,14 +10,14 @@
         "type": "Polygon",
         "coordinates": [
           [
-            [-1, 110], [-4, 104], [-13, 102], [-16, 99], [-19, 94], [-22, 88], [-21, 81], [-13, 82],
-            [-8, 83], [-3, 85], [2, 92], [4, 95], [7, 99], [6, 104], [5, 113], [2, 113],
-            [-1, 110]
+            [-18.5, 83.4], [-11.2, 83.7], [-3.7, 87.0], [0.2, 92.8], [0.6, 95.9], [4.0, 98.2], [4.8, 100.1], [0.6, 105.1],
+            [1.7, 111.3], [0.8, 113.0], [0.0, 113.4], [-2.5, 111.6], [-2.5, 108.6], [-4.2, 106.5], [-8.5, 104.1], [-14.6, 103.0],
+            [-19.4, 97.8], [-21.8, 93.6], [-24.4, 84.3], [-22.7, 81.8], [-18.5, 83.4]
           ]
         ]
       },
       "confidence": "conjecture",
-      "note": "Shore read off LotR Project's drawn map. The Brandywine leaves it at the south-east."
+      "note": "Shore copied from LotR Project's map (lotrproject.com/map), with their permission."
     }
   ],
   "summary": "Lake in the hills of northern Eriador. Elendil's city of Annúminas, the first seat of the kings of Arnor, stood beside it.",

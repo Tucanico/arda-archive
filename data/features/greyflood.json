@@ -9,13 +9,12 @@
       "geometry": {
         "type": "LineString",
         "coordinates": [
-          [192, -175], [179, -182], [164, -192], [150, -200], [137, -209], [130, -222], [120, -235], [105, -244],
-          [102, -256], [90, -266], [76, -273], [66, -283], [56, -296], [51, -310], [48, -325], [44, -340],
-          [41, -355], [42, -366]
+          [195.6, -175.6], [181.7, -182.5], [165.6, -192.9], [149.4, -206.7], [140.9, -209.8], [127.4, -219.5], [123.6, -232.9], [102.4, -256.8],
+          [90.9, -266.8], [77.0, -273.4], [65.8, -284.5], [58.1, -299.9], [52.0, -321.5], [43.9, -332.3], [41.6, -340.7], [37.7, -346.9]
         ]
       },
       "confidence": "conjecture",
-      "note": "Course read off LotR Project's drawn map, from Tharbad to the sea."
+      "note": "Course copied from LotR Project's map (lotrproject.com/map), with their permission, from Tharbad to the sea."
     }
   ],
   "summary": "River formed at Tharbad, where the Hoarwell and the Glanduin meet, that flows south-west to the sea past the old haven of Lond Daer. Boromir loses his horse at its ford at Tharbad on his way north.",

@@ -9,12 +9,12 @@
       "geometry": {
         "type": "LineString",
         "coordinates": [
-          [421, 23], [403, 10], [389, -1], [374, -22], [354, -42], [332, -61], [310, -80], [289, -96],
-          [287, -98]
+          [415.0, 15.0], [414.6, 11.9], [412.7, 10.4], [400.4, 9.2], [393.9, 3.9], [390.0, 3.1], [387.7, -5.0], [365.0, -33.5],
+          [333.0, -60.8], [318.8, -75.5], [293.4, -92.8]
         ]
       },
       "confidence": "conjecture",
-      "note": "Course read off LotR Project's drawn map, from above Rivendell to where it joins the Hoarwell."
+      "note": "Course copied from LotR Project's map (lotrproject.com/map), with their permission."
     }
   ],
   "summary": "River that comes down from the Misty Mountains past Rivendell and runs south-west to join the Hoarwell. At its ford below Rivendell a sudden flood sweeps away the Black Riders chasing Frodo.",

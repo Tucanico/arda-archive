@@ -1,7 +1,10 @@
+import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { z } from "zod";
 import { checkDataset } from "../../src/check.ts";
+import type { BaseMap } from "../../src/geo.ts";
 import { loadDataset } from "../../src/load.ts";
-import type { Dataset } from "../../src/schema.ts";
+import { geometrySchema, type Dataset } from "../../src/schema.ts";
 
 // Read on every request in dev, so an edit in data/ shows on the next reload. The build stops on any
 // problem the validator would report, so a broken entry is never published.
@@ -14,4 +17,23 @@ export async function loadData(): Promise<Dataset> {
     throw new Error(`data/ has problems (npm run validate lists them):\n${list}`);
   }
   return data;
+}
+
+const baseMapSchema = z.strictObject({
+  type: z.literal("FeatureCollection"),
+  source: z.string(),
+  features: z.array(
+    z.strictObject({
+      type: z.literal("Feature"),
+      properties: z.record(z.string(), z.union([z.string(), z.number()])),
+      geometry: geometrySchema,
+    }),
+  ),
+});
+
+// The geography copied from LotR Project's map, with their permission (see data/basemap/README.md).
+// It isn't made of entries, so the validator doesn't read it; the build stops here if it is malformed.
+export async function loadBaseMap(): Promise<BaseMap> {
+  const file = path.join(process.cwd(), "data", "basemap", "lotrproject.json");
+  return baseMapSchema.parse(JSON.parse(await readFile(file, "utf8")));
 }

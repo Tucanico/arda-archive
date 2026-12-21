@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { buildMapData, toLngLat } from "./geo.ts";
+import { baseMapToDegrees, buildMapData, toLngLat } from "./geo.ts";
 import type { Dataset } from "./schema.ts";
 
 const ta = (year: number) => ({ age: "third" as const, year });
@@ -72,4 +72,18 @@ test("buildMapData joins journey stops by place or position", () => {
 test("buildMapData bounds cover everything drawn", () => {
   assert.deepEqual(buildMapData(data, ta(3018)).bounds, [toLngLat([0, -5]), toLngLat([95, 50])]);
   assert.equal(buildMapData({ ...data, places: [], regions: [], journeys: [] }, ta(3018)).bounds, undefined);
+});
+
+test("the base map is turned into degrees and keeps its properties", () => {
+  const map = baseMapToDegrees({
+    type: "FeatureCollection",
+    features: [
+      { type: "Feature", properties: { kind: "river", w: 2 }, geometry: { type: "LineString", coordinates: [[0, 0], [500, -250]] } },
+    ],
+  });
+  assert.deepEqual(map.features[0], {
+    type: "Feature",
+    properties: { kind: "river", w: 2 },
+    geometry: { type: "LineString", coordinates: [[0, 0], [0.5, -0.25]] },
+  });
 });

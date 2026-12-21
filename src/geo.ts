@@ -25,6 +25,17 @@ export type MapData = {
   bounds?: [Position, Position];
 };
 
+// The base map in data/basemap/: plain GeoJSON in miles, drawn under the entries until they replace it.
+export type BaseMapFeature = { type: "Feature"; geometry: Geometry; properties: Record<string, string | number> };
+export type BaseMap = { type: "FeatureCollection"; features: BaseMapFeature[] };
+
+export function baseMapToDegrees(map: BaseMap): BaseMap {
+  return {
+    type: "FeatureCollection",
+    features: map.features.map((f) => ({ ...f, geometry: toDegrees(f.geometry) as Geometry })),
+  };
+}
+
 export function toLngLat([x, y]: Position): Position {
   return [x / MILES_PER_DEGREE, y / MILES_PER_DEGREE];
 }

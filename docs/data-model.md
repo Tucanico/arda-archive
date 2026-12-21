@@ -42,6 +42,12 @@ feature or region holds a list of versions: each has an optional `period`, a Geo
 Rivers, roads and walls are lines; land, lakes, forests, marshes, deserts and regions are polygons;
 mountains and hills can be either. Polygon rings end on their first point.
 
+**The base map.** `data/basemap/lotrproject.json` is the geography copied from LotR Project's map
+(see its README): GeoJSON features in miles, each with `kind` and `id` and sometimes `name`, `w` (a
+river's width in miles) or `forest` (the kind of wood). It isn't made of entries, has no summaries or
+sources, and the validator doesn't read it; the site checks its shape when it builds. A feature that
+gets an entry is taken out of it.
+
 **Stops.** Each stop has either a `place` id or an `at` position (`x`, `y`) for somewhere unnamed,
 plus an optional `date` and `note`. Dated stops must be in order.
 

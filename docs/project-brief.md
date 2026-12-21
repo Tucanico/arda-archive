@@ -31,14 +31,15 @@ The approach agreed: build level 1 in a way that lets its data grow into level 2
 
 ## Who draws the map
 
-Claude draws the base map: land and coast, rivers, mountains and forests as vector data in
-`data/features/`, region by region, starting with Eriador. Since 2026-12-21, by the user's decision,
-LotR Project's drawn map is the reference for where things lie. Claude reads landmarks off a
-screenshot of it, converts them to miles with LotR Project's own place positions (their map also
-measures miles east and north of Hobbiton), and draws a coarse line of our own through them. Their
-lines and data are never copied, and the books' distances and travel times are checked against the
-result where they give any. Claude checks each region itself before reporting: an overlay on the
-reference, the books, and a render of the page.
+The base map is LotR Project's. On 2026-12-21 the user asked LotR Project for permission to use
+their map data as our starting point, and they agreed, on condition that we change it afterwards.
+Their geography (coast, rivers, lakes, mountains, hills, forests, marshes, roads) was copied the same
+day: the features we have entries for took their shapes, and the rest is in `data/basemap/`, drawn
+under the entries. Their map measures miles east and north of Hobbiton, like ours, so nothing was
+converted. From here on Claude changes it as the user decides, checks changes against the books'
+distances and travel times where they give any, and checks the result itself (an overlay on LotR
+Project's drawn map and a render of the page) before reporting. Their text (place descriptions) was
+not copied: summaries stay our own.
 
 ## Legal position
 
@@ -106,14 +107,14 @@ remote repository is created, without the user's explicit go.
 - The map is MapLibre, chosen over Leaflet for level 2 (labels by zoom, a layer per era). It only
   takes longitude and latitude, so `src/geo.ts` scales miles to degrees for display (1,000 miles a
   degree, close enough to 0,0 that the map's stretch stays under 0.4%). The data stays in miles.
-- On the reference map the Shire is about 110 miles from the Far Downs to the Brandywine Bridge,
-  against the Prologue's 40 leagues (120 miles). The map follows the reference; the Grey Havens agree
-  with the books either way (about 160 miles from Hobbiton by Sam's seven-day ride, 169 on it).
+- On LotR Project's map the Shire is about 110 miles from the Far Downs to the Brandywine Bridge,
+  against the Prologue's 40 leagues (120 miles). The map follows theirs for now; the Grey Havens agree
+  with the books either way (about 160 miles from Hobbiton by Sam's seven-day ride, 169 on their map).
 
 ## Projects worth knowing
 
 - LotR Project (lotrproject.com): interactive map with character journeys. The model to go beyond, and
-  since 2026-12-21 the reference for where things lie.
+  since 2026-12-21 our base map, copied with their permission (see "Who draws the map").
 - Middle-earth DEM Project: a fan-made elevation model, a possible source for 3D terrain later
   (check its license first).
 - Tolkien Gateway and the Encyclopedia of Arda: fan reference sites, useful for checking facts. Don't
