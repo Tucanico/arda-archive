@@ -114,8 +114,60 @@ const ITALIC = ["noto-serif-italic"];
 const BOLD = ["noto-serif-bold"];
 const HALO = { "text-halo-color": "#f3ecdcdd", "text-halo-width": 1.4 };
 const TIER_ZOOM = { 1: 6.5, 2: 7.8, 3: 8.8, 4: 9.8 } as const;
-// MapLibre doesn't export its filter type.
-type Filter = Extract<AddLayerObject, { type: "circle" }>["filter"];
+// MapLibre doesn't export these types.
+type Symbol = Extract<AddLayerObject, { type: "symbol" }>;
+type Filter = Symbol["filter"];
+
+// Place dots are icons, not circles: MapLibre keeps labels off icons but not off circles.
+// [fill radius, ring width] in pixels.
+const DOTS = { entry: [4, 1.5], city: [3.5, 1.2], town: [2.8, 1.2], site: [2.2, 1.2] } as const;
+// Red, green and blue of the ink (the dot) and the paper (its ring).
+const CHANNELS = [[0x2b, 0xf3], [0x26, 0xec], [0x20, 0xdc]] as const;
+// Drawn at twice their size, so they stay sharp on high-density screens.
+export const DOT_PIXEL_RATIO = 2;
+
+/** The dot images, to add with map.addImage(name, image, { pixelRatio: DOT_PIXEL_RATIO }). */
+export function dotImages(): [string, { width: number; height: number; data: Uint8Array }][] {
+  return Object.entries(DOTS).map(([size, [radius, ring]]) => {
+    const half = Math.ceil((radius + ring) * DOT_PIXEL_RATIO);
+    const width = half * 2;
+    const data = new Uint8Array(width * width * 4);
+    for (let y = 0; y < width; y++) {
+      for (let x = 0; x < width; x++) {
+        const fromMiddle = Math.hypot(x + 0.5 - half, y + 0.5 - half);
+        // How much of this pixel a disc of radius r covers, with a one-pixel soft edge.
+        const cover = (r: number) => Math.min(1, Math.max(0, r * DOT_PIXEL_RATIO - fromMiddle + 0.5));
+        const fill = cover(radius);
+        const i = (y * width + x) * 4;
+        CHANNELS.forEach(([ink, paper], c) => (data[i + c] = Math.round(ink * fill + paper * (1 - fill))));
+        data[i + 3] = Math.round(255 * cover(radius + ring));
+      }
+    }
+    return [`dot-${size}`, { width, height: width, data }];
+  });
+}
+
+// Above the layers they mark, so they are placed before every label, and always shown.
+function dotLayer(id: string, source: string, dot: keyof typeof DOTS, minzoom: number, filter?: Filter): AddLayerObject {
+  return {
+    id,
+    type: "symbol",
+    source,
+    minzoom,
+    ...(filter && { filter }),
+    layout: { "icon-image": `dot-${dot}`, "icon-allow-overlap": true, "icon-padding": 1 },
+  };
+}
+
+// A place's name goes right of its dot, else upper or lower right, above, below, then on the left;
+// it is hidden if none is free. The left comes last because MapLibre doesn't keep labels inside the
+// screen, and the westernmost places sit near its edge on phones.
+const AROUND_DOT: NonNullable<Symbol["layout"]> = {
+  "text-variable-anchor-offset": [
+    "left", [0.75, 0], "bottom-left", [0.7, -0.7], "top-left", [0.7, 0.7], "bottom", [0, -0.7], "top", [0, 0.7],
+    "right", [-0.75, 0], "bottom-right", [-0.7, -0.7], "top-right", [-0.7, 0.7],
+  ],
+};
 
 // Names of areas from the base map (`kind: name`): realms, lands, hills, ranges, forests, waters.
 function nameLayer(tier: 1 | 2 | 3 | 4): AddLayerObject {
@@ -151,35 +203,26 @@ function nameLayer(tier: 1 | 2 | 3 | 4): AddLayerObject {
   };
 }
 
-// Places from the base map (`kind: place`), sized city, town or site.
-function placeLayers(size: "city" | "town" | "site", minzoom: number): AddLayerObject[] {
-  const filter: Filter = ["all", ["==", ["get", "kind"], "place"], ["==", ["get", "size"], size]];
-  return [
-    {
-      id: `places-${size}-dot`,
-      type: "circle",
-      source: "basemap",
-      minzoom,
-      filter,
-      paint: { "circle-radius": size === "city" ? 3.5 : size === "town" ? 2.8 : 2.2, "circle-color": "#2b2620", "circle-stroke-color": "#f3ecdc", "circle-stroke-width": 1.2 },
+// Places from the base map (`kind: place`), sized city, town or site. Their dots are in DOT_LAYERS.
+const PLACE_ZOOM = { city: 7, town: 8.5, site: 9.5 } as const;
+const placeFilter = (size: keyof typeof PLACE_ZOOM): Filter => ["all", ["==", ["get", "kind"], "place"], ["==", ["get", "size"], size]];
+
+function placeLayer(size: keyof typeof PLACE_ZOOM): AddLayerObject {
+  return {
+    id: `places-${size}`,
+    type: "symbol",
+    source: "basemap",
+    minzoom: PLACE_ZOOM[size],
+    filter: placeFilter(size),
+    layout: {
+      "text-field": ["get", "name"],
+      "text-font": REGULAR,
+      "text-size": size === "city" ? 13 : size === "town" ? 12 : 11,
+      "text-max-width": 8,
+      ...AROUND_DOT,
     },
-    {
-      id: `places-${size}`,
-      type: "symbol",
-      source: "basemap",
-      minzoom,
-      filter,
-      layout: {
-        "text-field": ["get", "name"],
-        "text-font": REGULAR,
-        "text-size": size === "city" ? 13 : size === "town" ? 12 : 11,
-        "text-anchor": "left",
-        "text-offset": [0.6, 0],
-        "text-max-width": 8,
-      },
-      paint: { "text-color": "#2b2620", ...HALO },
-    },
-  ];
+    paint: { "text-color": "#2b2620", ...HALO },
+  };
 }
 
 // Names along rivers and roads, from both sources.
@@ -226,10 +269,10 @@ const LABELS: AddLayerObject[] = [
   },
   nameLayer(4),
   nameLayer(3),
-  ...placeLayers("site", 9.5),
+  placeLayer("site"),
   nameLayer(2),
-  ...placeLayers("town", 8.5),
-  ...placeLayers("city", 7),
+  placeLayer("town"),
+  placeLayer("city"),
   nameLayer(1),
   {
     id: "regions-names",
@@ -258,25 +301,17 @@ const LABELS: AddLayerObject[] = [
     paint: { "text-color": ["match", ["get", "kind"], "lake", "#3d6b92", "forest", "#4a6741", "#6e5a42"], ...HALO },
   },
   {
-    id: "places-entries-dot",
-    type: "circle",
-    source: "places",
-    paint: { "circle-radius": 4, "circle-color": "#2b2620", "circle-stroke-color": "#f3ecdc", "circle-stroke-width": 1.5 },
-  },
-  {
     id: "places-entries",
     type: "symbol",
     source: "places",
-    layout: {
-      "text-field": ["get", "name"],
-      "text-font": BOLD,
-      "text-size": 12.5,
-      "text-anchor": "left",
-      "text-offset": [0.6, 0],
-      "text-max-width": 8,
-    },
+    layout: { "text-field": ["get", "name"], "text-font": BOLD, "text-size": 12.5, "text-max-width": 8, ...AROUND_DOT },
     paint: { "text-color": "#2b2620", ...HALO },
   },
+  // Dots last: MapLibre places the top layers first, so every label below keeps off them.
+  dotLayer("places-site-dot", "basemap", "site", PLACE_ZOOM.site, placeFilter("site")),
+  dotLayer("places-town-dot", "basemap", "town", PLACE_ZOOM.town, placeFilter("town")),
+  dotLayer("places-city-dot", "basemap", "city", PLACE_ZOOM.city, placeFilter("city")),
+  dotLayer("places-entries-dot", "places", "entry", 0),
 ];
 
 // In drawing order: land first, so everything else sits on it; the base map under the entries; labels last.
