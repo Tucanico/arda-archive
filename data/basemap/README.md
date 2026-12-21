@@ -50,6 +50,16 @@ The copy was made by a one-off script that isn't kept: from now on the file is e
   ends of the Misty Mountains and of the White Mountains, the Isen, the Adorn, the edge of Fangorn and
   the road. Their Thrihyrne ran 39 miles from Helm's Deep toward the Fords; it now ends 2.5 miles
   past Helm's Deep, which stands at the head of the coomb.
+- The Morannon is 35 miles further south, with the corner of Mordor around it: the north end of
+  the Ephel Dúath, the west end of the Ered Lithui, Udûn and Durthang, and the Isenmouthe by 12
+  miles. Book IV gives Frodo three nights from the Dead Marshes to the Gate (ch. 2), "almost eight
+  leagues" on the first night from the Gate and one more night on the road to reach Ithilien, where
+  the Rangers are "close on ten leagues" from the Anduin (ch. 4), and Gollum reckons "nearly thirty
+  leagues from the Morannon to the cross-roads" (ch. 4). Theirs had the Gate 22 miles from the
+  Marshes and 134 miles from the Cross-roads by road. Now it is 55 from the Marshes, the two nights
+  end level with Henneth Annûn, and the road is 108 miles: 36 leagues, still above Gollum's guess,
+  since moving the Gate further would put it south of the Isenmouthe. The Anduin, the Dead Marshes,
+  the Nindalf, Henneth Annûn, the Cross-roads, Minas Morgul, Mount Doom and Barad-dûr stayed put.
 
 ## Taken over by entries
 
