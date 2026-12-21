@@ -80,8 +80,10 @@ Rules on top of the content rules in CLAUDE.md:
 
 ## Publishing plan
 
-A free static site (for example GitHub Pages), the project's own code under an open license (not
-chosen yet), and data that grows one era, region or journey at a time. Nothing gets published, and no
+The site runs locally for now; the host isn't chosen. GitHub Pages was ruled out on 2026-12-21 as too
+limited (it only serves files: no server code or database, so never accounts or an API). Cloudflare
+was proposed: static pages free, and server code, a database and storage on the same account when
+needed. The project's own code goes under an open license (not chosen yet), and data that grows one era, region or journey at a time. Nothing gets published, and no
 remote repository is created, without the user's explicit go.
 
 ## Decisions so far
@@ -95,8 +97,12 @@ remote repository is created, without the user's explicit go.
   borders at a given date.
 - Ages are named in words. The First Age gets no last year, because Tolkien's chronologies disagree.
 - TypeScript run directly by Node 24 (no build step), zod for the schema, `node --test` for tests.
-- Map library not chosen yet. Leaflet works with flat coordinates out of the box. MapLibre handles
-  labels better but expects longitude and latitude, so the miles would have to be converted.
+- The site is Astro, in `site/`, chosen on 2026-12-21 over Next.js. It builds static pages, and any
+  page can later run on a server, so it can grow (accounts, an API) without a rewrite. `src/` stays
+  plain Node code, shared by the validator, the tests and the site.
+- The map is MapLibre, chosen over Leaflet for level 2 (labels by zoom, a layer per era). It only
+  takes longitude and latitude, so `src/geo.ts` scales miles to degrees for display (1,000 miles a
+  degree, close enough to 0,0 that the map's stretch stays under 0.4%). The data stays in miles.
 
 ## Projects worth knowing
 

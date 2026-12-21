@@ -1,0 +1,9 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "compilerOptions": {
+    "noUncheckedIndexedAccess": true,
+    "erasableSyntaxOnly": true
+  },
+  "include": ["../.astro/types.d.ts", "./**/*", "../astro.config.ts"],
+  "exclude": ["../dist"]
+}

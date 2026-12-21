@@ -1,0 +1,62 @@
+---
+type Props = { title: string; description: string };
+const { title, description } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+  </head>
+  <body>
+    <header><a href="/">Arda Archive</a></header>
+    <main><slot /></main>
+    <footer>
+      Unofficial fan project, not affiliated with the Tolkien Estate, Middle-earth Enterprises, Warner Bros. or
+      Amazon.
+    </footer>
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --ink: #2b2620;
+    --paper: #f3ecdc;
+    --rule: #d8ccb0;
+    color: var(--ink);
+    background: var(--paper);
+    font-family: system-ui, sans-serif;
+  }
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+  body {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    height: 100vh;
+    height: 100dvh;
+    margin: 0;
+  }
+  header {
+    padding: 0.5rem 1rem;
+    border-bottom: 1px solid var(--rule);
+    font-weight: 600;
+  }
+  header a {
+    color: inherit;
+    text-decoration: none;
+  }
+  main {
+    min-height: 0;
+  }
+  footer {
+    padding: 0.4rem 1rem;
+    border-top: 1px solid var(--rule);
+    font-size: 0.75rem;
+  }
+</style>

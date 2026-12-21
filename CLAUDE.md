@@ -1,7 +1,7 @@
 # Arda Archive
 
 An unofficial fan reference for Tolkien's world (Arda): maps first, later timelines, people and more.
-For now it is a data set in `data/` with a validator and no site. Setup and commands are in
+It is a data set in `data/` with a validator, and an Astro site in `site/` (one map page so far). Setup and commands are in
 [README.md](README.md), the data format in [docs/data-model.md](docs/data-model.md).
 
 ## Checks before calling a change done

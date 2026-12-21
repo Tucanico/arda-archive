@@ -1,0 +1,75 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { buildMapData, toLngLat } from "./geo.ts";
+import type { Dataset } from "./schema.ts";
+
+const ta = (year: number) => ({ age: "third" as const, year });
+const sources = [{ work: "lotr", ref: "Prologue" }];
+const square = (size: number): [number, number][][] => [[[0, 0], [size, 0], [size, size], [0, size], [0, 0]]];
+
+const data: Dataset = {
+  works: [],
+  places: [
+    { id: "hobbiton", name: "Hobbiton", type: "settlement", summary: "s", sources, position: { x: 0, y: 0, confidence: "stated" } },
+    { id: "bree", name: "Bree", type: "settlement", summary: "s", sources, position: { x: 95, y: -5, confidence: "conjecture" } },
+    {
+      id: "new-town",
+      name: "New Town",
+      type: "settlement",
+      summary: "s",
+      sources,
+      position: { x: 10, y: 10, confidence: "conjecture" },
+      existed: { from: ta(3019) },
+    },
+  ],
+  features: [],
+  regions: [
+    {
+      id: "the-shire",
+      name: "The Shire",
+      kind: "realm",
+      summary: "s",
+      sources,
+      versions: [
+        { period: { to: ta(1601) }, geometry: { type: "Polygon", coordinates: square(10) }, confidence: "conjecture" },
+        { period: { from: ta(1602) }, geometry: { type: "Polygon", coordinates: square(20) }, confidence: "inferred" },
+      ],
+    },
+  ],
+  events: [],
+  journeys: [
+    {
+      id: "walk",
+      name: "A walk",
+      travellers: ["Frodo"],
+      summary: "s",
+      sources,
+      stops: [{ place: "hobbiton" }, { at: { x: 50, y: 50 } }, { place: "bree" }],
+    },
+  ],
+};
+
+test("toLngLat turns miles into a thousandth of a degree each", () => {
+  assert.deepEqual(toLngLat([95, -5]), [0.095, -0.005]);
+});
+
+test("buildMapData leaves out places that didn't exist yet", () => {
+  const ids = buildMapData(data, ta(3018)).places.features.map((f) => f.properties.id);
+  assert.deepEqual(ids, ["hobbiton", "bree"]);
+});
+
+test("buildMapData picks the version in force at the date", () => {
+  const [shire] = buildMapData(data, ta(3018)).regions.features;
+  assert.equal(shire?.properties.confidence, "inferred");
+  assert.deepEqual(shire?.geometry.coordinates, [square(20)[0]?.map(toLngLat)]);
+});
+
+test("buildMapData joins journey stops by place or position", () => {
+  const [walk] = buildMapData(data, ta(3018)).journeys.features;
+  assert.deepEqual(walk?.geometry.coordinates, [toLngLat([0, 0]), toLngLat([50, 50]), toLngLat([95, -5])]);
+});
+
+test("buildMapData bounds cover everything drawn", () => {
+  assert.deepEqual(buildMapData(data, ta(3018)).bounds, [toLngLat([0, -5]), toLngLat([95, 50])]);
+  assert.equal(buildMapData({ ...data, places: [], regions: [], journeys: [] }, ta(3018)).bounds, undefined);
+});

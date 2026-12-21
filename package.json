@@ -7,15 +7,21 @@
     "node": ">=24"
   },
   "scripts": {
+    "dev": "ASTRO_TELEMETRY_DISABLED=1 astro dev",
+    "build": "ASTRO_TELEMETRY_DISABLED=1 astro build",
+    "preview": "ASTRO_TELEMETRY_DISABLED=1 astro preview",
     "validate": "node scripts/validate.ts",
     "test": "node --test \"src/**/*.test.ts\"",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && ASTRO_TELEMETRY_DISABLED=1 astro check --tsconfig site/tsconfig.json",
     "check": "npm run typecheck && npm test && npm run validate"
   },
   "dependencies": {
+    "astro": "^7.5.2",
+    "maplibre-gl": "^6.23.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@astrojs/check": "^0.9.12",
     "@types/node": "^24.19.5",
     "typescript": "^5.9.3"
   }

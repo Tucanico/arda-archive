@@ -3,7 +3,8 @@
 An unofficial, non-commercial fan reference for Tolkien's world: maps first, then timelines and more.
 Not affiliated with the Tolkien Estate, Middle-earth Enterprises, Warner Bros. or Amazon.
 
-So far it is a data set in `data/` with a validator. The format is described in
+It is a data set in `data/` with a validator, and an [Astro](https://astro.build) site in `site/` that
+shows it (one map page so far). The data format is described in
 [docs/data-model.md](docs/data-model.md).
 
 ## Setup
@@ -16,10 +17,16 @@ npm install
 
 ## Commands
 
+The npm scripts switch off Astro's anonymous usage data (`ASTRO_TELEMETRY_DISABLED=1`), so run Astro
+through them.
+
 | Command | What it does |
 |---|---|
+| `npm run dev` | The site at http://localhost:4321; edits in `data/` show on reload |
+| `npm run build` | Builds the static site into `dist/` (stops on invalid data) |
+| `npm run preview` | Serves the built site |
 | `npm run validate` | Checks everything in `data/` |
 | `npm test` | Unit tests |
-| `npm run typecheck` | TypeScript type check |
+| `npm run typecheck` | TypeScript type check of the data code and the site |
 | `npm run check` | All three, in that order |
 # arda-archive
