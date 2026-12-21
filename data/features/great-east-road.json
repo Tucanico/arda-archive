@@ -4,9 +4,9 @@
   "kind": "road",
   "versions": [
     {
-      "geometry": { "type": "LineString", "coordinates": [[-250, -10], [-50, -5], [0, -3], [48, 8], [95, -5], [175, 5], [260, -5], [315, -12]] },
+      "geometry": { "type": "LineString", "coordinates": [[-157, -3], [-100, -8], [-50, -5], [0, -3], [48, 8], [95, -5], [175, 5], [260, -5], [315, -12]] },
       "confidence": "conjecture",
-      "note": "Placeholder line until the base map is drawn. Ends at the Ford of Bruinen for now; the road goes on over the Misty Mountains."
+      "note": "Placeholder line until the base map is drawn. Runs from the Grey Havens past the Tower Hills, and ends at the Ford of Bruinen for now; the road goes on over the Misty Mountains."
     }
   ],
   "summary": "Old road across Eriador from the Grey Havens through the Shire and Bree to the Ford of Bruinen below Rivendell, and on over the Misty Mountains.",

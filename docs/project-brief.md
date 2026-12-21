@@ -32,10 +32,13 @@ The approach agreed: build level 1 in a way that lets its data grow into level 2
 ## Who draws the map
 
 Claude draws the base map: land and coast, rivers, mountains and forests as vector data in
-`data/features/`. Everything is placed from the books' distances, directions, travel times and
-descriptions, never traced from an existing map. First passes will be rough. After each region,
-render a preview image for the user to check, and improve region by region, starting with Eriador.
-Reading coordinates off an image is not reliable, so expect the user to correct placements.
+`data/features/`, region by region, starting with Eriador. Since 2026-12-21, by the user's decision,
+LotR Project's drawn map is the reference for where things lie. Claude reads landmarks off a
+screenshot of it, converts them to miles with LotR Project's own place positions (their map also
+measures miles east and north of Hobbiton), and draws a coarse line of our own through them. Their
+lines and data are never copied, and the books' distances and travel times are checked against the
+result where they give any. Claude checks each region itself before reporting: an overlay on the
+reference, the books, and a render of the page.
 
 ## Legal position
 
@@ -103,10 +106,14 @@ remote repository is created, without the user's explicit go.
 - The map is MapLibre, chosen over Leaflet for level 2 (labels by zoom, a layer per era). It only
   takes longitude and latitude, so `src/geo.ts` scales miles to degrees for display (1,000 miles a
   degree, close enough to 0,0 that the map's stretch stays under 0.4%). The data stays in miles.
+- At the reference map's scale the Shire is about 150 miles from the Far Downs to the Brandywine
+  Bridge, against the Prologue's 40 leagues (120 miles). The map follows the reference; the Grey Havens
+  agree with the books either way (about 160 miles from Hobbiton by Sam's seven-day ride, 169 on it).
 
 ## Projects worth knowing
 
-- LotR Project (lotrproject.com): interactive map with character journeys. The model to go beyond.
+- LotR Project (lotrproject.com): interactive map with character journeys. The model to go beyond, and
+  since 2026-12-21 the reference for where things lie.
 - Middle-earth DEM Project: a fan-made elevation model, a possible source for 3D terrain later
   (check its license first).
 - Tolkien Gateway and the Encyclopedia of Arda: fan reference sites, useful for checking facts. Don't

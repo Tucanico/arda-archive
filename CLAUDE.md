@@ -11,11 +11,13 @@ It is a data set in `data/` with a validator, and an Astro site in `site/` (one 
 ## Content rules (the project must stay publishable)
 
 - Summaries are written in our own words. Short quotes only, always cited.
-- Never trace or copy an existing map (Christopher Tolkien's, Karen Wynn Fonstad's or anyone else's).
-  Place things from the books' distances, directions, travel times and descriptions.
+- LotR Project's drawn map (lotrproject.com/map) is the reference for where things lie (the user's
+  decision, 2026-12-21). Read landmarks off it, convert them to miles with its place positions, and draw
+  our own coarse lines through them. Never copy another map's drawn lines or data wholesale. Check the
+  result against the books' distances, directions and travel times where they give any.
 - No images from the films, games or illustrated editions.
 - Cite by book and chapter (or appendix and year), never by page.
-- `confidence` must be honest: `conjecture` for anything placed by eye.
+- `confidence` must be honest: `conjecture` for anything placed by eye or read off the reference map.
 
 ## Contract
 

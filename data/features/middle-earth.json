@@ -6,29 +6,37 @@
     {
       "period": { "from": { "age": "second", "year": 1 } },
       "geometry": {
-        "type": "Polygon",
+        "type": "MultiPolygon",
         "coordinates": [
           [
-            [230, -505], [260, -700], [1000, -700], [1000, 700], [160, 700],
-            [140, 610], [90, 540], [0, 510], [-90, 520], [-150, 570], [-160, 640], [-200, 690],
-            [-240, 640], [-260, 560], [-300, 450], [-340, 330], [-365, 200], [-370, 80],
-            [-345, -5], [-280, 2], [-220, 12], [-175, 14], [-160, 6],
-            [-172, -2], [-225, -12], [-285, -28], [-335, -48],
-            [-355, -120], [-335, -200], [-280, -265], [-180, -320], [-70, -350], [10, -362],
-            [120, -430], [230, -505]
+            [
+              [162, 460], [157, 432], [133, 414], [94, 405], [75, 395], [70, 375], [87, 357], [103, 337], [95, 323], [74, 333],
+              [35, 340], [2, 342], [-11, 330], [-4, 314], [20, 307], [23, 289], [-4, 274], [-52, 281], [-86, 292], [-92, 312],
+              [-75, 328], [-78, 352], [-99, 358], [-138, 348], [-177, 342], [-215, 325], [-254, 304], [-288, 280], [-315, 258], [-331, 235],
+              [-330, 220], [-299, 212], [-278, 204], [-295, 192], [-324, 180], [-341, 157], [-363, 141], [-394, 140], [-401, 114], [-405, 59],
+              [-402, 18], [-375, -2], [-342, -25], [-320, -32], [-316, -7], [-313, 15], [-288, 7], [-255, -5], [-211, -13], [-178, -10],
+              [-157, -3], [-163, -19], [-192, -33], [-221, -45], [-236, -57], [-247, -46], [-270, -56], [-299, -59], [-314, -51], [-317, -78],
+              [-319, -113], [-319, -149], [-281, -154], [-266, -179], [-262, -204], [-229, -215], [-201, -238], [-167, -255], [-129, -253], [-107, -248],
+              [-106, -276], [-103, -311], [-89, -331], [-74, -316], [-63, -274], [-54, -301], [-47, -337], [-29, -372], [-8, -397], [23, -379],
+              [39, -373], [200, -600], [700, -600], [700, 520], [162, 520], [162, 460]
+            ]
+          ],
+          [
+            [
+              [-401, 271], [-401, 261], [-395, 248], [-366, 249], [-360, 263], [-366, 273], [-390, 277], [-401, 271]
+            ]
           ]
         ]
       },
       "confidence": "conjecture",
-      "note": "First pass, north-west coast only: from the Ice Bay of Forochel past Lindon and the Gulf of Lune to the mouth of the Greyflood. The other edges are placeholders. Only the Grey Havens is worked out: about 160 miles west of Hobbiton in a straight line, because Sam rides home from the Havens in seven days and a pony covers about 25 miles a day. Everything else is placed by eye."
+      "note": "The north-west coast, from where it runs north past the Ice Bay of Forochel down Lindon and the Gulf of Lune to the mouth of the Greyflood, plus the island of Himling. Drawn as a coarse line through landmarks read off LotR Project's drawn map, converted to miles from Hobbiton with the positions of their places; their own coastline was not copied. The other edges are placeholders."
     }
   ],
   "summary": "The great land east of the Sea. Since the drowning of Beleriand at the end of the First Age its north-western coast runs from the Ice Bay of Forochel down past Lindon, which the long Gulf of Lune splits in two, to the mouths of the Brandywine and the Greyflood.",
   "sources": [
     { "work": "silmarillion", "ref": "'Of the Voyage of Eärendil and the War of Wrath'", "note": "Beleriand is broken and drowned at the end of the First Age." },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Second Age 1", "note": "Foundation of the Grey Havens and of Lindon." },
     { "work": "lotr", "ref": "Book VI, ch. 9 'The Grey Havens'", "note": "The ride west past the Tower Hills to Mithlond at the head of the Gulf of Lune." },
-    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 3021", "note": "Frodo sails on 29 September; Sam is back at Bag End on 6 October." },
-    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', The Second Age", "note": "Lindon lies west of the Ered Luin." },
     { "work": "lotr", "ref": "Appendix A, I (iii) 'Eriador, Arnor, and the Heirs of Isildur'", "note": "The Ice Bay and the Cape of Forochel." }
   ]
 }
