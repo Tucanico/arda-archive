@@ -24,8 +24,13 @@ export type MapData = {
   // and Hobbiton, at 0,0, is a tile corner at every zoom, so the Shire would be named up to four times.
   regionNames: FeatureCollection;
   journeys: FeatureCollection;
+  // The coast as lines, without the straight edges where the copied map stops (see coastLines).
+  coast: FeatureCollection;
   // South-west and north-east corners of everything drawn; missing when nothing is.
   bounds?: [Position, Position];
+  // South-west and north-east corners of the sea and land the map shows (see mapFrame); missing with no
+  // land.
+  frame?: [Position, Position];
 };
 
 // The base map in data/basemap/: plain GeoJSON in miles, drawn under the entries until they replace it.
@@ -84,16 +89,105 @@ export function buildMapData(data: Dataset, date: ArdaDate): MapData {
     ),
   );
 
+  const land = data.features.flatMap((f) => {
+    const geometry = f.kind === "land" ? inForce(f.versions)?.geometry : undefined;
+    return geometry?.type === "Polygon" ? [geometry.coordinates] : geometry?.type === "MultiPolygon" ? geometry.coordinates : [];
+  });
+  const coast = coastLines(land);
+
   const result: MapData = {
     places: collection(places),
     features: collection(versioned(data.features)),
     regions: collection(versioned(data.regions)),
     regionNames: collection(regionNames),
     journeys: collection(journeys),
+    coast: collection(coast.length > 0 ? [feature({ type: "MultiLineString", coordinates: coast }, { kind: "coast" })] : []),
   };
   const bounds = boundsOf([result.places, result.features, result.regions, result.journeys]);
   if (bounds) result.bounds = bounds;
+  const frame = mapFrame(land);
+  if (frame) result.frame = [toLngLat(frame[0]), toLngLat(frame[1])];
   return result;
+}
+
+// The coast of the base map stops where LotR Project's map did, in straight lines along the box
+// around the land. The shore and the sea's ripples are drawn along these lines, which leave those
+// edges out. Outer rings run anticlockwise and holes clockwise, so the sea is always on the right.
+export function coastLines(land: Position[][][]): Position[][] {
+  const box = boxOf(land);
+  if (!box) return [];
+  const lines: Position[][] = [];
+  for (const polygon of land) {
+    polygon.forEach((ring, i) => {
+      const clockwise = signedArea(ring) < 0;
+      const points = clockwise === (i === 0) ? [...ring].reverse() : ring;
+      const edges = segments(points).filter(([a, b]) => a[0] !== b[0] || a[1] !== b[1]);
+      const cut = edges.findIndex((edge) => onEdgeOf(box, edge));
+      if (cut === -1) {
+        lines.push(points);
+        return;
+      }
+      // Walk the ring from just after a cut, so no line runs across where it starts.
+      let line: Position[] = [];
+      for (let k = 1; k <= edges.length; k++) {
+        const edge = edges[(cut + k) % edges.length];
+        if (!edge) continue;
+        if (onEdgeOf(box, edge)) {
+          if (line.length > 1) lines.push(line);
+          line = [];
+        } else {
+          if (line.length === 0) line.push(edge[0]);
+          line.push(edge[1]);
+        }
+      }
+      if (line.length > 1) lines.push(line);
+    });
+  }
+  return lines;
+}
+
+// Sea beyond the land where no cut stops it, in miles.
+export const OPEN_SEA = 150;
+
+// The box around the land, made OPEN_SEA miles wider on each side where the land isn't cut off.
+export function mapFrame(land: Position[][][]): [Position, Position] | undefined {
+  const box = boxOf(land);
+  if (!box) return undefined;
+  const [[west, south], [east, north]] = box;
+  const cut = { west: false, south: false, east: false, north: false };
+  for (const [a, b] of land.flat().flatMap(segments)) {
+    if (a[0] === b[0] && a[1] === b[1]) continue;
+    if (a[0] === west && b[0] === west) cut.west = true;
+    if (a[0] === east && b[0] === east) cut.east = true;
+    if (a[1] === south && b[1] === south) cut.south = true;
+    if (a[1] === north && b[1] === north) cut.north = true;
+  }
+  const out = (isCut: boolean) => (isCut ? 0 : OPEN_SEA);
+  return [
+    [west - out(cut.west), south - out(cut.south)],
+    [east + out(cut.east), north + out(cut.north)],
+  ];
+}
+
+function boxOf(polygons: Position[][][]): [Position, Position] | undefined {
+  let box: [Position, Position] | undefined;
+  for (const [x, y] of polygons.flat(2)) {
+    if (!box) box = [[x, y], [x, y]];
+    box = [
+      [Math.min(box[0][0], x), Math.min(box[0][1], y)],
+      [Math.max(box[1][0], x), Math.max(box[1][1], y)],
+    ];
+  }
+  return box;
+}
+
+// Whether a segment runs along one side of the box.
+function onEdgeOf([[west, south], [east, north]]: [Position, Position], [a, b]: Segment): boolean {
+  return (a[0] === b[0] && (a[0] === west || a[0] === east)) || (a[1] === b[1] && (a[1] === south || a[1] === north));
+}
+
+function signedArea(ring: Position[]): number {
+  return segments(ring).reduce((sum, [[x1, y1], [x2, y2]]) => sum + x1 * y2 - x2 * y1, 0) / 2;
 }
 
 // Where an area's name goes: the point inside it furthest from its edges, in its largest part if it has
@@ -138,7 +232,7 @@ function segments(ring: Position[]): Segment[] {
 }
 
 function ringArea(ring: Position[]): number {
-  return Math.abs(segments(ring).reduce((sum, [[x1, y1], [x2, y2]]) => sum + x1 * y2 - x2 * y1, 0)) / 2;
+  return Math.abs(signedArea(ring));
 }
 
 // Even-odd rule: a point is inside if a line from it to the east crosses the edges an odd number of

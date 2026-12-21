@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { baseMapToDegrees, buildMapData, labelPoint, toLngLat } from "./geo.ts";
+import { OPEN_SEA, baseMapToDegrees, buildMapData, coastLines, labelPoint, mapFrame, toLngLat } from "./geo.ts";
 import type { Dataset } from "./schema.ts";
 
 const ta = (year: number) => ({ age: "third" as const, year });
@@ -113,3 +113,48 @@ test("the base map is turned into degrees and keeps its properties", () => {
     geometry: { type: "LineString", coordinates: [[0, 0], [0.5, -0.25]] },
   });
 });
+
+// Land cut off by the frame on its north and east sides, like the base map's coast: the coast runs
+// from the frame's north side down the west and along the south to its east side.
+type Ring = [number, number][];
+const cutLand: Ring = [[0, 0], [60, -10], [100, 0], [100, 100], [0, 100], [0, 50], [-10, 40], [0, 0]];
+
+test("coastLines leaves out the straight edges where the map stops", () => {
+  // One line from the north-west corner round to the east side, anticlockwise: the sea on its right.
+  assert.deepEqual(coastLines([[cutLand]]), [[[0, 100], [0, 50], [-10, 40], [0, 0], [60, -10], [100, 0]]]);
+});
+
+test("coastLines keeps a whole island and turns it anticlockwise", () => {
+  const island: Ring = [[20, 20], [20, 30], [30, 30], [30, 20], [20, 20]];
+  const lines = coastLines([[cutLand], [island]]);
+  assert.equal(lines.length, 2);
+  assert.deepEqual(lines[1], [...island].reverse());
+});
+
+test("mapFrame widens the land's box only where the land isn't cut", () => {
+  assert.deepEqual(mapFrame([[cutLand]]), [
+    [-10 - OPEN_SEA, -10 - OPEN_SEA],
+    [100, 100],
+  ]);
+  assert.equal(mapFrame([]), undefined);
+});
+
+test("buildMapData gives the coast and the frame in degrees", () => {
+  const withLand = {
+    ...data,
+    features: [
+      {
+        id: "middle-earth",
+        name: "Middle-earth",
+        kind: "land" as const,
+        summary: "s",
+        sources,
+        versions: [{ period: {}, geometry: { type: "Polygon" as const, coordinates: [cutLand] }, confidence: "conjecture" as const }],
+      },
+    ],
+  };
+  const map = buildMapData(withLand, ta(3018));
+  assert.equal(map.coast.features.length, 1);
+  assert.deepEqual(map.frame, [toLngLat([-10 - OPEN_SEA, -10 - OPEN_SEA]), toLngLat([100, 100])]);
+});
+

@@ -1,57 +1,188 @@
-import type { AddLayerObject } from "maplibre-gl";
+import type { AddLayerObject, ImageSourceSpecification, SkySpecification, SourceSpecification } from "maplibre-gl";
+import { MILES_PER_DEGREE } from "../../src/geo.ts";
 
-// The background is the Sea; land features are drawn over it.
-export const SEA = "#bfd3dc";
-const LAND = "#efe6d2";
-const SHORE = "#6d8a99";
+// Colours after LotR Project's 3D map: olive land, grey-green sea, dark green woods.
+// The background is haze, the colour of the fog; the sea fills the map's frame and the land sits on it.
+export const HAZE = "#d4cdb2";
+const SEA = "#a3b3b2";
+const LAND = "#b5aa80";
+const SHORE = "#56665f";
+const LAKE = "#9fb3b4";
 
-// Areas of one source. Lakes go on top, then mountains, hills, marshes and forests.
+// ---- Relief ----
+// Heights made from our own outlines (src/relief.ts), served as tiles by the site. MapLibre draws the
+// 3D ground and the shading better from two copies of the source than from one.
+const RELIEF_SOURCE: SourceSpecification = { type: "raster-dem", url: "/relief.json", tileSize: 256, encoding: "mapbox" };
+export const RELIEF_SOURCES = { relief: RELIEF_SOURCE, "relief-shade": RELIEF_SOURCE };
+export const TERRAIN = { source: "relief", exaggeration: 2 };
+// Haze toward the horizon when the map is tilted.
+export const SKY: SkySpecification = {
+  "sky-color": "#c3cbc4",
+  "horizon-color": "#e4ddc6",
+  "fog-color": HAZE,
+  "fog-ground-blend": 0.6,
+  "horizon-fog-blend": 0.7,
+  "sky-horizon-blend": 0.6,
+  "atmosphere-blend": 0,
+};
+
+// Hills browner, high crags pale; the lowlands keep the land's colour. Heights in metres (src/relief.ts:
+// peaks stand at about 500).
+const RELIEF_TINT: AddLayerObject = {
+  id: "relief-tint",
+  type: "color-relief",
+  source: "relief-shade",
+  paint: {
+    "color-relief-color": [
+      "interpolate", ["linear"], ["elevation"],
+      45, "rgba(0, 0, 0, 0)",
+      110, "rgba(128, 110, 80, 0.3)",
+      260, "rgba(120, 100, 76, 0.55)",
+      420, "rgba(196, 186, 170, 0.7)",
+      520, "rgba(232, 227, 216, 0.85)",
+    ],
+  },
+};
+
+// Light from the north-west, as on most maps, staying there when the map turns.
+const RELIEF_SHADE: AddLayerObject = {
+  id: "relief-shade",
+  type: "hillshade",
+  source: "relief-shade",
+  paint: {
+    "hillshade-illumination-anchor": "map",
+    "hillshade-exaggeration": 0.75,
+    "hillshade-shadow-color": "#3a2f22",
+    "hillshade-highlight-color": "#fff6e0",
+    "hillshade-accent-color": "#4d3f2e",
+  },
+};
+
+// ---- Woods ----
+// Woods are drawn as tree tops, from patterns made here: [ground, crown, light side of the crown].
+const WOODS = {
+  green: ["#7b7d58", "#58603f", "#7f8659"],
+  dark: ["#5f634a", "#40482f", "#5e6745"],
+  gold: ["#a59a5c", "#b39a45", "#d8c27a"],
+} as const;
+// The pattern repeats every 48 pixels; drawn at twice that, like the dots.
+const WOOD_TILE = 48;
+const TREES_ACROSS = 8;
+
+/** The wood patterns, to add with map.addImage(name, image, { pixelRatio: DOT_PIXEL_RATIO }). */
+export function woodImages(): [string, { width: number; height: number; data: Uint8Array }][] {
+  const size = WOOD_TILE * DOT_PIXEL_RATIO;
+  // Trees on a jittered grid, the same in every pattern, front ones drawn last.
+  const trees: { x: number; y: number; r: number }[] = [];
+  let seed = 7;
+  const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+  const cell = size / TREES_ACROSS;
+  for (let i = 0; i < TREES_ACROSS; i++) {
+    for (let j = 0; j < TREES_ACROSS; j++) {
+      trees.push({ x: (i + 0.1 + 0.8 * random()) * cell, y: (j + 0.1 + 0.8 * random()) * cell, r: (1.9 + 1.1 * random()) * DOT_PIXEL_RATIO });
+    }
+  }
+  trees.sort((a, b) => a.y - b.y);
+  return Object.entries(WOODS).map(([name, [ground, crown, light]]) => {
+    const data = new Uint8Array(size * size * 4);
+    for (let p = 0; p < size * size; p++) data.set([...hex(ground), 255], p * 4);
+    // Paint a disc over the pattern, wrapping round its edges so the tiles join.
+    const disc = (cx: number, cy: number, r: number, colour: string, alpha: number) => {
+      const rgb = hex(colour);
+      for (let y = Math.floor(cy - r - 1); y <= cy + r + 1; y++) {
+        for (let x = Math.floor(cx - r - 1); x <= cx + r + 1; x++) {
+          const cover = alpha * Math.min(1, Math.max(0, r - Math.hypot(x + 0.5 - cx, y + 0.5 - cy) + 0.5));
+          if (cover <= 0) continue;
+          const i = ((((y % size) + size) % size) * size + (((x % size) + size) % size)) * 4;
+          rgb.forEach((c, k) => (data[i + k] = Math.round((data[i + k] ?? 0) * (1 - cover) + c * cover)));
+        }
+      }
+    };
+    for (const { x, y, r } of trees) {
+      disc(x + 0.35 * r, y + 0.35 * r, r, "#2a2a1c", 0.45);
+      disc(x, y, r, crown, 1);
+      disc(x - 0.3 * r, y - 0.3 * r, 0.55 * r, light, 0.9);
+    }
+    return [`wood-${name}`, { width: size, height: size, data }];
+  });
+}
+
+// ---- Haze ----
+// The copied map stops in straight lines on three sides. As on LotR Project's map, its edges fade into
+// haze: an image over the frame, clear in the middle and the colour of the haze within FADE miles of
+// its edges, where the background takes over. It reaches BEYOND miles past them, to cover the edges'
+// own lines.
+const FADE = 110;
+const BEYOND = 30;
+
+type Position = [number, number];
+
+/** The sea, filling the frame (MapData.frame), as a source for the "sea" layer. */
+export function seaSource([[west, south], [east, north]]: [Position, Position]): SourceSpecification {
+  const ring = [[west, south], [east, south], [east, north], [west, north], [west, south]];
+  return { type: "geojson", data: { type: "Polygon", coordinates: [ring] } };
+}
+
+/** The haze over the frame's edges, as a source for the "haze" layer. */
+export function hazeSource([[west, south], [east, north]]: [Position, Position]): ImageSourceSpecification {
+  const size = 512;
+  const canvas = document.createElement("canvas");
+  [canvas.width, canvas.height] = [size, size];
+  const context = canvas.getContext("2d");
+  const beyond = BEYOND / MILES_PER_DEGREE;
+  [west, south, east, north] = [west - beyond, south - beyond, east + beyond, north + beyond];
+  const [width, height] = [(east - west) * MILES_PER_DEGREE, (north - south) * MILES_PER_DEGREE];
+  if (context) {
+    const image = context.createImageData(size, size);
+    const rgb = hex(HAZE);
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        const [mx, my] = [((x + 0.5) / size) * width, ((y + 0.5) / size) * height];
+        const t = Math.max(0, Math.min(1, (Math.min(mx, width - mx, my, height - my) - BEYOND) / FADE));
+        const i = (y * size + x) * 4;
+        image.data.set([...rgb, Math.round(255 * (1 - t * t * (3 - 2 * t)))], i);
+      }
+    }
+    context.putImageData(image, 0, 0);
+  }
+  return { type: "image", url: canvas.toDataURL(), coordinates: [[west, north], [east, north], [east, south], [west, south]] };
+}
+
+function hex(colour: string): number[] {
+  return [1, 3, 5].map((i) => parseInt(colour.slice(i, i + 2), 16));
+}
+
+// Woods, marshes and other areas of one source; lakes come later, over the shading.
 function areaLayers(source: string): AddLayerObject[] {
   return [
+    {
+      id: `${source}-woods`,
+      type: "fill",
+      source,
+      filter: ["all", ["==", ["geometry-type"], "Polygon"], ["==", ["get", "kind"], "forest"]],
+      paint: {
+        "fill-pattern": ["match", ["get", "forest"], ["dark", "old", "pine"], "wood-dark", "gold", "wood-gold", "wood-green"],
+      },
+    },
     {
       id: `${source}-areas`,
       type: "fill",
       source,
-      // Multi-shapes count as their simple type here.
-      filter: ["all", ["==", ["geometry-type"], "Polygon"], ["!=", ["get", "kind"], "land"]],
-      layout: {
-        "fill-sort-key": ["match", ["get", "kind"], "lake", 5, "mountains", 4, "hills", 3, "marsh", 2, "forest", 1, 0],
-      },
+      // Multi-shapes count as their simple type here. Mountains and hills are in the relief.
+      filter: ["all", ["==", ["geometry-type"], "Polygon"], ["in", ["get", "kind"], ["literal", ["marsh", "desert"]]]],
       paint: {
-        "fill-color": [
-          "match",
-          ["get", "kind"],
-          "lake", SEA,
-          "mountains", "#c2b296",
-          "hills", "#ddd1b2",
-          "marsh", "#c6cda8",
-          "desert", "#e6d3a3",
-          "forest",
-          [
-            "match",
-            ["get", "forest"],
-            "pine", "#8ea582",
-            "dark", "#72886b",
-            "old", "#879e78",
-            "gold", "#c8bb72",
-            "dry", "#b3b585",
-            "shrub", "#bac399",
-            "#9fb487",
-          ],
-          "#cccccc",
-        ],
+        "fill-color": ["match", ["get", "kind"], "marsh", "#8f9a78", "#c4b38a"],
+        "fill-opacity": 0.6,
       },
     },
-    {
-      id: `${source}-edges`,
-      type: "line",
-      source,
-      filter: ["all", ["==", ["geometry-type"], "Polygon"], ["in", ["get", "kind"], ["literal", ["lake", "mountains"]]]],
-      paint: {
-        "line-color": ["match", ["get", "kind"], "lake", SHORE, "#a6937499"],
-        "line-width": ["match", ["get", "kind"], "lake", 0.8, 0.6],
-      },
-    },
+  ];
+}
+
+function lakeLayers(source: string): AddLayerObject[] {
+  const lakes: Filter = ["all", ["==", ["geometry-type"], "Polygon"], ["==", ["get", "kind"], "lake"]];
+  return [
+    { id: `${source}-lakes`, type: "fill", source, filter: lakes, paint: { "fill-color": LAKE } },
+    { id: `${source}-lake-shores`, type: "line", source, filter: lakes, paint: { "line-color": SHORE, "line-width": 0.8 } },
   ];
 }
 
@@ -79,7 +210,7 @@ function lineLayers(source: string): AddLayerObject[] {
       filter: ["==", ["get", "kind"], "river"],
       layout: { "line-cap": "round", "line-join": "round" },
       paint: {
-        "line-color": "#4a7fb5",
+        "line-color": "#5b7d89",
         "line-width": [
           "interpolate",
           ["exponential", 2],
@@ -97,7 +228,7 @@ function lineLayers(source: string): AddLayerObject[] {
       source,
       filter: ["==", ["get", "kind"], "road"],
       paint: {
-        "line-color": "#8a6a45",
+        "line-color": "#5e4c34",
         "line-width": ["interpolate", ["linear"], ["zoom"], 6, 0.6, 12, 2],
         "line-dasharray": [3, 2],
       },
@@ -314,8 +445,13 @@ const LABELS: AddLayerObject[] = [
   dotLayer("places-entries-dot", "places", "entry", 0),
 ];
 
-// In drawing order: land first, so everything else sits on it; the base map under the entries; labels last.
+// The sea's ripples along the coast, fainter as they go out: [pixels out, opacity].
+const RIPPLES = [[4, 0.35], [8, 0.2], [13, 0.1]] as const;
+
+// In drawing order: land first, so everything else sits on it, then the relief's colour, the woods
+// and the shading over them; the base map under the entries; labels last.
 export const LAYERS: AddLayerObject[] = [
+  { id: "sea", type: "fill", source: "sea", paint: { "fill-color": SEA } },
   {
     id: "land",
     type: "fill",
@@ -323,15 +459,20 @@ export const LAYERS: AddLayerObject[] = [
     filter: ["==", ["get", "kind"], "land"],
     paint: { "fill-color": LAND },
   },
+  RELIEF_TINT,
   ...areaLayers("basemap"),
   ...areaLayers("features"),
-  {
-    id: "coast",
+  RELIEF_SHADE,
+  ...lakeLayers("basemap"),
+  ...lakeLayers("features"),
+  ...RIPPLES.map(([offset, opacity], i): AddLayerObject => ({
+    id: `coast-ripple-${i + 1}`,
     type: "line",
-    source: "features",
-    filter: ["==", ["get", "kind"], "land"],
-    paint: { "line-color": SHORE, "line-width": 1.2 },
-  },
+    source: "coast",
+    // The sea is on the right of the coast's lines, where a positive offset draws.
+    paint: { "line-color": SHORE, "line-opacity": opacity, "line-width": 0.8, "line-offset": offset },
+  })),
+  { id: "coast", type: "line", source: "coast", paint: { "line-color": SHORE, "line-width": 1.2 } },
   ...lineLayers("basemap"),
   ...lineLayers("features"),
   {
@@ -352,5 +493,6 @@ export const LAYERS: AddLayerObject[] = [
     source: "journeys",
     paint: { "line-color": "#a33a2a", "line-width": 2.5, "line-dasharray": [2, 1.5] },
   },
+  { id: "haze", type: "raster", source: "haze", paint: { "raster-fade-duration": 0 } },
   ...LABELS,
 ];

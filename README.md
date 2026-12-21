@@ -5,7 +5,8 @@ Not affiliated with the Tolkien Estate, Middle-earth Enterprises, Warner Bros. o
 
 It is a data set in `data/` with a validator, and an [Astro](https://astro.build) site in `site/` that
 shows it (one map page so far). The data format is described in
-[docs/data-model.md](docs/data-model.md).
+[docs/data-model.md](docs/data-model.md). The map's 3D relief is made from the outlines in `data/`
+by [src/relief.ts](src/relief.ts), when the site is built or, in dev, on the first request after a change.
 
 ## Setup
 
