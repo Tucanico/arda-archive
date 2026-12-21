@@ -17,6 +17,10 @@ If the time is unknown, omit it: `## YYYY-MM-DD — type(scope): summary`.
 
 ---
 
+## 2026-12-21 17:24 — fix(map): each region is named once
+
+Zoomed in on the Shire, its name showed up to three times. MapLibre names each map tile's piece of a polygon on its own, and Hobbiton, at 0,0, is a tile corner at every zoom (the equator and the prime meridian are tile edges), so the Shire is always cut into four pieces. The site now works out one point per region, the point inside it furthest from its edges ([src/geo.ts](src/geo.ts), with tests), serves it as `regionNames` in `/map.json`, and names the region there ([site/components/map-layers.ts](site/components/map-layers.ts)). Checked with screenshots at three widths and zoomed into Eriador, the Shire and closer.
+
 ## 2026-12-21 17:16 — fix(map): names keep off place dots
 
 Place names could be drawn over other places' dots: on phones, at the first view, "Grey Havens" covered the dots of the Tower Hills, Hobbiton and Bree. MapLibre keeps labels off icons but not off circles, so the dots are now icons, drawn from code at twice their size ([site/components/map-layers.ts](site/components/map-layers.ts)) and placed before every label. A name goes right of its dot, else at a corner, above, below or on the left, and is hidden if no side is free. More names fit as a result: the desktop's first view now names every entry, Hobbiton included. Checked with MapLibre's collision boxes and screenshots at three widths and zoomed into Eriador and the Shire.

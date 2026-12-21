@@ -31,7 +31,7 @@
     map.addControl(new NavigationControl({ showCompass: false }));
 
     map.on("load", () => {
-      for (const name of ["places", "regions", "features", "journeys"] as const) {
+      for (const name of ["places", "regions", "regionNames", "features", "journeys"] as const) {
         map.addSource(name, { type: "geojson", data: data[name] });
       }
       map.addSource("basemap", {

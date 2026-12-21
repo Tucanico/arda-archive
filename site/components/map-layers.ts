@@ -277,7 +277,7 @@ const LABELS: AddLayerObject[] = [
   {
     id: "regions-names",
     type: "symbol",
-    source: "regions",
+    source: "regionNames",
     layout: {
       "text-field": ["get", "name"],
       "text-font": REGULAR,

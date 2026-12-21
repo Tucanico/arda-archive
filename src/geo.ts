@@ -20,6 +20,9 @@ export type MapData = {
   places: FeatureCollection;
   features: FeatureCollection;
   regions: FeatureCollection;
+  // One point per region to put its name on. MapLibre names each tile's piece of a polygon on its own,
+  // and Hobbiton, at 0,0, is a tile corner at every zoom, so the Shire would be named up to four times.
+  regionNames: FeatureCollection;
   journeys: FeatureCollection;
   // South-west and north-east corners of everything drawn; missing when nothing is.
   bounds?: [Position, Position];
@@ -56,12 +59,19 @@ export function buildMapData(data: Dataset, date: ArdaDate): MapData {
       }),
     );
 
+  const inForce = (versions: Version[]) => versions.find((v) => isWithin(date, v.period));
   const versioned = <T extends { id: string; name: string; kind: string; versions: Version[] }>(entries: T[]) =>
     entries.flatMap((e) => {
-      const version = e.versions.find((v) => isWithin(date, v.period));
+      const version = inForce(e.versions);
       if (!version) return [];
       return [feature(version.geometry, { id: e.id, name: e.name, kind: e.kind, confidence: version.confidence })];
     });
+
+  const regionNames = data.regions.flatMap((r) => {
+    const geometry = inForce(r.versions)?.geometry;
+    const at = geometry && labelPoint(geometry);
+    return at ? [feature({ type: "Point", coordinates: at }, { id: r.id, name: r.name })] : [];
+  });
 
   const journeys = data.journeys.map((j) =>
     feature(
@@ -78,11 +88,73 @@ export function buildMapData(data: Dataset, date: ArdaDate): MapData {
     places: collection(places),
     features: collection(versioned(data.features)),
     regions: collection(versioned(data.regions)),
+    regionNames: collection(regionNames),
     journeys: collection(journeys),
   };
   const bounds = boundsOf([result.places, result.features, result.regions, result.journeys]);
   if (bounds) result.bounds = bounds;
   return result;
+}
+
+// Where an area's name goes: the point inside it furthest from its edges, in its largest part if it has
+// several. It is searched for on a 64 by 64 grid over that part, so it is found to within 1/64 of its
+// size. Lines have no inside, so they get none.
+export function labelPoint(g: Geometry): Position | undefined {
+  const parts = g.type === "Polygon" ? [g.coordinates] : g.type === "MultiPolygon" ? g.coordinates : [];
+  const part = parts.reduce<Position[][] | undefined>(
+    (largest, p) => (!largest || ringArea(p[0] ?? []) > ringArea(largest[0] ?? []) ? p : largest),
+    undefined,
+  );
+  if (!part) return undefined;
+
+  const edges = part.flatMap(segments);
+  const xs = (part[0] ?? []).map(([x]) => x);
+  const ys = (part[0] ?? []).map(([, y]) => y);
+  const [west, east, south, north] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const STEPS = 64;
+  let best: { at: Position; room: number } | undefined;
+  for (let i = 0; i < STEPS; i++) {
+    for (let j = 0; j < STEPS; j++) {
+      const at: Position = [west + ((i + 0.5) * (east - west)) / STEPS, south + ((j + 0.5) * (north - south)) / STEPS];
+      if (!isInside(at, edges)) continue;
+      const room = Math.min(...edges.map((edge) => distanceTo(at, edge)));
+      if (!best || room > best.room) best = { at, room };
+    }
+  }
+  return best?.at;
+}
+
+type Segment = [Position, Position];
+
+// A ring's edges, closing it if its last point doesn't repeat its first.
+function segments(ring: Position[]): Segment[] {
+  const result: Segment[] = [];
+  let previous = ring[ring.length - 1];
+  for (const point of ring) {
+    if (previous) result.push([previous, point]);
+    previous = point;
+  }
+  return result;
+}
+
+function ringArea(ring: Position[]): number {
+  return Math.abs(segments(ring).reduce((sum, [[x1, y1], [x2, y2]]) => sum + x1 * y2 - x2 * y1, 0)) / 2;
+}
+
+// Even-odd rule: a point is inside if a line from it to the east crosses the edges an odd number of
+// times. Holes count, being edges too.
+function isInside([x, y]: Position, edges: Segment[]): boolean {
+  let inside = false;
+  for (const [[x1, y1], [x2, y2]] of edges) {
+    if (y1 > y !== y2 > y && x < x1 + ((y - y1) * (x2 - x1)) / (y2 - y1)) inside = !inside;
+  }
+  return inside;
+}
+
+function distanceTo([x, y]: Position, [[x1, y1], [x2, y2]]: Segment): number {
+  const [dx, dy] = [x2 - x1, y2 - y1];
+  const along = dx || dy ? Math.max(0, Math.min(1, ((x - x1) * dx + (y - y1) * dy) / (dx * dx + dy * dy))) : 0;
+  return Math.hypot(x - (x1 + along * dx), y - (y1 + along * dy));
 }
 
 function feature(geometry: Geometry | Point, properties: Record<string, string>): MapFeature {
