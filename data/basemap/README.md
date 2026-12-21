@@ -19,10 +19,19 @@ point. They agreed, on condition that we change it afterwards. The map credits t
   `site`), and names (`kind: "name"`) as points with a `class` (`region`, `district`, `range` and
   others) and a `tier` from 1 to 4 that sets the zoom they appear at. Range names have a `rotate`
   angle. Rivers and roads are named along their line, from their `name` property.
-- Not copied: their place descriptions and any other text, the terrain shading (dry lands, ash, the
-  plain of Mordor) and the picture of their drawn map.
+- For the 3D view, later the same day, the data their 3D view is made from, as features of their own
+  kinds: `height` points along the ranges and at the hills, Erebor and Mount Doom (`h` in their
+  units, `rough` from 0 for smooth to 1 for craggy); `peak` points (`r` miles across, `h`); the vale
+  of Isengard as a `vale` line (`w` miles wide); and `terrain` ellipses for the dry lands (`arid`),
+  the ash about Mordor (`ash`), each with a `strength`, and the plain of Mordor (`plain`). They were
+  copied after the Gap of Rohan and the Morannon were reshaped (below), so they were moved with the
+  same stretches. Their two climate latitudes, where the land turns cold in the north and dry in the
+  south, are numbers in [src/painting.ts](../../src/painting.ts).
+- Not copied: their place descriptions and any other text, the picture of their drawn map, and their
+  program: the 3D view is drawn by our own code ([src/relief.ts](../../src/relief.ts),
+  [src/painting.ts](../../src/painting.ts)).
 
-The copy was made by a one-off script that isn't kept: from now on the file is edited directly.
+Both copies were made by one-off scripts that aren't kept: from now on the file is edited directly.
 
 ## Changed since the copy
 

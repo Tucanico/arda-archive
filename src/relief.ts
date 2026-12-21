@@ -1,58 +1,113 @@
 import { crc32, deflateSync } from "node:zlib";
-import { MILES_PER_DEGREE } from "./geo.ts";
+import { MILES_PER_DEGREE, mapFrame } from "./geo.ts";
 
-// The ground of the map's 3D view: heights made from our own outlines of the coast, mountains, hills
-// and lakes, roughened with noise. The heights are made up. The books give almost none, and
-// true ones would look flat on a map 1,700 miles across, so peaks stand about five miles high.
-// MapLibre reads them as height tiles (raster-dem, "mapbox" encoding) served under /relief/.
+// The ground of the map's 3D view, after LotR Project's: heights for MapLibre's 3D terrain here, and a
+// painting of the land to lay over them (painting.ts). Our outlines of the coast, mountains, hills,
+// lakes and woods say where things are; LotR Project's heights, roughness, peaks and terrain colours
+// (copied into the base map with their permission) say how high and what colour. None of their code
+// is used. MapLibre reads the heights as tiles (raster-dem, "mapbox" encoding) served under /relief/.
 
 type Position = [number, number];
 type Polygon = Position[][];
 // Features as the page gets them, in degrees: the entries (MapData.features) and the base map.
-type Collection = { features: { geometry: { type: string; coordinates: unknown }; properties: Record<string, unknown> }[] };
+type Feature = { geometry: { type: string; coordinates: unknown }; properties: Record<string, unknown> };
+type Collection = { features: Feature[] };
 
-// Heights in miles of relief: land at the shore, land far from the sea, the rise and fall of the
-// lowlands, hilltops and mountain peaks.
+// Heights in miles: land at the shore and far from the sea, and the rise and fall of the lowlands.
 const SHORE = 0.06;
 const INLAND = 0.3;
 const ROLLING = 0.25;
-const HILLS = 0.9;
-const MOUNTAINS = 5;
+// LotR Project's heights are in units of their own: about 30 for the Misty Mountains, 3 to 8 for
+// hills. Miles per unit, and the height where they give none nearby.
+const MILES_PER_UNIT = 0.3;
+const UNKNOWN_HEIGHT = 10;
 
 // Metres per mile of the map: MapLibre measures heights in metres of its own globe, where one degree
 // (2πR / 360 metres at the equator) is MILES_PER_DEGREE miles.
-const METRES_PER_MILE = (2 * Math.PI * 6378137) / 360 / MILES_PER_DEGREE;
+export const METRES_PER_MILE = (2 * Math.PI * 6378137) / 360 / MILES_PER_DEGREE;
 
 /** The deepest zoom with tiles of its own; MapLibre stretches them past it. */
 export const RELIEF_MAXZOOM = 11;
-const TILE_SIZE = 256;
+export const TILE_SIZE = 256;
 
 export type Tile = { z: number; x: number; y: number };
+type HeightPoint = { x: number; y: number; h: number; rough: number };
+type Peak = { x: number; y: number; r: number; h: number };
+type Vale = { line: Position[]; half: number };
 
 export class Relief {
-  /** West, south, east and north edges of the tiles, in degrees. */
+  /** West, south, east and north edges of the tiles, in degrees: the map's frame (geo.ts). */
   readonly bounds: [number, number, number, number];
-  private readonly coast: Grid;
-  private readonly mountains: Grid;
-  private readonly hills: Grid;
-  // Where the ground is level.
-  private readonly lakes: Grid;
+  /** Signed distances in miles, positive inside: to the coast, to the mountains and hills, to lakes. */
+  readonly coast: Grid;
+  readonly upland: Grid;
+  readonly lakes: Grid;
+  /** How craggy the ground is, from 0 (smooth hills) to 1, spread from LotR Project's points. */
+  readonly roughness: Grid;
+  /** Where woods, marshes and LotR Project's terrain colours lie, from 0 to 1, with soft edges. */
+  readonly woods: { green: Grid; dark: Grid; gold: Grid };
+  readonly marsh: Grid;
+  readonly arid: Grid;
+  readonly ash: Grid;
+  readonly plain: Grid;
+  // The deepest point of the mountains or hills around each point, in miles from their edge.
+  private readonly crest: Grid;
+  // LotR Project's heights, spread from their points, in their units.
+  private readonly heights: Grid;
+  private readonly peaks: Peak[];
+  private readonly vales: Vale[];
+  // Height tiles already made, by z/x/y.
+  private readonly made = new Map<string, Uint8Array<ArrayBuffer>>();
 
   constructor(collections: Collection[]) {
-    const polygons = (kinds: string[]) =>
-      collections.flatMap((c) => c.features.filter((f) => kinds.includes(String(f.properties.kind))).flatMap((f) => polygonsOf(f.geometry)));
-    const land = polygons(["land"]);
-    const xs = land.flatMap((p) => (p[0] ?? []).map(([x]) => x));
-    const ys = land.flatMap((p) => (p[0] ?? []).map(([, y]) => y));
-    if (xs.length === 0) throw new Error("The relief needs the coast: no feature has kind \"land\".");
-    // A loop, not Math.min(...xs): the coast has more points than a call can take as arguments.
-    const [west, south] = [xs.reduce((a, b) => Math.min(a, b)) - MARGIN, ys.reduce((a, b) => Math.min(a, b)) - MARGIN];
-    const [east, north] = [xs.reduce((a, b) => Math.max(a, b)) + MARGIN, ys.reduce((a, b) => Math.max(a, b)) + MARGIN];
-    const frame = { west, south, width: Math.ceil(east - west) + 1, height: Math.ceil(north - south) + 1 };
-    this.coast = signedDistance(frame, land);
-    this.mountains = signedDistance(frame, polygons(["mountains"]));
-    this.hills = signedDistance(frame, polygons(["hills"]));
-    this.lakes = signedDistance(frame, polygons(["lake"]));
+    const features = collections.flatMap((c) => c.features);
+    const of = (kind: string, test: (p: Record<string, unknown>) => boolean = () => true) =>
+      features.filter((f) => f.properties.kind === kind && test(f.properties));
+    const polygons = (list: Feature[]) => list.flatMap((f) => polygonsOf(f.geometry));
+    const weighted = (list: Feature[]) => list.flatMap((f) => polygonsOf(f.geometry).map((p): [Polygon, number] => [p, Number(f.properties.strength ?? 1)]));
+    const point = (f: Feature): Position => {
+      const [x = 0, y = 0] = f.geometry.coordinates as Position;
+      return [x * MILES_PER_DEGREE, y * MILES_PER_DEGREE];
+    };
+
+    const land = polygons(of("land"));
+    const box = mapFrame(land);
+    if (!box) throw new Error('The relief needs the coast: no feature has kind "land".');
+    const [[w, s], [e, n]] = box;
+    const [west, south, east, north] = [w - MARGIN, s - MARGIN, e + MARGIN, n + MARGIN];
+    const fine = frameOf(west, south, east, north, 1);
+    const coarse = frameOf(west, south, east, north, 2);
+
+    this.coast = signedDistance(fine, land);
+    this.upland = signedDistance(fine, polygons([...of("mountains"), ...of("hills")]));
+    this.lakes = signedDistance(fine, polygons(of("lake")));
+    this.crest = deepest(this.upland, 25);
+    const points = of("height").map((f): HeightPoint => {
+      const [x, y] = point(f);
+      return { x, y, h: Number(f.properties.h), rough: Number(f.properties.rough ?? 1) };
+    });
+    [this.heights, this.roughness] = spread(coarse, points, this.upland);
+    this.peaks = of("peak").map((f) => {
+      const [x, y] = point(f);
+      return { x, y, r: Number(f.properties.r), h: Number(f.properties.h) };
+    });
+    this.vales = of("vale").map((f) => ({
+      line: (f.geometry.coordinates as Position[]).map(([x, y]): Position => [x * MILES_PER_DEGREE, y * MILES_PER_DEGREE]),
+      half: Number(f.properties.w) / 2,
+    }));
+
+    const forest = (types: string[] | undefined) =>
+      of("forest", (p) => (types ? types.includes(String(p.forest)) : !["dark", "old", "pine", "gold"].includes(String(p.forest))));
+    this.woods = {
+      green: softMask(fine, weighted(forest(undefined)), 1.5),
+      dark: softMask(fine, weighted(forest(["dark", "old", "pine"])), 1.5),
+      gold: softMask(fine, weighted(forest(["gold"])), 1.5),
+    };
+    this.marsh = softMask(coarse, weighted(of("marsh")), 3);
+    const terrain = (name: string) => weighted(of("terrain", (p) => p.terrain === name));
+    this.arid = softMask(coarse, terrain("arid"), 30);
+    this.ash = softMask(coarse, terrain("ash"), 20);
+    this.plain = softMask(coarse, terrain("plain"), 8);
     this.bounds = [west / MILES_PER_DEGREE, south / MILES_PER_DEGREE, east / MILES_PER_DEGREE, north / MILES_PER_DEGREE];
   }
 
@@ -62,24 +117,25 @@ export class Relief {
    * speckle.
    */
   height(x: number, y: number, pixel = 0.5): number {
+    if (!this.covers(x, y)) return 0;
     const coast = this.coast.at(x, y);
     if (coast <= -1) return 0;
     const octaves = (wavelength: number, most: number) => Math.max(0, Math.min(most, Math.floor(Math.log2(wavelength / (2 * pixel))) + 1));
-
     const lowland = SHORE + (INLAND - SHORE) * smoothstep(0, 60, coast);
     let h = lowland + ROLLING * fbm(x / 40, y / 40, octaves(40, 4));
-    // Hills are mostly ellipses in the base map: read their outline a few miles off, so its edge wanders,
-    // and round them up to the middle.
-    const hills = this.hills.at(x + 4 * noise(x / 15, y / 15), y + 4 * noise(x / 15 + 9, y / 15 - 4));
-    if (hills > -6) h += HILLS * smoothstep(-6, 12, hills) * (0.55 + 0.45 * fbm(x / 9 + 31, y / 9 + 17, octaves(9, 4)));
-    const mountains = this.mountains.at(x, y);
-    if (mountains > -5) {
-      const crags = ridged(x / 20, y / 20, octaves(20, 6));
-      // Some stretches of a range stand higher than others.
-      const stretch = 0.8 + 0.2 * fbm(x / 80 + 7, y / 80 - 3, octaves(80, 2));
-      // Up from five miles outside the outline, and on toward the middle of the wide ranges.
-      const rise = smoothstep(-5, 5, mountains) * (0.65 + 0.35 * smoothstep(4, 16, mountains));
-      h += MOUNTAINS * rise * (0.2 + 0.8 * crags) * stretch;
+
+    const edge = this.upland.at(x, y);
+    if (edge > -6) {
+      // From the edge up to the crest, wherever it is: a narrow range rises as high as a wide one.
+      const t = edge > 0 ? Math.min(1, edge / Math.max(1.5, this.crest.at(x, y))) : 0;
+      const body = edge > 0 ? 0.15 + 0.85 * t ** 0.8 : 0.15 * smoothstep(-6, 0, edge);
+      const rough = this.roughness.at(x, y);
+      const crags = 1 - rough + rough * (0.25 + 0.95 * ridged(x / 16, y / 16, octaves(16, 6)));
+      h += this.heights.at(x, y) * MILES_PER_UNIT * body * crags * this.valeAt(x, y);
+    }
+    for (const p of this.peaks) {
+      const d2 = ((x - p.x) ** 2 + (y - p.y) ** 2) / (p.r * p.r);
+      if (d2 < 1) h += p.h * MILES_PER_UNIT * (1 - d2) ** 2;
     }
     const lakes = this.lakes.at(x, y);
     if (lakes > -3) h += (lowland - h) * smoothstep(-3, 0.5, lakes);
@@ -87,24 +143,54 @@ export class Relief {
   }
 
   /** One tile of heights as a PNG, in MapLibre's "mapbox" encoding. */
-  tile({ z, x, y }: Tile): Uint8Array<ArrayBuffer> {
-    const rgb = new Uint8Array(TILE_SIZE * TILE_SIZE * 3);
-    const scale = TILE_SIZE * 2 ** z;
-    // Miles per point of this tile, from the width of one degree of it.
-    const pixel = (360 / scale) * MILES_PER_DEGREE;
-    for (let row = 0; row < TILE_SIZE; row++) {
-      const lat = latitude((y * TILE_SIZE + row + 0.5) / scale);
-      for (let col = 0; col < TILE_SIZE; col++) {
-        const lng = ((x * TILE_SIZE + col + 0.5) / scale) * 360 - 180;
-        const value = Math.round((this.height(lng * MILES_PER_DEGREE, lat * MILES_PER_DEGREE, pixel) + 10000) * 10);
-        const i = (row * TILE_SIZE + col) * 3;
-        rgb[i] = (value >> 16) & 255;
-        rgb[i + 1] = (value >> 8) & 255;
-        rgb[i + 2] = value & 255;
+  heightTile({ z, x, y }: Tile): Uint8Array<ArrayBuffer> {
+    return kept(this.made, `${z}/${x}/${y}`, () => {
+      const rgb = new Uint8Array(TILE_SIZE * TILE_SIZE * 3);
+      const { pixel, mileX, mileY } = tileGeometry({ z, x, y });
+      for (let row = 0; row < TILE_SIZE; row++) {
+        for (let col = 0; col < TILE_SIZE; col++) {
+          const value = Math.round((this.height(mileX(col), mileY(row), pixel) + 10000) * 10);
+          rgb.set([(value >> 16) & 255, (value >> 8) & 255, value & 255], (row * TILE_SIZE + col) * 3);
+        }
       }
-    }
-    return png(TILE_SIZE, TILE_SIZE, rgb);
+      return png(TILE_SIZE, TILE_SIZE, rgb);
+    });
   }
+
+  /** Whether x, y (in miles) is inside the frame: outside it there is only haze, at sea level. */
+  covers(x: number, y: number): boolean {
+    const [west, south, east, north] = this.bounds.map((v) => v * MILES_PER_DEGREE) as [number, number, number, number];
+    return x >= west && x <= east && y >= south && y <= north;
+  }
+
+
+  // How much of the mountains' height is left in a vale cut into them: none on its line.
+  private valeAt(x: number, y: number): number {
+    let left = 1;
+    for (const { line, half } of this.vales) {
+      let nearest = Infinity;
+      for (let i = 1; i < line.length; i++) nearest = Math.min(nearest, distanceToSegment([x, y], line[i - 1] ?? [0, 0], line[i] ?? [0, 0]));
+      left = Math.min(left, 0.15 + 0.85 * smoothstep(0, half, nearest));
+    }
+    return left;
+  }
+}
+
+/** A tile made once and kept in `tiles`. A Relief is made again whenever the data changes. */
+export function kept<T>(tiles: Map<string, T>, key: string, make: () => T): T {
+  let tile = tiles.get(key);
+  if (tile === undefined) tiles.set(key, (tile = make()));
+  return tile;
+}
+
+/** Where each column and row of a tile is, in miles, and how many miles one of its points spans. */
+export function tileGeometry({ z, x, y }: Tile) {
+  const scale = TILE_SIZE * 2 ** z;
+  return {
+    pixel: (360 / scale) * MILES_PER_DEGREE,
+    mileX: (col: number) => (((x * TILE_SIZE + col + 0.5) / scale) * 360 - 180) * MILES_PER_DEGREE,
+    mileY: (row: number) => latitude((y * TILE_SIZE + row + 0.5) / scale) * MILES_PER_DEGREE,
+  };
 }
 
 /** Every tile from zoom 0 to RELIEF_MAXZOOM that covers `bounds` (west, south, east, north in degrees). */
@@ -136,17 +222,28 @@ function polygonsOf(g: { type: string; coordinates: unknown }): Polygon[] {
   return [];
 }
 
-// ---- Distance grids ----
+function distanceToSegment([x, y]: Position, [x1, y1]: Position, [x2, y2]: Position): number {
+  const [dx, dy] = [x2 - x1, y2 - y1];
+  const along = dx || dy ? Math.max(0, Math.min(1, ((x - x1) * dx + (y - y1) * dy) / (dx * dx + dy * dy))) : 0;
+  return Math.hypot(x - (x1 + along * dx), y - (y1 + along * dy));
+}
 
-// Miles of ground around the coast in every grid.
+// ---- Grids ----
+
+// Miles of ground around the frame in every grid.
 const MARGIN = 10;
 
-type Frame = { west: number; south: number; width: number; height: number };
+// Points `step` miles apart from the south-west corner.
+type Frame = { west: number; south: number; width: number; height: number; step: number };
 
-// Values one mile apart over a frame, read between points by linear interpolation.
-class Grid {
-  private readonly frame: Frame;
-  private readonly values: Float32Array;
+function frameOf(west: number, south: number, east: number, north: number, step: number): Frame {
+  return { west, south, width: Math.ceil((east - west) / step) + 1, height: Math.ceil((north - south) / step) + 1, step };
+}
+
+// Values over a frame, read between points by linear interpolation.
+export class Grid {
+  readonly frame: Frame;
+  readonly values: Float32Array;
 
   constructor(frame: Frame, values: Float32Array) {
     this.frame = frame;
@@ -154,9 +251,9 @@ class Grid {
   }
 
   at(x: number, y: number): number {
-    const { west, south, width, height } = this.frame;
-    const gx = Math.max(0, Math.min(width - 1.001, x - west));
-    const gy = Math.max(0, Math.min(height - 1.001, y - south));
+    const { west, south, width, height, step } = this.frame;
+    const gx = Math.max(0, Math.min(width - 1.001, (x - west) / step));
+    const gy = Math.max(0, Math.min(height - 1.001, (y - south) / step));
     const [c, r] = [Math.floor(gx), Math.floor(gy)];
     const [fx, fy] = [gx - c, gy - r];
     const i = r * width + c;
@@ -165,54 +262,70 @@ class Grid {
     const bottom = (v[i + width] ?? 0) * (1 - fx) + (v[i + width + 1] ?? 0) * fx;
     return top * (1 - fy) + bottom * fy;
   }
+
+  /** Where point number i of the frame is, in miles. */
+  position(i: number): Position {
+    const { west, south, width, step } = this.frame;
+    return [west + (i % width) * step, south + Math.floor(i / width) * step];
+  }
 }
 
 // Miles from each point of the frame to the edge of the polygons: positive inside, negative outside.
 function signedDistance(frame: Frame, polygons: Polygon[]): Grid {
-  const inside = rasterize(frame, polygons);
+  const inside = new Float32Array(frame.width * frame.height);
+  for (const p of polygons) rasterize(frame, p, 1, inside);
   const toInside = squaredDistances(inside, frame);
   const toOutside = squaredDistances(inside.map((v) => 1 - v), frame);
   const values = new Float32Array(inside.length);
-  // The edge lies between a point and its nearest neighbour on the other side: half a mile closer.
-  for (let i = 0; i < values.length; i++) values[i] = inside[i] ? Math.sqrt(toOutside[i] ?? 0) - 0.5 : 0.5 - Math.sqrt(toInside[i] ?? 0);
+  // The edge lies between a point and its nearest neighbour on the other side: half a step closer.
+  for (let i = 0; i < values.length; i++) {
+    values[i] = frame.step * (inside[i] ? Math.sqrt(toOutside[i] ?? 0) - 0.5 : 0.5 - Math.sqrt(toInside[i] ?? 0));
+  }
   return new Grid(frame, values);
 }
 
-// 1 at the points inside any of the polygons (even-odd within each, so holes stay out), 0 elsewhere.
-function rasterize({ west, south, width, height }: Frame, polygons: Polygon[]): Uint8Array {
-  const mask = new Uint8Array(width * height);
-  for (const polygon of polygons) {
-    let [low, high] = [Infinity, -Infinity];
-    for (const ring of polygon) for (const [, y] of ring) [low, high] = [Math.min(low, y), Math.max(high, y)];
-    const first = Math.max(0, Math.ceil(low - south));
-    const last = Math.min(height - 1, Math.floor(high - south));
-    for (let r = first; r <= last; r++) {
-      const y = south + r;
-      const crossings: number[] = [];
-      for (const ring of polygon) {
-        let previous = ring[ring.length - 1];
-        for (const point of ring) {
-          if (previous) {
-            const [[x1, y1], [x2, y2]] = [previous, point];
-            if (y1 > y !== y2 > y) crossings.push(x1 + ((y - y1) * (x2 - x1)) / (y2 - y1));
-          }
-          previous = point;
-        }
-      }
-      crossings.sort((a, b) => a - b);
-      for (let k = 0; k + 1 < crossings.length; k += 2) {
-        const from = Math.max(0, Math.ceil((crossings[k] ?? 0) - west));
-        const to = Math.min(width - 1, Math.floor((crossings[k + 1] ?? 0) - west));
-        for (let c = from; c <= to; c++) mask[r * width + c] = 1;
-      }
-    }
-  }
-  return mask;
+// Each polygon's weight where it lies (the largest where they overlap), blurred over about `blur`
+// miles so its edge fades.
+function softMask(frame: Frame, polygons: [Polygon, number][], blur: number): Grid {
+  const values = new Float32Array(frame.width * frame.height);
+  for (const [p, weight] of polygons) rasterize(frame, p, weight, values);
+  // Three box blurs come close to a Gaussian one.
+  const radius = Math.max(1, Math.round(blur / frame.step / 2));
+  for (let pass = 0; pass < 3; pass++) boxBlur(values, frame, radius);
+  return new Grid(frame, values);
 }
 
-// Squared distance from each point to the nearest marked one, by Felzenszwalb and Huttenlocher's
-// method: exact, in two passes of one dimension each.
-function squaredDistances(marked: Uint8Array, { width, height }: Frame): Float64Array {
+// `value` at the points inside the polygon (even-odd, so holes stay out), keeping any larger one.
+function rasterize({ west, south, width, height, step }: Frame, polygon: Polygon, value: number, into: Float32Array): void {
+  let [low, high] = [Infinity, -Infinity];
+  for (const ring of polygon) for (const [, y] of ring) [low, high] = [Math.min(low, y), Math.max(high, y)];
+  const first = Math.max(0, Math.ceil((low - south) / step));
+  const last = Math.min(height - 1, Math.floor((high - south) / step));
+  for (let r = first; r <= last; r++) {
+    const y = south + r * step;
+    const crossings: number[] = [];
+    for (const ring of polygon) {
+      let previous = ring[ring.length - 1];
+      for (const point of ring) {
+        if (previous) {
+          const [[x1, y1], [x2, y2]] = [previous, point];
+          if (y1 > y !== y2 > y) crossings.push(x1 + ((y - y1) * (x2 - x1)) / (y2 - y1));
+        }
+        previous = point;
+      }
+    }
+    crossings.sort((a, b) => a - b);
+    for (let k = 0; k + 1 < crossings.length; k += 2) {
+      const from = Math.max(0, Math.ceil(((crossings[k] ?? 0) - west) / step));
+      const to = Math.min(width - 1, Math.floor(((crossings[k + 1] ?? 0) - west) / step));
+      for (let c = from; c <= to; c++) into[r * width + c] = Math.max(into[r * width + c] ?? 0, value);
+    }
+  }
+}
+
+// Squared distance, in points, from each point to the nearest marked one (non-zero), by Felzenszwalb
+// and Huttenlocher's method: exact, in two passes of one dimension each.
+function squaredDistances(marked: Float32Array, { width, height }: Frame): Float64Array {
   const FAR = 1e20;
   const out = Float64Array.from(marked, (m) => (m ? 0 : FAR));
   const n = Math.max(width, height);
@@ -237,17 +350,103 @@ function squaredDistances(marked: Uint8Array, { width, height }: Frame): Float64
       d[q] = (q - p) ** 2 + (f[p] ?? 0);
     }
   };
-  for (let c = 0; c < width; c++) {
-    for (let r = 0; r < height; r++) f[r] = out[r * width + c] ?? 0;
-    pass(height);
-    for (let r = 0; r < height; r++) out[r * width + c] = d[r] ?? 0;
-  }
-  for (let r = 0; r < height; r++) {
-    for (let c = 0; c < width; c++) f[c] = out[r * width + c] ?? 0;
-    pass(width);
-    for (let c = 0; c < width; c++) out[r * width + c] = d[c] ?? 0;
-  }
+  alongRows(out, width, height, f, d, pass, true);
+  alongRows(out, width, height, f, d, pass, false);
   return out;
+}
+
+// Runs `pass` on every column (or row) of `values`, through the buffers `from` and `to`.
+function alongRows(
+  values: Float64Array | Float32Array,
+  width: number,
+  height: number,
+  from: Float64Array | Float32Array,
+  to: Float64Array | Float32Array,
+  pass: (length: number) => void,
+  columns: boolean,
+): void {
+  const [lines, length] = columns ? [width, height] : [height, width];
+  const at = (line: number, i: number) => (columns ? i * width + line : line * width + i);
+  for (let line = 0; line < lines; line++) {
+    for (let i = 0; i < length; i++) from[i] = values[at(line, i)] ?? 0;
+    pass(length);
+    for (let i = 0; i < length; i++) values[at(line, i)] = to[i] ?? 0;
+  }
+}
+
+function boxBlur(values: Float32Array, { width, height }: Frame, radius: number): void {
+  const n = Math.max(width, height);
+  const [from, to] = [new Float32Array(n), new Float32Array(n)];
+  const pass = (length: number) => {
+    let sum = 0;
+    const get = (i: number) => from[Math.max(0, Math.min(length - 1, i))] ?? 0;
+    for (let i = -radius; i <= radius; i++) sum += get(i);
+    for (let i = 0; i < length; i++) {
+      to[i] = sum / (2 * radius + 1);
+      sum += get(i + radius + 1) - get(i - radius);
+    }
+  };
+  alongRows(values, width, height, from, to, pass, false);
+  alongRows(values, width, height, from, to, pass, true);
+}
+
+// The deepest inside (largest positive distance) within `radius` points of each point.
+function deepest(distances: Grid, radius: number): Grid {
+  const frame = distances.frame;
+  const values = distances.values.map((v) => Math.max(0, v));
+  const n = Math.max(frame.width, frame.height);
+  const [from, to] = [new Float32Array(n), new Float32Array(n)];
+  const queue = new Int32Array(n);
+  // Sliding maximum: the queue holds indices whose values fall from front to back.
+  const pass = (length: number) => {
+    let [head, tail] = [0, 0];
+    for (let i = 0; i < length + radius; i++) {
+      if (i < length) {
+        while (tail > head && (from[queue[tail - 1] ?? 0] ?? 0) <= (from[i] ?? 0)) tail--;
+        queue[tail++] = i;
+      }
+      const centre = i - radius;
+      if (centre < 0) continue;
+      while ((queue[head] ?? 0) < centre - radius) head++;
+      to[centre] = from[queue[head] ?? 0] ?? 0;
+    }
+  };
+  alongRows(values, frame.width, frame.height, from, to, pass, false);
+  alongRows(values, frame.width, frame.height, from, to, pass, true);
+  return new Grid(frame, values);
+}
+
+// LotR Project's heights and roughness, spread from their points over the mountains and hills: each
+// point of the frame takes the average of the points within 60 miles, the nearest counting most.
+function spread(frame: Frame, points: HeightPoint[], upland: Grid): [Grid, Grid] {
+  const size = frame.width * frame.height;
+  const heights = new Float32Array(size).fill(UNKNOWN_HEIGHT);
+  const rough = new Float32Array(size).fill(1);
+  const BUCKET = 30;
+  const buckets = new Map<string, HeightPoint[]>();
+  for (const p of points) {
+    const key = `${Math.floor(p.x / BUCKET)},${Math.floor(p.y / BUCKET)}`;
+    buckets.set(key, [...(buckets.get(key) ?? []), p]);
+  }
+  const grid = new Grid(frame, heights);
+  for (let i = 0; i < size; i++) {
+    const [x, y] = grid.position(i);
+    if (upland.at(x, y) < -8) continue;
+    let [weights, h, r] = [0, 0, 0];
+    const [bx, by] = [Math.floor(x / BUCKET), Math.floor(y / BUCKET)];
+    for (let dx = -2; dx <= 2; dx++) {
+      for (let dy = -2; dy <= 2; dy++) {
+        for (const p of buckets.get(`${bx + dx},${by + dy}`) ?? []) {
+          const d2 = (p.x - x) ** 2 + (p.y - y) ** 2;
+          if (d2 > 3600) continue;
+          const w = 1 / (d2 + 9);
+          [weights, h, r] = [weights + w, h + w * p.h, r + w * p.rough];
+        }
+      }
+    }
+    if (weights > 0) [heights[i], rough[i]] = [h / weights, r / weights];
+  }
+  return [grid, new Grid(frame, rough)];
 }
 
 // ---- Noise ----
@@ -255,7 +454,8 @@ function squaredDistances(marked: Uint8Array, { width, height }: Frame): Float64
 // Sixteen directions for gradient noise.
 const GRADIENTS = Array.from({ length: 16 }, (_, i): Position => [Math.cos((i * Math.PI) / 8), Math.sin((i * Math.PI) / 8)]);
 
-function hash(x: number, y: number): number {
+/** A well-mixed 32-bit number from two integers. */
+export function hash(x: number, y: number): number {
   let h = Math.imul(x, 0x27d4eb2d) ^ Math.imul(y, 0x165667b1);
   h = Math.imul(h ^ (h >>> 15), 0x85ebca6b);
   return (h ^ (h >>> 13)) >>> 0;
@@ -276,9 +476,11 @@ function noise(x: number, y: number): number {
   return 1.4 * (bottom + (top - bottom) * w);
 }
 
-// Layers of noise, each twice as fine and half as strong as the last, turned a little each time so
-// no grid shows. Between about -1 and 1; 0 with no layers.
-function fbm(x: number, y: number, octaves: number): number {
+/**
+ * Layers of noise, each twice as fine and half as strong as the last, turned a little each time so
+ * no grid shows. Between about -1 and 1; 0 with no layers.
+ */
+export function fbm(x: number, y: number, octaves: number): number {
   let [sum, weight, amplitude] = [0, 0, 1];
   for (let o = 0; o < octaves; o++) {
     sum += amplitude * noise(x, y);
@@ -304,15 +506,15 @@ function ridged(x: number, y: number, octaves: number): number {
   return weight ? sum / weight : 0.5;
 }
 
-function smoothstep(from: number, to: number, value: number): number {
+export function smoothstep(from: number, to: number, value: number): number {
   const t = Math.max(0, Math.min(1, (value - from) / (to - from)));
   return t * t * (3 - 2 * t);
 }
 
 // ---- PNG ----
 
-// A truecolour PNG, each row filtered with Paeth's predictor, which suits slowly changing heights.
-function png(width: number, height: number, rgb: Uint8Array): Uint8Array<ArrayBuffer> {
+/** A truecolour PNG, each row filtered with Paeth's predictor, which suits slowly changing images. */
+export function png(width: number, height: number, rgb: Uint8Array): Uint8Array<ArrayBuffer> {
   const stride = width * 3;
   const raw = new Uint8Array((stride + 1) * height);
   for (let r = 0; r < height; r++) {

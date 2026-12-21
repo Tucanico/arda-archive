@@ -7,5 +7,5 @@ export const getStaticPaths = (async () =>
 
 export const GET: APIRoute = async ({ params }) => {
   const tile = { z: Number(params.z), x: Number(params.x), y: Number(params.y) };
-  return new Response((await loadRelief()).tile(tile), { headers: { "Content-Type": "image/png" } });
+  return new Response((await loadRelief()).heightTile(tile), { headers: { "Content-Type": "image/png" } });
 };

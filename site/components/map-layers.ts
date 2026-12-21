@@ -1,20 +1,19 @@
 import type { AddLayerObject, ImageSourceSpecification, SkySpecification, SourceSpecification } from "maplibre-gl";
 import { MILES_PER_DEGREE } from "../../src/geo.ts";
 
-// Colours after LotR Project's 3D map: olive land, grey-green sea, dark green woods.
-// The background is haze, the colour of the fog; the sea fills the map's frame and the land sits on it.
+// After LotR Project's 3D map. The ground is a painting (src/painting.ts) laid over 3D relief
+// (src/relief.ts), both served as tiles by the site; rivers, roads and names are drawn over it here.
+// The background is haze, which the map's edges fade into.
 export const HAZE = "#d4cdb2";
-const SEA = "#a3b3b2";
-const LAND = "#b5aa80";
-const SHORE = "#56665f";
-const LAKE = "#9fb3b4";
+const SHORE = "#4f5d56";
 
-// ---- Relief ----
-// Heights made from our own outlines (src/relief.ts), served as tiles by the site. MapLibre draws the
-// 3D ground and the shading better from two copies of the source than from one.
-const RELIEF_SOURCE: SourceSpecification = { type: "raster-dem", url: "/relief.json", tileSize: 256, encoding: "mapbox" };
-export const RELIEF_SOURCES = { relief: RELIEF_SOURCE, "relief-shade": RELIEF_SOURCE };
-export const TERRAIN = { source: "relief", exaggeration: 2 };
+// ---- Ground ----
+export const GROUND_SOURCES: Record<string, SourceSpecification> = {
+  relief: { type: "raster-dem", url: "/relief.json", tileSize: 256, encoding: "mapbox" },
+  painting: { type: "raster", url: "/painting.json", tileSize: 256 },
+};
+// The heights are drawn as they are: src/relief.ts already makes them tall.
+export const TERRAIN = { source: "relief", exaggeration: 1 };
 // Haze toward the horizon when the map is tilted.
 export const SKY: SkySpecification = {
   "sky-color": "#c3cbc4",
@@ -26,87 +25,6 @@ export const SKY: SkySpecification = {
   "atmosphere-blend": 0,
 };
 
-// Hills browner, high crags pale; the lowlands keep the land's colour. Heights in metres (src/relief.ts:
-// peaks stand at about 500).
-const RELIEF_TINT: AddLayerObject = {
-  id: "relief-tint",
-  type: "color-relief",
-  source: "relief-shade",
-  paint: {
-    "color-relief-color": [
-      "interpolate", ["linear"], ["elevation"],
-      45, "rgba(0, 0, 0, 0)",
-      110, "rgba(128, 110, 80, 0.3)",
-      260, "rgba(120, 100, 76, 0.55)",
-      420, "rgba(196, 186, 170, 0.7)",
-      520, "rgba(232, 227, 216, 0.85)",
-    ],
-  },
-};
-
-// Light from the north-west, as on most maps, staying there when the map turns.
-const RELIEF_SHADE: AddLayerObject = {
-  id: "relief-shade",
-  type: "hillshade",
-  source: "relief-shade",
-  paint: {
-    "hillshade-illumination-anchor": "map",
-    "hillshade-exaggeration": 0.75,
-    "hillshade-shadow-color": "#3a2f22",
-    "hillshade-highlight-color": "#fff6e0",
-    "hillshade-accent-color": "#4d3f2e",
-  },
-};
-
-// ---- Woods ----
-// Woods are drawn as tree tops, from patterns made here: [ground, crown, light side of the crown].
-const WOODS = {
-  green: ["#7b7d58", "#58603f", "#7f8659"],
-  dark: ["#5f634a", "#40482f", "#5e6745"],
-  gold: ["#a59a5c", "#b39a45", "#d8c27a"],
-} as const;
-// The pattern repeats every 48 pixels; drawn at twice that, like the dots.
-const WOOD_TILE = 48;
-const TREES_ACROSS = 8;
-
-/** The wood patterns, to add with map.addImage(name, image, { pixelRatio: DOT_PIXEL_RATIO }). */
-export function woodImages(): [string, { width: number; height: number; data: Uint8Array }][] {
-  const size = WOOD_TILE * DOT_PIXEL_RATIO;
-  // Trees on a jittered grid, the same in every pattern, front ones drawn last.
-  const trees: { x: number; y: number; r: number }[] = [];
-  let seed = 7;
-  const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
-  const cell = size / TREES_ACROSS;
-  for (let i = 0; i < TREES_ACROSS; i++) {
-    for (let j = 0; j < TREES_ACROSS; j++) {
-      trees.push({ x: (i + 0.1 + 0.8 * random()) * cell, y: (j + 0.1 + 0.8 * random()) * cell, r: (1.9 + 1.1 * random()) * DOT_PIXEL_RATIO });
-    }
-  }
-  trees.sort((a, b) => a.y - b.y);
-  return Object.entries(WOODS).map(([name, [ground, crown, light]]) => {
-    const data = new Uint8Array(size * size * 4);
-    for (let p = 0; p < size * size; p++) data.set([...hex(ground), 255], p * 4);
-    // Paint a disc over the pattern, wrapping round its edges so the tiles join.
-    const disc = (cx: number, cy: number, r: number, colour: string, alpha: number) => {
-      const rgb = hex(colour);
-      for (let y = Math.floor(cy - r - 1); y <= cy + r + 1; y++) {
-        for (let x = Math.floor(cx - r - 1); x <= cx + r + 1; x++) {
-          const cover = alpha * Math.min(1, Math.max(0, r - Math.hypot(x + 0.5 - cx, y + 0.5 - cy) + 0.5));
-          if (cover <= 0) continue;
-          const i = ((((y % size) + size) % size) * size + (((x % size) + size) % size)) * 4;
-          rgb.forEach((c, k) => (data[i + k] = Math.round((data[i + k] ?? 0) * (1 - cover) + c * cover)));
-        }
-      }
-    };
-    for (const { x, y, r } of trees) {
-      disc(x + 0.35 * r, y + 0.35 * r, r, "#2a2a1c", 0.45);
-      disc(x, y, r, crown, 1);
-      disc(x - 0.3 * r, y - 0.3 * r, 0.55 * r, light, 0.9);
-    }
-    return [`wood-${name}`, { width: size, height: size, data }];
-  });
-}
-
 // ---- Haze ----
 // The copied map stops in straight lines on three sides. As on LotR Project's map, its edges fade into
 // haze: an image over the frame, clear in the middle and the colour of the haze within FADE miles of
@@ -116,12 +34,6 @@ const FADE = 110;
 const BEYOND = 30;
 
 type Position = [number, number];
-
-/** The sea, filling the frame (MapData.frame), as a source for the "sea" layer. */
-export function seaSource([[west, south], [east, north]]: [Position, Position]): SourceSpecification {
-  const ring = [[west, south], [east, south], [east, north], [west, north], [west, south]];
-  return { type: "geojson", data: { type: "Polygon", coordinates: [ring] } };
-}
 
 /** The haze over the frame's edges, as a source for the "haze" layer. */
 export function hazeSource([[west, south], [east, north]]: [Position, Position]): ImageSourceSpecification {
@@ -152,41 +64,7 @@ function hex(colour: string): number[] {
   return [1, 3, 5].map((i) => parseInt(colour.slice(i, i + 2), 16));
 }
 
-// Woods, marshes and other areas of one source; lakes come later, over the shading.
-function areaLayers(source: string): AddLayerObject[] {
-  return [
-    {
-      id: `${source}-woods`,
-      type: "fill",
-      source,
-      filter: ["all", ["==", ["geometry-type"], "Polygon"], ["==", ["get", "kind"], "forest"]],
-      paint: {
-        "fill-pattern": ["match", ["get", "forest"], ["dark", "old", "pine"], "wood-dark", "gold", "wood-gold", "wood-green"],
-      },
-    },
-    {
-      id: `${source}-areas`,
-      type: "fill",
-      source,
-      // Multi-shapes count as their simple type here. Mountains and hills are in the relief.
-      filter: ["all", ["==", ["geometry-type"], "Polygon"], ["in", ["get", "kind"], ["literal", ["marsh", "desert"]]]],
-      paint: {
-        "fill-color": ["match", ["get", "kind"], "marsh", "#8f9a78", "#c4b38a"],
-        "fill-opacity": 0.6,
-      },
-    },
-  ];
-}
-
-function lakeLayers(source: string): AddLayerObject[] {
-  const lakes: Filter = ["all", ["==", ["geometry-type"], "Polygon"], ["==", ["get", "kind"], "lake"]];
-  return [
-    { id: `${source}-lakes`, type: "fill", source, filter: lakes, paint: { "fill-color": LAKE } },
-    { id: `${source}-lake-shores`, type: "line", source, filter: lakes, paint: { "line-color": SHORE, "line-width": 0.8 } },
-  ];
-}
-
-// Lines of one source. A river's width in miles (`w`, 1.5 when missing) is kept at every zoom.
+// Lines of one source.
 function lineLayers(source: string): AddLayerObject[] {
   return [
     {
@@ -203,47 +81,56 @@ function lineLayers(source: string): AddLayerObject[] {
       filter: ["in", ["get", "kind"], ["literal", ["wall", "hedge"]]],
       paint: { "line-color": ["match", ["get", "kind"], "hedge", "#6f8a5a", "#5a4a3a"], "line-width": 1.2 },
     },
-    {
-      id: `${source}-rivers`,
-      type: "line",
-      source,
-      filter: ["==", ["get", "kind"], "river"],
-      layout: { "line-cap": "round", "line-join": "round" },
-      paint: {
-        "line-color": "#5b7d89",
-        "line-width": [
-          "interpolate",
-          ["exponential", 2],
-          ["zoom"],
-          6,
-          ["max", 0.5, ["*", ["to-number", ["coalesce", ["get", "w"], 1.5]], 0.09]],
-          14,
-          ["max", 1, ["*", ["to-number", ["coalesce", ["get", "w"], 1.5]], 23]],
-        ],
-      },
-    },
+    // Rivers are grey-blue with a pale edge.
+    riverLayer(`${source}-river-edges`, source, "#cfcbb2", 0.45, 1.5),
+    riverLayer(`${source}-rivers`, source, "#5b6f78", 0.95, 0),
     {
       id: `${source}-roads`,
       type: "line",
       source,
       filter: ["==", ["get", "kind"], "road"],
+      // Dots: dashes of no length with round ends.
+      layout: { "line-cap": "round" },
       paint: {
-        "line-color": "#5e4c34",
-        "line-width": ["interpolate", ["linear"], ["zoom"], 6, 0.6, 12, 2],
-        "line-dasharray": [3, 2],
+        "line-color": "#4a3b28",
+        "line-opacity": 0.8,
+        "line-width": ["interpolate", ["linear"], ["zoom"], 6, 0.8, 12, 2.2],
+        "line-dasharray": [0, 2.2],
       },
     },
   ];
 }
 
+// A river line `more` pixels wider than the river: its `w` in miles (1.5 when missing) at every zoom.
+function riverLayer(id: string, source: string, colour: string, opacity: number, more: number): AddLayerObject {
+  return {
+    id,
+    type: "line",
+    source,
+    filter: ["==", ["get", "kind"], "river"],
+    layout: { "line-cap": "round", "line-join": "round" },
+    paint: {
+      "line-color": colour,
+      "line-opacity": opacity,
+      "line-width": [
+        "interpolate", ["exponential", 2], ["zoom"],
+        6, ["+", more, ["max", 0.5, ["*", ["to-number", ["coalesce", ["get", "w"], 1.5]], 0.09]]],
+        14, ["+", more, ["max", 1, ["*", ["to-number", ["coalesce", ["get", "w"], 1.5]], 23]]],
+      ],
+    },
+  };
+}
+
 // ---- Labels ----
-// Fonts are glyph files in public/fonts/ (scripts/glyphs.py). Where labels collide MapLibre keeps the one
+// Fonts are glyph files in public/fonts/ (scripts/glyphs.py): IM Fell English, as on LotR Project's map,
+// with its small capitals for realms, lands and ranges. Where labels collide MapLibre keeps the one
 // in the higher layer, so LABELS runs from the least important to the most. A tier of names starts
 // showing at its own zoom: the whole of Middle-earth fits at about 8 on a desktop and 6.6 on a phone.
-const REGULAR = ["noto-serif-regular"];
-const ITALIC = ["noto-serif-italic"];
-const BOLD = ["noto-serif-bold"];
-const HALO = { "text-halo-color": "#f3ecdcdd", "text-halo-width": 1.4 };
+const REGULAR = ["old-style-regular"];
+const ITALIC = ["old-style-italic"];
+const CAPS = ["old-style-caps"];
+// A soft pale glow, not a hard outline.
+const HALO = { "text-halo-color": "#ece4cdb3", "text-halo-width": 1.6, "text-halo-blur": 1.2 };
 const TIER_ZOOM = { 1: 6.5, 2: 7.8, 3: 8.8, 4: 9.8 } as const;
 // MapLibre doesn't export these types.
 type Symbol = Extract<AddLayerObject, { type: "symbol" }>;
@@ -310,9 +197,8 @@ function nameLayer(tier: 1 | 2 | 3 | 4): AddLayerObject {
     filter: ["all", ["==", ["get", "kind"], "name"], ["==", ["get", "tier"], tier], ["!=", ["get", "class"], "district"]],
     layout: {
       "text-field": ["get", "name"],
-      "text-font": ["match", ["get", "class"], "realm", ["literal", BOLD], ["land"], ["literal", REGULAR], ["literal", ITALIC]],
-      "text-transform": ["match", ["get", "class"], ["realm", "land"], "uppercase", "none"],
-      "text-letter-spacing": ["match", ["get", "class"], "realm", 0.3, "land", 0.18, ["water", "sea"], 0.08, 0.04],
+      "text-font": ["match", ["get", "class"], ["realm", "land", "range"], ["literal", CAPS], ["literal", ITALIC]],
+      "text-letter-spacing": ["match", ["get", "class"], "realm", 0.35, "land", 0.2, "range", 0.15, ["water", "sea"], 0.08, 0.04],
       "text-size": [
         "interpolate", ["linear"], ["zoom"],
         6, ["match", ["get", "class"], "realm", 12, "sea", 12, 10],
@@ -324,10 +210,10 @@ function nameLayer(tier: 1 | 2 | 3 | 4): AddLayerObject {
     paint: {
       "text-color": [
         "match", ["get", "class"],
-        ["water", "sea"], "#3d6b92",
-        "forest", "#4a6741",
-        ["hills", "range", "peak"], "#6e5a42",
-        "#5b4a36",
+        ["water", "sea"], "#40596a",
+        "forest", "#3e4a2e",
+        ["hills", "range", "peak"], "#4e3f2e",
+        "#3a3022",
       ],
       ...HALO,
     },
@@ -348,11 +234,11 @@ function placeLayer(size: keyof typeof PLACE_ZOOM): AddLayerObject {
     layout: {
       "text-field": ["get", "name"],
       "text-font": REGULAR,
-      "text-size": size === "city" ? 13 : size === "town" ? 12 : 11,
+      "text-size": size === "city" ? 14 : size === "town" ? 13 : 12,
       "text-max-width": 8,
       ...AROUND_DOT,
     },
-    paint: { "text-color": "#2b2620", ...HALO },
+    paint: { "text-color": "#2a2419", ...HALO },
   };
 }
 
@@ -369,12 +255,12 @@ function lineLabel(source: string, kind: "river" | "road", minzoom: number): Add
       "symbol-spacing": 500,
       "text-field": ["get", "name"],
       "text-font": kind === "river" ? ITALIC : REGULAR,
-      "text-size": kind === "river" ? 11.5 : 10.5,
+      "text-size": kind === "river" ? 12.5 : 11.5,
       "text-letter-spacing": 0.05,
       "text-max-angle": 30,
       "text-offset": kind === "river" ? [0, -0.6] : [0, 0],
     },
-    paint: { "text-color": kind === "river" ? "#3d6b92" : "#7a5c3a", ...HALO },
+    paint: { "text-color": kind === "river" ? "#40596a" : "#5a4630", ...HALO },
   };
 }
 
@@ -391,12 +277,11 @@ const LABELS: AddLayerObject[] = [
     filter: ["all", ["==", ["get", "kind"], "name"], ["==", ["get", "class"], "district"]],
     layout: {
       "text-field": ["get", "name"],
-      "text-font": REGULAR,
-      "text-transform": "uppercase",
-      "text-letter-spacing": 0.12,
-      "text-size": ["interpolate", ["linear"], ["zoom"], 9.5, 9.5, 12, 13],
+      "text-font": CAPS,
+      "text-letter-spacing": 0.15,
+      "text-size": ["interpolate", ["linear"], ["zoom"], 9.5, 11, 12, 14],
     },
-    paint: { "text-color": "#7a6a52", ...HALO },
+    paint: { "text-color": "#5a4b37", ...HALO },
   },
   nameLayer(4),
   nameLayer(3),
@@ -411,15 +296,14 @@ const LABELS: AddLayerObject[] = [
     source: "regionNames",
     layout: {
       "text-field": ["get", "name"],
-      "text-font": REGULAR,
-      "text-transform": "uppercase",
-      "text-letter-spacing": 0.18,
-      "text-size": ["interpolate", ["linear"], ["zoom"], 6, 10, 10, 15],
+      "text-font": CAPS,
+      "text-letter-spacing": 0.2,
+      "text-size": ["interpolate", ["linear"], ["zoom"], 6, 11, 10, 16],
       // Region middles are crowded with place names: move the name off them rather than hide it.
       "text-variable-anchor": ["center", "top", "bottom"],
       "text-radial-offset": 2.5,
     },
-    paint: { "text-color": "#5b4a36", ...HALO },
+    paint: { "text-color": "#3a3022", ...HALO },
   },
   {
     // Lakes, forests and hills that are entries. Ranges are named along their line from the base map.
@@ -428,15 +312,15 @@ const LABELS: AddLayerObject[] = [
     source: "features",
     minzoom: TIER_ZOOM[2],
     filter: ["all", ["==", ["geometry-type"], "Polygon"], ["in", ["get", "kind"], ["literal", ["lake", "forest", "hills", "marsh"]]]],
-    layout: { "text-field": ["get", "name"], "text-font": ITALIC, "text-size": 12, "text-max-width": 7 },
-    paint: { "text-color": ["match", ["get", "kind"], "lake", "#3d6b92", "forest", "#4a6741", "#6e5a42"], ...HALO },
+    layout: { "text-field": ["get", "name"], "text-font": ITALIC, "text-size": 13, "text-max-width": 7 },
+    paint: { "text-color": ["match", ["get", "kind"], "lake", "#40596a", "forest", "#3e4a2e", "#4e3f2e"], ...HALO },
   },
   {
     id: "places-entries",
     type: "symbol",
     source: "places",
-    layout: { "text-field": ["get", "name"], "text-font": BOLD, "text-size": 12.5, "text-max-width": 8, ...AROUND_DOT },
-    paint: { "text-color": "#2b2620", ...HALO },
+    layout: { "text-field": ["get", "name"], "text-font": REGULAR, "text-size": 15, "text-max-width": 8, ...AROUND_DOT },
+    paint: { "text-color": "#1f1a12", ...HALO },
   },
   // Dots last: MapLibre places the top layers first, so every label below keeps off them.
   dotLayer("places-site-dot", "basemap", "site", PLACE_ZOOM.site, placeFilter("site")),
@@ -445,34 +329,11 @@ const LABELS: AddLayerObject[] = [
   dotLayer("places-entries-dot", "places", "entry", 0),
 ];
 
-// The sea's ripples along the coast, fainter as they go out: [pixels out, opacity].
-const RIPPLES = [[4, 0.35], [8, 0.2], [13, 0.1]] as const;
-
-// In drawing order: land first, so everything else sits on it, then the relief's colour, the woods
-// and the shading over them; the base map under the entries; labels last.
+// In drawing order: the painted ground, the coast's line, the base map's lines under the entries',
+// the haze over the frame's edges, and labels last.
 export const LAYERS: AddLayerObject[] = [
-  { id: "sea", type: "fill", source: "sea", paint: { "fill-color": SEA } },
-  {
-    id: "land",
-    type: "fill",
-    source: "features",
-    filter: ["==", ["get", "kind"], "land"],
-    paint: { "fill-color": LAND },
-  },
-  RELIEF_TINT,
-  ...areaLayers("basemap"),
-  ...areaLayers("features"),
-  RELIEF_SHADE,
-  ...lakeLayers("basemap"),
-  ...lakeLayers("features"),
-  ...RIPPLES.map(([offset, opacity], i): AddLayerObject => ({
-    id: `coast-ripple-${i + 1}`,
-    type: "line",
-    source: "coast",
-    // The sea is on the right of the coast's lines, where a positive offset draws.
-    paint: { "line-color": SHORE, "line-opacity": opacity, "line-width": 0.8, "line-offset": offset },
-  })),
-  { id: "coast", type: "line", source: "coast", paint: { "line-color": SHORE, "line-width": 1.2 } },
+  { id: "painting", type: "raster", source: "painting", paint: { "raster-fade-duration": 150 } },
+  { id: "coast", type: "line", source: "coast", paint: { "line-color": SHORE, "line-width": 0.9, "line-opacity": 0.8 } },
   ...lineLayers("basemap"),
   ...lineLayers("features"),
   {

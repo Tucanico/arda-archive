@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { inflateSync } from "node:zlib";
+import { decodePng } from "./png.testing.ts";
 import { RELIEF_MAXZOOM, Relief, reliefTiles } from "./relief.ts";
 
 // A square island 400 miles across with a range, hills and a lake, in degrees as the page gets them.
@@ -59,38 +59,10 @@ test("a tile is a PNG of the heights in MapLibre's mapbox encoding", () => {
   const x = Math.floor(((0.2 + 180) / 360) * 2 ** z);
   const lat = (0.175 * Math.PI) / 180;
   const y = Math.floor(((1 - Math.log(Math.tan(lat) + 1 / Math.cos(lat)) / Math.PI) / 2) * 2 ** z);
-  const png = relief.tile({ z, x, y });
-
-  // Signature, then the IHDR, IDAT and IEND chunks.
-  assert.deepEqual([...png.subarray(0, 8)], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
-  const view = new DataView(png.buffer, png.byteOffset);
-  const chunks = new Map<string, Uint8Array>();
-  for (let at = 8; at < png.length; ) {
-    const length = view.getUint32(at);
-    chunks.set(new TextDecoder().decode(png.subarray(at + 4, at + 8)), png.subarray(at + 8, at + 8 + length));
-    at += 12 + length;
-  }
-  const header = chunks.get("IHDR") ?? new Uint8Array(13);
-  const size = new DataView(header.buffer, header.byteOffset).getUint32(0);
+  const { size, rgb } = decodePng(relief.heightTile({ z, x, y }));
   assert.equal(size, 256);
-  assert.deepEqual([...header.subarray(8)], [8, 2, 0, 0, 0]);
 
-  // Undo the Paeth filter and compare points with the heights they stand for.
-  const raw = inflateSync(chunks.get("IDAT") ?? new Uint8Array(0));
-  const stride = size * 3;
-  const rgb = new Uint8Array(stride * size);
-  for (let r = 0; r < size; r++) {
-    assert.equal(raw[r * (stride + 1)], 4);
-    for (let i = 0; i < stride; i++) {
-      const at = r * stride + i;
-      const left = i >= 3 ? (rgb[at - 3] ?? 0) : 0;
-      const up = r > 0 ? (rgb[at - stride] ?? 0) : 0;
-      const corner = i >= 3 && r > 0 ? (rgb[at - stride - 3] ?? 0) : 0;
-      const p = left + up - corner;
-      const [pa, pb, pc] = [Math.abs(p - left), Math.abs(p - up), Math.abs(p - corner)];
-      rgb[at] = ((raw[r * (stride + 1) + 1 + i] ?? 0) + (pa <= pb && pa <= pc ? left : pb <= pc ? up : corner)) & 255;
-    }
-  }
+  // Compare points with the heights they stand for.
   const scale = 256 * 2 ** z;
   for (const [row, col] of [[0, 0], [100, 37], [255, 255]] as const) {
     const i = (row * size + col) * 3;

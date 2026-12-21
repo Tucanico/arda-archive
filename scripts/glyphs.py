@@ -1,5 +1,7 @@
-# Makes the font glyph files MapLibre needs for map labels (public/fonts/), from Noto Serif.
-# Run from the project root: python3 scripts/glyphs.py. Needs Python 3 and Pillow.
+# Makes the font glyph files MapLibre needs for map labels (public/fonts/), from IM Fell English and
+# IM Fell English SC by Igino Marini (scripts/fonts/, SIL Open Font License 1.1). The license keeps the
+# name "IM FELL" for the fonts themselves, so the glyph files, a changed form of them, are named
+# "old-style". Run from the project root: python3 scripts/glyphs.py. Needs Python 3 and Pillow.
 #
 # Each file holds signed distance fields for 256 code points, in the format MapLibre reads (glyphs.proto):
 # 24 px glyphs with a 3 px border, radius 8 and cutoff 0.25. The fields are worked out as TinySDF does
@@ -9,11 +11,11 @@ import sys
 from PIL import Image, ImageDraw, ImageFont
 
 FONTS = {
-    "noto-serif-regular": "NotoSerif-Regular.ttf",
-    "noto-serif-italic": "NotoSerif-Italic.ttf",
-    "noto-serif-bold": "NotoSerif-Bold.ttf",
+    "old-style-regular": "IMFeENrm28P.ttf",
+    "old-style-italic": "IMFeENit28P.ttf",
+    "old-style-caps": "IMFeENsc28P.ttf",
 }
-FONT_DIR = "/usr/share/fonts/truetype/noto"
+FONT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fonts")
 SIZE, BUFFER, RADIUS, CUTOFF = 24, 3, 8, 0.25
 # Latin-1, Latin Extended-A, and the dashes, quotes and ellipsis of General Punctuation.
 RANGES = {
@@ -124,8 +126,10 @@ def main():
     for name, file in FONTS.items():
         font = ImageFont.truetype(os.path.join(FONT_DIR, file), SIZE)
         os.makedirs(os.path.join(out_dir, name), exist_ok=True)
+        # A character the font lacks is drawn as its "missing" box: leave those out.
+        missing = bytes(font.getmask(chr(0x0400)))
         for start, codes in RANGES.items():
-            data = encode(name, start, [glyph(font, c) for c in codes])
+            data = encode(name, start, [glyph(font, c) for c in codes if bytes(font.getmask(chr(c))) != missing])
             with open(os.path.join(out_dir, name, f"{start}-{start + 255}.pbf"), "wb") as f:
                 f.write(data)
         print(name, file=sys.stderr)

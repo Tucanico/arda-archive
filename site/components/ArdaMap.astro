@@ -5,18 +5,7 @@
   import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
   import "maplibre-gl/dist/maplibre-gl.css";
   import type { BaseMap, MapData } from "../../src/geo.ts";
-  import {
-    DOT_PIXEL_RATIO,
-    HAZE,
-    LAYERS,
-    RELIEF_SOURCES,
-    SKY,
-    TERRAIN,
-    dotImages,
-    hazeSource,
-    seaSource,
-    woodImages,
-  } from "./map-layers.ts";
+  import { DOT_PIXEL_RATIO, GROUND_SOURCES, HAZE, LAYERS, SKY, TERRAIN, dotImages, hazeSource } from "./map-layers.ts";
 
   // MapLibre finds its worker through a URL built at run time, which Vite can't see to bundle.
   setWorkerUrl(workerUrl);
@@ -32,7 +21,7 @@
         version: 8,
         // Label fonts, made by scripts/glyphs.py.
         glyphs: "/fonts/{fontstack}/{range}.pbf",
-        sources: RELIEF_SOURCES,
+        sources: GROUND_SOURCES,
         // The ground in 3D, seen tilted with haze toward the horizon, as on LotR Project's map.
         terrain: TERRAIN,
         sky: SKY,
@@ -42,13 +31,9 @@
       renderWorldCopies: false,
     });
     // Fitted flat, then tilted and brought closer, as on LotR Project's map: the near side spreads past
-    // the screen's edges and the far side recedes into the haze. Tilting shortens the map, which leaves
-    // most room on tall screens, so they come closest.
+    // the screen's edges and the far side recedes into the haze.
     const camera = data.bounds && map.cameraForBounds(data.bounds, { padding: 32, pitch: 0 });
-    if (camera?.zoom !== undefined) {
-      const tall = container.clientHeight > container.clientWidth;
-      map.jumpTo({ ...camera, zoom: camera.zoom + (tall ? 1 : 0.5), pitch: 45 });
-    }
+    if (camera?.zoom !== undefined) map.jumpTo({ ...camera, zoom: camera.zoom + 1, pitch: 45 });
     // The compass turns the map back north and flat.
     map.addControl(new NavigationControl({ visualizePitch: true }));
 
@@ -56,16 +41,13 @@
       for (const name of ["places", "regions", "regionNames", "features", "journeys", "coast"] as const) {
         map.addSource(name, { type: "geojson", data: data[name] });
       }
-      if (data.frame) {
-        map.addSource("sea", seaSource(data.frame));
-        map.addSource("haze", hazeSource(data.frame));
-      }
+      if (data.frame) map.addSource("haze", hazeSource(data.frame));
       map.addSource("basemap", {
         type: "geojson",
         data: basemap,
         attribution: 'Map data from <a href="https://lotrproject.com/map/">LotR Project</a>, used with permission',
       });
-      for (const [name, image] of [...dotImages(), ...woodImages()]) map.addImage(name, image, { pixelRatio: DOT_PIXEL_RATIO });
+      for (const [name, image] of dotImages()) map.addImage(name, image, { pixelRatio: DOT_PIXEL_RATIO });
       for (const layer of LAYERS) map.addLayer(layer);
     });
   }
@@ -78,5 +60,15 @@
   .map {
     width: 100%;
     height: 100%;
+  }
+
+  /* A dark vignette round the edges, as on LotR Project's map; under the controls, and not in the way. */
+  .map::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    box-shadow: inset 0 0 200px 30px rgb(40 33 20 / 0.55);
   }
 </style>
