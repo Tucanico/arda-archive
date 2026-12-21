@@ -1,74 +1,147 @@
-<div id="map" class="map" role="region" aria-label="Map of Arda"></div>
+<div id="map" class="map" role="region" aria-label="Map of Arda">
+  <div class="labels" aria-hidden="true"></div>
+  <div class="buttons">
+    <button type="button" class="zoom-in" aria-label="Zoom in">+</button>
+    <button type="button" class="zoom-out" aria-label="Zoom out">−</button>
+    <button type="button" class="north" aria-label="Turn north and reset the tilt"><span class="compass">▲</span></button>
+  </div>
+  <div class="credit">Map data from <a href="https://lotrproject.com/map/">LotR Project</a>, used with permission</div>
+</div>
 
 <script>
-  import { Map as MapLibreMap, NavigationControl, setWorkerUrl } from "maplibre-gl";
-  import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
-  import "maplibre-gl/dist/maplibre-gl.css";
-  import type { BaseMap, MapData } from "../../src/geo.ts";
-  import { DOT_PIXEL_RATIO, GROUND_SOURCES, HAZE, LAYERS, SKY, TERRAIN, dotImages, hazeSource } from "./map-layers.ts";
+  import { startMap } from "../map/view.ts";
 
-  // MapLibre finds its worker through a URL built at run time, which Vite can't see to bundle.
-  setWorkerUrl(workerUrl);
-
-  async function start(container: HTMLElement) {
-    const [data, basemap]: [MapData, BaseMap] = await Promise.all([
-      fetch("/map.json").then((r) => r.json()),
-      fetch("/basemap.json").then((r) => r.json()),
-    ]);
-    const map = new MapLibreMap({
-      container,
-      style: {
-        version: 8,
-        // Label fonts, made by scripts/glyphs.py.
-        glyphs: "/fonts/{fontstack}/{range}.pbf",
-        sources: GROUND_SOURCES,
-        // The ground in 3D, seen tilted with haze toward the horizon, as on LotR Project's map.
-        terrain: TERRAIN,
-        sky: SKY,
-        layers: [{ id: "background", type: "background", paint: { "background-color": HAZE } }],
-      },
-      // Arda isn't a globe: one copy, no wrapping around.
-      renderWorldCopies: false,
-    });
-    // Fitted flat, then tilted and brought closer, as on LotR Project's map: the near side spreads past
-    // the screen's edges and the far side recedes into the haze.
-    const camera = data.bounds && map.cameraForBounds(data.bounds, { padding: 32, pitch: 0 });
-    if (camera?.zoom !== undefined) map.jumpTo({ ...camera, zoom: camera.zoom + 1, pitch: 45 });
-    // The compass turns the map back north and flat.
-    map.addControl(new NavigationControl({ visualizePitch: true }));
-
-    map.on("load", () => {
-      for (const name of ["places", "regions", "regionNames", "features", "journeys", "coast"] as const) {
-        map.addSource(name, { type: "geojson", data: data[name] });
-      }
-      if (data.frame) map.addSource("haze", hazeSource(data.frame));
-      map.addSource("basemap", {
-        type: "geojson",
-        data: basemap,
-        attribution: 'Map data from <a href="https://lotrproject.com/map/">LotR Project</a>, used with permission',
-      });
-      for (const [name, image] of dotImages()) map.addImage(name, image, { pixelRatio: DOT_PIXEL_RATIO });
-      for (const layer of LAYERS) map.addLayer(layer);
-    });
-  }
-
-  const container = document.getElementById("map");
-  if (container) void start(container);
+  const element = document.getElementById("map");
+  if (element) void startMap(element);
 </script>
 
-<style>
-  .map {
-    width: 100%;
-    height: 100%;
+<style is:global>
+  /* IM Fell English and IM Fell English SC by Igino Marini, as LotR Project's map uses (public/fonts/). */
+  @font-face {
+    font-family: "IM Fell English";
+    src: url("/fonts/IMFeENrm28P.ttf") format("truetype");
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "IM Fell English";
+    font-style: italic;
+    src: url("/fonts/IMFeENit28P.ttf") format("truetype");
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "IM Fell English SC";
+    src: url("/fonts/IMFeENsc28P.ttf") format("truetype");
+    font-display: swap;
   }
 
-  /* A dark vignette round the edges, as on LotR Project's map; under the controls, and not in the way. */
+  .map {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #d4cdb2;
+  }
+  .map canvas.ground {
+    position: absolute;
+    inset: 0;
+    display: block;
+    outline: none;
+  }
+
+  .map .labels {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .map .label {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: 0 0;
+    font-family: "IM Fell English", serif;
+    line-height: 1.1;
+    text-align: center;
+    /* A soft pale glow, not a hard outline. */
+    text-shadow:
+      0 0 2px #ece4cd,
+      0 0 4px #ece4cdcc,
+      0 0 7px #ece4cd80;
+  }
+  .map .label.italic {
+    font-style: italic;
+  }
+  .map .label.caps {
+    font-family: "IM Fell English SC", serif;
+  }
+  .map .dot {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: 0 0;
+    box-sizing: border-box;
+    border-style: solid;
+    border-color: #f3ecdc;
+    border-radius: 50%;
+    background: #2b2620;
+  }
+
+  /* A dark vignette round the edges, as on LotR Project's map; over the map, under the controls. */
   .map::after {
     content: "";
     position: absolute;
     inset: 0;
-    z-index: 1;
+    z-index: 2;
     pointer-events: none;
     box-shadow: inset 0 0 200px 30px rgb(40 33 20 / 0.55);
+  }
+
+  .map .buttons {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    border-radius: 4px;
+    background: #fff;
+    box-shadow: 0 0 0 2px rgb(0 0 0 / 0.1);
+  }
+  .map .buttons button {
+    width: 29px;
+    height: 29px;
+    padding: 0;
+    border: 0;
+    border-top: 1px solid #ddd;
+    background: none;
+    color: #333;
+    font: 18px/1 system-ui, sans-serif;
+    cursor: pointer;
+  }
+  .map .buttons button:first-child {
+    border-top: 0;
+  }
+  .map .buttons button:hover {
+    background: rgb(0 0 0 / 0.05);
+  }
+  .map .compass {
+    display: inline-block;
+    font-size: 12px;
+  }
+
+  .map .credit {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    z-index: 3;
+    padding: 2px 8px;
+    border-radius: 12px;
+    background: rgb(255 255 255 / 0.8);
+    color: #333;
+    font: 12px/20px system-ui, sans-serif;
+  }
+  .map .credit a {
+    color: inherit;
   }
 </style>

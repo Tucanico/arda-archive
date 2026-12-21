@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { decodePng } from "./png.testing.ts";
-import { RELIEF_MAXZOOM, Relief, reliefTiles } from "./relief.ts";
+import { Relief } from "./relief.ts";
+import { RELIEF_MAXZOOM, reliefTiles } from "./tiles.ts";
 
 // A square island 400 miles across with a range, hills and a lake, in degrees as the page gets them,
 // and heights in LotR Project's units as the base map gives them: 30 along the range, 6 on the hills.
@@ -58,7 +59,7 @@ test("the tiles cover the relief at every zoom", () => {
   }
 });
 
-test("a tile is a PNG of the heights in MapLibre's mapbox encoding", () => {
+test("a tile is a PNG of the heights in terrain-RGB", () => {
   // The tile at the deepest zoom over the middle of the range.
   const z = RELIEF_MAXZOOM;
   const x = Math.floor(((0.2 + 180) / 360) * 2 ** z);

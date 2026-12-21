@@ -1,5 +1,5 @@
 import type { APIRoute, GetStaticPaths } from "astro";
-import { reliefTiles } from "../../../../../src/relief.ts";
+import { reliefTiles } from "../../../../../src/tiles.ts";
 import { loadRelief } from "../../../../lib/dataset.ts";
 
 export const getStaticPaths = (async () =>

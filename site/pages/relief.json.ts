@@ -1,8 +1,8 @@
 import type { APIRoute } from "astro";
-import { RELIEF_MAXZOOM } from "../../src/relief.ts";
+import { RELIEF_MAXZOOM } from "../../src/tiles.ts";
 import { loadRelief } from "../lib/dataset.ts";
 
-// The relief's tiles, described for MapLibre (TileJSON).
+// Where the relief's and the painting's tiles are, and what they cover (TileJSON), for the map page.
 export const GET: APIRoute = async () =>
   Response.json({
     tilejson: "3.0.0",

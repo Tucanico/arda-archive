@@ -1,9 +1,10 @@
-import { METRES_PER_MILE, Relief, TILE_SIZE, fbm, hash, kept, png, smoothstep, tileGeometry, type Tile } from "./relief.ts";
+import { Relief, fbm, hash, kept, png, smoothstep } from "./relief.ts";
+import { METRES_PER_MILE, TILE_SIZE, tileGeometry, type Tile } from "./tiles.ts";
 
 // The land as LotR Project's 3D map paints it, done our own way: olive ground, mottled and streaked,
 // with shrubs; their dry lands, ash and plain of Mordor; woods as single trees; rock on the mountains,
 // lit from the west-north-west with shadows cast eastward; pale shallows and ripples by the coast.
-// Served as colour tiles under /painting/, which MapLibre lays over the 3D ground (relief.ts).
+// Served as colour tiles under /painting/, which the map page lays over the 3D ground (relief.ts).
 
 type Colour = [number, number, number];
 const hex = (c: string): Colour => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)) as Colour;
@@ -24,7 +25,7 @@ const COLOURS = {
   shrub: hex("#68724a"),
   sea: hex("#929c93"),
   shallows: hex("#aab0a2"),
-  // Beyond the frame: the colour of the haze the map fades into (map-layers.ts).
+  // Beyond the frame: the colour of the haze the map fades into (HAZE in site/map/drape.ts).
   haze: hex("#d4cdb2"),
   lake: hex("#8f9b93"),
   shore: hex("#56665f"),
@@ -156,12 +157,11 @@ function ground(relief: Relief, x: number, y: number, pixel: number): Colour {
   // Pale streaks blown east-north-east, in broad bands: noise stretched along them, stronger in some
   // regions than others.
   const [along, across] = [0.98 * x + 0.21 * y, -0.21 * x + 0.98 * y];
-  // Within them, fine strands along their length.
-  // MapLibre shows tiles at up to about half their size in a tilted view, so where the streaks would be
-  // only a few points wide they fade to their average, not to pin-stripes.
+  // Where the streaks would be only a few points wide they fade to their average, not to pin-stripes.
   const sharp = smoothstep(4, 8, 30 / pixel);
   const bands = 0.35 + sharp * (smoothstep(-0.1, 0.45, fbm(along / 250, across / 30, octaves(30, 2 * pixel, 3))) - 0.35);
   const patches = 0.45 + 0.55 * smoothstep(-0.35, 0.25, fbm(x / 320 - 17, y / 320 + 4, octaves(320, pixel, 2)));
+  // Within them, fine strands along their length.
   const strands = 0.45 + 0.55 * smoothstep(-0.4, 0.4, fbm(along / 40 + 3, across / 2, octaves(2, 2 * pixel, 2)));
   c = mix(c, COLOURS.streak, 0.8 * bands * patches * strands);
   c = mix(c, COLOURS.cold, 0.7 * smoothstep(COLD[0], COLD[1], y));

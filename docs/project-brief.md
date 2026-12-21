@@ -104,9 +104,11 @@ remote repository is created, without the user's explicit go.
 - The site is Astro, in `site/`, chosen on 2026-12-21 over Next.js. It builds static pages, and any
   page can later run on a server, so it can grow (accounts, an API) without a rewrite. `src/` stays
   plain Node code, shared by the validator, the tests and the site.
-- The map is MapLibre, chosen over Leaflet for level 2 (labels by zoom, a layer per era). It only
-  takes longitude and latitude, so `src/geo.ts` scales miles to degrees for display (1,000 miles a
-  degree, close enough to 0,0 that the map's stretch stays under 0.4%). The data stays in miles.
+- The map was MapLibre at first, chosen over Leaflet for level 2 (labels by zoom, a layer per era).
+  On 2026-12-21 the user switched it to three.js, for a map more 3D, like LotR Project's. The
+  relief and painting are still served as Web Mercator tiles, so `src/geo.ts` scales miles to
+  degrees for them (1,000 miles a degree, close enough to 0,0 that the map's stretch stays under
+  0.4%). The data stays in miles.
 - The Prologue gives the Shire 40 leagues (120 miles) from the Far Downs to the Brandywine Bridge; on
   LotR Project's map their Far Downs are 119 miles from the Bridge, so the two agree, and the Shire
   region is drawn from the Prologue's measures. The Grey Havens agree with the books too (about 160

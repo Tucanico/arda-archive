@@ -1,9 +1,9 @@
 import { isWithin } from "./dates.ts";
 import type { ArdaDate, Dataset, Geometry, Version } from "./schema.ts";
 
-// MapLibre only takes longitude and latitude. Shrinking the world to a few degrees around 0,0 keeps
-// Web Mercator's stretch under 0.4% even 5,000 miles from Hobbiton, so the map still matches the
-// miles in data/.
+// The map page gets everything in longitude and latitude, as its tiles are Web Mercator's (tiles.ts).
+// Shrinking the world to a few degrees around 0,0 keeps Web Mercator's stretch under 0.4% even 5,000
+// miles from Hobbiton, so the map still matches the miles in data/.
 export const MILES_PER_DEGREE = 1000;
 
 type Position = [number, number];
@@ -20,8 +20,7 @@ export type MapData = {
   places: FeatureCollection;
   features: FeatureCollection;
   regions: FeatureCollection;
-  // One point per region to put its name on. MapLibre names each tile's piece of a polygon on its own,
-  // and Hobbiton, at 0,0, is a tile corner at every zoom, so the Shire would be named up to four times.
+  // One point per region to put its name on: the roomiest point inside it (labelPoint).
   regionNames: FeatureCollection;
   journeys: FeatureCollection;
   // The coast as lines, without the straight edges where the copied map stops (see coastLines).

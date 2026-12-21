@@ -7,7 +7,8 @@ It is a data set in `data/` with a validator, and an [Astro](https://astro.build
 shows it (one map page so far). The data format is described in
 [docs/data-model.md](docs/data-model.md). The map's 3D ground is made from `data/` when the site is
 built or, in dev, on the first request after a change: the heights by [src/relief.ts](src/relief.ts),
-the painted land on them by [src/painting.ts](src/painting.ts).
+the painted land on them by [src/painting.ts](src/painting.ts). The page draws it in the browser with
+[three.js](https://threejs.org) ([site/map/](site/map/)).
 
 ## Setup
 
@@ -31,5 +32,4 @@ through them.
 | `npm test` | Unit tests |
 | `npm run typecheck` | TypeScript type check of the data code and the site |
 | `npm run check` | All three, in that order |
-| `python3 scripts/glyphs.py` | Remakes the label fonts in `public/fonts/` from `scripts/fonts/` (needs Pillow) |
 # arda-archive

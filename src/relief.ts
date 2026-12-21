@@ -1,11 +1,12 @@
 import { crc32, deflateSync } from "node:zlib";
 import { MILES_PER_DEGREE, mapFrame } from "./geo.ts";
+import { METRES_PER_MILE, TILE_SIZE, encodeHeight, tileGeometry, type Tile } from "./tiles.ts";
 
-// The ground of the map's 3D view, after LotR Project's: heights for MapLibre's 3D terrain here, and a
-// painting of the land to lay over them (painting.ts). Our outlines of the coast, mountains, hills,
-// lakes and woods say where things are; LotR Project's heights, roughness, peaks and terrain colours
-// (copied into the base map with their permission) say how high and what colour. None of their code
-// is used. MapLibre reads the heights as tiles (raster-dem, "mapbox" encoding) served under /relief/.
+// The ground of the map's 3D view, after LotR Project's: its heights here, and a painting of the land
+// to lay over them (painting.ts). Our outlines of the coast, mountains, hills, lakes and woods say
+// where things are; LotR Project's heights, roughness, peaks and terrain colours (copied into the base
+// map with their permission) say how high and what colour. None of their code is used. The map page
+// gets the heights as tiles (tiles.ts) served under /relief/.
 
 type Position = [number, number];
 type Polygon = Position[][];
@@ -25,15 +26,6 @@ const MILES_PER_UNIT = 0.3;
 const UNKNOWN_HEIGHT = 10;
 const TALLER = 1.5;
 
-// Metres per mile of the map: MapLibre measures heights in metres of its own globe, where one degree
-// (2πR / 360 metres at the equator) is MILES_PER_DEGREE miles.
-export const METRES_PER_MILE = (2 * Math.PI * 6378137) / 360 / MILES_PER_DEGREE;
-
-/** The deepest zoom with tiles of its own; MapLibre stretches them past it. */
-export const RELIEF_MAXZOOM = 11;
-export const TILE_SIZE = 256;
-
-export type Tile = { z: number; x: number; y: number };
 type HeightPoint = { x: number; y: number; h: number; rough: number };
 type Peak = { x: number; y: number; r: number; h: number };
 type Vale = { line: Position[]; half: number };
@@ -161,15 +153,14 @@ export class Relief {
     return Math.max(0, h * smoothstep(-1, 0.5, coast)) * METRES_PER_MILE;
   }
 
-  /** One tile of heights as a PNG, in MapLibre's "mapbox" encoding. */
+  /** One tile of heights as a PNG, in terrain-RGB (tiles.ts). */
   heightTile({ z, x, y }: Tile): Uint8Array<ArrayBuffer> {
     return kept(this.made, `${z}/${x}/${y}`, () => {
       const rgb = new Uint8Array(TILE_SIZE * TILE_SIZE * 3);
       const { pixel, mileX, mileY } = tileGeometry({ z, x, y });
       for (let row = 0; row < TILE_SIZE; row++) {
         for (let col = 0; col < TILE_SIZE; col++) {
-          const value = Math.round((this.height(mileX(col), mileY(row), pixel) + 10000) * 10);
-          rgb.set([(value >> 16) & 255, (value >> 8) & 255, value & 255], (row * TILE_SIZE + col) * 3);
+          rgb.set(encodeHeight(this.height(mileX(col), mileY(row), pixel)), (row * TILE_SIZE + col) * 3);
         }
       }
       return png(TILE_SIZE, TILE_SIZE, rgb);
@@ -201,37 +192,6 @@ export function kept<T>(tiles: Map<string, T>, key: string, make: () => T): T {
   return tile;
 }
 
-/** Where each column and row of a tile is, in miles, and how many miles one of its points spans. */
-export function tileGeometry({ z, x, y }: Tile) {
-  const scale = TILE_SIZE * 2 ** z;
-  return {
-    pixel: (360 / scale) * MILES_PER_DEGREE,
-    mileX: (col: number) => (((x * TILE_SIZE + col + 0.5) / scale) * 360 - 180) * MILES_PER_DEGREE,
-    mileY: (row: number) => latitude((y * TILE_SIZE + row + 0.5) / scale) * MILES_PER_DEGREE,
-  };
-}
-
-/** Every tile from zoom 0 to RELIEF_MAXZOOM that covers `bounds` (west, south, east, north in degrees). */
-export function reliefTiles([west, south, east, north]: [number, number, number, number]): Tile[] {
-  const tiles: Tile[] = [];
-  for (let z = 0; z <= RELIEF_MAXZOOM; z++) {
-    const n = 2 ** z;
-    const column = (lng: number) => Math.min(n - 1, Math.floor(((lng + 180) / 360) * n));
-    const row = (lat: number) => {
-      const r = (lat * Math.PI) / 180;
-      return Math.min(n - 1, Math.floor(((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2) * n));
-    };
-    for (let x = column(west); x <= column(east); x++) {
-      for (let y = row(north); y <= row(south); y++) tiles.push({ z, x, y });
-    }
-  }
-  return tiles;
-}
-
-// Latitude in degrees of a point `t` of the way down a Web Mercator world.
-function latitude(t: number): number {
-  return (Math.atan(Math.sinh(Math.PI * (1 - 2 * t))) * 180) / Math.PI;
-}
 
 function polygonsOf(g: { type: string; coordinates: unknown }): Polygon[] {
   const toMiles = (ring: Position[]) => ring.map(([x, y]): Position => [x * MILES_PER_DEGREE, y * MILES_PER_DEGREE]);
