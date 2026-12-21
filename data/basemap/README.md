@@ -27,8 +27,14 @@ The copy was made by a one-off script that isn't kept: from now on the file is e
 ## Changed since the copy
 
 - Markers moved onto the crossings they name, where theirs stood off the line: the Brandywine Bridge,
-  the Last Bridge (16 miles, onto the East Road where it crosses the Hoarwell), the Ford of Bruinen
-  and Sarn Ford (onto the Brandywine).
+  the Last Bridge (16 miles, onto the East Road where it crosses the Hoarwell), the Ford of Bruinen,
+  Sarn Ford (onto the Brandywine), the Fords of Isen (17 miles, onto the Isen where the road crosses
+  it) and the Old Ford (14 miles, onto the Old Forest Road's crossing of the Anduin).
+- Markers moved onto the water the books put them in: Cair Andros, an island, onto the Anduin (13
+  miles); the Carrock, a rock in the river (*The Hobbit*, ch. 7), onto the Anduin (18 miles), with
+  Beorn's house moved alongside, as it stood on the river's west side and the Hobbit puts it east of
+  it; Lake-town into the Long Lake by the Forest River's mouth (*The Hobbit*, ch. 10): theirs stood on
+  the shore.
 - The Tower Hills entry is at the middle of their hills, not at their marker for the towers, 29
   miles further south: the road to the Havens passes the Towers (Book VI, ch. 9).
 - The East Road west of the Shire is ours (see its entry): theirs stopped at the Far Downs.

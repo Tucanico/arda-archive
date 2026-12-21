@@ -17,6 +17,10 @@ If the time is unknown, omit it: `## YYYY-MM-DD — type(scope): summary`.
 
 ---
 
+## 2026-12-21 17:36 — fix(data): six base map markers moved onto what the books put them on
+
+The copied map was checked against the distances, directions and places the books give. Six of LotR Project's markers stood off the river, crossing or lake they belong to, and now sit on it ([data/basemap/README.md](data/basemap/README.md)): the Fords of Isen, 17 miles away from the Isen, now where the road crosses it; the Old Ford, now on the Old Forest Road's crossing of the Anduin; Cair Andros, an island, and the Carrock, a rock in the river (*The Hobbit*, ch. 7), now in the Anduin; Beorn's house, which stood on the river's west side, moved with the Carrock so it is east of the river, as in the Hobbit; and Lake-town, which stood on the shore, now in the Long Lake by the Forest River's mouth (*The Hobbit*, ch. 10). Figures that agree: Frogmorton to the Bridge (Book VI, ch. 8), Edoras to the Fords of Isen (Book III, ch. 7), Rivendell to Hollin (Book II, ch. 3), Erech to Pelargir (Book V, ch. 9) and Orthanc to Barad-dûr (Book III, ch. 11), within about 10%. Three that don't are in [TODO.md](TODO.md) for the user to decide. Checked with screenshots of the four areas.
+
 ## 2026-12-21 17:24 — fix(map): each region is named once
 
 Zoomed in on the Shire, its name showed up to three times. MapLibre names each map tile's piece of a polygon on its own, and Hobbiton, at 0,0, is a tile corner at every zoom (the equator and the prime meridian are tile edges), so the Shire is always cut into four pieces. The site now works out one point per region, the point inside it furthest from its edges ([src/geo.ts](src/geo.ts), with tests), serves it as `regionNames` in `/map.json`, and names the region there ([site/components/map-layers.ts](site/components/map-layers.ts)). Checked with screenshots at three widths and zoomed into Eriador, the Shire and closer.
