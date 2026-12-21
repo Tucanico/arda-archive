@@ -3,10 +3,69 @@
   "name": "Frodo's journey from Bag End to Rivendell",
   "travellers": ["Frodo Baggins", "Samwise Gamgee", "Peregrin Took", "Meriadoc Brandybuck"],
   "stops": [
-    { "place": "hobbiton", "date": { "age": "third", "year": 3018, "month": 9, "day": 23 }, "note": "Leaves Bag End with Sam and Pippin." },
-    { "place": "bree", "date": { "age": "third", "year": 3018, "month": 9, "day": 29 }, "note": "Reaches the Prancing Pony at night and meets Strider." },
-    { "place": "weathertop", "date": { "age": "third", "year": 3018, "month": 10, "day": 6 }, "note": "The camp is attacked at night and Frodo is wounded." },
-    { "place": "rivendell", "date": { "age": "third", "year": 3018, "month": 10, "day": 20 }, "note": "Escapes across the Ford of Bruinen and is carried to Rivendell, where he wakes on the 24th." }
+    {
+      "place": "hobbiton",
+      "date": { "age": "third", "year": 3018, "month": 9, "day": 23 },
+      "note": "Leaves Bag End after dark with Sam and Pippin."
+    },
+    {
+      "at": { "x": 38.2, "y": -8.2 },
+      "date": { "age": "third", "year": 3018, "month": 9, "day": 24 },
+      "note": "Spends the night with Gildor's Elves in the Woody End, near Woodhall."
+    },
+    {
+      "at": { "x": 47.4, "y": -5.2 },
+      "date": { "age": "third", "year": 3018, "month": 9, "day": 25 },
+      "note": "Crosses the Brandywine by the Bucklebury Ferry at dusk, with Merry."
+    },
+    {
+      "at": { "x": 48.7, "y": -0.9 },
+      "date": { "age": "third", "year": 3018, "month": 9, "day": 25 },
+      "note": "At Crickhollow his friends reveal they know about the Ring and will come with him."
+    },
+    {
+      "at": { "x": 87.8, "y": -29.6 },
+      "date": { "age": "third", "year": 3018, "month": 9, "day": 26 },
+      "note": "Through the Old Forest to Tom Bombadil's house, where the hobbits stay two nights. Placed by eye where the Withywindle leaves the forest."
+    },
+    {
+      "at": { "x": 97.0, "y": -19.0 },
+      "date": { "age": "third", "year": 3018, "month": 9, "day": 28 },
+      "note": "Caught by a Barrow-wight on the Downs and freed by Tom. Placed by eye in the northern Downs."
+    },
+    {
+      "place": "bree",
+      "date": { "age": "third", "year": 3018, "month": 9, "day": 29 },
+      "note": "Reaches the Prancing Pony at night and meets Strider."
+    },
+    {
+      "at": { "x": 153.2, "y": 18.9 },
+      "note": "Strider leads them off the Road, through the Chetwood and the Midgewater Marshes."
+    },
+    {
+      "place": "weathertop",
+      "date": { "age": "third", "year": 3018, "month": 10, "day": 6 },
+      "note": "The camp below the hill is attacked at night and Frodo is wounded."
+    },
+    {
+      "at": { "x": 305.5, "y": 11.1 },
+      "date": { "age": "third", "year": 3018, "month": 10, "day": 13 },
+      "note": "Crosses the Last Bridge over the Hoarwell."
+    },
+    {
+      "at": { "x": 345.3, "y": 27.7 },
+      "note": "Leaves the Road for the Trollshaws, where they find Bilbo's trolls turned to stone."
+    },
+    {
+      "at": { "x": 388.9, "y": -0.6 },
+      "date": { "age": "third", "year": 3018, "month": 10, "day": 20 },
+      "note": "Rides across the Ford of Bruinen ahead of the Riders; the river rises and sweeps them away."
+    },
+    {
+      "place": "rivendell",
+      "date": { "age": "third", "year": 3018, "month": 10, "day": 20 },
+      "note": "Carried to Rivendell, where he wakes on the 24th."
+    }
   ],
   "summary": "Frodo leaves the Shire with the Ring, joined by Merry at Crickhollow and guided by Strider from Bree, and reaches Rivendell hunted by the Nazgûl.",
   "sources": [

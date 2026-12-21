@@ -7,18 +7,21 @@
       "geometry": {
         "type": "LineString",
         "coordinates": [
-          [-25.0, -10.8], [2.3, -6.5], [51.6, 9.6], [77.4, 12.3], [91.6, 10.8], [100.5, 5.4], [117.0, -1.9], [123.2, -2.7],
-          [151.3, -1.5], [168.2, -5.4], [181.7, -6.9], [205.6, -4.2], [257.9, 9.6], [281.1, 11.9], [301.5, 11.6], [374.6, 3.1],
-          [402.7, -4.2], [412.3, -8.5]
+          [-168.6, -10.4], [-150, -7.5], [-128, -7.5], [-106.6, -8.5], [-86, -9.5], [-64.3, -9.5], [-45, -10.2], [-25.0, -10.8],
+          [2.3, -6.5], [51.6, 9.6], [77.4, 12.3], [91.6, 10.8], [100.5, 5.4], [117.0, -1.9], [123.2, -2.7], [151.3, -1.5],
+          [168.2, -5.4], [181.7, -6.9], [205.6, -4.2], [257.9, 9.6], [281.1, 11.9], [301.5, 11.6], [374.6, 3.1], [402.7, -4.2],
+          [412.3, -8.5]
         ]
       },
       "confidence": "conjecture",
-      "note": "Copied from LotR Project's map (lotrproject.com/map), with their permission. Their road starts at the western edge of the Shire, so the stretch on to the Grey Havens is not drawn."
+      "note": "East of the Shire's western edge, copied from LotR Project's map (used with their permission). West of it, drawn from the books: past the Far Downs and over the northern end of the Tower Hills, then down to the Grey Havens. On this line it crosses the Brandywine at the Bridge, passes Bree, runs 9 miles south of Weathertop, and crosses the Hoarwell at the Last Bridge and the Loudwater at the Ford of Bruinen. It stops 23 miles past the Ford: the road goes on over the Misty Mountains."
     }
   ],
   "summary": "Old road across Eriador from the Grey Havens through the Shire and Bree to the Ford of Bruinen below Rivendell, and on over the Misty Mountains.",
   "sources": [
     { "work": "hobbit", "ref": "ch. 2 'Roast Mutton'" },
-    { "work": "lotr", "ref": "Book I, ch. 12 'Flight to the Ford'" }
+    { "work": "lotr", "ref": "Prologue, 'Concerning Hobbits'", "note": "Forty leagues from the Far Downs to the Brandywine Bridge." },
+    { "work": "lotr", "ref": "Book I, ch. 12 'Flight to the Ford'", "note": "The Last Bridge over the Hoarwell, and the Ford of Bruinen." },
+    { "work": "lotr", "ref": "Book VI, ch. 9 'The Grey Havens'", "note": "The last ride passes the Far Downs and the Towers on the way down to the Havens." }
   ]
 }

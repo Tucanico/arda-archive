@@ -29,4 +29,5 @@ through them.
 | `npm test` | Unit tests |
 | `npm run typecheck` | TypeScript type check of the data code and the site |
 | `npm run check` | All three, in that order |
+| `python3 scripts/glyphs.py` | Remakes the label fonts in `public/fonts/` (needs Pillow and the Noto Serif fonts) |
 # arda-archive

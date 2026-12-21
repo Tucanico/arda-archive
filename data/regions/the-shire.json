@@ -5,9 +5,19 @@
   "versions": [
     {
       "period": { "from": { "age": "third", "year": 1601 } },
-      "geometry": { "type": "Polygon", "coordinates": [[[-75, 60], [-20, 68], [45, 60], [48, 10], [50, -40], [40, -85], [-10, -80], [-70, -50], [-78, 0], [-75, 60]]] },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [-78.4, 63.8], [-78.4, -70.2], [-70.4, -78.2], [79.3, -78.2], [78.5, -64.3], [69.3, -52.0], [68.5, -33.9], [53.1, -29.6],
+            [52.1, -24.9], [50.9, -19.0], [49.2, -11.6], [47.9, -6.5], [46.8, -3.5], [45.0, -0.5], [42.7, 3.6], [41.2, 7.3],
+            [39.5, 11.2], [37.9, 14.2], [35.9, 16.6], [34.8, 18.1], [33.8, 20.6], [32.8, 23.1], [32.3, 25.0], [30.4, 28.9],
+            [30.0, 40.4], [43.9, 61.2], [52.4, 70.5], [52.5, 71.8], [-70.4, 71.8], [-78.4, 63.8]
+          ]
+        ]
+      },
       "confidence": "conjecture",
-      "note": "Placeholder outline until the base map is drawn. Buckland and the Westmarch, added later, are not in it yet."
+      "note": "Built from the Prologue's measures: forty leagues (120 miles) from the Far Downs to the Brandywine Bridge and fifty (150 miles) from the northern moors to the marshes in the south. The Brandywine is the eastern border, down to Sarn Ford; the straight northern, western and southern edges are ours, as the books give no line for them. Buckland and the Westmarch, added later, are not in it."
     }
   ],
   "summary": "Land of the hobbits between the Far Downs and the Brandywine. The brothers Marcho and Blanco settled it in Third Age 1601 with leave from the king at Fornost.",

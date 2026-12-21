@@ -26,13 +26,13 @@ export type MapData = {
 };
 
 // The base map in data/basemap/: plain GeoJSON in miles, drawn under the entries until they replace it.
-export type BaseMapFeature = { type: "Feature"; geometry: Geometry; properties: Record<string, string | number> };
+export type BaseMapFeature = { type: "Feature"; geometry: Geometry | Point; properties: Record<string, string | number> };
 export type BaseMap = { type: "FeatureCollection"; features: BaseMapFeature[] };
 
 export function baseMapToDegrees(map: BaseMap): BaseMap {
   return {
     type: "FeatureCollection",
-    features: map.features.map((f) => ({ ...f, geometry: toDegrees(f.geometry) as Geometry })),
+    features: map.features.map((f) => ({ ...f, geometry: toDegrees(f.geometry) })),
   };
 }
 

@@ -26,7 +26,8 @@ const baseMapSchema = z.strictObject({
     z.strictObject({
       type: z.literal("Feature"),
       properties: z.record(z.string(), z.union([z.string(), z.number()])),
-      geometry: geometrySchema,
+      // Points are names and places.
+      geometry: z.union([geometrySchema, z.strictObject({ type: z.literal("Point"), coordinates: z.tuple([z.number(), z.number()]) })]),
     }),
   ),
 });

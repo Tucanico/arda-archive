@@ -44,7 +44,8 @@ mountains and hills can be either. Polygon rings end on their first point.
 
 **The base map.** `data/basemap/lotrproject.json` is the geography copied from LotR Project's map
 (see its README): GeoJSON features in miles, each with `kind` and `id` and sometimes `name`, `w` (a
-river's width in miles) or `forest` (the kind of wood). It isn't made of entries, has no summaries or
+river's width in miles) or `forest` (the kind of wood). Places and names are points: a place has a
+`size` (`city`, `town` or `site`), a name a `class` and a `tier` (1 to 4, the zoom it shows from). It isn't made of entries, has no summaries or
 sources, and the validator doesn't read it; the site checks its shape when it builds. A feature that
 gets an entry is taken out of it.
 

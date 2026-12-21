@@ -1,7 +1,7 @@
 <div id="map" class="map" role="region" aria-label="Map of Arda"></div>
 
 <script>
-  import { Map as MapLibreMap, Marker, NavigationControl, setWorkerUrl } from "maplibre-gl";
+  import { Map as MapLibreMap, NavigationControl, setWorkerUrl } from "maplibre-gl";
   import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
   import "maplibre-gl/dist/maplibre-gl.css";
   import type { BaseMap, MapData } from "../../src/geo.ts";
@@ -19,21 +19,19 @@
       container,
       style: {
         version: 8,
+        // Label fonts, made by scripts/glyphs.py.
+        glyphs: "/fonts/{fontstack}/{range}.pbf",
         sources: {},
         layers: [{ id: "background", type: "background", paint: { "background-color": SEA } }],
       },
       // Arda isn't a globe: one copy, no wrapping around.
       renderWorldCopies: false,
-      // Extra room on the right, where the labels sit, so the easternmost name isn't cut off.
-      ...(data.bounds && {
-        bounds: data.bounds,
-        fitBoundsOptions: { padding: { top: 48, bottom: 48, left: 32, right: 96 } },
-      }),
+      ...(data.bounds && { bounds: data.bounds, fitBoundsOptions: { padding: 32 } }),
     });
     map.addControl(new NavigationControl({ showCompass: false }));
 
     map.on("load", () => {
-      for (const name of ["regions", "features", "journeys"] as const) {
+      for (const name of ["places", "regions", "features", "journeys"] as const) {
         map.addSource(name, { type: "geojson", data: data[name] });
       }
       map.addSource("basemap", {
@@ -42,17 +40,6 @@
         attribution: 'Map data from <a href="https://lotrproject.com/map/">LotR Project</a>, used with permission',
       });
       for (const layer of LAYERS) map.addLayer(layer);
-
-      // Labels are HTML for now: MapLibre's own labels need font files served with the site.
-      for (const place of data.places.features) {
-        if (place.geometry.type !== "Point") continue;
-        const label = document.createElement("div");
-        label.className = "place";
-        label.textContent = place.properties.name ?? "";
-        new Marker({ element: label, anchor: "left", offset: [-5, 0] })
-          .setLngLat(place.geometry.coordinates)
-          .addTo(map);
-      }
     });
   }
 
@@ -64,26 +51,5 @@
   .map {
     width: 100%;
     height: 100%;
-  }
-  .map :global(.place) {
-    display: flex;
-    align-items: center;
-    gap: 0.3rem;
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: var(--ink);
-    text-shadow:
-      0 0 2px var(--paper),
-      0 0 2px var(--paper),
-      0 0 2px var(--paper);
-    pointer-events: none;
-  }
-  .map :global(.place)::before {
-    content: "";
-    width: 10px;
-    height: 10px;
-    border: 2px solid var(--paper);
-    border-radius: 50%;
-    background: var(--ink);
   }
 </style>

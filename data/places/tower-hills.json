@@ -3,7 +3,7 @@
   "name": "Tower Hills",
   "names": [{ "name": "Emyn Beraid", "lang": "sindarin", "meaning": "tower hills" }],
   "type": "hill",
-  "position": { "x": -110.5, "y": -50.4, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "position": { "x": -106.6, "y": -21.6, "confidence": "conjecture", "note": "Centre of the Tower Hills on LotR Project's map (used with their permission). Their marker for the towers stands 29 miles further south, outside the hills, but the road to the Havens passes the Towers (Book VI, ch. 9)." },
   "summary": "Hills west of the Shire's old border, crowned by old Elf-towers. Frodo's last ride passes them on the way to the Havens, and they become the Shire's western edge when the King adds the Westmarch.",
   "sources": [
     { "work": "lotr", "ref": "Book VI, ch. 9 'The Grey Havens'" },

@@ -107,9 +107,10 @@ remote repository is created, without the user's explicit go.
 - The map is MapLibre, chosen over Leaflet for level 2 (labels by zoom, a layer per era). It only
   takes longitude and latitude, so `src/geo.ts` scales miles to degrees for display (1,000 miles a
   degree, close enough to 0,0 that the map's stretch stays under 0.4%). The data stays in miles.
-- On LotR Project's map the Shire is about 110 miles from the Far Downs to the Brandywine Bridge,
-  against the Prologue's 40 leagues (120 miles). The map follows theirs for now; the Grey Havens agree
-  with the books either way (about 160 miles from Hobbiton by Sam's seven-day ride, 169 on their map).
+- The Prologue gives the Shire 40 leagues (120 miles) from the Far Downs to the Brandywine Bridge; on
+  LotR Project's map their Far Downs are 119 miles from the Bridge, so the two agree, and the Shire
+  region is drawn from the Prologue's measures. The Grey Havens agree with the books too (about 160
+  miles from Hobbiton by Sam's seven-day ride, 169 on their map).
 
 ## Projects worth knowing
 
