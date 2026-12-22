@@ -17,6 +17,10 @@ If the time is unknown, omit it: `## YYYY-MM-DD — type(scope): summary`.
 
 ---
 
+## 2026-12-22 18:43 — style(map): the extended map's region names as large as Gondor's
+
+The user asked for the extended map's region names to be as large as the main map's, such as Gondor and Rhûn. Fenlon's poster letters realms in red, and none lies beyond Tolkien's lands; the regions there are in his large black lettering for wild and tribal lands, and were drawn as ordinary land names, smaller and hidden from the opening view. The thirteen in that largest lettering (Avikangsdar, Lu Týr Su, Kykurian Kyn, Dalpygis, Luras Voryanis, Kargagis Ahar, Chey Sart, Alduryaknar, Bulchyades, Ciryatandor, Chennacatt and Mûmakan, with Tolkien's Hildórien) are now drawn as realms in [data/basemap/merp.json](data/basemap/merp.json): the same size as Gondor's and shown from any distance. Checked with screenshots of the opening view and of the east and south at desktop, and of the opening view at 390 and 320, where it shows only the west.
+
 ## 2026-12-22 18:35 — fix(map): the Pelennor graves shown, the trolls stop on the Stone Trolls
 
 The user chose to show Snowmane's Howe and the Mounds of Mundburg on the map although it is drawn for TA 3018 and both were made after the battle in 3019: their entries no longer give the year they began (their summaries still say when). And the stop on Frodo's journey where the hobbits find the trolls, which stood 17 miles north of the East Road, is now the Stone Trolls entry itself, about 4 miles north of it, as the books have it ([data/journeys/frodo-to-rivendell.json](data/journeys/frodo-to-rivendell.json)). Checked with `npm run check` and screenshots of the Pelennor (with guessed places on) and the Trollshaws at desktop, 390 and 320.

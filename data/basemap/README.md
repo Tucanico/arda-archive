@@ -153,8 +153,9 @@ from Tolkien Gateway. That copy was matched to the photo at 158 points across th
 fit, within 1.6 pixels at every point), so each name lands on the lands traced from the photo. Their
 spellings are read from Fenlon's lettering, whose r looks like a small capital R and whose W looks like
 "Ul"; only Avikangsdar, Urd, Uab and Uax could be checked online. Each name's class (land, sea, water,
-range) and size follow the lettering. Names that ended up on the wrong side of a coast were moved by 5 to
-25 miles. Left out: nine labels too small or too faint to read. The lake of Helcarth, which the colour
+range) and size follow the lettering, except that the twelve lands in his largest lettering, and Hildórien,
+are drawn as realms, at the size of Gondor and Rhûn and from any distance (the user's choice, 2026-12-22).
+Names that ended up on the wrong side of a coast were moved by 5 to 25 miles. Left out: nine labels too small or too faint to read. The lake of Helcarth, which the colour
 sorting of the photo missed, was traced afterwards from the large copy, by filling its water. So, later,
 were three stretches of coast the photo's tracing had cut short: the head of the gulf in Far Harad (the
 arm that reaches the river, an inlet beside it and its south-east corner), the long bay south-west of it,
