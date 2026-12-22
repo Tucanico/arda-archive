@@ -1,0 +1,8 @@
+{
+  "id": "aldburg",
+  "name": "Aldburg",
+  "type": "settlement",
+  "position": { "x": 445.0, "y": -489.0, "confidence": "guess", "note": "The text only puts it in the Folde, east of Edoras." },
+  "summary": "The town Eorl built in the Folde, later the home of Éomer as Marshal of the East-mark.",
+  "sources": [{ "work": "unfinished-tales", "ref": "Part Three, 'The Battles of the Fords of Isen'" }]
+}

@@ -3,7 +3,14 @@
 `lotrproject.json` is the geography of LotR Project's map of Middle-earth
 ([lotrproject.com/map](https://lotrproject.com/map/)), copied on 2026-12-21 from the data in their map's
 script. The user asked LotR Project for permission to use their map data as this project's starting
-point. They agreed, on condition that we change it afterwards. The map credits them.
+point. They agreed, on condition that we change it afterwards. The project's README credits them; the
+credit on the map itself was removed at the user's choice on 2026-12-22, the look being different
+enough by then.
+
+Later the same day the user reported that LotR Project also agreed to the use of their code, on
+condition that the map's final look is changed. The map page now draws Middle-earth with their 3D view
+([site/map/lotrproject.js](../../site/map/lotrproject.js), taken from their map's script), fed from
+`data/` by [src/world.ts](../../src/world.ts).
 
 ## What was copied, and how
 
@@ -25,13 +32,21 @@ point. They agreed, on condition that we change it afterwards. The map credits t
   of Isengard as a `vale` line (`w` miles wide); and `terrain` ellipses for the dry lands (`arid`),
   the ash about Mordor (`ash`), each with a `strength`, and the plain of Mordor (`plain`). They were
   copied after the Gap of Rohan and the Morannon were reshaped (below), so they were moved with the
-  same stretches. Their two climate latitudes, where the land turns cold in the north and dry in the
-  south, are numbers in [src/painting.ts](../../src/painting.ts).
-- Not copied: their place descriptions and any other text, the picture of their drawn map, and their
-  program: the 3D view is drawn by our own code ([src/relief.ts](../../src/relief.ts),
-  [src/painting.ts](../../src/painting.ts)).
+  same stretches.
+- For their own 3D view, once their code was allowed, the rest of what it reads, matched to the
+  features already here: each `height` point along a range names its `range` and its width `w`; a
+  hill's point has its radii `rx` and `ry`; Erebor and Mount Doom are `lone` with a radius `r`. Rivers
+  say what they flow `into` (another river or a lake; the sea when missing) and leave (`from`), and how
+  much they wind (`meander`, `valley`); minor roads are `minor`; forests have a thickness `d`; places the
+  `river` one stands on. Lakes have their
+  ellipse (`rx`, `ry`, `turn`), or, for a lake whose shore they traced (the Sea of Rhûn and Núrnen), the
+  point `x`, `y` it is measured from. Names along rivers, ranges and roads have the line they follow
+  (`path`, a feature, entry or range id) and where along it (`t`, 0 to 1). Their values for the
+  features and places that are entries, their frame and their climate latitudes are in
+  [src/world.ts](../../src/world.ts).
+- Not copied: their place descriptions and any other text, and the picture of their drawn map.
 
-Both copies were made by one-off scripts that aren't kept: from now on the file is edited directly.
+The copies were made by one-off scripts that aren't kept: from now on the file is edited directly.
 
 ## Changed since the copy
 
@@ -69,6 +84,25 @@ Both copies were made by one-off scripts that aren't kept: from now on the file 
   end level with Henneth Annûn, and the road is 108 miles: 36 leagues, still above Gollum's guess,
   since moving the Gate further would put it south of the Isenmouthe. The Anduin, the Dead Marshes,
   the Nindalf, Henneth Annûn, the Cross-roads, Minas Morgul, Mount Doom and Barad-dûr stayed put.
+- The Anduin bends west to the Harlond. Book V, ch. 1 puts the Rammas Echor's nearest point a little
+  more than a league south-east of Minas Tirith, where the river, after a wide knee, turns sharply west
+  and the wall stands on its brink above the Harlond's quays. Theirs ran south from Osgiliath and
+  never came within 20 miles of the City. Now, below Osgiliath, it makes a knee east and turns west to
+  6 miles from the City (its bank about 4), then runs south to rejoin their course 30 miles below the
+  City; and the Rammas, which ended across the new bend, follows the river's north bank from the
+  Causeway Forts to the Harlond, 3.5 miles from the City. Osgiliath, the Morgulduin's and the Erui's
+  mouths and the road to Pelargir stayed put. The book's knee goes "about the hills of Emyn Arnen",
+  which their map puts 45 miles further south; they weren't moved.
+- The Causeway Forts and the Emyn Arnen moved to fit Book V, ch. 1. The book puts the Rammas Echor
+  furthest from the City on the north-east, four leagues out, where the walled causeway from
+  Osgiliath comes in through a gate; their forts stood 18 miles east. The forts are now 12 miles from
+  the City at a bearing of 50°, the wall's furthest point on the plain (it leaves the mountains 11.8
+  miles out; their two points up on Mindolluin stayed). The wall's east side now runs from the gate
+  south to the river, so it follows the bank only from there to the Harlond, and the road to
+  Osgiliath turns north-east past the City to go through the gate. The Emyn Arnen (their relief,
+  outline and name, as one piece) moved 28 miles north, into the river's knee south-east of the
+  Harlond, across the Anduin and 27 miles from the City. The Pelennor Fields and Rammas Echor names
+  moved inside and along the new wall, where the City's and the forts' names don't hide them.
 
 ## Checked against the books and left as they are
 
@@ -91,3 +125,67 @@ A feature that gets an entry in `data/features/` leaves this file. So far: the c
 `greyflood`), the Loudwater, the Glanduin, Lake Evendim, the Ered Luin, the Misty Mountains and the
 East Road. Bree, Weathertop, Rivendell, the Grey Havens and the Tower Hills took their positions, and
 their names left the file with them, as did "The Shire" and "Lake Evendim", which the entries name.
+
+## The extended map's lands (`merp.json`)
+
+The extended map (`/extended`) adds the lands east, south and north of LotR Project's frame, traced from
+Peter C. Fenlon's *An Artist's Interpretation of Middle Earth, including the Wild Lands: East, South &
+North* (Iron Crown Enterprises, 1982), the continental map for Middle-earth Role Playing. This is ICE's
+work, used without their permission: the user chose on 2026-12-22 to include it with a credit on the
+page, knowing that a credit does not give permission. Nothing from it goes into the main map or the
+entries.
+
+How it was made (2026-12-22): a dealer's photo of the poster (2560 pixels wide) was halved and its pixels
+sorted by colour into sea, lakes, forest and mountains; the poster's frame, compass, title, key and fold
+lines were left out by hand. An affine fit on four points both maps show (the middles of the Sea of Núrnen
+and the Sea of Rhûn, Umbar and Erebor) turns its pixels into our miles; elsewhere the two maps differ by
+up to about 50 miles, which matters only where the lands meet. Only what lies outside LotR Project's frame
+was kept, with 40 miles of overlap on the east, south and north so the lands join; outlines were smoothed.
+Each mountain area was thinned to its spine, which became a range of height points, its width read from
+the area and its height from its width.
+
+It holds 51 land outlines, 16 lakes, 116 forests (pine in the north, broadleaf in the far south, mixed
+between), 13 ranges (289 height points), 90 names (three of them along rivers) and 102 rivers, and four
+of Tolkien's own places.
+
+The names (2026-12-22) were read from a copy of the poster 9,644 pixels wide, which the user downloaded
+from Tolkien Gateway. That copy was matched to the photo at 158 points across the poster (a quadratic
+fit, within 1.6 pixels at every point), so each name lands on the lands traced from the photo. Their
+spellings are read from Fenlon's lettering, whose r looks like a small capital R and whose W looks like
+"Ul"; only Avikangsdar, Urd, Uab and Uax could be checked online. Each name's class (land, sea, water,
+range) and size follow the lettering. Names that ended up on the wrong side of a coast were moved by 5 to
+25 miles. Left out: nine labels too small or too faint to read. The lake of Helcarth, which the colour
+sorting of the photo missed, was traced afterwards from the large copy, by filling its water. The poster
+marks no cities.
+
+The rivers (2026-12-22) were traced from the same large copy. Fenlon draws them in two inks: a dark teal
+for the large ones and a pale green-teal, close to his forests' colour, for many small ones. Pixels of
+either colour were kept where they form thin lines on open ground: away from the sea and lakes and, for
+the pale ink, outside the traced forests. The lines were thinned to their middles, gaps of up to about 20
+miles were bridged where a line runs on in the same direction, and each network was split into rivers
+from its mouth: the longest course is the main river, and each branch at least 35 miles long is a
+tributary flowing into it. A network's mouth is its end nearest the coast, if within 40 miles, or else
+its end at a traced lake. A network whose lower course is hidden in a forest is drawn on to the sea if
+its end is within 90 miles of the coast; one farther inland simply ends (13 rivers). Widths follow the
+size of each network (0.8 to 2.4 miles), and the view adds little winding of its own, since the traced
+courses already wind. Rivers hidden under Fenlon's forests are missing, and only the parts outside LotR
+Project's frame were kept, as with the lands. Three river names follow their rivers: Relmether,
+Talathrant and Ralian. Five streams that run into Helcarth from the mountains at its east end, too faint
+for the colour sorting, were traced afterwards by hand from the large copy (two of them branches).
+
+Four of Tolkien's own places are on this map only, placed on Fenlon's lands, so they stray from the books
+as much as his lands do; each carries its source. Cuiviénen, the Water of Awakening, a bay of the inland
+sea of Helcar in the east (*The Silmarillion*, "Of the Coming of the Elves and the Captivity of Melkor",
+and its index under Helcar), is a site at the east end of the lake Fenlon names Helcarth, below his
+eastern range. The same chapter says that "to Cuiviénen there is no returning": it was lost long before
+the Third Age, but this map shows it. Hildórien, the land in the eastward regions of Middle-earth where
+Men awoke (*The Silmarillion*, "Of Men"), is a name placed by eye on Fenlon's easternmost lands. The
+Orocarni, the Mountains of the East, by the shores of Helcar where the Elves awoke (*The Silmarillion*,
+"Of the Coming of the Elves and the Captivity of Melkor", and its index: the name means the Red
+Mountains), is the name of the range Fenlon draws east of Helcarth, set along it beside the lake, with
+its English name, the Red Mountains, a little to the north and shown from farther away, as on the main
+map. The Last Desert, where Bilbo offers to go "to the East of East and fight the wild Were-worms" (*The
+Hobbit*, "An Unexpected Party"), is mentioned nowhere else, may be only hobbit lore, and has no place in
+the book: its name stands by eye on open ground in Fenlon's far east, between Hildórien and his own Wôm
+Shayac. None is an entry, since their places exist only on Fenlon's map.
+

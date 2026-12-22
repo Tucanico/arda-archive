@@ -1,0 +1,8 @@
+{
+  "id": "andrath",
+  "name": "Andrath",
+  "type": "pass",
+  "position": { "x": 112.3, "y": -43.0, "confidence": "conjecture", "note": "Placed by eye on LotR Project's map (used with their permission): on the Greenway beside the Barrow-downs. The text puts it in a defile between the Barrow-downs and the South Downs, which this map draws far apart." },
+  "summary": "A defile through which the Greenway passes between the Barrow-downs and the South Downs. In 3018 the leader of the Black Riders makes his camp there.",
+  "sources": [{ "work": "unfinished-tales", "ref": "Part Three, 'The Hunt for the Ring'" }]
+}

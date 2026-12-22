@@ -1,0 +1,8 @@
+{
+  "id": "archet",
+  "name": "Archet",
+  "type": "settlement",
+  "position": { "x": 120.2, "y": 5.0, "confidence": "conjecture", "note": "Placed by eye on LotR Project's map (used with their permission): the text puts it on the edge of the Chetwood, here the wood's south-western edge, north of Bree." },
+  "summary": "One of the four villages of Bree-land, on the edge of the Chetwood.",
+  "sources": [{ "work": "lotr", "ref": "Book I, ch. 9 'At the Sign of the Prancing Pony'" }]
+}

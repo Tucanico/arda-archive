@@ -1,0 +1,8 @@
+{
+  "id": "wellinghall",
+  "name": "Wellinghall",
+  "type": "dwelling",
+  "position": { "x": 366.8, "y": -372.6, "confidence": "conjecture", "note": "Placed by eye on LotR Project's map (used with their permission): inside Fangorn where the last spur of the Misty Mountains, east of Methedras, reaches the forest." },
+  "summary": "Treebeard's house, a hall open to the sky under the last spur of the Misty Mountains, with a spring and a stream. Merry and Pippin spend their first night with him there.",
+  "sources": [{ "work": "lotr", "ref": "Book III, ch. 4 'Treebeard'" }]
+}

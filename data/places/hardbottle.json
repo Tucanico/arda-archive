@@ -1,0 +1,8 @@
+{
+  "id": "hardbottle",
+  "name": "Hardbottle",
+  "type": "settlement",
+  "position": { "x": -22.0, "y": 34.0, "confidence": "guess", "note": "The text only puts it in the Shire; the point is ours." },
+  "summary": "Home of the Bracegirdles. Lobelia Sackville-Baggins, born a Bracegirdle, went back to her own people there after she was freed from the Lockholes in 3019.",
+  "sources": [{ "work": "lotr", "ref": "Book VI, ch. 9 'The Grey Havens'" }]
+}

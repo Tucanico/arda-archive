@@ -1,0 +1,12 @@
+{
+  "id": "dwimorberg",
+  "name": "Dwimorberg",
+  "names": [{ "name": "Haunted Mountain", "lang": "english" }],
+  "type": "peak",
+  "position": { "x": 429.0, "y": -511.0, "confidence": "conjecture", "note": "Above the Dark Door, which LotR Project's map marks as the Paths of the Dead." },
+  "summary": "The Haunted Mountain above Dunharrow. The Dark Door into the Paths of the Dead opens at its foot.",
+  "sources": [
+    { "work": "lotr", "ref": "Book V, ch. 2 'The Passing of the Grey Company'" },
+    { "work": "lotr", "ref": "Book V, ch. 3 'The Muster of Rohan'" }
+  ]
+}

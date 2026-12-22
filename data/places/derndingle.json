@@ -1,0 +1,8 @@
+{
+  "id": "derndingle",
+  "name": "Derndingle",
+  "type": "landmark",
+  "position": { "x": 382.0, "y": -356.0, "confidence": "guess", "note": "The text only puts it inside Fangorn, within a day's march of Isengard." },
+  "summary": "A deep dell in Fangorn where the Ents hold their Entmoot. From there they march on Isengard.",
+  "sources": [{ "work": "lotr", "ref": "Book III, ch. 4 'Treebeard'" }]
+}

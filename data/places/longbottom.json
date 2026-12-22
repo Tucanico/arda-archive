@@ -1,0 +1,8 @@
+{
+  "id": "longbottom",
+  "name": "Longbottom",
+  "type": "settlement",
+  "position": { "x": 8.0, "y": -46.0, "confidence": "guess", "note": "The text only puts it in the Southfarthing." },
+  "summary": "Village in the Southfarthing where Tobold Hornblower first grew pipe-weed in the Shire, about the Shire year 1070 (Third Age 2670).",
+  "sources": [{ "work": "lotr", "ref": "Prologue, 'Concerning Pipe-weed'" }]
+}

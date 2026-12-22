@@ -1,0 +1,326 @@
+import { isWithin } from "./dates.ts";
+import { labelPoint, type BaseMap, type BaseMapFeature } from "./geo.ts";
+import type { ArdaDate, Dataset, Geometry, Version } from "./schema.ts";
+
+// The map page draws Middle-earth with LotR Project's 3D view (site/map/lotrproject.js, their code, used
+// with their permission). Their view is made from one object of their own shape, which their code calls
+// GEO; this builds it from data/: the entries in force at the map's date and the base map copied from
+// them (data/basemap/README.md). Everything is in miles east and north of Hobbiton, as in data/.
+
+type XY = [number, number];
+type Line = { id: string; pts: XY[]; minor?: true };
+type River = { id: string; w: number; into: string; from?: string; meander?: number; valley?: number; pts: XY[] };
+
+export type World = {
+  BOUNDS: { x0: number; x1: number; y0: number; y1: number };
+  CENTER: { x: number; y: number };
+  SIZE: number;
+  COAST: XY[];
+  ISLANDS: XY[][];
+  RANGES: Record<string, { rough: number; pts: [number, number, number, number][] }>;
+  HILLS: [number, number, number, number, number, number][];
+  PEAKS: [number, number, number, number][];
+  VALES: [number, number, number][][];
+  EREBOR?: [number, number, number, number];
+  DOOM?: [number, number, number, number];
+  RIVERS: River[];
+  ROADS: Line[];
+  BORDERS: Line[];
+  HEDGES: Line[];
+  WALLS: Line[];
+  LAKES: Record<string, [number, number, number, number, number] | [number, number, number, number, number, XY[]]>;
+  FORESTS: { poly: XY[]; d: number; kind: string }[];
+  ARID: [number, number, number, number, number][];
+  ASH: [number, number, number, number, number][];
+  MORDOR?: XY[];
+  MARSH: [number, number, number, number][];
+  // size: city, town or site; alt: another name; river: the river it stands on; guess: only its area is known
+  PLACES: { name: string; x: number; y: number; size: string; alt?: string; river?: string; guess?: true }[];
+  // name, x, y, kind, tier (1 shows furthest out), another name
+  NAMES: [string, number, number, string, number, string?][];
+  // name, kind, the river, road or range it follows, where along it (0 to 1), tier
+  PATH_NAMES: [string, string, string, number, number][];
+  // wetSouth and aridEast: where the dry south turns green again, south and east (the extended map's)
+  CLIMATE: { aridSouth: XY; wetSouth?: XY; aridEast?: XY; taiga: [number, number, number, number]; cold: XY; coldTrees: XY };
+  PALL: [number, number, number, number];
+  // The extended map only: the points its view first fits, and the 3D view's detail, finer for its larger world.
+  OPEN?: XY[];
+  QUALITY?: { N: number; seg: number; treeGrid: number; treeScale: number; small: { N: number; seg: number; treeGrid: number; treeScale: number } };
+  WARP: number;
+  // Ours, not theirs: the journeys, through their stops.
+  JOURNEYS: { id: string; name: string; who: string; pts: XY[] }[];
+};
+
+// LotR Project's frame for Middle-earth: the box their drawing covers, the square their view lays the
+// land out in, the latitudes where the land turns dry, wooded with pines or cold (miles north), the
+// darkness over Mirkwood, and how far their coast may wander from its outline (a share of 10 miles).
+const FRAME = {
+  BOUNDS: { x0: -570.6, x1: 1354.4, y0: -1226.2, y1: 446.2 },
+  CENTER: { x: 391.9, y: -390.0 },
+  SIZE: 2064,
+  CLIMATE: { aridSouth: [-750.4, -963.7], taiga: [88.2, 146.7, 191.3, 245.6], cold: [118.2, 311.1], coldTrees: [88.2, 209.4] },
+  PALL: [531.3, 226.4, 225, 165],
+  WARP: 0.35,
+} satisfies Pick<World, "BOUNDS" | "CENTER" | "SIZE" | "CLIMATE" | "PALL" | "WARP">;
+
+// The extended map's frame: the lands of Iron Crown Enterprises' map for Middle-earth Role Playing, east, south
+// and north of LotR Project's frame (data/basemap/merp.json). The dry south turns green again in the far south,
+// and the larger world is drawn at a finer grid, with sparser trees.
+const EXTENDED_FRAME = {
+  BOUNDS: { x0: -650, x1: 4250, y0: -3450, y1: 1250 },
+  CENTER: { x: 1800, y: -1100 },
+  SIZE: 5000,
+  CLIMATE: { ...FRAME.CLIMATE, wetSouth: [-1950, -2350] as XY, aridEast: [1900, 2400] as XY },
+  PALL: FRAME.PALL,
+  WARP: FRAME.WARP,
+  OPEN: [[-422.3, 55.4], [1600, 1150], [1500, -3350], [4100, -1000]] as XY[],
+  QUALITY: { N: 1153, seg: 960, treeGrid: 4, treeScale: 2.4, small: { N: 769, seg: 576, treeGrid: 5, treeScale: 3 } },
+} satisfies Pick<World, "BOUNDS" | "CENTER" | "SIZE" | "CLIMATE" | "PALL" | "WARP" | "OPEN" | "QUALITY">;
+
+// How their view draws the features and places that became entries, from their data: a river's width
+// (miles), what it flows into and leaves, how much it winds; a place's size. Their Hoarwell is our
+// Hoarwell above Tharbad and the Greyflood below.
+const ENTRY_RIVERS: Record<string, Omit<River, "id" | "pts">> = {
+  lune: { w: 1.6, into: "sea" },
+  brandywine: { w: 2.2, into: "sea", from: "lake-evendim", meander: 0.25 },
+  hoarwell: { w: 2.6, into: "greyflood" },
+  greyflood: { w: 2.6, into: "sea" },
+  loudwater: { w: 1.4, into: "hoarwell" },
+  glanduin: { w: 1.2, into: "hoarwell" },
+};
+const ENTRY_PLACES: Record<string, string> = {
+  hobbiton: "city",
+  bree: "town",
+  weathertop: "town",
+  rivendell: "city",
+  "grey-havens": "city",
+  "tower-hills": "site",
+};
+// Lakes that are entries: the middle their shore is measured from, and its size across (miles).
+const ENTRY_LAKES: Record<string, [number, number, number, number]> = {
+  "lake-evendim": [-7.1, 98.8, 17.3, 17],
+};
+// Names of areas that are entries: their kind and tier in their view.
+const ENTRY_NAMES: Record<string, { kind: string; tier: number }> = {
+  "the-shire": { kind: "land", tier: 1 },
+  "lake-evendim": { kind: "water", tier: 2 },
+};
+
+// Their coast runs on beyond the frame, where ours stops; it is pushed out by this much, so the frame's
+// edges don't become shores (their view fades the land out toward the frame instead).
+const BEYOND = 400;
+
+// With `extra`, the extended map: the base map's features and extra's together, in the larger frame, extra's land
+// joined to ours.
+export function buildWorld(data: Dataset, basemap: BaseMap, date: ArdaDate, extra?: BaseMap): World {
+  const frame = extra ? EXTENDED_FRAME : FRAME;
+  const features = extra ? [...basemap.features, ...extra.features] : basemap.features;
+  const inForce = (versions: Version[]) => versions.find((v) => isWithin(date, v.period))?.geometry;
+  const entries = (kind: string) =>
+    data.features.flatMap((f) => {
+      const geometry = f.kind === kind ? inForce(f.versions) : undefined;
+      return geometry ? [{ id: f.id, name: f.name, geometry }] : [];
+    });
+  const base = (kind: string) => features.filter((f) => f.properties.kind === kind);
+  const str = (f: BaseMapFeature, key: string) => (typeof f.properties[key] === "string" ? (f.properties[key] as string) : undefined);
+  const num = (f: BaseMapFeature, key: string) => (typeof f.properties[key] === "number" ? (f.properties[key] as number) : undefined);
+  const id = (f: BaseMapFeature) => str(f, "id") ?? "";
+  const point = (f: BaseMapFeature): XY => (f.geometry.type === "Point" ? f.geometry.coordinates : [0, 0]);
+
+  // ---- land ----
+  const land = entries("land").flatMap(({ geometry }) => polygons(geometry).map((p) => open(p[0] ?? [])));
+  land.sort((a, b) => area(b) - area(a));
+  const B = frame.BOUNDS;
+  const COAST = (land[0] ?? []).map(([x, y]): XY => [
+    x <= B.x0 + 0.05 ? x - BEYOND : x >= B.x1 - 0.05 ? x + BEYOND : x,
+    y <= B.y0 + 0.05 ? y - BEYOND : y >= B.y1 - 0.05 ? y + BEYOND : y,
+  ]);
+
+  // ---- relief ----
+  const RANGES: World["RANGES"] = {};
+  const HILLS: World["HILLS"] = [];
+  let EREBOR: World["EREBOR"], DOOM: World["DOOM"];
+  for (const f of base("height")) {
+    const [x, y] = point(f), h = num(f, "h") ?? 0, rough = num(f, "rough") ?? 1;
+    const range = str(f, "range"), lone = str(f, "lone");
+    if (range) (RANGES[range] ??= { rough, pts: [] }).pts.push([x, y, num(f, "w") ?? 10, h]);
+    else if (lone === "doom") DOOM = [x, y, num(f, "r") ?? 10, h];
+    else if (lone) EREBOR = [x, y, num(f, "r") ?? 10, h];
+    else HILLS.push([x, y, num(f, "rx") ?? 10, num(f, "ry") ?? 10, h, rough]);
+  }
+  const PEAKS = base("peak").map((f): World["PEAKS"][number] => [...point(f), num(f, "r") ?? 5, num(f, "h") ?? 4]);
+  const VALES = base("vale").map((f) => lines(f.geometry)[0]?.map(([x, y]): [number, number, number] => [x, y, num(f, "w") ?? 10]) ?? []);
+
+  // ---- water ----
+  const RIVERS: River[] = [
+    ...entries("river").map(({ id, geometry }) => ({ id, ...(ENTRY_RIVERS[id] ?? { w: 1, into: "sea" }), pts: lines(geometry)[0] ?? [] })),
+    ...base("river").map((f) => {
+      const r: River = { id: id(f), w: num(f, "w") ?? 1, into: str(f, "into") ?? "sea", pts: lines(f.geometry)[0] ?? [] };
+      const from = str(f, "from"), meander = num(f, "meander"), valley = num(f, "valley");
+      if (from) r.from = from;
+      if (meander !== undefined) r.meander = meander;
+      if (valley !== undefined) r.valley = valley;
+      return r;
+    }),
+  ];
+  // A lake with a middle point keeps its shore, measured from that point; one without is an ellipse, to
+  // which their view gives a wavering shore.
+  const LAKES: World["LAKES"] = {};
+  for (const { id, geometry } of entries("lake")) {
+    const ring = open(polygons(geometry)[0]?.[0] ?? []), [x, y, rx, ry] = ENTRY_LAKES[id] ?? box(ring);
+    LAKES[id] = [x, y, rx, ry, 0, ring];
+  }
+  for (const f of base("lake")) {
+    const ring = open(polygons(f.geometry)[0]?.[0] ?? []), [cx, cy] = box(ring);
+    const x = num(f, "x"), y = num(f, "y"), rx = num(f, "rx") ?? 10, ry = num(f, "ry") ?? 10;
+    LAKES[id(f)] = x !== undefined && y !== undefined ? [x, y, rx, ry, 0, ring] : [cx, cy, rx, ry, num(f, "turn") ?? 0];
+  }
+
+  // ---- ground ----
+  const FORESTS = base("forest").map((f) => ({ poly: open(polygons(f.geometry)[0]?.[0] ?? []), d: num(f, "d") ?? 0.8, kind: str(f, "forest") ?? "broad" }));
+  const ellipse = (f: BaseMapFeature) => box(open(polygons(f.geometry)[0]?.[0] ?? []));
+  const terrain = (kind: string) => base("terrain").filter((f) => str(f, "terrain") === kind);
+  const ARID = terrain("arid").map((f): World["ARID"][number] => [...ellipse(f), num(f, "strength") ?? 0.5]);
+  const ASH = terrain("ash").map((f): World["ASH"][number] => [...ellipse(f), num(f, "strength") ?? 0.5]);
+  const plain = terrain("plain")[0];
+  const MARSH = base("marsh").map(ellipse);
+
+  // ---- lines ----
+  const lineOf = (f: BaseMapFeature): Line => ({ id: id(f), pts: lines(f.geometry)[0] ?? [] });
+  const ROADS: Line[] = [
+    ...entries("road").map(({ id, geometry }) => ({ id, pts: lines(geometry)[0] ?? [] })),
+    ...base("road").map((f) => (num(f, "minor") ? { ...lineOf(f), minor: true as const } : lineOf(f))),
+  ];
+  // Region borders are drawn like the Shire's farthing lines.
+  const regionBorders = data.regions.flatMap((r) => {
+    const geometry = inForce(r.versions);
+    return geometry ? polygons(geometry).map((p, i) => ({ id: i ? `${r.id}-${i + 1}` : r.id, pts: p[0] ?? [] })) : [];
+  });
+
+  // ---- names ----
+  // Where two names of one size would overlap, their view shows the one that comes first. So the places that
+  // were entries from the start come first, then the base map's, then the minor places added from the texts,
+  // and last the guessed ones.
+  const rank = (p: World["PLACES"][number]) => (p.guess ? 2 : 1);
+  const [first, added] = [data.places.filter((p) => p.id in ENTRY_PLACES), data.places.filter((p) => !(p.id in ENTRY_PLACES))];
+  const fromEntries = (places: typeof data.places) =>
+    places.flatMap((p): World["PLACES"] => {
+      if (!isWithin(date, p.existed)) return [];
+      const place: World["PLACES"][number] = { name: p.name, x: p.position.x, y: p.position.y, size: ENTRY_PLACES[p.id] ?? "site" };
+      const alt = p.names?.[0]?.name;
+      if (alt) place.alt = alt;
+      if (p.position.confidence === "guess") place.guess = true;
+      return [place];
+    });
+  const PLACES: World["PLACES"] = [
+    ...fromEntries(first),
+    ...base("place").map((f): World["PLACES"][number] => {
+      const [x, y] = point(f), place: World["PLACES"][number] = { name: str(f, "name") ?? "", x, y, size: str(f, "size") ?? "site" };
+      const alt = str(f, "alt"), river = str(f, "river");
+      if (alt) place.alt = alt;
+      if (river) place.river = river;
+      return place;
+    }),
+    ...fromEntries(added).sort((a, b) => rank(a) - rank(b)),
+  ];
+  const NAMES: World["NAMES"] = [];
+  const PATH_NAMES: World["PATH_NAMES"] = [];
+  for (const f of base("name")) {
+    const name = str(f, "name") ?? "", kind = str(f, "class") ?? "land", tier = num(f, "tier") ?? 4, path = str(f, "path"), alt = str(f, "alt");
+    if (path) PATH_NAMES.push([name, kind, path, num(f, "t") ?? 0.5, tier]);
+    else NAMES.push(alt ? [name, ...point(f), kind, tier, alt] : [name, ...point(f), kind, tier]);
+  }
+  for (const e of [...data.regions, ...data.features]) {
+    const look = ENTRY_NAMES[e.id], geometry = look && inForce(e.versions), at = geometry && labelPoint(geometry);
+    if (look && at) NAMES.push([e.name, at[0], at[1], look.kind, look.tier]);
+  }
+
+  const positions = new Map(data.places.map((p) => [p.id, [p.position.x, p.position.y] as XY]));
+  const JOURNEYS = data.journeys.map((j) => ({
+    id: j.id,
+    name: j.name,
+    who: j.travellers.join(", "),
+    // The validator guarantees every stop has a known place or an `at` position.
+    pts: j.stops.map((s) => (s.at ? [s.at.x, s.at.y] : positions.get(s.place ?? "")) as XY),
+  }));
+
+  const world: World = {
+    ...frame,
+    COAST,
+    ISLANDS: [...land.slice(1), ...base("land").map((f) => open(polygons(f.geometry)[0]?.[0] ?? []))],
+    RANGES,
+    HILLS,
+    PEAKS,
+    VALES,
+    RIVERS: inOrder(RIVERS),
+    ROADS,
+    BORDERS: [...base("border").map(lineOf), ...regionBorders],
+    HEDGES: base("hedge").map(lineOf),
+    WALLS: base("wall").map(lineOf),
+    LAKES,
+    FORESTS,
+    ARID,
+    ASH,
+    MARSH,
+    PLACES,
+    NAMES,
+    PATH_NAMES,
+    JOURNEYS,
+  };
+  if (EREBOR) world.EREBOR = EREBOR;
+  if (DOOM) world.DOOM = DOOM;
+  if (plain) world.MORDOR = open(polygons(plain.geometry)[0]?.[0] ?? []);
+  return world;
+}
+
+// Their view cuts a river's valley into the river it flows into, or out of the one it leaves, so those
+// come first.
+export function inOrder(rivers: River[]): River[] {
+  const byId = new Map(rivers.map((r) => [r.id, r]));
+  const done = new Set<string>(), busy = new Set<string>(), result: River[] = [];
+  const visit = (r: River) => {
+    if (done.has(r.id) || busy.has(r.id)) return;
+    busy.add(r.id);
+    for (const dep of [r.into, r.from]) {
+      const parent = dep === undefined ? undefined : byId.get(dep);
+      if (parent) visit(parent);
+    }
+    busy.delete(r.id);
+    done.add(r.id);
+    result.push(r);
+  };
+  rivers.forEach(visit);
+  return result;
+}
+
+function polygons(g: Geometry | BaseMapFeature["geometry"]): XY[][][] {
+  return g.type === "Polygon" ? [g.coordinates as XY[][]] : g.type === "MultiPolygon" ? (g.coordinates as XY[][][]) : [];
+}
+
+function lines(g: Geometry | BaseMapFeature["geometry"]): XY[][] {
+  return g.type === "LineString" ? [g.coordinates as XY[]] : g.type === "MultiLineString" ? (g.coordinates as XY[][]) : [];
+}
+
+// A ring without its closing point, which their code doesn't repeat.
+function open(ring: XY[]): XY[] {
+  const first = ring[0], last = ring[ring.length - 1];
+  return first && last && ring.length > 1 && first[0] === last[0] && first[1] === last[1] ? ring.slice(0, -1) : ring;
+}
+
+// Middle and half sizes of the box around a ring: an ellipse's centre and radii, for the shapes their data
+// gives as ellipses (marshes, dry lands, ash), which the base map keeps as outlines.
+function box(ring: XY[]): [number, number, number, number] {
+  const xs = ring.map(([x]) => x), ys = ring.map(([, y]) => y);
+  const [w, e, s, n] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const r = (v: number) => Math.round(v * 10) / 10;
+  return [r((w + e) / 2), r((s + n) / 2), r((e - w) / 2), r((n - s) / 2)];
+}
+
+function area(ring: XY[]): number {
+  let sum = 0;
+  ring.forEach(([x1, y1], i) => {
+    const [x2, y2] = ring[(i + 1) % ring.length] ?? [x1, y1];
+    sum += x1 * y2 - x2 * y1;
+  });
+  return Math.abs(sum / 2);
+}

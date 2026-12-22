@@ -1,74 +1,178 @@
-<div id="map" class="map" role="region" aria-label="Map of Arda"></div>
+---
+// extended: the version with the lands of Iron Crown Enterprises' map beyond Tolkien's (data/basemap/merp.json)
+type Props = { extended?: boolean };
+const { extended = false } = Astro.props;
+---
+
+<div id="map" class="map" role="region" aria-label="Map of Arda" data-world={extended ? "/world-extended.json" : "/world.json"}>
+  <canvas class="ground" tabindex="0" aria-label="3D map of Middle-earth. Drag to move, scroll to zoom, right-drag to turn."></canvas>
+  <canvas class="names" aria-hidden="true"></canvas>
+  <p class="loading">Drawing the map…</p>
+  <div class="buttons">
+    <button type="button" class="zoom-in" aria-label="Zoom in">+</button>
+    <button type="button" class="zoom-out" aria-label="Zoom out">−</button>
+    <button type="button" class="north" aria-label="Turn north and reset the tilt"><span class="compass">▲</span></button>
+  </div>
+  <label class="layer"><input type="checkbox" class="guesses" /> Guessed places</label>
+  <a class="version" href={extended ? "/" : "/extended"}>{extended ? "Tolkien's lands only" : "Extended map, with lands from other maps"}</a>
+  {
+    extended && (
+      <div class="credit">
+        Lands beyond Tolkien's maps traced from Peter C. Fenlon's map for <cite>Middle-earth Role Playing</cite> (Iron
+        Crown Enterprises, 1982)
+      </div>
+    )
+  }
+</div>
 
 <script>
-  import { Map as MapLibreMap, NavigationControl, setWorkerUrl } from "maplibre-gl";
-  import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
-  import "maplibre-gl/dist/maplibre-gl.css";
-  import type { BaseMap, MapData } from "../../src/geo.ts";
-  import { DOT_PIXEL_RATIO, GROUND_SOURCES, HAZE, LAYERS, SKY, TERRAIN, dotImages, hazeSource } from "./map-layers.ts";
+  import { startMap } from "../map/lotrproject.js";
 
-  // MapLibre finds its worker through a URL built at run time, which Vite can't see to bundle.
-  setWorkerUrl(workerUrl);
-
-  async function start(container: HTMLElement) {
-    const [data, basemap]: [MapData, BaseMap] = await Promise.all([
-      fetch("/map.json").then((r) => r.json()),
-      fetch("/basemap.json").then((r) => r.json()),
-    ]);
-    const map = new MapLibreMap({
-      container,
-      style: {
-        version: 8,
-        // Label fonts, made by scripts/glyphs.py.
-        glyphs: "/fonts/{fontstack}/{range}.pbf",
-        sources: GROUND_SOURCES,
-        // The ground in 3D, seen tilted with haze toward the horizon, as on LotR Project's map.
-        terrain: TERRAIN,
-        sky: SKY,
-        layers: [{ id: "background", type: "background", paint: { "background-color": HAZE } }],
-      },
-      // Arda isn't a globe: one copy, no wrapping around.
-      renderWorldCopies: false,
-    });
-    // Fitted flat, then tilted and brought closer, as on LotR Project's map: the near side spreads past
-    // the screen's edges and the far side recedes into the haze.
-    const camera = data.bounds && map.cameraForBounds(data.bounds, { padding: 32, pitch: 0 });
-    if (camera?.zoom !== undefined) map.jumpTo({ ...camera, zoom: camera.zoom + 1, pitch: 45 });
-    // The compass turns the map back north and flat.
-    map.addControl(new NavigationControl({ visualizePitch: true }));
-
-    map.on("load", () => {
-      for (const name of ["places", "regions", "regionNames", "features", "journeys", "coast"] as const) {
-        map.addSource(name, { type: "geojson", data: data[name] });
-      }
-      if (data.frame) map.addSource("haze", hazeSource(data.frame));
-      map.addSource("basemap", {
-        type: "geojson",
-        data: basemap,
-        attribution: 'Map data from <a href="https://lotrproject.com/map/">LotR Project</a>, used with permission',
-      });
-      for (const [name, image] of dotImages()) map.addImage(name, image, { pixelRatio: DOT_PIXEL_RATIO });
-      for (const layer of LAYERS) map.addLayer(layer);
+  const element = document.getElementById("map");
+  if (element) {
+    startMap(element).catch((error: unknown) => {
+      console.error(error);
+      const note = element.querySelector(".loading");
+      if (note) note.textContent = `The map could not be drawn: ${error instanceof Error ? error.message : String(error)}`;
     });
   }
-
-  const container = document.getElementById("map");
-  if (container) void start(container);
 </script>
 
-<style>
-  .map {
-    width: 100%;
-    height: 100%;
+<style is:global>
+  /* Alegreya and Alegreya SC by Huerta Tipográfica, for the map's names (public/fonts/). */
+  @font-face {
+    font-family: "Alegreya";
+    src: url("/fonts/alegreya-regular.woff2") format("woff2");
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Alegreya";
+    font-style: italic;
+    src: url("/fonts/alegreya-italic.woff2") format("woff2");
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Alegreya SC";
+    src: url("/fonts/alegreya-sc-regular.woff2") format("woff2");
+    font-display: swap;
   }
 
-  /* A dark vignette round the edges, as on LotR Project's map; under the controls, and not in the way. */
+  .map {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #d4cdb2;
+  }
+  .map canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    outline: none;
+  }
+  /* the map's edges darken a little, like an old sheet: over the land, under the names */
   .map::after {
     content: "";
     position: absolute;
     inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse at 50% 55%, transparent 55%, rgba(92, 70, 44, 0.34) 100%);
+  }
+  .map canvas.names {
     z-index: 1;
     pointer-events: none;
-    box-shadow: inset 0 0 200px 30px rgb(40 33 20 / 0.55);
+  }
+  .map .loading {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    margin: 0;
+    color: #5a4a3a;
+    font: italic 18px "Alegreya", serif;
+  }
+  .map.ready .loading {
+    display: none;
+  }
+
+  .map .buttons {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    border-radius: 4px;
+    background: #fff;
+    box-shadow: 0 0 0 2px rgb(0 0 0 / 0.1);
+  }
+  .map .buttons button {
+    width: 29px;
+    height: 29px;
+    padding: 0;
+    border: 0;
+    border-top: 1px solid #ddd;
+    background: none;
+    color: #333;
+    font: 18px/1 system-ui, sans-serif;
+    cursor: pointer;
+  }
+  .map .buttons button:first-child {
+    border-top: 0;
+  }
+  .map .buttons button:hover {
+    background: rgb(0 0 0 / 0.05);
+  }
+  .map .compass {
+    display: inline-block;
+    font-size: 12px;
+  }
+
+  /* Places whose position the sources don't give: hidden until this is ticked. */
+  .map .layer {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 3;
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    padding: 2px 10px 2px 6px;
+    border-radius: 12px;
+    background: rgb(255 255 255 / 0.8);
+    color: #333;
+    font: 12px/20px system-ui, sans-serif;
+    cursor: pointer;
+  }
+  .map .layer input {
+    margin: 0;
+  }
+  /* the other version of the map */
+  .map .version {
+    position: absolute;
+    top: 38px;
+    left: 10px;
+    z-index: 3;
+    padding: 2px 10px;
+    border-radius: 12px;
+    background: rgb(255 255 255 / 0.8);
+    color: #333;
+    font: 12px/20px system-ui, sans-serif;
+  }
+
+  .map .credit {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    z-index: 3;
+    padding: 2px 8px;
+    border-radius: 12px;
+    background: rgb(255 255 255 / 0.8);
+    color: #333;
+    font: 12px/20px system-ui, sans-serif;
+    max-width: calc(100% - 20px);
   }
 </style>

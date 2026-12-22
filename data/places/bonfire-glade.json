@@ -1,0 +1,8 @@
+{
+  "id": "bonfire-glade",
+  "name": "Bonfire Glade",
+  "type": "landmark",
+  "position": { "x": 55.5, "y": -1.5, "confidence": "conjecture", "note": "Placed by eye on LotR Project's map (used with their permission): in the Old Forest, a short way inside the Hedge east of Crickhollow." },
+  "summary": "A clearing in the Old Forest near the Hedge, where the hobbits of Buckland once burned a great many trees after the forest attacked the Hedge.",
+  "sources": [{ "work": "lotr", "ref": "Book I, ch. 6 'The Old Forest'" }]
+}

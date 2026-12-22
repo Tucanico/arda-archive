@@ -1,0 +1,131 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import type { BaseMap, BaseMapFeature } from "./geo.ts";
+import type { Dataset } from "./schema.ts";
+import { buildWorld, inOrder } from "./world.ts";
+
+const ta = (year: number) => ({ age: "third" as const, year });
+const sources = [{ work: "lotr", ref: "Prologue" }];
+const at = (x: number, y: number) => ({ type: "Point" as const, coordinates: [x, y] as [number, number] });
+const line = (...pts: [number, number][]) => ({ type: "LineString" as const, coordinates: pts });
+const ring = (...pts: [number, number][]) => ({ type: "Polygon" as const, coordinates: [[...pts, pts[0] as [number, number]]] });
+const base = (...features: [BaseMapFeature["geometry"], Record<string, string | number>][]): BaseMap => ({
+  type: "FeatureCollection",
+  features: features.map(([geometry, properties]) => ({ type: "Feature", geometry, properties })),
+});
+
+const data: Dataset = {
+  works: [],
+  places: [
+    { id: "hobbiton", name: "Hobbiton", type: "settlement", summary: "s", sources, position: { x: 0, y: 0, confidence: "stated" } },
+    {
+      id: "rivendell",
+      name: "Rivendell",
+      names: [{ name: "Imladris", lang: "sindarin" }],
+      type: "settlement",
+      summary: "s",
+      sources,
+      position: { x: 398, y: 11, confidence: "conjecture" },
+    },
+    { id: "gamwich", name: "Gamwich", type: "settlement", summary: "s", sources, position: { x: 10, y: 30, confidence: "guess" } },
+  ],
+  features: [
+    {
+      id: "middle-earth",
+      name: "Middle-earth",
+      kind: "land",
+      summary: "s",
+      sources,
+      // The mainland stops at the frame's west edge (x -570.6); the island is the smaller shape.
+      versions: [{ geometry: { type: "MultiPolygon", coordinates: [ring([-570.6, -100], [500, -100], [500, 300], [-570.6, 300]).coordinates, ring([-400, 0], [-390, 0], [-390, 10]).coordinates] }, confidence: "conjecture" }],
+    },
+    {
+      id: "brandywine",
+      name: "Brandywine",
+      kind: "river",
+      summary: "s",
+      sources,
+      versions: [
+        { period: { to: ta(1) }, geometry: line([0, 0], [1, 1]), confidence: "conjecture" },
+        { period: { from: ta(2) }, geometry: line([50, 100], [60, -90]), confidence: "conjecture" },
+      ],
+    },
+  ],
+  regions: [{ id: "the-shire", name: "The Shire", kind: "realm", summary: "s", sources, versions: [{ geometry: ring([-40, -50], [60, -50], [60, 50], [-40, 50]), confidence: "stated" }] }],
+  events: [],
+  journeys: [{ id: "there", name: "There", travellers: ["Frodo", "Sam"], summary: "s", sources, stops: [{ place: "hobbiton" }, { at: { x: 200, y: 5 } }, { place: "rivendell" }] }],
+};
+
+const basemap = base(
+  [at(400, 200), { kind: "height", h: 30, rough: 1, range: "misty", w: 32 }],
+  [at(100, 50), { kind: "height", h: 4, rough: 0.2, rx: 20, ry: 10 }],
+  [at(410, 150), { kind: "height", h: 28, rough: 1, range: "misty", w: 30 }],
+  [at(748, 136), { kind: "height", h: 27, rough: 1, lone: "erebor", r: 26 }],
+  [line([55, 40], [70, 30]), { id: "withywindle", kind: "river", w: 0.7, into: "brandywine", meander: 0.4 }],
+  [ring([740, 80], [746, 80], [746, 100], [740, 100]), { id: "longlake", kind: "lake", rx: 5, ry: 15, turn: 0 }],
+  [ring([1100, -300], [1250, -300], [1200, -150]), { id: "rhun", kind: "lake", x: 1172, y: -225, rx: 93, ry: 75 }],
+  [ring([10, -10], [30, -10], [30, 0], [10, 0]), { id: "marsh-1", kind: "marsh" }],
+  [at(-80, 20), { kind: "place", name: "Tharbad", size: "site", river: "brandywine" }],
+  [at(75, -170), { kind: "name", name: "Eriador", class: "realm", tier: 1 }],
+  [at(420, 100), { kind: "name", name: "Misty Mountains", class: "range", tier: 1, rotate: 80, path: "misty", t: 0.36 }],
+);
+
+test("a world in LotR Project's shape from the entries in force and the base map", () => {
+  const w = buildWorld(data, basemap, ta(3018));
+  // The mainland is the coast, pushed out where it stops at the frame; smaller shapes are islands.
+  assert.deepEqual(w.COAST, [[-970.6, -100], [500, -100], [500, 300], [-970.6, 300]]);
+  assert.deepEqual(w.ISLANDS, [[[-400, 0], [-390, 0], [-390, 10]]]);
+  // Height points make ranges (in order), hills and lone mountains.
+  assert.deepEqual(w.RANGES, { misty: { rough: 1, pts: [[400, 200, 32, 30], [410, 150, 30, 28]] } });
+  assert.deepEqual(w.HILLS, [[100, 50, 20, 10, 4, 0.2]]);
+  assert.deepEqual(w.EREBOR, [748, 136, 26, 27]);
+  // Entries take their look from the table of their data, and the version of the date.
+  assert.deepEqual(w.RIVERS.map((r) => r.id), ["brandywine", "withywindle"]);
+  assert.deepEqual(w.RIVERS[0], { id: "brandywine", w: 2.2, into: "sea", from: "lake-evendim", meander: 0.25, pts: [[50, 100], [60, -90]] });
+  // An ellipse keeps its box's middle; a traced lake keeps its own middle and its shore.
+  assert.deepEqual(w.LAKES["longlake"], [743, 90, 5, 15, 0]);
+  assert.deepEqual(w.LAKES["rhun"]?.slice(0, 5), [1172, -225, 93, 75, 0]);
+  assert.equal((w.LAKES["rhun"]?.[5] as unknown[]).length, 3);
+  assert.deepEqual(w.MARSH, [[20, -5, 10, 5]]);
+  // Places: the first entries with their size and other name, base map places with theirs and their river,
+  // then the other entries, flagged when their position is a guess.
+  assert.deepEqual(w.PLACES, [
+    { name: "Hobbiton", x: 0, y: 0, size: "city" },
+    { name: "Rivendell", x: 398, y: 11, size: "city", alt: "Imladris" },
+    { name: "Tharbad", x: -80, y: 20, size: "site", river: "brandywine" },
+    { name: "Gamwich", x: 10, y: 30, size: "site", guess: true },
+  ]);
+  // Names on a point, names along a line, and the names of entries that are areas.
+  assert.deepEqual(w.NAMES[0], ["Eriador", 75, -170, "realm", 1]);
+  assert.deepEqual(w.NAMES[1]?.slice(0, 1).concat(w.NAMES[1].slice(3)), ["The Shire", "land", 1]);
+  assert.deepEqual(w.PATH_NAMES, [["Misty Mountains", "range", "misty", 0.36, 1]]);
+  // A region is drawn as a border; a journey runs through its stops.
+  assert.deepEqual(w.BORDERS.map((b) => b.id), ["the-shire"]);
+  assert.deepEqual(w.JOURNEYS, [{ id: "there", name: "There", who: "Frodo, Sam", pts: [[0, 0], [200, 5], [398, 11]] }]);
+});
+
+test("the extended map joins another base map's land and features to ours, in a larger frame", () => {
+  const extra = base(
+    [ring([1300, -1300], [2000, -1300], [2000, -900]), { id: "merp-land-1", kind: "land" }],
+    [ring([1500, -1200], [1600, -1200], [1600, -1100]), { id: "merp-forest-1", kind: "forest", forest: "broad", d: 0.9 }],
+    [at(1700, -1000), { kind: "height", h: 20, rough: 1, range: "merp-1", w: 20 }],
+  );
+  const w = buildWorld(data, basemap, ta(3018), extra);
+  assert.deepEqual(w.BOUNDS, { x0: -650, x1: 4250, y0: -3450, y1: 1250 });
+  // Our coast stops inside the larger frame, so it isn't pushed out; the other land is added as islands.
+  assert.deepEqual(w.COAST[0], [-570.6, -100]);
+  assert.deepEqual(w.ISLANDS, [[[-400, 0], [-390, 0], [-390, 10]], [[1300, -1300], [2000, -1300], [2000, -900]]]);
+  assert.deepEqual(w.FORESTS.at(-1), { poly: [[1500, -1200], [1600, -1200], [1600, -1100]], d: 0.9, kind: "broad" });
+  assert.deepEqual(w.RANGES["merp-1"], { rough: 1, pts: [[1700, -1000, 20, 20]] });
+  assert.ok(w.QUALITY && w.OPEN && w.CLIMATE.wetSouth && w.CLIMATE.aridEast);
+  // The main map has none of it.
+  const main = buildWorld(data, basemap, ta(3018));
+  assert.equal(main.QUALITY, undefined);
+  assert.equal(main.CLIMATE.wetSouth, undefined);
+});
+
+test("rivers come after the river they flow into and the one they leave", () => {
+  const river = (id: string, into: string, from?: string) => ({ id, w: 1, into, pts: [], ...(from ? { from } : {}) });
+  const order = inOrder([river("stream", "tributary"), river("arm", "sea", "great"), river("tributary", "great"), river("great", "sea")]);
+  assert.deepEqual(order.map((r) => r.id), ["great", "tributary", "stream", "arm"]);
+});

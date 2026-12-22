@@ -1,0 +1,8 @@
+{
+  "id": "forsaken-inn",
+  "name": "Forsaken Inn",
+  "type": "inn",
+  "position": { "x": 137.0, "y": -2.1, "confidence": "inferred", "note": "On the East Road, 20 miles past Bree: Strider puts it a day's journey east of Bree, taken here as a day's walk." },
+  "summary": "An inn on the East Road a day's journey beyond Bree. Strider says nobody may ever have measured the Road in miles past it.",
+  "sources": [{ "work": "lotr", "ref": "Book I, ch. 11 'A Knife in the Dark'" }]
+}

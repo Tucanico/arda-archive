@@ -68,6 +68,9 @@ Rules on top of the content rules in CLAUDE.md:
   share under the same license).
 - No AI images made to imitate a particular artist.
 - If a takedown notice arrives, comply first and ask questions later.
+- The extended map (`/extended`) shows lands traced from Iron Crown Enterprises' map for Middle-earth Role
+  Playing (1982), which is their copyrighted work. On 2026-12-22 the user chose to publish it with a credit,
+  knowing that a credit does not give permission. It is the first thing to take down if anyone objects.
 
 ## Name
 
@@ -104,9 +107,10 @@ remote repository is created, without the user's explicit go.
 - The site is Astro, in `site/`, chosen on 2026-12-21 over Next.js. It builds static pages, and any
   page can later run on a server, so it can grow (accounts, an API) without a rewrite. `src/` stays
   plain Node code, shared by the validator, the tests and the site.
-- The map is MapLibre, chosen over Leaflet for level 2 (labels by zoom, a layer per era). It only
-  takes longitude and latitude, so `src/geo.ts` scales miles to degrees for display (1,000 miles a
-  degree, close enough to 0,0 that the map's stretch stays under 0.4%). The data stays in miles.
+- The map was MapLibre at first, chosen over Leaflet for level 2 (labels by zoom, a layer per era).
+  On 2026-12-21 the user switched it to three.js, for a map more 3D, like LotR Project's, and then
+  to LotR Project's own 3D view: their code, which they allowed us to use on condition that the map's
+  final look is changed. It works in miles from Hobbiton, like the data.
 - The Prologue gives the Shire 40 leagues (120 miles) from the Far Downs to the Brandywine Bridge; on
   LotR Project's map their Far Downs are 119 miles from the Bridge, so the two agree, and the Shire
   region is drawn from the Prologue's measures. The Grey Havens agree with the books too (about 160

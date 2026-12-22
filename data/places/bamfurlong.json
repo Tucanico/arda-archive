@@ -1,0 +1,8 @@
+{
+  "id": "bamfurlong",
+  "name": "Bamfurlong",
+  "type": "dwelling",
+  "position": { "x": 42.8, "y": -6.3, "confidence": "conjecture", "note": "Placed by eye on LotR Project's map (used with their permission): in the Marish, on the hobbits' way across country from Woodhall to Bucklebury Ferry." },
+  "summary": "Farmer Maggot's farm in the Marish. Frodo, Sam and Pippin stop there on their way to Bucklebury Ferry, and Maggot drives them on to the ferry in his cart.",
+  "sources": [{ "work": "lotr", "ref": "Book I, ch. 4 'A Short Cut to Mushrooms'" }]
+}

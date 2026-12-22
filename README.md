@@ -4,10 +4,13 @@ An unofficial, non-commercial fan reference for Tolkien's world: maps first, the
 Not affiliated with the Tolkien Estate, Middle-earth Enterprises, Warner Bros. or Amazon.
 
 It is a data set in `data/` with a validator, and an [Astro](https://astro.build) site in `site/` that
-shows it (one map page so far). The data format is described in
-[docs/data-model.md](docs/data-model.md). The map's 3D ground is made from `data/` when the site is
-built or, in dev, on the first request after a change: the heights by [src/relief.ts](src/relief.ts),
-the painted land on them by [src/painting.ts](src/painting.ts).
+shows it (a map page, and an extended map at `/extended` that adds lands from Iron Crown Enterprises'
+map for Middle-earth Role Playing, see [data/basemap/README.md](data/basemap/README.md)). The data format is described in
+[docs/data-model.md](docs/data-model.md). The map is LotR Project's 3D view, their code used with their
+permission ([site/map/lotrproject.js](site/map/lotrproject.js)), drawn with
+[three.js](https://threejs.org) from `data/`, which [src/world.ts](src/world.ts) turns into the shape their
+code reads (served as `/world.json`). The browser builds the land from it when the page opens. Its look (names, markers, colours, sea,
+journeys) is our own, as their permission asks.
 
 ## Setup
 
@@ -31,5 +34,4 @@ through them.
 | `npm test` | Unit tests |
 | `npm run typecheck` | TypeScript type check of the data code and the site |
 | `npm run check` | All three, in that order |
-| `python3 scripts/glyphs.py` | Remakes the label fonts in `public/fonts/` from `scripts/fonts/` (needs Pillow) |
 # arda-archive

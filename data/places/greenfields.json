@@ -1,0 +1,12 @@
+{
+  "id": "greenfields",
+  "name": "Greenfields",
+  "type": "landmark",
+  "position": { "x": 24.0, "y": 52.0, "confidence": "guess", "note": "The texts only put the battle in the Northfarthing; the point is ours." },
+  "summary": "Fields in the Northfarthing where Bandobras 'Bullroarer' Took routed a band of Orcs in TA 2747 (Shire year 1147), the only battle fought inside the Shire before the Battle of Bywater.",
+  "sources": [
+    { "work": "lotr", "ref": "Prologue, 'Concerning Hobbits'" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 2747" },
+    { "work": "hobbit", "ref": "ch. 1 'An Unexpected Party'" }
+  ]
+}

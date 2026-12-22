@@ -1,0 +1,8 @@
+{
+  "id": "thrihyrne",
+  "name": "Thrihyrne",
+  "type": "peak",
+  "position": { "x": 324.9, "y": -442.8, "confidence": "conjecture", "note": "On the mountains LotR Project's map raises behind Helm's Deep, which their data calls the Thrihyrne." },
+  "summary": "A mountain of three peaks at the head of the Deeping-coomb, above Helm's Deep.",
+  "sources": [{ "work": "lotr", "ref": "Book III, ch. 7 'Helm's Deep'" }]
+}
