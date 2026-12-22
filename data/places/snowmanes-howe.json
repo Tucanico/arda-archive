@@ -4,6 +4,5 @@
   "type": "landmark",
   "position": { "x": 693.0, "y": -592.5, "confidence": "guess", "note": "The text only puts it on the Pelennor, where Théoden fell; the point is ours." },
   "summary": "The grave of Snowmane, Théoden's horse, killed under the king by the Witch-king's winged beast in the Battle of the Pelennor Fields. A stone was set over it, and the grass there grew long and green, while the ground where the beast was burned stayed black and bare.",
-  "sources": [{ "work": "lotr", "ref": "Book V, ch. 6 'The Battle of the Pelennor Fields'" }],
-  "existed": { "from": { "age": "third", "year": 3019 } }
+  "sources": [{ "work": "lotr", "ref": "Book V, ch. 6 'The Battle of the Pelennor Fields'" }]
 }

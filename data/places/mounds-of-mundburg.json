@@ -4,6 +4,5 @@
   "type": "landmark",
   "position": { "x": 684.8, "y": -589.6, "confidence": "guess", "note": "The text only puts them on the Pelennor; the point is ours." },
   "summary": "The graves of those who fell in the Battle of the Pelennor Fields, named in a song of Rohan about the battle. Mundburg is the Rohirrim's name for Minas Tirith.",
-  "sources": [{ "work": "lotr", "ref": "Book V, ch. 6 'The Battle of the Pelennor Fields'" }],
-  "existed": { "from": { "age": "third", "year": 3019 } }
+  "sources": [{ "work": "lotr", "ref": "Book V, ch. 6 'The Battle of the Pelennor Fields'" }]
 }
