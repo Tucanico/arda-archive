@@ -8,8 +8,8 @@
 // Alegreya with darker inks, ink markers for places instead of their small buildings, greener land under a lower,
 // warmer sun, a deeper sea with one inked shoreline, journeys as dashed red lines with their stops, no clouds, no
 // opening in which the land rises, rounded trees, slate-grey mountains with less snow, charcoal Mordor and hatched
-// waste land, roads as double lines, borders dotted on a band, no contour lines, a parchment sky, and other names
-// for a place shown only on hover.
+// waste land, roads as double lines, borders dotted on a band, no contour lines, a parchment sky, other names
+// for a place shown only on hover, and a place's name that has no room above its marker set beside or below it.
 //
 // It stays their plain JavaScript, so it isn't type-checked.
 import * as THREE from "three";
@@ -1699,6 +1699,33 @@ function createLabels(THREE, canvas, items, env) {
 
   const cands = [], placed = [];
   let frame = 0;
+  // ours: where a name with a marker can stand: above it, as theirs do, or else right, left or below it, in that order
+  const SIDES = ['above', 'right', 'left', 'below'];
+  function toSide(L, side) {
+    const w = L.hw, h = L.hh, g = L.kind === 'city' ? 9 : 6;
+    let cx = L.sx, cy = L.sy - h - 5;
+    if (side === 'right') { cx = L.sx + g + w; cy = L.sy; }
+    else if (side === 'left') { cx = L.sx - g - w; cy = L.sy; }
+    else if (side === 'below') cy = L.sy + g + 1 + h;
+    L.cx = cx; L.cy = cy; L.box[0] = cx - w; L.box[1] = cy - h; L.box[2] = cx + w; L.box[3] = cy + h;
+  }
+  function hits(b) {
+    for (let i = 0; i < placed.length; i++) { const o = placed[i]; if (b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]) return true; }
+    return false;
+  }
+  // ours: whether a marker meets a name's box, less the box's 3 pixels of halo
+  const meets = (b, M) => {
+    const r = M.kind === 'city' ? 7 : 4;
+    return b[0] + 3 < M.sx + r && b[2] - 3 > M.sx - r && b[1] + 3 < M.sy + r && b[3] - 3 > M.sy - r;
+  };
+  function onMarker(b, self) {
+    for (const M of cands) if (M !== self && M.dot && meets(b, M)) return true;
+    return false;
+  }
+  function underName(L) {
+    for (let i = 0; i < placed.length; i++) if (meets(placed[i], L)) return true;
+    return false;
+  }
   // under (ours): draws what goes beneath the names, such as the journeys' stops
   function update(dt, relief, pixelK, haze, under) {
     frame++;
@@ -1729,18 +1756,31 @@ function createLabels(THREE, canvas, items, env) {
         if (L.bend > 1.5) a = 0;
       } else {
         if (L.bmpSub) { const v = L === hovered ? L.bmpSub : L.bmpPlain; L.bmp = v.bmp; L.w = v.w; L.h = v.h; }   // ours
-        const w = L.w * L.scale * 0.5 - L.st.size * 0.5, h = L.h * L.scale * 0.5 - L.st.size * 0.45;
-        L.cy = L.above ? sy - h - 5 : sy;
-        L.box[0] = sx - w; L.box[1] = L.cy - h; L.box[2] = sx + w; L.box[3] = L.cy + h;
+        L.hw = L.w * L.scale * 0.5 - L.st.size * 0.5; L.hh = L.h * L.scale * 0.5 - L.st.size * 0.45;
+        if (L.above) toSide(L, 'above');
+        else { L.cx = sx; L.cy = sy; L.box[0] = sx - L.hw; L.box[1] = sy - L.hh; L.box[2] = sx + L.hw; L.box[3] = sy + L.hh; }
       }
       L.live = true; L.want = a; L.eff = L.prio + (L.alpha > 0.25 ? 7 : 0);
       if (a > 0.01) cands.push(L);
     }
     cands.sort((p, q) => q.eff - p.eff);
+    const rest = [];
     for (const L of cands) {
-      const b = L.box; let hit = false;
-      for (let i = 0; i < placed.length; i++) { const o = placed[i]; if (b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]) { hit = true; break; } }
-      if (!hit) { placed.push(b); L.target = L.want; }
+      if (!hits(L.box)) { placed.push(L.box); L.target = L.want; if (L.above) L.side = 'above'; }
+      else if (L.above) rest.push(L);
+    }
+    // ours: then a name with no room above its marker tries the marker's other sides (the one it shows on first), where
+    // it covers no other marker and no other name covers its own
+    for (const L of rest) {
+      const was = L.alpha > 0.25 && L.side !== 'above' ? L.side : null;
+      let side = null;
+      for (let i = -1; i < SIDES.length && !side; i++) {
+        const s = i < 0 ? was : SIDES[i];
+        if (!s || s === 'above' || (i >= 0 && s === was)) continue;
+        toSide(L, s);
+        if (!hits(L.box) && !onMarker(L.box, L) && !underName(L)) side = s;
+      }
+      if (side) { L.side = side; placed.push(L.box); L.target = L.want; } else toSide(L, L.side || 'above');
     }
     for (const L of items) {
       L.alpha += (L.target - L.alpha) * k;
@@ -1756,7 +1796,7 @@ function createLabels(THREE, canvas, items, env) {
       } else {
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         const w = L.w * L.scale, h = L.h * L.scale;
-        ctx.drawImage(L.bmp, L.sx - w / 2, L.cy - h / 2, w, h);
+        ctx.drawImage(L.bmp, L.cx - w / 2, L.cy - h / 2, w, h);
         if (L.dot) marker(L);
       }
     }
