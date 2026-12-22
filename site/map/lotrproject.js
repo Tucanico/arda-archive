@@ -6,7 +6,8 @@
 // fills the map's element instead of the window, and the buttons. So is the look, changed from theirs as their
 // permission asks (comments marked "ours"): names in Alegreya with darker inks, ink markers for places instead of
 // their small buildings, greener land under a lower, warmer sun, a deeper sea with one inked shoreline, journeys as
-// dashed red lines with their stops, no clouds, and no opening in which the land rises.
+// dashed red lines with their stops, no clouds, no opening in which the land rises, and grey-violet mountains with
+// inked crests and snow only on the highest summits.
 //
 // It stays their plain JavaScript, so it isn't type-checked.
 import * as THREE from "three";
@@ -814,7 +815,7 @@ const WorldGen = (() => {
 
     await tick('Inking the sheet');
     return {
-      N, S, cell, X0, Y1, H, SDF, GX: GXa, GZ: GZa, SHD, AO, FOR, ARID, ASH, MARSH, WT, LAKE: LAKEF, rivers, lakes,
+      N, S, cell, X0, Y1, H, SDF, GX: GXa, GZ: GZa, SHD, AO, FOR, ARID, ASH, MARSH, WT, LAKE: LAKEF, rivers, lakes, WX, WY,   // WX, WY: ours, for the crest lines
       conif: new Float32Array(conif), broad: new Float32Array(broad), shrub: new Float32Array(shrub), sample, lakeAt, edgeDist,
     };
   }
@@ -950,12 +951,12 @@ const SHADERS = (() => {
       col *= 0.93 + 0.14 * nS.a;
       col = mix(col, vec3(0.61, 0.54, 0.45), smoothstep(0.1, 0.5, ash));
       col = mix(col, vec3(0.42, 0.39, 0.37) * (0.82 + 0.36 * nM.b), smoothstep(0.5, 0.95, ash));
-      float strata = texture2D(tNoise, vec2(h * 0.055 + nM.r * 0.25, 0.37)).g;
-      vec3 rock = mix(vec3(0.59, 0.56, 0.51), vec3(0.49, 0.46, 0.43), nS.a) * (0.86 + 0.26 * strata) * (0.84 + 0.3 * b0);
+      // ours: grey-violet stone without their banded strata
+      vec3 rock = mix(vec3(0.58, 0.56, 0.62), vec3(0.47, 0.45, 0.52), nS.a) * (0.84 + 0.3 * b0);
       rock = mix(rock, vec3(0.33, 0.31, 0.30) * (0.8 + 0.4 * b0), smoothstep(0.3, 0.8, ash));
       float rockAmt = max(smoothstep(0.42, 1.0, slope + (nS.b - 0.5) * 0.35), smoothstep(8.5, 15.0, h + (nM.g - 0.5) * 5.0));
       col = mix(col, rock, rockAmt);
-      float snowLine = mix(20.0, 8.0, cold) + (nM.r - 0.5) * 6.0;
+      float snowLine = mix(29.0, 15.0, cold) + (nM.r - 0.5) * 4.0;   // ours: snow only on the highest summits
       float snow = smoothstep(snowLine, snowLine + 4.0, h - slope * 1.5 + (b0 - 0.5) * 3.0) * (1.0 - smoothstep(0.5, 0.9, ash));
       snow = max(snow, cold * cold * smoothstep(0.45, 0.75, nL.a * 0.6 + nM.g * 0.4 + cold * 0.1) * 0.5);
       col = mix(col, vec3(0.95, 0.94, 0.90), snow);
@@ -1137,12 +1138,12 @@ const SHADERS = (() => {
     uniform float uRelief, uPixelK;
     attribute vec4 aSide;   // side direction x,z · signed side (-1..1) · half width
     attribute float aAlong; // distance along the road
-    attribute float aKind;  // 0 road, 1 minor road, 2 border, 3 wall
+    attribute float aKind;  // 0 road, 1 minor road, 2 border, 3 wall, 4 crest (ours)
     varying vec3 vWorld; varying float vEdge, vAlong, vHw, vPx, vKind;
     void main() {
       vec3 c = vec3(position.x, position.y * uRelief + 0.14 * uRelief + 0.04, position.z);
       float px = length(c - cameraPosition) * uPixelK;
-      float hw = max(aSide.w, (aKind > 0.5 ? 0.6 : 0.8) * px);
+      float hw = max(aSide.w, (aKind > 3.5 ? 0.75 : aKind > 0.5 ? 0.6 : 0.8) * px);
       vec3 wp = c + vec3(aSide.x, 0.0, aSide.y) * aSide.z * hw;
       vWorld = wp; vEdge = aSide.z; vAlong = aAlong; vHw = hw; vPx = px; vKind = aKind;
       gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
@@ -1161,6 +1162,9 @@ const SHADERS = (() => {
         float line = 1.0 - 0.5 * smoothstep(0.4, 1.0, abs(vEdge));
         a = mix(0.6 * line, dots, smoothstep(5.0, 9.0, GAP / vPx));
         if (vKind > 0.5) a *= 1.0 - smoothstep(0.22, 0.45, vPx);
+      } else if (vKind > 3.5) {
+        // ours: a mountain crest, an unbroken ink line whose strength (vAlong) follows the range's height
+        a = (1.0 - smoothstep(0.45, 1.0, abs(vEdge))) * vAlong * (1.0 - 0.35 * smoothstep(1.5, 4.0, vPx));
       } else if (vKind > 2.5) {
         // a wall: an unbroken dark line, seen close to
         a = (1.0 - smoothstep(0.6, 1.0, abs(vEdge))) * 0.95 * (1.0 - smoothstep(0.3, 0.6, vPx));
@@ -1173,7 +1177,7 @@ const SHADERS = (() => {
         a = mix(0.45, max(dash, dot), smoothstep(5.0, 9.0, P / vPx)) * line;
         a *= 0.8 * (1.0 - smoothstep(0.2, 0.4, vPx));
       }
-      vec3 c = mix(vec3(0.33, 0.27, 0.20), paperColor(vWorld.xz), 0.1);
+      vec3 c = mix(vKind > 3.5 ? vec3(0.20, 0.18, 0.24) : vec3(0.33, 0.27, 0.20), paperColor(vWorld.xz), 0.1);
       gl_FragColor = vec4(atmosphere(c, vWorld), 0.88 * a * uRelief);
     }
   `;
@@ -2037,14 +2041,42 @@ export async function startMap(element) {
   //    (GEO.BORDERS, drawn dash-dot like the Shire map's farthing lines) and walls (GEO.WALLS, a solid line like the
   //    Rammas Echor on Tolkien's map of Gondor), draped on the mesh like the rivers ──
   const roadW = {};
-  if (GEO.ROADS || GEO.BORDERS || GEO.WALLS) {
+  // ours: each mountain range's spine, inked along its crest. The generator raises a range along the straight segments
+  // between its points, as seen through its warp (stampRange: a cell at x stands at x + 1.3 WX), so each point of the
+  // line is moved back by that warp to sit on the crest; [x, y, height] per point, the height setting the ink's strength
+  const crests = [];
+  for (const id in GEO.RANGES || {}) {
+    const P = GEO.RANGES[id].pts, pts = [];
+    for (let q = 0; q < P.length - 1; q++) {
+      const a = P[q], b = P[q + 1], m = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.8));
+      for (let t = 0; t <= m; t++) {
+        if (t === m && q < P.length - 2) break;
+        const f = t / m, sx = a[0] + (b[0] - a[0]) * f, sy = a[1] + (b[1] - a[1]) * f;
+        let x = sx, y = sy;
+        for (let it = 0; it < 4; it++) { const wx = W.sample(W.WX, x, y), wy = W.sample(W.WY, x, y); x = sx - 1.3 * wx; y = sy - 1.3 * wy; }
+        pts.push([x, y, a[3] + (b[3] - a[3]) * f]);
+      }
+    }
+    if (pts.some((p) => p[2] > 9)) crests.push({ id: 'crest-' + id, pts });
+  }
+  if (GEO.ROADS || GEO.BORDERS || GEO.WALLS || crests.length) {
     const pos = [], side = [], along = [], kinds = [], idx = [];
-    const lines = (GEO.ROADS || []).map((r) => [r, r.minor ? 1 : 0]).concat((GEO.BORDERS || []).map((r) => [r, 2]), (GEO.WALLS || []).map((r) => [r, 3]));
+    const lines = (GEO.ROADS || []).map((r) => [r, r.minor ? 1 : 0]).concat((GEO.BORDERS || []).map((r) => [r, 2]), (GEO.WALLS || []).map((r) => [r, 3]), crests.map((r) => [r, 4]));
     for (const [r, kind] of lines) {
-      const HW = [0.75, 0.3, 0.32, 0.28][kind];
-      const sp = WorldGen.spline(r.pts, 1.0), n = sp.length;
+      const HW = [0.75, 0.3, 0.32, 0.28, 0.16][kind];
+      const sp = kind === 4 ? r.pts : WorldGen.spline(r.pts, 1.0), n = sp.length;
       const xs = new Float32Array(n), zs = new Float32Array(n), ys = new Float32Array(n);
       for (let i = 0; i < n; i++) { xs[i] = sp[i][0] - CX; zs[i] = CY - sp[i][1]; }
+      // ours: a crest's ink breaks where the ground along it drops well below the crest nearby (a pass, a vale cut through)
+      let gate = null;
+      if (kind === 4) {
+        const gh = new Float32Array(n); gate = new Float32Array(n);
+        for (let i = 0; i < n; i++) gh[i] = meshHeight(xs[i], zs[i]);
+        for (let i = 0; i < n; i++) {
+          let top = 1e-3; for (let j = Math.max(0, i - 12); j <= Math.min(n - 1, i + 12); j++) top = Math.max(top, gh[j]);
+          gate[i] = WorldGen.sstep(0.5, 0.75, gh[i] / top);
+        }
+      }
       const base = pos.length / 3;
       let s = 0;
       for (let i = 0; i < n; i++) {
@@ -2052,7 +2084,8 @@ export async function startMap(element) {
         let tx = xs[b] - xs[a], tz = zs[b] - zs[a]; const tl = Math.hypot(tx, tz) || 1; tx /= tl; tz /= tl;
         if (i) s += Math.hypot(xs[i] - xs[i - 1], zs[i] - zs[i - 1]);
         ys[i] = Math.max(meshHeight(xs[i], zs[i]), meshHeight(xs[i] - tz * HW, zs[i] + tx * HW), meshHeight(xs[i] + tz * HW, zs[i] - tx * HW));
-        for (const sg of [-1, 1]) { pos.push(xs[i], ys[i], zs[i]); side.push(-tz, tx, sg, HW); along.push(s); kinds.push(kind); }
+        const ink = kind === 4 ? WorldGen.sstep(9, 18, sp[i][2]) * gate[i] : 1;   // ours: a crest's strength, from its height
+        for (const sg of [-1, 1]) { pos.push(xs[i], ys[i], zs[i]); side.push(-tz, tx, sg, HW * (0.4 + 0.6 * ink)); along.push(kind === 4 ? ink : s); kinds.push(kind); }
         if (i < n - 1) { const k = base + i * 2; idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); }
       }
       if (kind < 2) roadW[r.id] = { xs, ys, zs };

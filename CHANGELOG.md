@@ -17,6 +17,10 @@ If the time is unknown, omit it: `## YYYY-MM-DD — type(scope): summary`.
 
 ---
 
+## 2026-12-22 11:29 — feat(map): grey-violet mountains with inked crests
+
+The user asked for the mountains to look less like LotR Project's, first of the remaining look changes. Their rock was a warm brown with horizontal bands and a white band of snow along every crest. Ours is grey-violet stone without the bands, snow only above the highest crests (in the far north, as before, lower), and an ink line along each range's crest. The line is each range's spine from the data, the line the generator raises the range along: drawn on its straight segments and moved back by the generator's warp field (exported from the generator as `WX`, `WY`) so it sits on the crest, its strength following the range's height, and broken where the ground along it drops well below the crest nearby, as at the Morgul Vale ([site/map/lotrproject.js](site/map/lotrproject.js), the terrain shader and the roads section, line kind 4). A first try that found crests from the ground's curvature in the shader gave broken lines and rings on flat tops, and was dropped. Checked with `npm run check` and screenshots at 1280, 390 and 320, including from straight above that the line follows the crest.
+
 ## 2026-12-22 11:04 — feat(map): our own tree shapes
 
 The user found the trees too close to LotR Project's. Theirs were faceted: a flattened icosahedron for broadleaf trees, two stacked five-sided cones for conifers and a flattened octahedron for shrubs. Ours are smooth: a crown of three rounded lobes on a short brown trunk, a single slender seven-sided spire on a trunk, and a low bush of three small lobes ([site/map/lotrproject.js](site/map/lotrproject.js), the trees section and the tree shader's `aWood`). Positions, sizes and colours are unchanged. The trees now draw about 4.0 million vertices on a desktop screen instead of 1.5 million. Checked with `npm run check` and screenshots at 1280, 390 and 320.
