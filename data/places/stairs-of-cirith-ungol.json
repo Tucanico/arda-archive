@@ -1,0 +1,8 @@
+{
+  "id": "stairs-of-cirith-ungol",
+  "name": "Stairs of Cirith Ungol",
+  "type": "pass",
+  "position": { "x": 751.9, "y": -587.2, "confidence": "conjecture", "note": "The stairs climb from the Morgul Vale, near Minas Morgul, to the tunnel below the pass of Cirith Ungol; placed by eye between the two." },
+  "summary": "The Straight Stair and the Winding Stair, cut into the cliffs above the Morgul Vale, by which Gollum led Frodo and Sam up toward the pass of Cirith Ungol and the tunnel of Shelob's lair.",
+  "sources": [{ "work": "lotr", "ref": "Book IV, ch. 8 'The Stairs of Cirith Ungol'" }]
+}

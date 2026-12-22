@@ -1,0 +1,8 @@
+{
+  "id": "towers-of-the-teeth",
+  "name": "Towers of the Teeth",
+  "type": "tower",
+  "position": { "x": 734.1, "y": -519.3, "confidence": "conjecture", "note": "The two towers, Narchost to the west and Carchost to the east, stand on the hills either side of the Black Gate; one point for both, placed by eye on the western side, beside the gate." },
+  "summary": "Narchost and Carchost, two towers on the hills either side of the pass of the Black Gate. Gondor built them to keep watch on Mordor after Sauron's first overthrow; when Gondor's strength failed, they fell to him and kept watch for him instead.",
+  "sources": [{ "work": "lotr", "ref": "Book IV, ch. 3 'The Black Gate is Closed'" }]
+}

@@ -1,0 +1,9 @@
+{
+  "id": "buckland-gate",
+  "name": "Buckland Gate",
+  "names": [{ "name": "North-gate", "lang": "english" }],
+  "type": "gate",
+  "position": { "x": 42.6, "y": 6.1, "confidence": "conjecture", "note": "The gate stands at the north end of the High Hay, by the east end of the Brandywine Bridge, where the road into Buckland passes through the Hay; placed by eye there." },
+  "summary": "The gate at the north end of the High Hay, by the Brandywine Bridge, through which the road from the bridge enters Buckland.",
+  "sources": [{ "work": "lotr", "ref": "Book I, ch. 5 'A Conspiracy Unmasked'" }]
+}

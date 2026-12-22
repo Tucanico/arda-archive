@@ -103,6 +103,10 @@ The copies were made by one-off scripts that aren't kept: from now on the file i
   outline and name, as one piece) moved 28 miles north, into the river's knee south-east of the
   Harlond, across the Anduin and 27 miles from the City. The Pelennor Fields and Rammas Echor names
   moved inside and along the new wall, where the City's and the forts' names don't hide them.
+- Two names of ours, from Tolkien, added on 2026-12-22 at the user's choice, each with its `source`:
+  Éothéod (Appendix A), north of Framsburg, and the Desolation of Smaug (*The Hobbit*, ch. 11), east of
+  the Lonely Mountain. The map is drawn for TA 3018, when the Éothéod had long since left for Rohan and
+  the Desolation had grown green again; both are shown anyway.
 
 ## Checked against the books and left as they are
 
@@ -145,8 +149,9 @@ Each mountain area was thinned to its spine, which became a range of height poin
 the area and its height from its width.
 
 It holds 51 land outlines, 17 lakes, 116 forests (pine in the north, broadleaf in the far south, mixed
-between), 13 ranges (289 height points), 90 names (three of them along rivers) 102 rivers, five of
-Tolkien's own places and 35 places from ICE's modules (19 of them guesses).
+between), 13 ranges (289 height points), 90 names from the poster (three of them along rivers) and two from
+ICE's modules, 102 rivers, five of Tolkien's own places and 62 places from ICE's modules (46 of them
+guesses).
 
 The names (2026-12-22) were read from a copy of the poster 9,644 pixels wide, which the user downloaded
 from Tolkien Gateway. That copy was matched to the photo at 158 points across the poster (a quadratic
@@ -155,9 +160,10 @@ spellings are read from Fenlon's lettering, whose r looks like a small capital R
 "Ul"; only Avikangsdar, Urd, Uab and Uax could be checked online. Each name's class (land, sea, water,
 range) and size follow the lettering, except that the twelve lands in his largest lettering, and Hildórien,
 are drawn as realms, at the size of Gondor and Rhûn and from any distance (the user's choice, 2026-12-22).
-Names that ended up on the wrong side of a coast were moved by 5 to 25 miles. Left out: nine labels too small or too faint to read. The lake of Helcarth, which the colour
-sorting of the photo missed, was traced afterwards from the large copy, by filling its water. So, later,
-were three stretches of coast the photo's tracing had cut short: the head of the gulf in Far Harad (the
+Names that ended up on the wrong side of a coast were moved by 5 to 25 miles. Left out: nine labels too
+small or too faint to read. The lake of Helcarth, which the colour sorting of the photo missed, was
+traced afterwards from the large copy, by filling its water. So, later, were three stretches of coast
+the photo's tracing had cut short: the head of the gulf in Far Harad (the
 arm that reaches the river, an inlet beside it and its south-east corner), the long bay south-west of it,
 and the two northern arms of Koros Bay, one of them taking the river; and a small lake in the hills east
 of that gulf, which the modules call Sûza-Rîy and the poster leaves unnamed. The poster marks no cities;
@@ -225,4 +231,13 @@ Archives' where it is not (his r looks like a small capital R and his t like τ,
 Látor). Gar and Bar Anaphon, 8 and 9 miles from Malmirion and Karasalas, were set from them by the same
 fit; their names give way to their neighbours', as overlapping names do, so they show only close up. Not
 placed: Near Harad, which lies inside LotR Project's frame.
+
+Twenty-seven more towns of Sîrayn, the rest of the named dots on the Notion Club Archives' map of it,
+are guesses too (2026-12-22, the user's choice). That map was fitted to the thirteen places of Sîrayn
+already set (an affine fit, off by 6 to 32 miles at those places, then corrected near each by its
+neighbours' offsets); the six it draws on a river were then set on our nearest river, and Kenk, which
+fell offshore, 3 miles inside the shore. All are shown as towns, as the map draws them alike. Spellings
+follow its lettering (Bál, Kírm, Rók, Yenidréd, Bóas Isra). Two region names come from the modules as
+well, drawn as realms like Fenlon's largest: Sîrayn, as that map is titled, in the middle of its
+valleys, and Mirëdor, where the map of Mirëdor and Pel letters it, by the same fit as its towns.
 
