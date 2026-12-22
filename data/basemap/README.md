@@ -145,8 +145,8 @@ Each mountain area was thinned to its spine, which became a range of height poin
 the area and its height from its width.
 
 It holds 51 land outlines, 16 lakes, 116 forests (pine in the north, broadleaf in the far south, mixed
-between), 13 ranges (289 height points), 90 names (three of them along rivers) and 102 rivers, and four
-of Tolkien's own places.
+between), 13 ranges (289 height points), 90 names (three of them along rivers) 102 rivers, four of
+Tolkien's own places and 15 cities from ICE's modules.
 
 The names (2026-12-22) were read from a copy of the poster 9,644 pixels wide, which the user downloaded
 from Tolkien Gateway. That copy was matched to the photo at 158 points across the poster (a quadratic
@@ -156,7 +156,7 @@ spellings are read from Fenlon's lettering, whose r looks like a small capital R
 range) and size follow the lettering. Names that ended up on the wrong side of a coast were moved by 5 to
 25 miles. Left out: nine labels too small or too faint to read. The lake of Helcarth, which the colour
 sorting of the photo missed, was traced afterwards from the large copy, by filling its water. The poster
-marks no cities.
+marks no cities; those on this map come from ICE's modules (below).
 
 The rivers (2026-12-22) were traced from the same large copy. Fenlon draws them in two inks: a dark teal
 for the large ones and a pale green-teal, close to his forests' colour, for many small ones. Pixels of
@@ -188,4 +188,22 @@ map. The Last Desert, where Bilbo offers to go "to the East of East and fight th
 Hobbit*, "An Unexpected Party"), is mentioned nowhere else, may be only hobbit lore, and has no place in
 the book: its name stands by eye on open ground in Fenlon's far east, between Hildórien and his own Wôm
 Shayac. None is an entry, since their places exist only on Fenlon's map.
+
+The cities (2026-12-22) come from Iron Crown Enterprises' modules for the game, at the user's choice, and
+are credited on the page like the lands. The modules' own maps could only be read where copies are
+online, saved by the user: Pete Fenlon's detailed map of Far Harad on Tolkien Gateway, and, for Sîrayn in
+*Greater Harad* (1990), snippets of the module's map and an unsigned map of Sîrayn, likely fan-made over
+ICE's later map of the region, on the Notion Club Archives fan wiki. Neither lines up with the poster
+closely enough to copy positions (our gulf in Far Harad stops about 35 miles short of the poster's
+estuary, and the Sîrayn map is off by 35 miles and more in the west), so each city is set by what the
+module maps show around it. Bozisha-Dar stands at the head of the gulf where the river meets it, Pred on
+the gulf's east shore, Tresti at the west edge of the forest beyond. In Sîrayn each city is on the river,
+junction or bend where the module maps put it, Tûl Harar at the Sîresha's mouth, Tûl Póac and Tarnet
+Barzain in the open land to the north-west; the wiki's town pages confirm several (Rintark at the
+junction of the Sîresha and the Maudar, Rásk where the caravan road meets the river, Akhûl on the
+Akhûlsu). Eleven are shown as cities and four as towns, each with its source. The modules are set around
+T.A. 1640, so the map shows the cities as they stood then: Tresti, for one, was abandoned in T.A. 2178 by
+ICE's account. Not placed: the far south (*The Court of Ardor*, Mirëdor and Pel, Mûmakan), whose maps
+don't line up with the poster's coasts; Tûr Aylra, a ruin; Sûza-Rîy, whose lake our tracing missed; and Near
+Harad, which lies inside LotR Project's frame.
 

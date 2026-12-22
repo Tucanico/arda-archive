@@ -17,6 +17,10 @@ If the time is unknown, omit it: `## YYYY-MM-DD — type(scope): summary`.
 
 ---
 
+## 2026-12-22 16:09 — feat(map): cities from ICE's modules on the extended map
+
+The extended map gets 15 cities and towns from Iron Crown Enterprises' modules for *Middle-earth Role Playing*, as the user chose: Bozisha-Dar, Pred and Tresti in Far Harad, and twelve in Sîrayn, from Tartaust at the Sîresha's source to Tûl Harar at its mouth. The module maps don't line up with Fenlon's poster closely enough to copy positions, so each city stands where its module map puts it relative to our coasts, rivers and forests. Each carries its source in [data/basemap/merp.json](data/basemap/merp.json); [data/basemap/README.md](data/basemap/README.md) records the method, the era (around T.A. 1640) and what was left out (the far south, whose maps don't fit the poster's coasts, and Near Harad, inside LotR Project's frame). The page's credit now names ICE's modules too. Checked with `npm run check` and screenshots of both regions near and far at desktop, and at 390 and 320.
+
 ## 2026-12-22 15:40 — feat(map): the Last Desert on the extended map
 
 The extended map gets the Last Desert, where Bilbo offers to go "to the East of East and fight the wild Were-worms" (*The Hobbit*, "An Unexpected Party"). The book gives it no place and mentions it only there, so the name stands by eye on open ground in Fenlon's far east, beyond the Orocarni, clear of his forests, rivers and names; its source in [data/basemap/merp.json](data/basemap/merp.json) says so, and [data/basemap/README.md](data/basemap/README.md) records it. No other name of Tolkien's fits Fenlon's lands: the rest are already on the main map, and his Mountains of the Wind would need a second eastern range that Fenlon doesn't draw. Checked with `npm run check` and screenshots near and far at desktop, and at 390 and 320.
