@@ -17,6 +17,10 @@ If the time is unknown, omit it: `## YYYY-MM-DD — type(scope): summary`.
 
 ---
 
+## 2026-12-22 15:40 — feat(map): the Last Desert on the extended map
+
+The extended map gets the Last Desert, where Bilbo offers to go "to the East of East and fight the wild Were-worms" (*The Hobbit*, "An Unexpected Party"). The book gives it no place and mentions it only there, so the name stands by eye on open ground in Fenlon's far east, beyond the Orocarni, clear of his forests, rivers and names; its source in [data/basemap/merp.json](data/basemap/merp.json) says so, and [data/basemap/README.md](data/basemap/README.md) records it. No other name of Tolkien's fits Fenlon's lands: the rest are already on the main map, and his Mountains of the Wind would need a second eastern range that Fenlon doesn't draw. Checked with `npm run check` and screenshots near and far at desktop, and at 390 and 320.
+
 ## 2026-12-22 15:28 — feat(map): the Red Mountains on the extended map
 
 The range east of Helcarth also gets its English name, the Red Mountains, which is what Orocarni means (*The Silmarillion*, index under Orocarni). As on the main map, the English name is the one shown from farther away, and it sits a little north of the Orocarni along the same range, in [data/basemap/merp.json](data/basemap/merp.json) with its source; [data/basemap/README.md](data/basemap/README.md) records it. Checked with `npm run check` and screenshots near, far and farther at desktop, and at 390 and 320.
