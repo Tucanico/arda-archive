@@ -144,9 +144,9 @@ was kept, with 40 miles of overlap on the east, south and north so the lands joi
 Each mountain area was thinned to its spine, which became a range of height points, its width read from
 the area and its height from its width.
 
-It holds 51 land outlines, 16 lakes, 116 forests (pine in the north, broadleaf in the far south, mixed
+It holds 51 land outlines, 17 lakes, 116 forests (pine in the north, broadleaf in the far south, mixed
 between), 13 ranges (289 height points), 90 names (three of them along rivers) 102 rivers, four of
-Tolkien's own places and 15 cities from ICE's modules.
+Tolkien's own places and 32 places from ICE's modules (17 of them guesses).
 
 The names (2026-12-22) were read from a copy of the poster 9,644 pixels wide, which the user downloaded
 from Tolkien Gateway. That copy was matched to the photo at 158 points across the poster (a quadratic
@@ -155,8 +155,11 @@ spellings are read from Fenlon's lettering, whose r looks like a small capital R
 "Ul"; only Avikangsdar, Urd, Uab and Uax could be checked online. Each name's class (land, sea, water,
 range) and size follow the lettering. Names that ended up on the wrong side of a coast were moved by 5 to
 25 miles. Left out: nine labels too small or too faint to read. The lake of Helcarth, which the colour
-sorting of the photo missed, was traced afterwards from the large copy, by filling its water. The poster
-marks no cities; those on this map come from ICE's modules (below).
+sorting of the photo missed, was traced afterwards from the large copy, by filling its water. So, later,
+were the head of the gulf in Far Harad (the arm that reaches the river, an inlet beside it and its
+south-east corner), which the photo's tracing had cut short, and a small lake in the hills east of it,
+which the modules call Sûza-Rîy and the poster leaves unnamed. The poster marks no cities; those on this
+map come from ICE's modules (below).
 
 The rivers (2026-12-22) were traced from the same large copy. Fenlon draws them in two inks: a dark teal
 for the large ones and a pale green-teal, close to his forests' colour, for many small ones. Pixels of
@@ -194,16 +197,25 @@ are credited on the page like the lands. The modules' own maps could only be rea
 online, saved by the user: Pete Fenlon's detailed map of Far Harad on Tolkien Gateway, and, for Sîrayn in
 *Greater Harad* (1990), snippets of the module's map and an unsigned map of Sîrayn, likely fan-made over
 ICE's later map of the region, on the Notion Club Archives fan wiki. Neither lines up with the poster
-closely enough to copy positions (our gulf in Far Harad stops about 35 miles short of the poster's
-estuary, and the Sîrayn map is off by 35 miles and more in the west), so each city is set by what the
-module maps show around it. Bozisha-Dar stands at the head of the gulf where the river meets it, Pred on
-the gulf's east shore, Tresti at the west edge of the forest beyond. In Sîrayn each city is on the river,
-junction or bend where the module maps put it, Tûl Harar at the Sîresha's mouth, Tûl Póac and Tarnet
-Barzain in the open land to the north-west; the wiki's town pages confirm several (Rintark at the
-junction of the Sîresha and the Maudar, Rásk where the caravan road meets the river, Akhûl on the
-Akhûlsu). Eleven are shown as cities and four as towns, each with its source. The modules are set around
-T.A. 1640, so the map shows the cities as they stood then: Tresti, for one, was abandoned in T.A. 2178 by
-ICE's account. Not placed: the far south (*The Court of Ardor*, Mirëdor and Pel, Mûmakan), whose maps
-don't line up with the poster's coasts; Tûr Aylra, a ruin; Sûza-Rîy, whose lake our tracing missed; and Near
-Harad, which lies inside LotR Project's frame.
+closely enough to copy positions (the Sîrayn map is off by 35 miles and more in the west), so each city
+is set by what the module maps show around it. Bozisha-Dar stands on the headland where the gulf's arm
+that takes the river opens into it, Pred at the gulf's south-east corner, Tresti at the west edge of the
+forest beyond. In Sîrayn each city is on the river, junction or bend where the module maps put it, Tûl
+Harar at the Sîresha's mouth, Tûl Póac and Tarnet Barzain in the open land to the north-west; the wiki's
+town pages confirm several (Rintark at the junction of the Sîresha and the Maudar, Rásk where the caravan
+road meets the river, Akhûl on the Akhûlsu). Eleven are shown as cities and four as towns, each with its
+source. The modules are set around T.A. 1640, so the map shows the cities as they stood then: Tresti, for
+one, was abandoned in T.A. 2178 by ICE's account.
+
+Seventeen more, in the far south, are rough guesses (`confidence: "guess"`), shown only with the "Guessed
+places" switch. They come from ICE's detailed maps of Mirëdor and Pel and of Mûmakan (copies on Tolkien
+Gateway), and Mûmakan's four, Sarûl, Kôrlan, Tauronde and Tanith, are places *The Court of Ardor*
+describes. Both maps draw other coasts than Fenlon's, who makes Mirëdor and Pel about twice as large, so
+each map was laid on the poster by two points it shares with it (the river through Pel and the bay east
+of it; the heads of Ûsakan Bay and Koros Bay), its ports were then set 3 miles inside our shore, and its
+inland places kept where that put them. Six are shown as cities, ten as towns and one, Dabu Cûpem, a fort
+in the mountains, as a site. Spellings follow Fenlon's lettering where it is clear and the Notion Club
+Archives' where it is not (his r looks like a small capital R and his t like τ, so Ostelor, Orp Angwi,
+Látor). Not placed: Gar and Bar Anaphon, a few miles from Malmirion and Karasalas, whose labels they
+would cover; Tûr Aylra, a ruin; and Near Harad, which lies inside LotR Project's frame.
 

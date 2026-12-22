@@ -3,3 +3,6 @@ node_modules/
 SESSION.md
 dist/
 .astro/
+
+# Module maps from ICE, saved by hand to place the extended map's cities (not ours to publish)
+/ice-maps/

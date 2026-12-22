@@ -5,7 +5,7 @@ Not affiliated with the Tolkien Estate, Middle-earth Enterprises, Warner Bros. o
 
 It is a data set in `data/` with a validator, and an [Astro](https://astro.build) site in `site/` that
 shows it (a map page, and an extended map at `/extended` that adds lands from Iron Crown Enterprises'
-map for Middle-earth Role Playing, see [data/basemap/README.md](data/basemap/README.md)). The data format is described in
+map for Middle-earth Role Playing and cities from its modules, see [data/basemap/README.md](data/basemap/README.md)). The data format is described in
 [docs/data-model.md](docs/data-model.md). The map is LotR Project's 3D view, their code used with their
 permission ([site/map/lotrproject.js](site/map/lotrproject.js)), drawn with
 [three.js](https://threejs.org) from `data/`, which [src/world.ts](src/world.ts) turns into the shape their

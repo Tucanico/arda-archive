@@ -219,6 +219,7 @@ export function buildWorld(data: Dataset, basemap: BaseMap, date: ArdaDate, extr
       const alt = str(f, "alt"), river = str(f, "river");
       if (alt) place.alt = alt;
       if (river) place.river = river;
+      if (str(f, "confidence") === "guess") place.guess = true;
       return place;
     }),
     ...fromEntries(added).sort((a, b) => rank(a) - rank(b)),

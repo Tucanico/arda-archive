@@ -66,6 +66,7 @@ const basemap = base(
   [ring([1100, -300], [1250, -300], [1200, -150]), { id: "rhun", kind: "lake", x: 1172, y: -225, rx: 93, ry: 75 }],
   [ring([10, -10], [30, -10], [30, 0], [10, 0]), { id: "marsh-1", kind: "marsh" }],
   [at(-80, 20), { kind: "place", name: "Tharbad", size: "site", river: "brandywine" }],
+  [at(-60, 40), { kind: "place", name: "Sarn Ford", size: "site", confidence: "guess" }],
   [at(75, -170), { kind: "name", name: "Eriador", class: "realm", tier: 1 }],
   [at(420, 100), { kind: "name", name: "Misty Mountains", class: "range", tier: 1, rotate: 80, path: "misty", t: 0.36 }],
 );
@@ -88,11 +89,12 @@ test("a world in LotR Project's shape from the entries in force and the base map
   assert.equal((w.LAKES["rhun"]?.[5] as unknown[]).length, 3);
   assert.deepEqual(w.MARSH, [[20, -5, 10, 5]]);
   // Places: the first entries with their size and other name, base map places with theirs and their river,
-  // then the other entries, flagged when their position is a guess.
+  // then the other entries; entries and base map places alike are flagged when their position is a guess.
   assert.deepEqual(w.PLACES, [
     { name: "Hobbiton", x: 0, y: 0, size: "city" },
     { name: "Rivendell", x: 398, y: 11, size: "city", alt: "Imladris" },
     { name: "Tharbad", x: -80, y: 20, size: "site", river: "brandywine" },
+    { name: "Sarn Ford", x: -60, y: 40, size: "site", guess: true },
     { name: "Gamwich", x: 10, y: 30, size: "site", guess: true },
   ]);
   // Names on a point, names along a line, and the names of entries that are areas.
