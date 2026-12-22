@@ -1,0 +1,11 @@
+{
+  "id": "tighfield",
+  "name": "Tighfield",
+  "type": "settlement",
+  "position": { "x": -30.0, "y": -30.0, "confidence": "guess", "note": "The texts only put it in the Shire; the point is ours." },
+  "summary": "Village where Sam Gamgee's family were rope-makers; in Lórien Sam remembers a rope-walk of his kin there.",
+  "sources": [
+    { "work": "lotr", "ref": "Book II, ch. 8 'Farewell to Lórien'" },
+    { "work": "lotr", "ref": "Appendix C, 'The Longfather-tree of Master Samwise'" }
+  ]
+}

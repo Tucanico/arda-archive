@@ -1,0 +1,8 @@
+{
+  "id": "grimslade",
+  "name": "Grimslade",
+  "type": "settlement",
+  "position": { "x": 372.0, "y": -458.0, "confidence": "guess", "note": "The text names it only as Grimbold's home; he led riders of the Westfold, so we put it in the Westfold, at the mountains' feet." },
+  "summary": "Home of Grimbold, who led riders of the Westfold in the battles at the Fords of Isen in 3019.",
+  "sources": [{ "work": "unfinished-tales", "ref": "Part Three, 'The Battles of the Fords of Isen'" }]
+}

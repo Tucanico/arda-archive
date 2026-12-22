@@ -1,0 +1,11 @@
+{
+  "id": "imloth-melui",
+  "name": "Imloth Melui",
+  "type": "landmark",
+  "position": { "x": 660.0, "y": -650.0, "confidence": "guess", "note": "The texts only put it in Gondor; the point is ours, in Lossarnach, south-west of the City." },
+  "summary": "A valley of Gondor known for its roses: Ioreth of the Houses of Healing says the scent of crushed athelas reminds her of them.",
+  "sources": [
+    { "work": "lotr", "ref": "Book V, ch. 8 'The Houses of Healing'" },
+    { "work": "lotr", "ref": "Book VI, ch. 5 'The Steward and the King'" }
+  ]
+}

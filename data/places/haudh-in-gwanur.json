@@ -1,0 +1,13 @@
+{
+  "id": "haudh-in-gwanur",
+  "name": "Haudh in Gwanûr",
+  "type": "landmark",
+  "position": { "x": 717.0, "y": -737.0, "confidence": "conjecture", "note": "The texts put the mound high on the shore of the Poros, where the Rohirrim fought beside Gondor at the river's crossings; placed by eye on the Ithilien bank, east of the road at the Crossings of Poros." },
+  "summary": "The burial mound of Folcred and Fastred, twin sons of King Folcwine of Rohan, who fell together in TA 2885 helping Gondor drive back the Haradrim at the Crossings of Poros.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix A, I (iv) 'Gondor and the Heirs of Anárion', The Stewards" },
+    { "work": "lotr", "ref": "Appendix A, II 'The House of Eorl'" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 2885" }
+  ],
+  "existed": { "from": { "age": "third", "year": 2885 } }
+}

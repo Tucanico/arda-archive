@@ -17,6 +17,10 @@ If the time is unknown, omit it: `## YYYY-MM-DD — type(scope): summary`.
 
 ---
 
+## 2026-12-22 12:43 — feat(data): eight more places, seven of them guessed
+
+The user asked whether more places could be added, and for the guessed ones if no placeable ones were left. Of the named places the texts locate, LotR Project's map and the last round already hold nearly all; one more is the [Haudh in Gwanûr](data/places/haudh-in-gwanur.json), the mound of Folcwine's twin sons on the shore of the Poros (Appendix A, Appendix B 2885), placed by eye beside the Crossings of Poros. Seven places the texts name but put only in a land or area are added as `guess`, shown with "Guessed places": [Greenfields](data/places/greenfields.json) and [Long Cleeve](data/places/long-cleeve.json) in the north of the Shire, [Hardbottle](data/places/hardbottle.json), [Gamwich](data/places/gamwich.json) and [Tighfield](data/places/tighfield.json) elsewhere in it, [Grimslade](data/places/grimslade.json) in the Westfold and [Imloth Melui](data/places/imloth-melui.json) in Lossarnach. For the three only known to be in the Shire, and for Imloth Melui (only known to be in Gondor), the point is ours, and each entry's note says so. Left out: Snowmane's Howe, raised in 3019 after the map's date; Little Delving, Whitwell, Woodmen-town and the Undeeps, whose sources couldn't be confirmed; Cameth Brin (a role-playing game's) and the Shire map's names that no text uses. Sources were confirmed with web searches, as Tolkien Gateway refuses automated reading. Checked with `npm run check` and screenshots of the Shire, the Westfold, Lossarnach and the Poros with the switch on.
+
 ## 2026-12-22 12:23 — feat(map): our own land cover, roads, sky and names; no contour lines; slate mountains without crest lines
 
 The rest of the look changes the user asked for, built together after before and after close-ups of each ([site/map/lotrproject.js](site/map/lotrproject.js), [site/components/ArdaMap.astro](site/components/ArdaMap.astro)).
