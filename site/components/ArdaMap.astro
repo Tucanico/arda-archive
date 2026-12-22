@@ -1,18 +1,26 @@
 <div id="map" class="map" role="region" aria-label="Map of Arda">
-  <div class="labels" aria-hidden="true"></div>
+  <canvas class="ground" tabindex="0" aria-label="3D map of Middle-earth. Drag to move, scroll to zoom, right-drag to turn."></canvas>
+  <canvas class="names" aria-hidden="true"></canvas>
+  <p class="loading">Drawing the map…</p>
   <div class="buttons">
     <button type="button" class="zoom-in" aria-label="Zoom in">+</button>
     <button type="button" class="zoom-out" aria-label="Zoom out">−</button>
     <button type="button" class="north" aria-label="Turn north and reset the tilt"><span class="compass">▲</span></button>
   </div>
-  <div class="credit">Map data from <a href="https://lotrproject.com/map/">LotR Project</a>, used with permission</div>
+  <div class="credit">Map data and 3D view from <a href="https://lotrproject.com/map/">LotR Project</a>, used with permission</div>
 </div>
 
 <script>
-  import { startMap } from "../map/view.ts";
+  import { startMap } from "../map/lotrproject.js";
 
   const element = document.getElementById("map");
-  if (element) void startMap(element);
+  if (element) {
+    startMap(element).catch((error: unknown) => {
+      console.error(error);
+      const note = element.querySelector(".loading");
+      if (note) note.textContent = `The map could not be drawn: ${error instanceof Error ? error.message : String(error)}`;
+    });
+  }
 </script>
 
 <style is:global>
@@ -41,60 +49,29 @@
     overflow: hidden;
     background: #d4cdb2;
   }
-  .map canvas.ground {
+  .map canvas {
     position: absolute;
     inset: 0;
     display: block;
+    width: 100%;
+    height: 100%;
     outline: none;
   }
-
-  .map .labels {
-    position: absolute;
-    inset: 0;
+  .map canvas.names {
     z-index: 1;
-    overflow: hidden;
     pointer-events: none;
   }
-  .map .label {
-    position: absolute;
-    top: 0;
-    left: 0;
-    transform-origin: 0 0;
-    font-family: "IM Fell English", serif;
-    line-height: 1.1;
-    text-align: center;
-    /* A soft pale glow, not a hard outline. */
-    text-shadow:
-      0 0 2px #ece4cd,
-      0 0 4px #ece4cdcc,
-      0 0 7px #ece4cd80;
-  }
-  .map .label.italic {
-    font-style: italic;
-  }
-  .map .label.caps {
-    font-family: "IM Fell English SC", serif;
-  }
-  .map .dot {
-    position: absolute;
-    top: 0;
-    left: 0;
-    transform-origin: 0 0;
-    box-sizing: border-box;
-    border-style: solid;
-    border-color: #f3ecdc;
-    border-radius: 50%;
-    background: #2b2620;
-  }
-
-  /* A dark vignette round the edges, as on LotR Project's map; over the map, under the controls. */
-  .map::after {
-    content: "";
+  .map .loading {
     position: absolute;
     inset: 0;
-    z-index: 2;
-    pointer-events: none;
-    box-shadow: inset 0 0 200px 30px rgb(40 33 20 / 0.55);
+    display: grid;
+    place-items: center;
+    margin: 0;
+    color: #5a4a3a;
+    font: italic 18px "IM Fell English", serif;
+  }
+  .map.ready .loading {
+    display: none;
   }
 
   .map .buttons {

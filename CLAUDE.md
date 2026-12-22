@@ -13,7 +13,9 @@ It is a data set in `data/` with a validator, and an Astro site in `site/` (one 
 - Summaries are written in our own words. Short quotes only, always cited.
 - The base map is LotR Project's (lotrproject.com/map). Its geography was copied into `data/` with
   LotR Project's permission, which the user obtained on 2026-12-21, on condition that we change it
-  afterwards (details in [data/basemap/README.md](data/basemap/README.md)). Keep the credit on the map.
+  afterwards (details in [data/basemap/README.md](data/basemap/README.md)). The map page runs their own
+  3D view (`site/map/lotrproject.js`), with their permission for their code, on condition that the map's
+  final look is changed. Keep the credit on the map.
   Copy nothing from any other map, and none of LotR Project's text. Check changes against the books'
   distances, directions and travel times where they give any.
 - No images from the films, games or illustrated editions.

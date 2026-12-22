@@ -5,6 +5,11 @@
 script. The user asked LotR Project for permission to use their map data as this project's starting
 point. They agreed, on condition that we change it afterwards. The map credits them.
 
+Later the same day the user reported that LotR Project also agreed to the use of their code, on
+condition that the map's final look is changed. The map page now draws Middle-earth with their 3D view
+([site/map/lotrproject.js](../../site/map/lotrproject.js), taken from their map's script), fed from
+`data/` by [src/world.ts](../../src/world.ts).
+
 ## What was copied, and how
 
 - Coast, islands, rivers, lakes, forests, roads, the Shire's farthing borders, the High Hay and the
@@ -27,11 +32,20 @@ point. They agreed, on condition that we change it afterwards. The map credits t
   copied after the Gap of Rohan and the Morannon were reshaped (below), so they were moved with the
   same stretches. Their two climate latitudes, where the land turns cold in the north and dry in the
   south, are numbers in [src/painting.ts](../../src/painting.ts).
-- Not copied: their place descriptions and any other text, the picture of their drawn map, and their
-  program: the 3D view is drawn by our own code ([src/relief.ts](../../src/relief.ts),
-  [src/painting.ts](../../src/painting.ts)).
+- For their own 3D view, once their code was allowed, the rest of what it reads, matched to the
+  features already here: each `height` point along a range names its `range` and its width `w`; a
+  hill's point has its radii `rx` and `ry`; Erebor and Mount Doom are `lone` with a radius `r`. Rivers
+  say what they flow `into` (another river or a lake; the sea when missing) and leave (`from`), and how
+  much they wind (`meander`, `valley`); minor roads are `minor`; forests have a thickness `d`; places a
+  `model` (the small building their view draws) and the `river` one stands on. Lakes have their
+  ellipse (`rx`, `ry`, `turn`), or, for a lake whose shore they traced (the Sea of Rhûn and Núrnen), the
+  point `x`, `y` it is measured from. Names along rivers, ranges and roads have the line they follow
+  (`path`, a feature, entry or range id) and where along it (`t`, 0 to 1). Their values for the
+  features and places that are entries, their frame and their climate latitudes are in
+  [src/world.ts](../../src/world.ts).
+- Not copied: their place descriptions and any other text, and the picture of their drawn map.
 
-Both copies were made by one-off scripts that aren't kept: from now on the file is edited directly.
+The copies were made by one-off scripts that aren't kept: from now on the file is edited directly.
 
 ## Changed since the copy
 
