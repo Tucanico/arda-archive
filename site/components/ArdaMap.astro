@@ -1,4 +1,10 @@
-<div id="map" class="map" role="region" aria-label="Map of Arda">
+---
+// extended: the version with the lands of Iron Crown Enterprises' map beyond Tolkien's (data/basemap/merp.json)
+type Props = { extended?: boolean };
+const { extended = false } = Astro.props;
+---
+
+<div id="map" class="map" role="region" aria-label="Map of Arda" data-world={extended ? "/world-extended.json" : "/world.json"}>
   <canvas class="ground" tabindex="0" aria-label="3D map of Middle-earth. Drag to move, scroll to zoom, right-drag to turn."></canvas>
   <canvas class="names" aria-hidden="true"></canvas>
   <p class="loading">Drawing the map…</p>
@@ -8,7 +14,17 @@
     <button type="button" class="north" aria-label="Turn north and reset the tilt"><span class="compass">▲</span></button>
   </div>
   <label class="layer"><input type="checkbox" class="guesses" /> Guessed places</label>
-  <div class="credit">Map data and 3D view from <a href="https://lotrproject.com/map/">LotR Project</a>, used with permission</div>
+  <a class="version" href={extended ? "/" : "/extended"}>{extended ? "Tolkien's lands only" : "Extended map, with lands from other maps"}</a>
+  <div class="credit">
+    Map data and 3D view from <a href="https://lotrproject.com/map/">LotR Project</a>, used with permission{
+      extended && (
+        <>
+          ; lands beyond theirs traced from Peter C. Fenlon's map for <cite>Middle-earth Role Playing</cite> (Iron Crown
+          Enterprises, 1982)
+        </>
+      )
+    }
+  </div>
 </div>
 
 <script>
@@ -136,6 +152,18 @@
   .map .layer input {
     margin: 0;
   }
+  /* the other version of the map */
+  .map .version {
+    position: absolute;
+    top: 38px;
+    left: 10px;
+    z-index: 3;
+    padding: 2px 10px;
+    border-radius: 12px;
+    background: rgb(255 255 255 / 0.8);
+    color: #333;
+    font: 12px/20px system-ui, sans-serif;
+  }
 
   .map .credit {
     position: absolute;
@@ -147,6 +175,7 @@
     background: rgb(255 255 255 / 0.8);
     color: #333;
     font: 12px/20px system-ui, sans-serif;
+    max-width: calc(100% - 20px);
   }
   .map .credit a {
     color: inherit;

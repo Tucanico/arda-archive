@@ -123,3 +123,25 @@ A feature that gets an entry in `data/features/` leaves this file. So far: the c
 `greyflood`), the Loudwater, the Glanduin, Lake Evendim, the Ered Luin, the Misty Mountains and the
 East Road. Bree, Weathertop, Rivendell, the Grey Havens and the Tower Hills took their positions, and
 their names left the file with them, as did "The Shire" and "Lake Evendim", which the entries name.
+
+## The extended map's lands (`merp.json`)
+
+The extended map (`/extended`) adds the lands east, south and north of LotR Project's frame, traced from
+Peter C. Fenlon's *An Artist's Interpretation of Middle Earth, including the Wild Lands: East, South &
+North* (Iron Crown Enterprises, 1982), the continental map for Middle-earth Role Playing. This is ICE's
+work, used without their permission: the user chose on 2026-12-22 to include it with a credit on the
+page, knowing that a credit does not give permission. Nothing from it goes into the main map or the
+entries.
+
+How it was made (2026-12-22): a dealer's photo of the poster (2560 pixels wide) was halved and its pixels
+sorted by colour into sea, lakes, forest and mountains; the poster's frame, compass, title, key and fold
+lines were left out by hand. An affine fit on four points both maps show (the middles of the Sea of Núrnen
+and the Sea of Rhûn, Umbar and Erebor) turns its pixels into our miles; elsewhere the two maps differ by
+up to about 50 miles, which matters only where the lands meet. Only what lies outside LotR Project's frame
+was kept, with 40 miles of overlap on the east, south and north so the lands join; outlines were smoothed.
+Each mountain area was thinned to its spine, which became a range of height points, its width read from
+the area and its height from its width.
+
+It holds 51 land outlines, 15 lakes, 116 forests (pine in the north, broadleaf in the far south, mixed
+between) and 13 ranges (289 height points). Not yet: its names, rivers and places.
+

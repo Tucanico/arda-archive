@@ -18,6 +18,11 @@ It is a data set in `data/` with a validator, and an Astro site in `site/` (one 
   final look is changed. Keep the credit on the map.
   Copy nothing from any other map, and none of LotR Project's text. Check changes against the books'
   distances, directions and travel times where they give any.
+- One exception, the extended map (`/extended`): beyond LotR Project's frame it also shows lands traced
+  from Iron Crown Enterprises' map for Middle-earth Role Playing (`data/basemap/merp.json`, record in
+  [data/basemap/README.md](data/basemap/README.md)), credited on that page. The user chose this on
+  2026-12-22, knowing that a credit does not give permission. Nothing from it goes into the main map or
+  the entries, and it may stray from the books.
 - No images from the films, games or illustrated editions.
 - Cite by book and chapter (or appendix and year), never by page.
 - `confidence` must be honest: `conjecture` for anything placed by eye or taken from the base map, `guess`

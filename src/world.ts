@@ -40,8 +40,12 @@ export type World = {
   NAMES: [string, number, number, string, number, string?][];
   // name, kind, the river, road or range it follows, where along it (0 to 1), tier
   PATH_NAMES: [string, string, string, number, number][];
-  CLIMATE: { aridSouth: XY; taiga: [number, number, number, number]; cold: XY; coldTrees: XY };
+  // wetSouth and aridEast: where the dry south turns green again, south and east (the extended map's)
+  CLIMATE: { aridSouth: XY; wetSouth?: XY; aridEast?: XY; taiga: [number, number, number, number]; cold: XY; coldTrees: XY };
   PALL: [number, number, number, number];
+  // The extended map only: the points its view first fits, and the 3D view's detail, finer for its larger world.
+  OPEN?: XY[];
+  QUALITY?: { N: number; seg: number; treeGrid: number; treeScale: number; small: { N: number; seg: number; treeGrid: number; treeScale: number } };
   WARP: number;
   // Ours, not theirs: the journeys, through their stops.
   JOURNEYS: { id: string; name: string; who: string; pts: XY[] }[];
@@ -58,6 +62,20 @@ const FRAME = {
   PALL: [531.3, 226.4, 225, 165],
   WARP: 0.35,
 } satisfies Pick<World, "BOUNDS" | "CENTER" | "SIZE" | "CLIMATE" | "PALL" | "WARP">;
+
+// The extended map's frame: the lands of Iron Crown Enterprises' map for Middle-earth Role Playing, east, south
+// and north of LotR Project's frame (data/basemap/merp.json). The dry south turns green again in the far south,
+// and the larger world is drawn at a finer grid, with sparser trees.
+const EXTENDED_FRAME = {
+  BOUNDS: { x0: -650, x1: 4250, y0: -3450, y1: 1250 },
+  CENTER: { x: 1800, y: -1100 },
+  SIZE: 5000,
+  CLIMATE: { ...FRAME.CLIMATE, wetSouth: [-1950, -2350] as XY, aridEast: [1900, 2400] as XY },
+  PALL: FRAME.PALL,
+  WARP: FRAME.WARP,
+  OPEN: [[-422.3, 55.4], [1600, 1150], [1500, -3350], [4100, -1000]] as XY[],
+  QUALITY: { N: 1153, seg: 960, treeGrid: 4, treeScale: 2.4, small: { N: 769, seg: 576, treeGrid: 5, treeScale: 3 } },
+} satisfies Pick<World, "BOUNDS" | "CENTER" | "SIZE" | "CLIMATE" | "PALL" | "WARP" | "OPEN" | "QUALITY">;
 
 // How their view draws the features and places that became entries, from their data: a river's width
 // (miles), what it flows into and leaves, how much it winds; a place's size. Their Hoarwell is our
@@ -92,14 +110,18 @@ const ENTRY_NAMES: Record<string, { kind: string; tier: number }> = {
 // edges don't become shores (their view fades the land out toward the frame instead).
 const BEYOND = 400;
 
-export function buildWorld(data: Dataset, basemap: BaseMap, date: ArdaDate): World {
+// With `extra`, the extended map: the base map's features and extra's together, in the larger frame, extra's land
+// joined to ours.
+export function buildWorld(data: Dataset, basemap: BaseMap, date: ArdaDate, extra?: BaseMap): World {
+  const frame = extra ? EXTENDED_FRAME : FRAME;
+  const features = extra ? [...basemap.features, ...extra.features] : basemap.features;
   const inForce = (versions: Version[]) => versions.find((v) => isWithin(date, v.period))?.geometry;
   const entries = (kind: string) =>
     data.features.flatMap((f) => {
       const geometry = f.kind === kind ? inForce(f.versions) : undefined;
       return geometry ? [{ id: f.id, name: f.name, geometry }] : [];
     });
-  const base = (kind: string) => basemap.features.filter((f) => f.properties.kind === kind);
+  const base = (kind: string) => features.filter((f) => f.properties.kind === kind);
   const str = (f: BaseMapFeature, key: string) => (typeof f.properties[key] === "string" ? (f.properties[key] as string) : undefined);
   const num = (f: BaseMapFeature, key: string) => (typeof f.properties[key] === "number" ? (f.properties[key] as number) : undefined);
   const id = (f: BaseMapFeature) => str(f, "id") ?? "";
@@ -108,7 +130,7 @@ export function buildWorld(data: Dataset, basemap: BaseMap, date: ArdaDate): Wor
   // ---- land ----
   const land = entries("land").flatMap(({ geometry }) => polygons(geometry).map((p) => open(p[0] ?? [])));
   land.sort((a, b) => area(b) - area(a));
-  const B = FRAME.BOUNDS;
+  const B = frame.BOUNDS;
   const COAST = (land[0] ?? []).map(([x, y]): XY => [
     x <= B.x0 + 0.05 ? x - BEYOND : x >= B.x1 - 0.05 ? x + BEYOND : x,
     y <= B.y0 + 0.05 ? y - BEYOND : y >= B.y1 - 0.05 ? y + BEYOND : y,
@@ -223,9 +245,9 @@ export function buildWorld(data: Dataset, basemap: BaseMap, date: ArdaDate): Wor
   }));
 
   const world: World = {
-    ...FRAME,
+    ...frame,
     COAST,
-    ISLANDS: land.slice(1),
+    ISLANDS: [...land.slice(1), ...base("land").map((f) => open(polygons(f.geometry)[0]?.[0] ?? []))],
     RANGES,
     HILLS,
     PEAKS,

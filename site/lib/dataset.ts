@@ -35,9 +35,10 @@ const baseMapSchema = z.strictObject({
   ),
 });
 
-// The geography copied from LotR Project's map, with their permission (see data/basemap/README.md).
-// It isn't made of entries, so the validator doesn't read it; the build stops here if it is malformed.
-export async function loadBaseMap(): Promise<BaseMap> {
-  const file = path.join(process.cwd(), "data", "basemap", "lotrproject.json");
+// The geography copied from LotR Project's map, with their permission, and for the extended map the lands traced
+// from Iron Crown Enterprises' (see data/basemap/README.md). It isn't made of entries, so the validator doesn't
+// read it; the build stops here if it is malformed.
+export async function loadBaseMap(name: "lotrproject" | "merp" = "lotrproject"): Promise<BaseMap> {
+  const file = path.join(process.cwd(), "data", "basemap", `${name}.json`);
   return baseMapSchema.parse(JSON.parse(await readFile(file, "utf8")));
 }

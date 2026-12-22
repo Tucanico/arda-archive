@@ -675,7 +675,7 @@ const WorldGen = (() => {
     {
       const n1F = (x, y) => nB.fbm(x / 130 + 9.4, y / 130 + 2.8, 2);
       const aridF = coarse(4, (x, y) => {
-        const n1 = n1F(x, y); let ar = 0.95 * band(CL.aridSouth, y + 50 * n1);
+        const n1 = n1F(x, y); let ar = 0.95 * band(CL.aridSouth, y + 50 * n1) * (1 - band(CL.wetSouth, y + 50 * n1)) * (1 - band(CL.aridEast, x + 50 * n1));   // ours: the extended map's green far south and east
         for (const b of GEO.ARID) { const r = hyp((x - b[0]) / b[2], (y - b[1]) / b[3]); if (r < 1) ar = Math.max(ar, b[4] * sstep(1, 0.3, r + 0.12 * n1)); }
         return ar;
       });
@@ -743,7 +743,8 @@ const WorldGen = (() => {
     await tick('Planting the forests');
     const g = opts.treeGrid || 1.9;
     const conif = [], broad = [], shrub = [];
-    const pushTree = (arr, x, y, sx, sy, r, gcol, c) => { arr.push(x, y, sx, sy, r, c[0] * gcol, c[1] * gcol, c[2] * gcol); };
+    const TS = opts.treeScale || 1;   // ours: the extended map's sparser trees are drawn larger
+    const pushTree = (arr, x, y, sx, sy, r, gcol, c) => { arr.push(x, y, sx * TS, sy * TS, r, c[0] * gcol, c[1] * gcol, c[2] * gcol); };
     const PAL = {
       pine: [[0.36, 0.43, 0.33], [0.33, 0.40, 0.31], [0.40, 0.46, 0.34]],
       broad: [[0.47, 0.54, 0.36], [0.43, 0.50, 0.34], [0.52, 0.57, 0.38], [0.49, 0.52, 0.33]],
@@ -1855,7 +1856,7 @@ const JourneyKit = (() => {
 // ───────────────────────── Assembly ─────────────────────────
 // Draws the map in `element`, which holds a canvas.ground for the 3D view and a canvas.names over it.
 export async function startMap(element) {
-  GEO = await (await fetch('/world.json')).json();
+  GEO = await (await fetch(element.dataset.world || '/world.json')).json();   // ours: the extended map reads its own
   const canvas = element.querySelector('canvas.ground'), names = element.querySelector('canvas.names');
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); }
@@ -1867,7 +1868,8 @@ export async function startMap(element) {
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const touch = matchMedia('(pointer: coarse)').matches;
   const small = touch || Math.min(screen.width, screen.height) < 700;
-  const Q = small ? { N: 513, seg: 384, treeGrid: 2.1 } : { N: 769, seg: 640, treeGrid: 1.5 };
+  // ours: the extended map's larger world sets its own detail (GEO.QUALITY)
+  const Q = GEO.QUALITY ? (small ? GEO.QUALITY.small : GEO.QUALITY) : small ? { N: 513, seg: 384, treeGrid: 2.1 } : { N: 769, seg: 640, treeGrid: 1.5 };
   const CX = GEO.CENTER.x, CY = GEO.CENTER.y, B = GEO.BOUNDS;
   // ours: a lower sun than theirs, from the south-west, and a warmer light (uTone)
   const sunV = new THREE.Vector3(-0.6, 0.4, 0.45).normalize();
@@ -1878,7 +1880,7 @@ export async function startMap(element) {
     ? Promise.race([Promise.all([document.fonts.load('16px "Alegreya"', 'aû'), document.fonts.load('italic 16px "Alegreya"', 'aû'), document.fonts.load('16px "Alegreya SC"', 'aû')]).catch(() => {}), new Promise((r) => setTimeout(r, 2600))])
     : Promise.resolve();
 
-  const W = await WorldGen.generate({ N: Q.N, sun: [sunV.x, sunV.y, sunV.z], treeGrid: Q.treeGrid, meshCell: GEO.SIZE / Q.seg }, async () => { await new Promise((r) => setTimeout(r, 0)); });
+  const W = await WorldGen.generate({ N: Q.N, sun: [sunV.x, sunV.y, sunV.z], treeGrid: Q.treeGrid, treeScale: Q.treeScale, meshCell: GEO.SIZE / Q.seg }, async () => { await new Promise((r) => setTimeout(r, 0)); });
   const { N, S, H } = W;
 
   // ── shared uniforms ──
@@ -2292,7 +2294,7 @@ export async function startMap(element) {
   const narrow = () => vw <= 720;
   let OPEN, start;
   if (!narrow()) {
-    OPEN = fitView([[-422.3, 55.4], [-42.4, 316.1], [305.3, -907.1], [1088.4, -696.9]], 0, HOME.pol, true);
+    OPEN = fitView(GEO.OPEN || [[-422.3, 55.4], [-42.4, 316.1], [305.3, -907.1], [1088.4, -696.9]], 0, HOME.pol, true);   // ours: GEO.OPEN for the extended map
     start = OPEN.dist;
   } else {
     const [[x0, y0], [x1, y1]] = [[122.4, -73.5], [892.4, -651]], t = Math.tan(rad(camera.fov) / 2);

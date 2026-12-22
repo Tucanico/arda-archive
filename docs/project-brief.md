@@ -68,6 +68,9 @@ Rules on top of the content rules in CLAUDE.md:
   share under the same license).
 - No AI images made to imitate a particular artist.
 - If a takedown notice arrives, comply first and ask questions later.
+- The extended map (`/extended`) shows lands traced from Iron Crown Enterprises' map for Middle-earth Role
+  Playing (1982), which is their copyrighted work. On 2026-12-22 the user chose to publish it with a credit,
+  knowing that a credit does not give permission. It is the first thing to take down if anyone objects.
 
 ## Name
 

@@ -104,6 +104,26 @@ test("a world in LotR Project's shape from the entries in force and the base map
   assert.deepEqual(w.JOURNEYS, [{ id: "there", name: "There", who: "Frodo, Sam", pts: [[0, 0], [200, 5], [398, 11]] }]);
 });
 
+test("the extended map joins another base map's land and features to ours, in a larger frame", () => {
+  const extra = base(
+    [ring([1300, -1300], [2000, -1300], [2000, -900]), { id: "merp-land-1", kind: "land" }],
+    [ring([1500, -1200], [1600, -1200], [1600, -1100]), { id: "merp-forest-1", kind: "forest", forest: "broad", d: 0.9 }],
+    [at(1700, -1000), { kind: "height", h: 20, rough: 1, range: "merp-1", w: 20 }],
+  );
+  const w = buildWorld(data, basemap, ta(3018), extra);
+  assert.deepEqual(w.BOUNDS, { x0: -650, x1: 4250, y0: -3450, y1: 1250 });
+  // Our coast stops inside the larger frame, so it isn't pushed out; the other land is added as islands.
+  assert.deepEqual(w.COAST[0], [-570.6, -100]);
+  assert.deepEqual(w.ISLANDS, [[[-400, 0], [-390, 0], [-390, 10]], [[1300, -1300], [2000, -1300], [2000, -900]]]);
+  assert.deepEqual(w.FORESTS.at(-1), { poly: [[1500, -1200], [1600, -1200], [1600, -1100]], d: 0.9, kind: "broad" });
+  assert.deepEqual(w.RANGES["merp-1"], { rough: 1, pts: [[1700, -1000, 20, 20]] });
+  assert.ok(w.QUALITY && w.OPEN && w.CLIMATE.wetSouth && w.CLIMATE.aridEast);
+  // The main map has none of it.
+  const main = buildWorld(data, basemap, ta(3018));
+  assert.equal(main.QUALITY, undefined);
+  assert.equal(main.CLIMATE.wetSouth, undefined);
+});
+
 test("rivers come after the river they flow into and the one they leave", () => {
   const river = (id: string, into: string, from?: string) => ({ id, w: 1, into, pts: [], ...(from ? { from } : {}) });
   const order = inOrder([river("stream", "tributary"), river("arm", "sea", "great"), river("tributary", "great"), river("great", "sea")]);
