@@ -3,7 +3,9 @@
 `lotrproject.json` is the geography of LotR Project's map of Middle-earth
 ([lotrproject.com/map](https://lotrproject.com/map/)), copied on 2026-12-21 from the data in their map's
 script. The user asked LotR Project for permission to use their map data as this project's starting
-point. They agreed, on condition that we change it afterwards. The map credits them.
+point. They agreed, on condition that we change it afterwards. The project's README credits them; the
+credit on the map itself was removed at the user's choice on 2026-12-22, the look being different
+enough by then.
 
 Later the same day the user reported that LotR Project also agreed to the use of their code, on
 condition that the map's final look is changed. The map page now draws Middle-earth with their 3D view
@@ -143,5 +145,15 @@ Each mountain area was thinned to its spine, which became a range of height poin
 the area and its height from its width.
 
 It holds 51 land outlines, 15 lakes, 116 forests (pine in the north, broadleaf in the far south, mixed
-between) and 13 ranges (289 height points). Not yet: its names, rivers and places.
+between) and 13 ranges (289 height points), and 86 names.
+
+The names (2026-12-22) were read from a copy of the poster 9,644 pixels wide, which the user downloaded
+from Tolkien Gateway. That copy was matched to the photo at 158 points across the poster (a quadratic
+fit, within 1.6 pixels at every point), so each name lands on the lands traced from the photo. Their
+spellings are read from Fenlon's lettering, whose r looks like a small capital R and whose W looks like
+"Ul"; only Avikangsdar, Urd, Uab and Uax could be checked online. Each name's class (land, sea, water,
+range) and size follow the lettering. Names that ended up on the wrong side of a coast were moved by 5 to
+25 miles. Left out: the river names (Relmether, Talathrant, Ralian), which wait for the rivers, Helcarth,
+whose lake the tracing missed, and nine labels too small or too faint to read. The poster marks no
+cities, and its rivers are not traced yet.
 

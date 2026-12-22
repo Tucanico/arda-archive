@@ -15,7 +15,8 @@ It is a data set in `data/` with a validator, and an Astro site in `site/` (one 
   LotR Project's permission, which the user obtained on 2026-12-21, on condition that we change it
   afterwards (details in [data/basemap/README.md](data/basemap/README.md)). The map page runs their own
   3D view (`site/map/lotrproject.js`), with their permission for their code, on condition that the map's
-  final look is changed. Keep the credit on the map.
+  final look is changed. The README credits them; the credit on the map was removed at the user's choice
+  on 2026-12-22, the look being different enough by then.
   Copy nothing from any other map, and none of LotR Project's text. Check changes against the books'
   distances, directions and travel times where they give any.
 - One exception, the extended map (`/extended`): beyond LotR Project's frame it also shows lands traced

@@ -17,6 +17,12 @@ If the time is unknown, omit it: `## YYYY-MM-DD — type(scope): summary`.
 
 ---
 
+## 2026-12-22 13:41 — feat(map): the extended map's names; LotR Project's credit off the map
+
+The extended map now shows 86 names from Iron Crown Enterprises' map, in [data/basemap/merp.json](data/basemap/merp.json): lands such as Lu Týr Su, Kykurian Kyn, Chey Sart, Bulchyades and Mûmakan, seas such as Mûlambur and E-Sorul Sare, and the Ered Harmal. The 2560-pixel photo used for the lands was too coarse to read them, so they were read from a copy 9,644 pixels wide that the user downloaded. That copy was matched to the photo at 158 points across the poster, so each name sits on the lands traced from the photo: a fit on four landmarks alone put them 170 miles off on average and up to 360 miles in the far east, 19 of them in the sea. Spellings follow Fenlon's lettering (only four could be checked online); a few names were moved by up to 25 miles onto the right side of a coast; river names wait for the rivers, Helcarth waits for its lake, which the tracing missed, and nine labels too faint to read were left out. How it was done: [data/basemap/README.md](data/basemap/README.md).
+
+At the user's choice, LotR Project's credit is off the map, the look being different enough by now: [site/components/ArdaMap.astro](site/components/ArdaMap.astro) shows a credit only on the extended map, for Fenlon's map. The README still credits LotR Project, and [CLAUDE.md](CLAUDE.md) records the choice.
+
 ## 2026-12-22 13:22 — feat(map): an extended map with the lands of Iron Crown Enterprises' map
 
 The user asked for another version of the map with the lands that Tolkien's maps don't show (the eastern mountains, the forests of the far south), taken from other maps, credited, knowing that a credit does not give permission. Online maps with more places draw them from Middle-earth Role Playing (Iron Crown Enterprises), games, fan maps and Fonstad's atlas; Tolkien names no forest or city in Harad. The extended map at `/extended` ([site/pages/extended.astro](site/pages/extended.astro)) adds the lands beyond LotR Project's frame traced from Peter C. Fenlon's continental map for Middle-earth Role Playing (1982): 51 land outlines, 15 lakes, 116 forests and 13 mountain ranges, from 620 miles west to 4,100 miles east of Hobbiton and from 3,400 miles south to 1,200 miles north, in [data/basemap/merp.json](data/basemap/merp.json) (how it was traced: [data/basemap/README.md](data/basemap/README.md)). Its names, rivers and places are not in yet.

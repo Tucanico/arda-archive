@@ -15,16 +15,14 @@ const { extended = false } = Astro.props;
   </div>
   <label class="layer"><input type="checkbox" class="guesses" /> Guessed places</label>
   <a class="version" href={extended ? "/" : "/extended"}>{extended ? "Tolkien's lands only" : "Extended map, with lands from other maps"}</a>
-  <div class="credit">
-    Map data and 3D view from <a href="https://lotrproject.com/map/">LotR Project</a>, used with permission{
-      extended && (
-        <>
-          ; lands beyond theirs traced from Peter C. Fenlon's map for <cite>Middle-earth Role Playing</cite> (Iron Crown
-          Enterprises, 1982)
-        </>
-      )
-    }
-  </div>
+  {
+    extended && (
+      <div class="credit">
+        Lands beyond Tolkien's maps traced from Peter C. Fenlon's map for <cite>Middle-earth Role Playing</cite> (Iron
+        Crown Enterprises, 1982)
+      </div>
+    )
+  }
 </div>
 
 <script>
@@ -176,8 +174,5 @@ const { extended = false } = Astro.props;
     color: #333;
     font: 12px/20px system-ui, sans-serif;
     max-width: calc(100% - 20px);
-  }
-  .map .credit a {
-    color: inherit;
   }
 </style>
