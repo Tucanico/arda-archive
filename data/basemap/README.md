@@ -145,7 +145,7 @@ Each mountain area was thinned to its spine, which became a range of height poin
 the area and its height from its width.
 
 It holds 51 land outlines, 16 lakes, 116 forests (pine in the north, broadleaf in the far south, mixed
-between), 13 ranges (289 height points), 90 names (three of them along rivers) and 97 rivers, and two of
+between), 13 ranges (289 height points), 90 names (three of them along rivers) and 102 rivers, and two of
 Tolkien's own places.
 
 The names (2026-12-22) were read from a copy of the poster 9,644 pixels wide, which the user downloaded
@@ -170,7 +170,8 @@ its end is within 90 miles of the coast; one farther inland simply ends (13 rive
 size of each network (0.8 to 2.4 miles), and the view adds little winding of its own, since the traced
 courses already wind. Rivers hidden under Fenlon's forests are missing, and only the parts outside LotR
 Project's frame were kept, as with the lands. Three river names follow their rivers: Relmether,
-Talathrant and Ralian.
+Talathrant and Ralian. Five streams that run into Helcarth from the mountains at its east end, too faint
+for the colour sorting, were traced afterwards by hand from the large copy (two of them branches).
 
 Two of Tolkien's own places are on this map only, placed on Fenlon's lands, so they stray from the books
 as much as his lands do; each carries its source. Cuiviénen, the Water of Awakening, a bay of the inland

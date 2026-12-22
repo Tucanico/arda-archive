@@ -17,6 +17,10 @@ If the time is unknown, omit it: `## YYYY-MM-DD — type(scope): summary`.
 
 ---
 
+## 2026-12-22 15:12 — feat(map): the streams at Helcarth's east end
+
+Five streams run into the lake of Helcarth from the mountains at its east end on Fenlon's poster. They were too faint for the colour sorting that found the other rivers, so they were traced by hand from the large copy, snapped to the drawn lines, and added to [data/basemap/merp.json](data/basemap/merp.json): three flow into the lake, and two are branches of them. [data/basemap/README.md](data/basemap/README.md) records this. Checked with `npm run check` and screenshots of the lake at desktop, 390 and 320.
+
 ## 2026-12-22 15:05 — feat(map): Helcarth, Cuiviénen and Hildórien on the extended map
 
 The extended map gets the lake of Helcarth, which the colour sorting of the photo had missed: it was traced from the large copy of Fenlon's poster by filling its water, and its name is back. Two of Tolkien's own places join it, on this map only, in [data/basemap/merp.json](data/basemap/merp.json) with their sources. Cuiviénen, the Water of Awakening, is a bay of the inland sea of Helcar in the east (*The Silmarillion*, "Of the Coming of the Elves and the Captivity of Melkor", and its index under Helcar): it is a site at the east end of Helcarth, at the foot of Fenlon's eastern range, with "Water of Awakening" as its second line. Hildórien, the land in the eastward regions of Middle-earth where Men awoke (*The Silmarillion*, "Of Men"), is a land name placed by eye on Fenlon's easternmost lands. Both stray from the books as Fenlon's lands do, and Cuiviénen was lost long before the Third Age, so neither is an entry; [data/basemap/README.md](data/basemap/README.md) records this. Checked with `npm run check` and screenshots of the lake with Cuiviénen, Hildórien, and both together.
