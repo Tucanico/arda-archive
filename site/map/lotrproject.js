@@ -6,8 +6,9 @@
 // fills the map's element instead of the window, and the buttons. So is the look, changed from theirs as their
 // permission asks (comments marked "ours"): names in Alegreya with darker inks, ink markers for places instead of
 // their small buildings, greener land under a lower, warmer sun, a deeper sea with one inked shoreline, journeys as
-// dashed red lines with their stops, no clouds, no opening in which the land rises, and grey-violet mountains with
-// inked crests and snow only on the highest summits.
+// dashed red lines with their stops, no clouds, no opening in which the land rises, rounded trees, slate-grey
+// mountains with less snow, charcoal Mordor and hatched waste land, roads as double lines, borders dotted on a band,
+// hachures instead of contours, a parchment sky, and other names for a place shown only on hover.
 //
 // It stays their plain JavaScript, so it isn't type-checked.
 import * as THREE from "three";
@@ -815,7 +816,7 @@ const WorldGen = (() => {
 
     await tick('Inking the sheet');
     return {
-      N, S, cell, X0, Y1, H, SDF, GX: GXa, GZ: GZa, SHD, AO, FOR, ARID, ASH, MARSH, WT, LAKE: LAKEF, rivers, lakes, WX, WY,   // WX, WY: ours, for the crest lines
+      N, S, cell, X0, Y1, H, SDF, GX: GXa, GZ: GZa, SHD, AO, FOR, ARID, ASH, MARSH, WT, LAKE: LAKEF, rivers, lakes,
       conif: new Float32Array(conif), broad: new Float32Array(broad), shrub: new Float32Array(shrub), sample, lakeAt, edgeDist,
     };
   }
@@ -942,21 +943,25 @@ const SHADERS = (() => {
       vec3 col = mix(vec3(0.57, 0.66, 0.46), vec3(0.66, 0.71, 0.50), nL.r);
       col = mix(col, vec3(0.50, 0.62, 0.42), smoothstep(0.42, 0.8, nM.b) * 0.55);
       col = mix(col, vec3(0.55, 0.62, 0.46), river * 0.5 * (1.0 - ash));
-      col = mix(col, vec3(0.77, 0.71, 0.53), smoothstep(0.12, 0.5, arid));
-      col = mix(col, vec3(0.85, 0.78, 0.61), smoothstep(0.55, 0.95, arid));
+      col = mix(col, vec3(0.82, 0.78, 0.62), smoothstep(0.12, 0.5, arid));   // ours: paler deserts
+      col = mix(col, vec3(0.90, 0.86, 0.72), smoothstep(0.55, 0.95, arid));
       col = mix(col, vec3(0.71, 0.71, 0.64), cold * 0.85);
       col = mix(col, vec3(0.44, 0.50, 0.38), smoothstep(0.15, 0.6, forest) * 0.85);
       col = mix(col, vec3(0.52, 0.57, 0.47), marsh * 0.8);
       col = mix(col, vec3(0.68, 0.65, 0.53), smoothstep(3.0, 9.0, h) * 0.6 * (1.0 - forest));
       col *= 0.93 + 0.14 * nS.a;
-      col = mix(col, vec3(0.61, 0.54, 0.45), smoothstep(0.1, 0.5, ash));
-      col = mix(col, vec3(0.42, 0.39, 0.37) * (0.82 + 0.36 * nM.b), smoothstep(0.5, 0.95, ash));
-      // ours: grey-violet stone without their banded strata
-      vec3 rock = mix(vec3(0.58, 0.56, 0.62), vec3(0.47, 0.45, 0.52), nS.a) * (0.84 + 0.3 * b0);
+      // ours: burnt land charcoal grey; where it is only half burnt and dry (the Brown Lands, Dagorlad) a dusty
+      // grey, hatched in ink further down, instead of their reddish wash
+      float waste = smoothstep(0.15, 0.35, ash) * smoothstep(0.2, 0.45, arid) * (1.0 - smoothstep(0.6, 0.85, ash));
+      col = mix(col, vec3(0.50, 0.50, 0.52), smoothstep(0.1, 0.5, ash) * (1.0 - waste));
+      col = mix(col, vec3(0.74, 0.70, 0.60), waste * 0.8);
+      col = mix(col, vec3(0.28, 0.28, 0.31) * (0.82 + 0.36 * nM.b), smoothstep(0.5, 0.95, ash));
+      // ours: slate-grey stone without their banded strata
+      vec3 rock = mix(vec3(0.55, 0.58, 0.62), vec3(0.43, 0.46, 0.50), nS.a) * (0.84 + 0.3 * b0);
       rock = mix(rock, vec3(0.33, 0.31, 0.30) * (0.8 + 0.4 * b0), smoothstep(0.3, 0.8, ash));
       float rockAmt = max(smoothstep(0.42, 1.0, slope + (nS.b - 0.5) * 0.35), smoothstep(8.5, 15.0, h + (nM.g - 0.5) * 5.0));
       col = mix(col, rock, rockAmt);
-      float snowLine = mix(29.0, 15.0, cold) + (nM.r - 0.5) * 4.0;   // ours: snow only on the highest summits
+      float snowLine = mix(26.5, 13.0, cold) + (nM.r - 0.5) * 4.0;   // ours: snow on the high summits, lower in the north
       float snow = smoothstep(snowLine, snowLine + 4.0, h - slope * 1.5 + (b0 - 0.5) * 3.0) * (1.0 - smoothstep(0.5, 0.9, ash));
       snow = max(snow, cold * cold * smoothstep(0.45, 0.75, nL.a * 0.6 + nM.g * 0.4 + cold * 0.1) * 0.5);
       col = mix(col, vec3(0.95, 0.94, 0.90), snow);
@@ -993,11 +998,20 @@ const SHADERS = (() => {
         }
         ink = max(ink, far * rip);
       }
-      float ci = (h + (nM.r - 0.5) * 0.45 + (nS.g - 0.5) * 0.12) / 2.5, cw = max(fwidth(ci), 1e-5);
-      float cl = 1.0 - smoothstep(0.6 * cw, 1.5 * cw, abs(fract(ci - 0.5) - 0.5));
-      cl *= (1.0 - smoothstep(0.22, 0.55, cw)) * land * step(0.4, h) * smoothstep(60.0, 175.0, dEdge) * (1.0 - C.b) * mix(0.5, 1.0, smoothstep(0.02, 0.2, slope));
-      ink = max(ink, cl * 0.2 * (1.0 - snow * 0.5));
+      // ours: hachures instead of their contour lines: short strokes down the fall line on slopes, in rows by height,
+      // left off rock, forest and ground too steep or too far to draw them on
+      vec2 fall = g / max(slope, 1e-4), along = vec2(-fall.y, fall.x);
+      float hs = dot(xz, along) / 1.1, hsw = max(fwidth(hs), 1e-5);
+      float stroke = 1.0 - smoothstep(0.5 * hsw, 1.5 * hsw, abs(fract(hs + 0.5) - 0.5));
+      float rv = h / 1.3 + nS.r * 0.3, rw = max(fwidth(rv), 1e-4);
+      float row = (1.0 - smoothstep(0.55 - rw, 0.55 + rw, fract(rv))) * smoothstep(0.0, 2.0 * rw, fract(rv));   // rows with soft ends
+      float hach = smoothstep(0.14, 0.35, slope) * (1.0 - rockAmt) * (1.0 - smoothstep(0.15, 0.6, forest)) * land * (1.0 - C.b) * (1.0 - smoothstep(0.25, 0.6, hsw));
+      ink = max(ink, stroke * row * hach * 0.6);
       c = mix(c, vec3(0.30, 0.24, 0.18), ink * inkFade);
+      // ours: the hatching on half-burnt dry land
+      float hu = (xz.x + xz.y) / 2.4, hfw = max(fwidth(hu), 1e-5);
+      float hatch = (1.0 - smoothstep(0.5 * hfw, 1.5 * hfw, abs(fract(hu + 0.5) - 0.5))) * (1.0 - smoothstep(0.25, 0.5, hfw));
+      c = mix(c, vec3(0.30, 0.24, 0.18), hatch * waste * 0.5 * inkFade);
 
       c *= 0.97 + 0.06 * nX.b;
       gl_FragColor = vec4(atmosphere(c, vWorld), 1.0);
@@ -1138,12 +1152,12 @@ const SHADERS = (() => {
     uniform float uRelief, uPixelK;
     attribute vec4 aSide;   // side direction x,z · signed side (-1..1) · half width
     attribute float aAlong; // distance along the road
-    attribute float aKind;  // 0 road, 1 minor road, 2 border, 3 wall, 4 crest (ours)
+    attribute float aKind;  // 0 road, 1 minor road, 2 border, 3 wall
     varying vec3 vWorld; varying float vEdge, vAlong, vHw, vPx, vKind;
     void main() {
       vec3 c = vec3(position.x, position.y * uRelief + 0.14 * uRelief + 0.04, position.z);
       float px = length(c - cameraPosition) * uPixelK;
-      float hw = max(aSide.w, (aKind > 3.5 ? 0.75 : aKind > 0.5 ? 0.6 : 0.8) * px);
+      float hw = max(aSide.w, (aKind > 0.5 ? 0.6 : 0.8) * px);
       vec3 wp = c + vec3(aSide.x, 0.0, aSide.y) * aSide.z * hw;
       vWorld = wp; vEdge = aSide.z; vAlong = aAlong; vHw = hw; vPx = px; vKind = aKind;
       gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
@@ -1153,31 +1167,32 @@ const SHADERS = (() => {
     ${common}
     varying vec3 vWorld; varying float vEdge, vAlong, vHw, vPx, vKind;
     void main() {
-      float a;
+      float a; vec3 inkc = vec3(0.33, 0.27, 0.20);
       if (vKind < 1.5) {
-        float GAP = vKind < 0.5 ? 4.2 : 1.7;
-        float u = (fract(vAlong / GAP) - 0.5) * GAP;
-        float d = length(vec2(u, vEdge * vHw));
-        float dots = 1.0 - smoothstep(vHw - 0.7 * vPx, vHw + 0.3 * vPx, d);
-        float line = 1.0 - 0.5 * smoothstep(0.4, 1.0, abs(vEdge));
-        a = mix(0.6 * line, dots, smoothstep(5.0, 9.0, GAP / vPx));
-        if (vKind > 0.5) a *= 1.0 - smoothstep(0.22, 0.45, vPx);
-      } else if (vKind > 3.5) {
-        // ours: a mountain crest, an unbroken ink line whose strength (vAlong) follows the range's height
-        a = (1.0 - smoothstep(0.45, 1.0, abs(vEdge))) * vAlong * (1.0 - 0.35 * smoothstep(1.5, 4.0, vPx));
+        // ours: a road is a thin double line (one where it is too narrow on screen), a minor road a single thin line
+        float single = 1.0 - smoothstep(0.55, 1.0, abs(vEdge));
+        if (vKind < 0.5) {
+          float e = abs(vEdge) * vHw, lw = 0.5 * vPx;
+          float dbl = 1.0 - smoothstep(lw, lw + vPx, abs(e - vHw * 0.8));
+          a = mix(0.7 * single, 0.9 * dbl, smoothstep(2.5, 4.5, vHw / vPx));
+        } else {
+          a = 0.55 * single * (1.0 - smoothstep(0.22, 0.45, vPx));
+        }
       } else if (vKind > 2.5) {
         // a wall: an unbroken dark line, seen close to
         a = (1.0 - smoothstep(0.6, 1.0, abs(vEdge))) * 0.95 * (1.0 - smoothstep(0.3, 0.6, vPx));
       } else {
-        const float P = 4.6;
-        float u = fract(vAlong / P) * P;
-        float dash = smoothstep(0.0, vPx, u) * (1.0 - smoothstep(2.4, 2.4 + vPx, u));
-        float dot = 1.0 - smoothstep(0.22, 0.22 + vPx, abs(u - 3.5));
-        float line = 1.0 - smoothstep(0.55, 1.0, abs(vEdge));
-        a = mix(0.45, max(dash, dot), smoothstep(5.0, 9.0, P / vPx)) * line;
-        a *= 0.8 * (1.0 - smoothstep(0.2, 0.4, vPx));
+        // ours: a border is a fine dotted ink line on a light red band, instead of their dash-dot
+        const float P = 1.1;
+        float u = (fract(vAlong / P) - 0.5) * P;
+        float r = max(0.13, 0.7 * vPx);
+        float dotA = 1.0 - smoothstep(r, r + vPx, length(vec2(u, vEdge * vHw)));
+        dotA = mix(0.5 * (1.0 - smoothstep(0.05, 0.2, abs(vEdge))), dotA, smoothstep(3.0, 6.0, P / vPx));
+        float band = (1.0 - smoothstep(0.35, 1.0, abs(vEdge))) * 0.24;
+        a = max(dotA, band) * 0.9 * (1.0 - smoothstep(0.25, 0.5, vPx));
+        inkc = mix(vec3(0.62, 0.36, 0.30), inkc, smoothstep(0.0, 0.4, dotA));
       }
-      vec3 c = mix(vKind > 3.5 ? vec3(0.20, 0.18, 0.24) : vec3(0.33, 0.27, 0.20), paperColor(vWorld.xz), 0.1);
+      vec3 c = mix(inkc, paperColor(vWorld.xz), 0.1);
       gl_FragColor = vec4(atmosphere(c, vWorld), 0.88 * a * uRelief);
     }
   `;
@@ -1459,8 +1474,17 @@ function createLabels(THREE, canvas, items, env) {
   function shown(text, st) { return st.f === 'sc' && !scOK ? text.toUpperCase() : text; }
   function sizeOf(st) { return st.f === 'sc' && !scOK ? st.size * 0.86 : st.size; }
 
-  // one bitmap for a whole straight label (with optional second line)
+  // ours: a label's second line (another name for the place) shows only while the pointer is on it, or after a tap on
+  // a touch screen, so each such label keeps two bitmaps
   function makeBitmap(L) {
+    const sub = L.sub;
+    if (sub) { L.sub = null; drawBitmap(L); L.bmpPlain = { bmp: L.bmp, w: L.w, h: L.h }; L.sub = sub; }
+    drawBitmap(L);
+    if (sub) { L.bmpSub = { bmp: L.bmp, w: L.w, h: L.h }; const v = L.bmpPlain; L.bmp = v.bmp; L.w = v.w; L.h = v.h; }
+  }
+
+  // one bitmap for a whole straight label (with optional second line)
+  function drawBitmap(L) {
     const st = L.st, size = sizeOf(st), text = shown(L.text, st);
     mctx.font = fontOf(st, size);
     const chars = [...text], adv = chars.map((c) => mctx.measureText(c).width + st.sp * size);
@@ -1645,6 +1669,7 @@ function createLabels(THREE, canvas, items, env) {
         if (!layoutPath(L, relief, pixelK)) continue;
         if (L.bend > 1.5) a = 0;
       } else {
+        if (L.bmpSub) { const v = L === hovered ? L.bmpSub : L.bmpPlain; L.bmp = v.bmp; L.w = v.w; L.h = v.h; }   // ours
         const w = L.w * L.scale * 0.5 - L.st.size * 0.5, h = L.h * L.scale * 0.5 - L.st.size * 0.45;
         L.cy = L.above ? sy - h - 5 : sy;
         L.box[0] = sx - w; L.box[1] = L.cy - h; L.box[2] = sx + w; L.box[3] = L.cy + h;
@@ -1689,7 +1714,17 @@ function createLabels(THREE, canvas, items, env) {
     }
     return best ? best.ref : null;
   }
-  return { update, rebuild, resize, pick, setEnabled: (b) => { enabled = b; }, setGuesses: (b) => { guesses = b; }, items };
+  // ours: the label with a second line under a screen point, if any, shows that line
+  let hovered = null;
+  function hover(x, y) {
+    hovered = null;
+    for (const L of items) {
+      if (!L.live || L.alpha < 0.25 || !L.bmpSub || L.path) continue;
+      const b = L.box;
+      if (x >= b[0] - 3 && x <= b[2] + 3 && y >= b[1] - 3 && y <= b[3] + 3) { hovered = L; break; }
+    }
+  }
+  return { update, rebuild, resize, pick, hover, setEnabled: (b) => { enabled = b; }, setGuesses: (b) => { guesses = b; }, items };
 }
 
 // ───────────────────────── Journeys ─────────────────────────
@@ -1845,7 +1880,7 @@ export async function startMap(element) {
   const CX = GEO.CENTER.x, CY = GEO.CENTER.y, B = GEO.BOUNDS;
   // ours: a lower sun than theirs, from the south-west, and a warmer light (uTone)
   const sunV = new THREE.Vector3(-0.6, 0.4, 0.45).normalize();
-  const FOG = new THREE.Vector3(0.925, 0.89, 0.8);
+  const FOG = new THREE.Vector3(0.89, 0.83, 0.69);   // ours: parchment haze
 
   // fonts load alongside generation; names are redrawn if they arrive late
   const fontsReady = document.fonts
@@ -1874,7 +1909,7 @@ export async function startMap(element) {
     uBounds: { value: new THREE.Vector4(B.x0 - CX, CY - B.y1, B.x1 - CX, CY - B.y0) }, uPixelK: { value: 0.001 },
     uDark: { value: 0.22 }, uPlate: { value: 0 }, uOcean: { value: GEO.OCEAN ? 1 : 0 }, uTone: { value: new THREE.Vector3(1.05, 1.0, 0.9) },
     uPall: { value: new THREE.Vector4(...(GEO.PALL || [0, 0, 1, 1])) },
-    uSurround: { value: new THREE.Vector3(0.059, 0.102, 0.122) }, uFarColor: { value: new THREE.Vector3(0.925, 0.89, 0.8) }, uSkyZen: { value: new THREE.Vector3(0.70, 0.76, 0.77) },
+    uSurround: { value: new THREE.Vector3(0.059, 0.102, 0.122) }, uFarColor: { value: new THREE.Vector3(0.89, 0.83, 0.69) }, uSkyZen: { value: new THREE.Vector3(0.86, 0.80, 0.66) },   // ours: parchment sky
   };
   const mat = (vs, fs, extra) => new THREE.ShaderMaterial(Object.assign({ uniforms: U, vertexShader: vs, fragmentShader: fs }, extra || {}));
 
@@ -2041,42 +2076,14 @@ export async function startMap(element) {
   //    (GEO.BORDERS, drawn dash-dot like the Shire map's farthing lines) and walls (GEO.WALLS, a solid line like the
   //    Rammas Echor on Tolkien's map of Gondor), draped on the mesh like the rivers ──
   const roadW = {};
-  // ours: each mountain range's spine, inked along its crest. The generator raises a range along the straight segments
-  // between its points, as seen through its warp (stampRange: a cell at x stands at x + 1.3 WX), so each point of the
-  // line is moved back by that warp to sit on the crest; [x, y, height] per point, the height setting the ink's strength
-  const crests = [];
-  for (const id in GEO.RANGES || {}) {
-    const P = GEO.RANGES[id].pts, pts = [];
-    for (let q = 0; q < P.length - 1; q++) {
-      const a = P[q], b = P[q + 1], m = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.8));
-      for (let t = 0; t <= m; t++) {
-        if (t === m && q < P.length - 2) break;
-        const f = t / m, sx = a[0] + (b[0] - a[0]) * f, sy = a[1] + (b[1] - a[1]) * f;
-        let x = sx, y = sy;
-        for (let it = 0; it < 4; it++) { const wx = W.sample(W.WX, x, y), wy = W.sample(W.WY, x, y); x = sx - 1.3 * wx; y = sy - 1.3 * wy; }
-        pts.push([x, y, a[3] + (b[3] - a[3]) * f]);
-      }
-    }
-    if (pts.some((p) => p[2] > 9)) crests.push({ id: 'crest-' + id, pts });
-  }
-  if (GEO.ROADS || GEO.BORDERS || GEO.WALLS || crests.length) {
+  if (GEO.ROADS || GEO.BORDERS || GEO.WALLS) {
     const pos = [], side = [], along = [], kinds = [], idx = [];
-    const lines = (GEO.ROADS || []).map((r) => [r, r.minor ? 1 : 0]).concat((GEO.BORDERS || []).map((r) => [r, 2]), (GEO.WALLS || []).map((r) => [r, 3]), crests.map((r) => [r, 4]));
+    const lines = (GEO.ROADS || []).map((r) => [r, r.minor ? 1 : 0]).concat((GEO.BORDERS || []).map((r) => [r, 2]), (GEO.WALLS || []).map((r) => [r, 3]));
     for (const [r, kind] of lines) {
-      const HW = [0.75, 0.3, 0.32, 0.28, 0.16][kind];
-      const sp = kind === 4 ? r.pts : WorldGen.spline(r.pts, 1.0), n = sp.length;
+      const HW = [0.75, 0.3, 1.0, 0.28][kind];   // ours: borders wider, for their band
+      const sp = WorldGen.spline(r.pts, 1.0), n = sp.length;
       const xs = new Float32Array(n), zs = new Float32Array(n), ys = new Float32Array(n);
       for (let i = 0; i < n; i++) { xs[i] = sp[i][0] - CX; zs[i] = CY - sp[i][1]; }
-      // ours: a crest's ink breaks where the ground along it drops well below the crest nearby (a pass, a vale cut through)
-      let gate = null;
-      if (kind === 4) {
-        const gh = new Float32Array(n); gate = new Float32Array(n);
-        for (let i = 0; i < n; i++) gh[i] = meshHeight(xs[i], zs[i]);
-        for (let i = 0; i < n; i++) {
-          let top = 1e-3; for (let j = Math.max(0, i - 12); j <= Math.min(n - 1, i + 12); j++) top = Math.max(top, gh[j]);
-          gate[i] = WorldGen.sstep(0.5, 0.75, gh[i] / top);
-        }
-      }
       const base = pos.length / 3;
       let s = 0;
       for (let i = 0; i < n; i++) {
@@ -2084,8 +2091,7 @@ export async function startMap(element) {
         let tx = xs[b] - xs[a], tz = zs[b] - zs[a]; const tl = Math.hypot(tx, tz) || 1; tx /= tl; tz /= tl;
         if (i) s += Math.hypot(xs[i] - xs[i - 1], zs[i] - zs[i - 1]);
         ys[i] = Math.max(meshHeight(xs[i], zs[i]), meshHeight(xs[i] - tz * HW, zs[i] + tx * HW), meshHeight(xs[i] + tz * HW, zs[i] - tx * HW));
-        const ink = kind === 4 ? WorldGen.sstep(9, 18, sp[i][2]) * gate[i] : 1;   // ours: a crest's strength, from its height
-        for (const sg of [-1, 1]) { pos.push(xs[i], ys[i], zs[i]); side.push(-tz, tx, sg, HW * (0.4 + 0.6 * ink)); along.push(kind === 4 ? ink : s); kinds.push(kind); }
+        for (const sg of [-1, 1]) { pos.push(xs[i], ys[i], zs[i]); side.push(-tz, tx, sg, HW); along.push(s); kinds.push(kind); }
         if (i < n - 1) { const k = base + i * 2; idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); }
       }
       if (kind < 2) roadW[r.id] = { xs, ys, zs };
@@ -2220,6 +2226,10 @@ export async function startMap(element) {
   const labels = createLabels(THREE, names, items, { camera, heightAt: meshHeight });
   labels.rebuild();
   if (document.fonts) document.fonts.addEventListener('loadingdone', () => labels.rebuild());
+  // ours: a name's second line on hover, or on a tap on a touch screen
+  const hoverAt = (e) => { const r = canvas.getBoundingClientRect(); labels.hover(e.clientX - r.left, e.clientY - r.top); };
+  canvas.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') hoverAt(e); });
+  canvas.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') hoverAt(e); });
   // ── journeys (ours: through their stops, in our colour, dashed and thicker) ──
   const journeys = JourneyKit.create(THREE, GEO.JOURNEYS.map((j) => ({ ...j, color: JOURNEY_COLOUR, pts: JourneyKit.resample(j.pts, 1.5) })), { heightAt: meshHeight, U, CX, CY, width: 2.2, vert: SHADERS.journeyVert, frag: SHADERS.journeyFrag });
   scene.add(journeys.group);

@@ -58,6 +58,15 @@
     height: 100%;
     outline: none;
   }
+  /* the map's edges darken a little, like an old sheet: over the land, under the names */
+  .map::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse at 50% 55%, transparent 55%, rgba(92, 70, 44, 0.34) 100%);
+  }
   .map canvas.names {
     z-index: 1;
     pointer-events: none;

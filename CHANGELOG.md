@@ -17,6 +17,19 @@ If the time is unknown, omit it: `## YYYY-MM-DD — type(scope): summary`.
 
 ---
 
+## 2026-12-22 12:23 — feat(map): our own land cover, roads, ground, sky and names; slate mountains without crest lines
+
+The rest of the look changes the user asked for, built together after before and after close-ups of each ([site/map/lotrproject.js](site/map/lotrproject.js), [site/components/ArdaMap.astro](site/components/ArdaMap.astro)).
+
+- Mountains: the user asked for a better colour, no ink line on the crests and snow where it fits. The stone is now slate grey, chosen over a lichen green and a charcoal tried alongside; snow lies only on the highest summits (Caradhras, Celebdil, the high White Mountains), lower in the far north, and not on the Ephel Dúath. The crest line and the warp field the generator exported for it are removed.
+- Land cover: paler sand deserts; Mordor's ash darker and greyer; waste land where ash and dry land meet (the Brown Lands, the Dagorlad) drawn in a dusty colour with diagonal ink hatching.
+- Roads and borders: main roads as a thin double line instead of LotR Project's row of large dots, lesser roads as a single line that fades when zoomed out, borders as small ink dots on a faint red band instead of a dash and dot.
+- Ground: hachures, short strokes down the slope in rows, instead of their contour lines; only on real slopes, not under forest or rock.
+- Sky: a parchment-coloured haze and sky instead of their pale blue, and the map's edges darken a little like an old sheet.
+- Names: a place's other name (Imladris, Khazad-dûm, Amon Sûl) shows only while the mouse is over its name, or after a tap on a touch screen, instead of always under it.
+
+The opening view is kept as LotR Project's, at the user's choice. Checked with `npm run check` and screenshots at 1280, 390 and 320.
+
 ## 2026-12-22 11:29 — feat(map): grey-violet mountains with inked crests
 
 The user asked for the mountains to look less like LotR Project's, first of the remaining look changes. Their rock was a warm brown with horizontal bands and a white band of snow along every crest. Ours is grey-violet stone without the bands, snow only above the highest crests (in the far north, as before, lower), and an ink line along each range's crest. The line is each range's spine from the data, the line the generator raises the range along: drawn on its straight segments and moved back by the generator's warp field (exported from the generator as `WX`, `WY`) so it sits on the crest, its strength following the range's height, and broken where the ground along it drops well below the crest nearby, as at the Morgul Vale ([site/map/lotrproject.js](site/map/lotrproject.js), the terrain shader and the roads section, line kind 4). A first try that found crests from the ground's curvature in the shader gave broken lines and rings on flat tops, and was dropped. Checked with `npm run check` and screenshots at 1280, 390 and 320, including from straight above that the line follows the crest.
