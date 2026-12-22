@@ -2,7 +2,7 @@
   "id": "barrowfield",
   "name": "Barrowfield",
   "type": "landmark",
-  "position": { "x": 424.9, "y": -469.8, "confidence": "conjecture", "note": "The mounds lie beside the road below the hill of Edoras; placed by eye on the road below the city." },
+  "position": { "x": 424.0, "y": -468.6, "confidence": "conjecture", "note": "The mounds lie beside the road at the foot of the hill of Edoras. Placed on the road about 4 miles north-west of the city, further out than that, so that its name has room beside Edoras's." },
   "summary": "The burial mounds of the kings of Rohan, in two rows beside the road below Edoras and white with simbelmynë. After the war Théoden was laid in a new mound there.",
   "sources": [
     { "work": "lotr", "ref": "Book III, ch. 6 'The King of the Golden Hall'" },
