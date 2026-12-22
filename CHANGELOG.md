@@ -17,6 +17,10 @@ If the time is unknown, omit it: `## YYYY-MM-DD — type(scope): summary`.
 
 ---
 
+## 2026-12-22 15:18 — feat(map): the Orocarni on the extended map
+
+Fenlon's poster leaves the range east of Helcarth unnamed. The extended map now names it with Tolkien's name, the Orocarni, the Mountains of the East, by the shores of Helcar where the Elves awoke (*The Silmarillion*, "Of the Coming of the Elves and the Captivity of Melkor", and its index: the name means the Red Mountains). The label follows the range beside the lake, in [data/basemap/merp.json](data/basemap/merp.json) with its source, and [data/basemap/README.md](data/basemap/README.md) records it. Checked with `npm run check` and screenshots near and far at desktop, and at 390 and 320.
+
 ## 2026-12-22 15:12 — feat(map): the streams at Helcarth's east end
 
 Five streams run into the lake of Helcarth from the mountains at its east end on Fenlon's poster. They were too faint for the colour sorting that found the other rivers, so they were traced by hand from the large copy, snapped to the drawn lines, and added to [data/basemap/merp.json](data/basemap/merp.json): three flow into the lake, and two are branches of them. [data/basemap/README.md](data/basemap/README.md) records this. Checked with `npm run check` and screenshots of the lake at desktop, 390 and 320.

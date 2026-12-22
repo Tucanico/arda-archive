@@ -145,8 +145,8 @@ Each mountain area was thinned to its spine, which became a range of height poin
 the area and its height from its width.
 
 It holds 51 land outlines, 16 lakes, 116 forests (pine in the north, broadleaf in the far south, mixed
-between), 13 ranges (289 height points), 90 names (three of them along rivers) and 102 rivers, and two of
-Tolkien's own places.
+between), 13 ranges (289 height points), 90 names (three of them along rivers) and 102 rivers, and three
+of Tolkien's own places.
 
 The names (2026-12-22) were read from a copy of the poster 9,644 pixels wide, which the user downloaded
 from Tolkien Gateway. That copy was matched to the photo at 158 points across the poster (a quadratic
@@ -173,12 +173,15 @@ Project's frame were kept, as with the lands. Three river names follow their riv
 Talathrant and Ralian. Five streams that run into Helcarth from the mountains at its east end, too faint
 for the colour sorting, were traced afterwards by hand from the large copy (two of them branches).
 
-Two of Tolkien's own places are on this map only, placed on Fenlon's lands, so they stray from the books
-as much as his lands do; each carries its source. Cuiviénen, the Water of Awakening, a bay of the inland
-sea of Helcar in the east (*The Silmarillion*, "Of the Coming of the Elves and the Captivity of Melkor",
-and its index under Helcar), is a site at the east end of the lake Fenlon names Helcarth, below his
-eastern range. The same chapter says that "to Cuiviénen there is no returning": it was lost long before
-the Third Age, but this map shows it. Hildórien, the land in the eastward regions of Middle-earth where
-Men awoke (*The Silmarillion*, "Of Men"), is a name placed by eye on Fenlon's easternmost lands. Neither
-is an entry, since their places exist only on Fenlon's map.
+Three of Tolkien's own places are on this map only, placed on Fenlon's lands, so they stray from the
+books as much as his lands do; each carries its source. Cuiviénen, the Water of Awakening, a bay of the
+inland sea of Helcar in the east (*The Silmarillion*, "Of the Coming of the Elves and the Captivity of
+Melkor", and its index under Helcar), is a site at the east end of the lake Fenlon names Helcarth, below
+his eastern range. The same chapter says that "to Cuiviénen there is no returning": it was lost long
+before the Third Age, but this map shows it. Hildórien, the land in the eastward regions of Middle-earth
+where Men awoke (*The Silmarillion*, "Of Men"), is a name placed by eye on Fenlon's easternmost lands.
+The Orocarni, the Mountains of the East, by the shores of Helcar where the Elves awoke (*The
+Silmarillion*, "Of the Coming of the Elves and the Captivity of Melkor", and its index: the name means
+the Red Mountains), is the name of the range Fenlon draws east of Helcarth, set along it beside the lake.
+None is an entry, since their places exist only on Fenlon's map.
 
