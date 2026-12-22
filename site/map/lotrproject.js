@@ -1047,6 +1047,7 @@ const SHADERS = (() => {
     attribute vec3 iPos;   // x, ground height, z
     attribute vec3 iScl;   // radius, height, turn
     attribute vec3 iCol;
+    attribute float aWood;   // ours: 1 on trunks
     varying vec3 vCol, vWorld, vN; varying float vUp, vShade;
     void main() {
       float c = cos(iScl.z), s = sin(iScl.z);
@@ -1054,7 +1055,7 @@ const SHADERS = (() => {
       vec3 p = position; p.xz = R * p.xz * iScl.x; p.y *= iScl.y;
       vec3 n = normal; n.xz = R * n.xz;
       vec3 wp = vec3(iPos.x + p.x, (iPos.y + p.y) * uRelief, iPos.z + p.z);
-      vWorld = wp; vUp = position.y; vN = n; vCol = iCol;
+      vWorld = wp; vUp = position.y; vN = n; vCol = mix(iCol, vec3(0.34, 0.26, 0.18), aWood);
       vec2 uv = ((iPos.xz / uFieldSize + 0.5) * (uFieldN - 1.0) + 0.5) / uFieldN;
       vShade = texture2D(tB, uv).a;
       gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
@@ -2066,13 +2067,24 @@ export async function startMap(element) {
   // ── trees and shrubs ──
   const woods = new THREE.Group(); scene.add(woods);
   {
+    // ours, not their faceted ones: smooth crowns of three lobes on a trunk, slender spires, low three-lobed bushes.
+    // Each shape stands in a unit cylinder (radius 1, height 1) that the instance scales.
+    const part = (g, wood) => { g.setAttribute('aWood', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count).fill(wood), 1)); return g; };
     const merge = (list) => {
-      const p = [], n = [];
-      for (const g0 of list) { const g = g0.index ? g0.toNonIndexed() : g0; p.push(...g.attributes.position.array); n.push(...g.attributes.normal.array); }
-      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); return g;
+      const p = [], n = [], w = [], ix = []; let off = 0;
+      for (const g of list) {
+        p.push(...g.attributes.position.array); n.push(...g.attributes.normal.array); w.push(...g.attributes.aWood.array);
+        for (const i of g.index.array) ix.push(i + off);
+        off += g.attributes.position.count;
+      }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3));
+      g.setAttribute('aWood', new THREE.Float32BufferAttribute(w, 1)); g.setIndex(ix); return g;
     };
-    const conifer = merge([new THREE.ConeGeometry(1, 0.62, 5, 1, true).translate(0, 0.31, 0), new THREE.ConeGeometry(0.68, 0.6, 5, 1, true).translate(0, 0.7, 0)]);
-    const blob = new THREE.IcosahedronGeometry(1, 0).scale(1, 0.5, 1).translate(0, 0.5, 0); blob.computeVertexNormals();
+    const trunk = (r, h) => part(new THREE.CylinderGeometry(r * 0.7, r, h, 5, 1, true).translate(0, h / 2, 0), 1);
+    const lobe = (r, x, y, z, sy) => part(new THREE.SphereGeometry(r, 8, 5).scale(1, sy, 1).translate(x, y, z), 0);
+    const broadleaf = merge([trunk(0.12, 0.4), lobe(0.66, 0, 0.66, 0, 0.52), lobe(0.53, 0.44, 0.47, 0.22, 0.6), lobe(0.51, -0.4, 0.49, -0.3, 0.6)]);
+    const conifer = merge([trunk(0.09, 0.22), part(new THREE.ConeGeometry(0.5, 0.86, 7, 1, true).translate(0, 0.57, 0), 0)]);
+    const bush = merge([lobe(0.62, 0.3, 0.38, 0.12, 0.6), lobe(0.56, -0.34, 0.34, 0.2, 0.6), lobe(0.5, 0, 0.3, -0.4, 0.6)]);
     const treeMat = mat(SHADERS.treeVert, SHADERS.treeFrag);
     const tile = S / TILES;
     const plant = (base, data) => {
@@ -2085,7 +2097,7 @@ export async function startMap(element) {
       }
       for (const [key, list] of buckets) {
         const m = list.length, g = new THREE.InstancedBufferGeometry();
-        g.setAttribute('position', base.attributes.position); g.setAttribute('normal', base.attributes.normal);
+        g.setAttribute('position', base.attributes.position); g.setAttribute('normal', base.attributes.normal); g.setAttribute('aWood', base.attributes.aWood); g.setIndex(base.index);
         const iPos = new Float32Array(m * 3), iScl = new Float32Array(m * 3), iCol = new Float32Array(m * 3);
         let hi = 0;
         list.forEach((i, q) => {
@@ -2101,8 +2113,7 @@ export async function startMap(element) {
         woods.add(new THREE.Mesh(g, treeMat));
       }
     };
-    const low = new THREE.OctahedronGeometry(1, 0).scale(1, 0.5, 1).translate(0, 0.5, 0); low.computeVertexNormals();
-    plant(conifer, W.conif); plant(blob.index ? blob.toNonIndexed() : blob, W.broad); plant(low.index ? low.toNonIndexed() : low, W.shrub);
+    plant(conifer, W.conif); plant(broadleaf, W.broad); plant(bush, W.shrub);
   }
 
   // ── places (ours: drawn as markers by createLabels; their small buildings are gone) ──

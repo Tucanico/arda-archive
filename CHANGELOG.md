@@ -17,6 +17,10 @@ If the time is unknown, omit it: `## YYYY-MM-DD — type(scope): summary`.
 
 ---
 
+## 2026-12-22 11:04 — feat(map): our own tree shapes
+
+The user found the trees too close to LotR Project's. Theirs were faceted: a flattened icosahedron for broadleaf trees, two stacked five-sided cones for conifers and a flattened octahedron for shrubs. Ours are smooth: a crown of three rounded lobes on a short brown trunk, a single slender seven-sided spire on a trunk, and a low bush of three small lobes ([site/map/lotrproject.js](site/map/lotrproject.js), the trees section and the tree shader's `aWood`). Positions, sizes and colours are unchanged. The trees now draw about 4.0 million vertices on a desktop screen instead of 1.5 million. Checked with `npm run check` and screenshots at 1280, 390 and 320.
+
 ## 2026-12-22 10:53 — feat(map): the Causeway Forts and the Emyn Arnen moved to fit Book V
 
 The user asked for both to fit the book. Book V, ch. 1 puts the Rammas Echor furthest from Minas Tirith on the north-east, four leagues out, where the causeway from Osgiliath comes through a gate, and has the Anduin's knee go about the hills of Emyn Arnen. LotR Project's forts stood 18 miles east and their hills 45 miles further south. The forts are now 12 miles north-east of the City, the wall's east side runs from them south to the river, and the road to Osgiliath goes through them; the Emyn Arnen moved into the river's knee, across the Anduin south-east of the Harlond. The Pelennor Fields and Rammas Echor names moved with the wall so the City's and the forts' names don't hide them; at the widest zooms the forts' name still wins over the wall's. Record in [data/basemap/README.md](data/basemap/README.md). Checked with `npm run check` and screenshots at 1280, 390 and 320.
