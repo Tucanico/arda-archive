@@ -2,9 +2,8 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
 import { checkDataset } from "../../src/check.ts";
-import { baseMapToDegrees, buildMapData, type BaseMap } from "../../src/geo.ts";
+import type { BaseMap } from "../../src/geo.ts";
 import { loadDataset } from "../../src/load.ts";
-import { Relief } from "../../src/relief.ts";
 import { geometrySchema, type ArdaDate, type Dataset } from "../../src/schema.ts";
 
 // Until the map gets a timeline, it shows the world at the War of the Ring.
@@ -41,16 +40,4 @@ const baseMapSchema = z.strictObject({
 export async function loadBaseMap(): Promise<BaseMap> {
   const file = path.join(process.cwd(), "data", "basemap", "lotrproject.json");
   return baseMapSchema.parse(JSON.parse(await readFile(file, "utf8")));
-}
-
-// The relief takes a couple of seconds to make, so it is made again only when what it is made from
-// changes, not for each of its tiles.
-let relief: { from: string; relief: Relief } | undefined;
-
-export async function loadRelief(): Promise<Relief> {
-  const [data, basemap] = await Promise.all([loadData(), loadBaseMap()]);
-  const collections = [buildMapData(data, MAP_DATE).features, baseMapToDegrees(basemap)];
-  const from = JSON.stringify(collections);
-  if (relief?.from !== from) relief = { from, relief: new Relief(collections) };
-  return relief.relief;
 }

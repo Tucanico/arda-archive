@@ -30,8 +30,7 @@ condition that the map's final look is changed. The map page now draws Middle-ea
   of Isengard as a `vale` line (`w` miles wide); and `terrain` ellipses for the dry lands (`arid`),
   the ash about Mordor (`ash`), each with a `strength`, and the plain of Mordor (`plain`). They were
   copied after the Gap of Rohan and the Morannon were reshaped (below), so they were moved with the
-  same stretches. Their two climate latitudes, where the land turns cold in the north and dry in the
-  south, are numbers in [src/painting.ts](../../src/painting.ts).
+  same stretches.
 - For their own 3D view, once their code was allowed, the rest of what it reads, matched to the
   features already here: each `height` point along a range names its `range` and its width `w`; a
   hill's point has its radii `rx` and `ry`; Erebor and Mount Doom are `lone` with a radius `r`. Rivers
