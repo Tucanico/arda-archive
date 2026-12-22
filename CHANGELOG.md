@@ -17,6 +17,10 @@ If the time is unknown, omit it: `## YYYY-MM-DD — type(scope): summary`.
 
 ---
 
+## 2026-12-22 15:28 — feat(map): the Red Mountains on the extended map
+
+The range east of Helcarth also gets its English name, the Red Mountains, which is what Orocarni means (*The Silmarillion*, index under Orocarni). As on the main map, the English name is the one shown from farther away, and it sits a little north of the Orocarni along the same range, in [data/basemap/merp.json](data/basemap/merp.json) with its source; [data/basemap/README.md](data/basemap/README.md) records it. Checked with `npm run check` and screenshots near, far and farther at desktop, and at 390 and 320.
+
 ## 2026-12-22 15:18 — feat(map): the Orocarni on the extended map
 
 Fenlon's poster leaves the range east of Helcarth unnamed. The extended map now names it with Tolkien's name, the Orocarni, the Mountains of the East, by the shores of Helcar where the Elves awoke (*The Silmarillion*, "Of the Coming of the Elves and the Captivity of Melkor", and its index: the name means the Red Mountains). The label follows the range beside the lake, in [data/basemap/merp.json](data/basemap/merp.json) with its source, and [data/basemap/README.md](data/basemap/README.md) records it. Checked with `npm run check` and screenshots near and far at desktop, and at 390 and 320.

@@ -182,6 +182,7 @@ before the Third Age, but this map shows it. Hildórien, the land in the eastwar
 where Men awoke (*The Silmarillion*, "Of Men"), is a name placed by eye on Fenlon's easternmost lands.
 The Orocarni, the Mountains of the East, by the shores of Helcar where the Elves awoke (*The
 Silmarillion*, "Of the Coming of the Elves and the Captivity of Melkor", and its index: the name means
-the Red Mountains), is the name of the range Fenlon draws east of Helcarth, set along it beside the lake.
-None is an entry, since their places exist only on Fenlon's map.
+the Red Mountains), is the name of the range Fenlon draws east of Helcarth, set along it beside the lake,
+with its English name, the Red Mountains, a little to the north and shown from farther away, as on the
+main map. None is an entry, since their places exist only on Fenlon's map.
 
