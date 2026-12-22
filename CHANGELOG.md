@@ -17,14 +17,14 @@ If the time is unknown, omit it: `## YYYY-MM-DD — type(scope): summary`.
 
 ---
 
-## 2026-12-22 12:23 — feat(map): our own land cover, roads, ground, sky and names; slate mountains without crest lines
+## 2026-12-22 12:23 — feat(map): our own land cover, roads, sky and names; no contour lines; slate mountains without crest lines
 
 The rest of the look changes the user asked for, built together after before and after close-ups of each ([site/map/lotrproject.js](site/map/lotrproject.js), [site/components/ArdaMap.astro](site/components/ArdaMap.astro)).
 
 - Mountains: the user asked for a better colour, no ink line on the crests and snow where it fits. The stone is now slate grey, chosen over a lichen green and a charcoal tried alongside; snow lies only on the highest summits (Caradhras, Celebdil, the high White Mountains), lower in the far north, and not on the Ephel Dúath. The crest line and the warp field the generator exported for it are removed.
 - Land cover: paler sand deserts; Mordor's ash darker and greyer; waste land where ash and dry land meet (the Brown Lands, the Dagorlad) drawn in a dusty colour with diagonal ink hatching.
 - Roads and borders: main roads as a thin double line instead of LotR Project's row of large dots, lesser roads as a single line that fades when zoomed out, borders as small ink dots on a faint red band instead of a dash and dot.
-- Ground: hachures, short strokes down the slope in rows, instead of their contour lines; only on real slopes, not under forest or rock.
+- Ground: their contour lines are removed. Hachures (short strokes down the slope) were tried in their place and dropped at the user's choice.
 - Sky: a parchment-coloured haze and sky instead of their pale blue, and the map's edges darken a little like an old sheet.
 - Names: a place's other name (Imladris, Khazad-dûm, Amon Sûl) shows only while the mouse is over its name, or after a tap on a touch screen, instead of always under it.
 

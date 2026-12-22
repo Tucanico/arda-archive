@@ -8,7 +8,7 @@
 // their small buildings, greener land under a lower, warmer sun, a deeper sea with one inked shoreline, journeys as
 // dashed red lines with their stops, no clouds, no opening in which the land rises, rounded trees, slate-grey
 // mountains with less snow, charcoal Mordor and hatched waste land, roads as double lines, borders dotted on a band,
-// hachures instead of contours, a parchment sky, and other names for a place shown only on hover.
+// no contour lines, a parchment sky, and other names for a place shown only on hover.
 //
 // It stays their plain JavaScript, so it isn't type-checked.
 import * as THREE from "three";
@@ -986,7 +986,7 @@ const SHADERS = (() => {
       vec3 landc = mix(paper * mix(1.0, cs, 0.6), col, colorFade * 0.84);
       vec3 c = mix(sea, landc, land);
 
-      // ink: the shoreline and faint contours on the land (ours: one bolder shoreline, no ripple lines offshore)
+      // ink: the shoreline (ours: one bolder shoreline, no ripple lines offshore, no contour lines on the land)
       float ink = (1.0 - smoothstep(1.0 * aa, 2.2 * aa, abs(sdf))) * 0.85;
       float rip = 1.0 - smoothstep(1.2, 3.2, aa);
       if (uOcean > 0.5) {
@@ -998,15 +998,6 @@ const SHADERS = (() => {
         }
         ink = max(ink, far * rip);
       }
-      // ours: hachures instead of their contour lines: short strokes down the fall line on slopes, in rows by height,
-      // left off rock, forest and ground too steep or too far to draw them on
-      vec2 fall = g / max(slope, 1e-4), along = vec2(-fall.y, fall.x);
-      float hs = dot(xz, along) / 1.1, hsw = max(fwidth(hs), 1e-5);
-      float stroke = 1.0 - smoothstep(0.5 * hsw, 1.5 * hsw, abs(fract(hs + 0.5) - 0.5));
-      float rv = h / 1.3 + nS.r * 0.3, rw = max(fwidth(rv), 1e-4);
-      float row = (1.0 - smoothstep(0.55 - rw, 0.55 + rw, fract(rv))) * smoothstep(0.0, 2.0 * rw, fract(rv));   // rows with soft ends
-      float hach = smoothstep(0.14, 0.35, slope) * (1.0 - rockAmt) * (1.0 - smoothstep(0.15, 0.6, forest)) * land * (1.0 - C.b) * (1.0 - smoothstep(0.25, 0.6, hsw));
-      ink = max(ink, stroke * row * hach * 0.6);
       c = mix(c, vec3(0.30, 0.24, 0.18), ink * inkFade);
       // ours: the hatching on half-burnt dry land
       float hu = (xz.x + xz.y) / 2.4, hfw = max(fwidth(hu), 1e-5);
