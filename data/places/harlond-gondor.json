@@ -1,0 +1,11 @@
+{
+  "id": "harlond-gondor",
+  "name": "Harlond",
+  "type": "haven",
+  "position": { "x": 689.3, "y": -598.0, "confidence": "inferred", "note": "Where the Rammas Echor meets the Anduin, 3.5 miles south-east of Minas Tirith: the text puts the out-wall's nearest point a little more than a league south-east of the City, on the river's brink, with the Harlond's quays beneath it. The base map's river and wall were reshaped to match (data/basemap/README.md)." },
+  "summary": "The river quays of Minas Tirith, where the Anduin bends west to within a league of the City beneath the Rammas Echor. Ships from the southern fiefs land there, and in the Battle of the Pelennor Fields Aragorn's black ships come in to it.",
+  "sources": [
+    { "work": "lotr", "ref": "Book V, ch. 1 'Minas Tirith'" },
+    { "work": "lotr", "ref": "Book V, ch. 6 'The Battle of the Pelennor Fields'" }
+  ]
+}

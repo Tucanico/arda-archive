@@ -82,6 +82,15 @@ The copies were made by one-off scripts that aren't kept: from now on the file i
   end level with Henneth Annûn, and the road is 108 miles: 36 leagues, still above Gollum's guess,
   since moving the Gate further would put it south of the Isenmouthe. The Anduin, the Dead Marshes,
   the Nindalf, Henneth Annûn, the Cross-roads, Minas Morgul, Mount Doom and Barad-dûr stayed put.
+- The Anduin bends west to the Harlond. Book V, ch. 1 puts the Rammas Echor's nearest point a little
+  more than a league south-east of Minas Tirith, where the river, after a wide knee, turns sharply west
+  and the wall stands on its brink above the Harlond's quays. Theirs ran south from Osgiliath and
+  never came within 20 miles of the City. Now, below Osgiliath, it makes a knee east and turns west to
+  6 miles from the City (its bank about 4), then runs south to rejoin their course 30 miles below the
+  City; and the Rammas, which ended across the new bend, follows the river's north bank from the
+  Causeway Forts to the Harlond, 3.5 miles from the City. Osgiliath, the Morgulduin's and the Erui's
+  mouths and the road to Pelargir stayed put. The book's knee goes "about the hills of Emyn Arnen",
+  which their map puts 45 miles further south; they weren't moved.
 
 ## Checked against the books and left as they are
 
