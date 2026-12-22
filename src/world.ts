@@ -231,8 +231,11 @@ export function buildWorld(data: Dataset, basemap: BaseMap, date: ArdaDate, extr
   ];
   const NAMES: World["NAMES"] = [];
   const PATH_NAMES: World["PATH_NAMES"] = [];
+  // The extended map's own names may stand in for one of the base map's (`replaces`: its name), drawn elsewhere.
+  const replaced = new Set(base("name").map((f) => str(f, "replaces")));
   for (const f of base("name")) {
     const name = str(f, "name") ?? "", kind = str(f, "class") ?? "land", tier = num(f, "tier") ?? 4, path = str(f, "path"), alt = str(f, "alt");
+    if (replaced.has(name) && !str(f, "replaces")) continue;
     if (path) PATH_NAMES.push([name, kind, path, num(f, "t") ?? 0.5, tier]);
     else NAMES.push(alt ? [name, ...point(f), kind, tier, alt] : [name, ...point(f), kind, tier]);
   }

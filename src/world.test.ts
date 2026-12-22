@@ -111,9 +111,12 @@ test("the extended map joins another base map's land and features to ours, in a 
     [ring([1300, -1300], [2000, -1300], [2000, -900]), { id: "merp-land-1", kind: "land" }],
     [ring([1500, -1200], [1600, -1200], [1600, -1100]), { id: "merp-forest-1", kind: "forest", forest: "broad", d: 0.9 }],
     [at(1700, -1000), { kind: "height", h: 20, rough: 1, range: "merp-1", w: 20 }],
+    [at(300, -400), { kind: "name", name: "Eriador", class: "realm", tier: 1, replaces: "Eriador" }],
   );
   const w = buildWorld(data, basemap, ta(3018), extra);
   assert.deepEqual(w.BOUNDS, { x0: -650, x1: 4250, y0: -3450, y1: 1250 });
+  // A name of its own can stand in for one of ours, elsewhere.
+  assert.deepEqual(w.NAMES.filter((n) => n[0] === "Eriador"), [["Eriador", 300, -400, "realm", 1]]);
   // Our coast stops inside the larger frame, so it isn't pushed out; the other land is added as islands.
   assert.deepEqual(w.COAST[0], [-570.6, -100]);
   assert.deepEqual(w.ISLANDS, [[[-400, 0], [-390, 0], [-390, 10]], [[1300, -1300], [2000, -1300], [2000, -900]]]);
@@ -124,6 +127,7 @@ test("the extended map joins another base map's land and features to ours, in a 
   const main = buildWorld(data, basemap, ta(3018));
   assert.equal(main.QUALITY, undefined);
   assert.equal(main.CLIMATE.wetSouth, undefined);
+  assert.deepEqual(main.NAMES[0], ["Eriador", 75, -170, "realm", 1]);
 });
 
 test("rivers come after the river they flow into and the one they leave", () => {

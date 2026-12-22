@@ -17,6 +17,10 @@ If the time is unknown, omit it: `## YYYY-MM-DD — type(scope): summary`.
 
 ---
 
+## 2026-12-22 20:30 — fix(map): Harad's name in the middle of its desert on the extended map
+
+The user asked for Harad's name to be centred on the extended map. LotR Project's map sets it just south of Mordor, near the middle of what its frame shows; the extended map shows the desert running some 800 miles further south, so the name stood in its top-left corner by the Bay of Belfalas. A name in [data/basemap/merp.json](data/basemap/merp.json) can now stand in for one of LotR Project's on the extended map (`replaces`, read in [src/world.ts](src/world.ts), with a test in [src/world.test.ts](src/world.test.ts)), and Harad's is set in the middle of the desert, between Umbar, Khand, the Ered Harmal and the gulf at Bozisha-Dar. The main map keeps theirs. Recorded in [docs/data-model.md](docs/data-model.md) and [data/basemap/README.md](data/basemap/README.md). Checked with `npm run check`, both maps' data, and screenshots of the extended map's opening view and the desert at desktop, 390 and 320.
+
 ## 2026-12-22 20:24 — fix(map): the Buckland Gate and the Barrowfield moved where their names have room
 
 Even with names now trying every side of their markers, these two found no room at the closest zoom: the Buckland Gate stood between the Brandywine Bridge's and Newbury's names, and the Barrowfield's marker lay under the name of Edoras. The user chose to move them: the Buckland Gate down the High Hay to about 2.7 miles from its north end ([data/places/buckland-gate.json](data/places/buckland-gate.json)), the Barrowfield along the road to about 4 miles north-west of Edoras, just south of the Snowbourn ([data/places/barrowfield.json](data/places/barrowfield.json)). Both are further out than the books have them, and their notes say so. The spots were measured from the names' boxes on the page. Checked with `npm run check` and close screenshots of both at desktop, 390 and 320, where both now show.

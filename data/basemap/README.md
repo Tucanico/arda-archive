@@ -149,8 +149,8 @@ Each mountain area was thinned to its spine, which became a range of height poin
 the area and its height from its width.
 
 It holds 51 land outlines, 17 lakes, 116 forests (pine in the north, broadleaf in the far south, mixed
-between), 13 ranges (289 height points), 90 names from the poster (three of them along rivers) and two from
-ICE's modules, 102 rivers, five of Tolkien's own places and 62 places from ICE's modules (46 of them
+between), 13 ranges (289 height points), 90 names from the poster (three of them along rivers), two from
+ICE's modules and Harad's, 102 rivers, five of Tolkien's own places and 62 places from ICE's modules (46 of them
 guesses).
 
 The names (2026-12-22) were read from a copy of the poster 9,644 pixels wide, which the user downloaded
@@ -240,4 +240,9 @@ fell offshore, 3 miles inside the shore. All are shown as towns, as the map draw
 follow its lettering (Bál, Kírm, Rók, Yenidréd, Bóas Isra). Two region names come from the modules as
 well, drawn as realms like Fenlon's largest: Sîrayn, as that map is titled, in the middle of its
 valleys, and Mirëdor, where the map of Mirëdor and Pel letters it, by the same fit as its towns.
+
+Harad's name, which LotR Project's map sets just south of Mordor where its frame ends, stands on the
+extended map in the middle of the desert that map shows whole, between Umbar, Khand, the Ered Harmal and
+the gulf at Bozisha-Dar (2026-12-22, the user's choice). A name here with `replaces` is drawn on the
+extended map instead of LotR Project's of that name; the main map keeps theirs.
 
