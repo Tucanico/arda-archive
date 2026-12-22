@@ -144,8 +144,9 @@ was kept, with 40 miles of overlap on the east, south and north so the lands joi
 Each mountain area was thinned to its spine, which became a range of height points, its width read from
 the area and its height from its width.
 
-It holds 51 land outlines, 15 lakes, 116 forests (pine in the north, broadleaf in the far south, mixed
-between), 13 ranges (289 height points), 86 names and 97 rivers.
+It holds 51 land outlines, 16 lakes, 116 forests (pine in the north, broadleaf in the far south, mixed
+between), 13 ranges (289 height points), 90 names (three of them along rivers) and 97 rivers, and two of
+Tolkien's own places.
 
 The names (2026-12-22) were read from a copy of the poster 9,644 pixels wide, which the user downloaded
 from Tolkien Gateway. That copy was matched to the photo at 158 points across the poster (a quadratic
@@ -153,8 +154,9 @@ fit, within 1.6 pixels at every point), so each name lands on the lands traced f
 spellings are read from Fenlon's lettering, whose r looks like a small capital R and whose W looks like
 "Ul"; only Avikangsdar, Urd, Uab and Uax could be checked online. Each name's class (land, sea, water,
 range) and size follow the lettering. Names that ended up on the wrong side of a coast were moved by 5 to
-25 miles. Left out: Helcarth, whose lake the tracing missed, and nine labels too small or too faint to
-read. The poster marks no cities.
+25 miles. Left out: nine labels too small or too faint to read. The lake of Helcarth, which the colour
+sorting of the photo missed, was traced afterwards from the large copy, by filling its water. The poster
+marks no cities.
 
 The rivers (2026-12-22) were traced from the same large copy. Fenlon draws them in two inks: a dark teal
 for the large ones and a pale green-teal, close to his forests' colour, for many small ones. Pixels of
@@ -169,4 +171,13 @@ size of each network (0.8 to 2.4 miles), and the view adds little winding of its
 courses already wind. Rivers hidden under Fenlon's forests are missing, and only the parts outside LotR
 Project's frame were kept, as with the lands. Three river names follow their rivers: Relmether,
 Talathrant and Ralian.
+
+Two of Tolkien's own places are on this map only, placed on Fenlon's lands, so they stray from the books
+as much as his lands do; each carries its source. Cuiviénen, the Water of Awakening, a bay of the inland
+sea of Helcar in the east (*The Silmarillion*, "Of the Coming of the Elves and the Captivity of Melkor",
+and its index under Helcar), is a site at the east end of the lake Fenlon names Helcarth, below his
+eastern range. The same chapter says that "to Cuiviénen there is no returning": it was lost long before
+the Third Age, but this map shows it. Hildórien, the land in the eastward regions of Middle-earth where
+Men awoke (*The Silmarillion*, "Of Men"), is a name placed by eye on Fenlon's easternmost lands. Neither
+is an entry, since their places exist only on Fenlon's map.
 
