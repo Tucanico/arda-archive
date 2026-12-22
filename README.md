@@ -8,7 +8,8 @@ shows it (one map page so far). The data format is described in
 [docs/data-model.md](docs/data-model.md). The map is LotR Project's 3D view, their code used with their
 permission ([site/map/lotrproject.js](site/map/lotrproject.js)), drawn with
 [three.js](https://threejs.org) from `data/`, which [src/world.ts](src/world.ts) turns into the shape their
-code reads (served as `/world.json`). The browser builds the land from it when the page opens.
+code reads (served as `/world.json`). The browser builds the land from it when the page opens. Its look (names, markers, colours, sea,
+journeys) is our own, as their permission asks.
 
 ## Setup
 

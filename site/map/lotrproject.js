@@ -3,7 +3,10 @@
 // script (app.js): the world generation, shaders, landmarks, camera controls, names and journeys whole, and from
 // its assembly only what draws the 3D view, without their panels, search, timeline, drawn map and loading screen.
 // Their comments are kept. What is ours: the data comes from data/ (src/world.ts, served as /world.json), the view
-// fills the map's element instead of the window, the buttons, and the journeys' colour.
+// fills the map's element instead of the window, and the buttons. So is the look, changed from theirs as their
+// permission asks (comments marked "ours"): names in Alegreya with darker inks, ink markers for places instead of
+// their small buildings, greener land under a lower, warmer sun, a deeper sea with one inked shoreline, journeys as
+// dashed red lines with their stops, no clouds, and no opening in which the land rises.
 //
 // It stays their plain JavaScript, so it isn't type-checked.
 import * as THREE from "three";
@@ -824,7 +827,7 @@ const WorldGen = (() => {
 const SHADERS = (() => {
   const common = /* glsl */ `
     uniform sampler2D tNoise;
-    uniform float uTime, uRelief, uHaze, uCloud, uCloudAlt, uFieldSize, uFieldN, uCover, uDark, uPlate, uOcean;
+    uniform float uTime, uRelief, uHaze, uCloudAlt, uFieldSize, uFieldN, uDark, uPlate, uOcean;
     uniform vec3 uSun, uFogColor, uFarColor, uTone, uSurround;
     uniform vec4 uBounds, uPall;
 
@@ -839,21 +842,13 @@ const SHADERS = (() => {
       return smoothstep(40.0, 560.0, length(o)) * uPlate;
     }
 
-    // thin high cloud: patches of long, fine streaks combed out by the wind
-    float cirrus(vec2 p) {
+    // ours: no high cloud. What is left is the shadow of the pall over the ash country, at the height their cloud was.
+    float cloudShadow(vec3 wp) {
+      vec2 p = wp.xz + uSun.xz * ((uCloudAlt - wp.y) / uSun.y);
       vec2 q = mat2(0.921, -0.391, 0.391, 0.921) * (p + vec2(uTime * 2.2, uTime * 0.6));
       vec2 w = texture2D(tNoise, q * 0.00058 + 0.17).rg - 0.5;
-      float lo = 0.86 - 0.56 * uCover;
-      float cover = smoothstep(lo, lo + 0.24, texture2D(tNoise, q * 0.00047 + w * 0.16).r) * smoothstep(0.0, 0.08, uCover);
       float s1 = texture2D(tNoise, q * vec2(0.0030, 0.0150) + w * 0.9).g;
-      float s2 = texture2D(tNoise, q * vec2(0.0085, 0.048) + w * 1.6 + 0.37).b;
-      float d = cover * smoothstep(0.46, 0.78, s1 * 0.62 + s2 * 0.38);
-      float pall = pallAt(p);
-      return max(d * uCloud, pall * (0.34 + 0.5 * s1));
-    }
-    float cloudShadow(vec3 wp) {
-      vec2 q = wp.xz + uSun.xz * ((uCloudAlt - wp.y) / uSun.y);
-      return cirrus(q);
+      return pallAt(p) * (0.34 + 0.5 * s1);
     }
 
     // haze thickest near the ground, so lowlands veil and far country dissolves while peaks stay clear
@@ -881,7 +876,7 @@ const SHADERS = (() => {
 
     // the open sea, far from any shore: a pale wash over the parchment (uOcean: an island map, where it runs on past the sheet)
     vec3 seaWash(vec2 xz, float depth, float nLa) {
-      return mix(vec3(0.72, 0.79, 0.78), vec3(0.62, 0.72, 0.74), depth) * (0.94 + 0.12 * nLa);
+      return mix(vec3(0.56, 0.71, 0.70), vec3(0.40, 0.58, 0.62), depth) * (0.94 + 0.12 * nLa);   // ours: deeper blue-green
     }
   `;
 
@@ -942,8 +937,9 @@ const SHADERS = (() => {
       float cold = smoothstep(${cold[0].toFixed(1)}, ${cold[1].toFixed(1)}, mapY + (nL.b - 0.5) * 90.0);
 
       // washes of colour, kept pale and a little grey so the sheet shows through
-      vec3 col = mix(vec3(0.64, 0.66, 0.50), vec3(0.71, 0.70, 0.54), nL.r);
-      col = mix(col, vec3(0.58, 0.63, 0.47), smoothstep(0.42, 0.8, nM.b) * 0.55);
+      // ours: greener than theirs
+      vec3 col = mix(vec3(0.57, 0.66, 0.46), vec3(0.66, 0.71, 0.50), nL.r);
+      col = mix(col, vec3(0.50, 0.62, 0.42), smoothstep(0.42, 0.8, nM.b) * 0.55);
       col = mix(col, vec3(0.55, 0.62, 0.46), river * 0.5 * (1.0 - ash));
       col = mix(col, vec3(0.77, 0.71, 0.53), smoothstep(0.12, 0.5, arid));
       col = mix(col, vec3(0.85, 0.78, 0.61), smoothstep(0.55, 0.95, arid));
@@ -976,19 +972,17 @@ const SHADERS = (() => {
       vec3 stain = paper / vec3(0.904, 0.849, 0.718);
       float depth = clamp(-sdf / 70.0, 0.0, 1.0);
       vec3 wash = seaWash(xz, depth, nL.a);
-      vec3 sea = mix(paper, wash, (0.42 + 0.30 * depth) * colorFade) * mix(1.0, cs, 0.35);
+      // ours: the sea's colour stronger over the paper, and darker in a band along the shore
+      vec3 sea = mix(paper, wash, (0.70 + 0.25 * depth) * colorFade) * mix(1.0, cs, 0.35);
+      sea *= 1.0 - 0.16 * (1.0 - smoothstep(2.0, 9.0, -sdf)) * colorFade;
       float lum = dot(col, vec3(0.3, 0.55, 0.15));
-      col = mix(col, vec3(lum) * vec3(1.04, 1.0, 0.9), 0.16) * mix(vec3(1.0), stain, 0.8);
+      col = mix(col, vec3(lum) * vec3(1.04, 1.0, 0.9), 0.08) * mix(vec3(1.0), stain, 0.55);   // ours: less grey, less paper
       vec3 landc = mix(paper * mix(1.0, cs, 0.6), col, colorFade * 0.84);
       vec3 c = mix(sea, landc, land);
 
-      // ink: shoreline, ripple lines offshore, faint contours on the land
-      float ink = (1.0 - smoothstep(0.7 * aa, 1.7 * aa, abs(sdf))) * 0.62;
+      // ink: the shoreline and faint contours on the land (ours: one bolder shoreline, no ripple lines offshore)
+      float ink = (1.0 - smoothstep(1.0 * aa, 2.2 * aa, abs(sdf))) * 0.85;
       float rip = 1.0 - smoothstep(1.2, 3.2, aa);
-      float l1 = 1.0 - smoothstep(0.5 * aa, 1.3 * aa, abs(sdf + 3.6));
-      float l2 = 1.0 - smoothstep(0.5 * aa, 1.3 * aa, abs(sdf + 8.4));
-      float l3 = 1.0 - smoothstep(0.5 * aa, 1.3 * aa, abs(sdf + 14.5));
-      ink = max(ink, (l1 * 0.34 + l2 * 0.22 + l3 * 0.13) * rip);
       if (uOcean > 0.5) {
         // an island map rings its coast with the lines of Christopher Tolkien's Númenórë, out into the open sea
         float far = 0.0;
@@ -1044,19 +1038,6 @@ const SHADERS = (() => {
       vec3 col = mix(uFarColor, uSkyZen, pow(y, 0.6) * 0.92);
       col += vec3(0.10, 0.08, 0.04) * pow(max(dot(d, uSun), 0.0), 5.0) * (1.0 - 0.8 * uPlate);
       gl_FragColor = vec4(col, 1.0);
-    }
-  `;
-
-  const cloudFrag = /* glsl */ `
-    ${common}
-    varying vec3 vWorld;
-    void main() {
-      float d = cirrus(vWorld.xz);
-      float pall = pallAt(vWorld.xz);
-      float dist = length(vWorld - cameraPosition);
-      float a = d * 0.52 * mix(1.0, 0.55, smoothstep(500.0, 2600.0, cameraPosition.y)) * smoothstep(25.0, 170.0, dist) * (1.0 - smoothstep(2900.0, 4600.0, length(vWorld.xz))) * (1.0 - plateAt(vWorld.xz));
-      vec3 col = mix(vec3(0.985, 0.972, 0.94), vec3(0.47, 0.44, 0.42), pall * 0.85);
-      gl_FragColor = vec4(atmosphere(col, vWorld), a);
     }
   `;
 
@@ -1137,9 +1118,10 @@ const SHADERS = (() => {
       #else
         float e = vCap > 0.0 ? cd : abs(vEdge);   // the darker rim runs round a cap too
         float fl = texture2D(tNoise, vec2(vAlong * 0.045 - uTime * 0.018, vEdge * 0.22 + 0.5)).r;
-        vec3 c = vec3(0.57, 0.67, 0.69) * (0.93 + 0.15 * fl);
-        c = mix(c, vec3(0.36, 0.44, 0.47), smoothstep(0.6, 1.0, e) * 0.5 * smoothstep(0.5, 1.0, vWide));
-        c = mix(c, vec3(0.42, 0.51, 0.54), 0.35 * (1.0 - vWide));
+        // ours: blue-green like the sea
+        vec3 c = vec3(0.48, 0.65, 0.66) * (0.93 + 0.15 * fl);
+        c = mix(c, vec3(0.28, 0.44, 0.47), smoothstep(0.6, 1.0, e) * 0.5 * smoothstep(0.5, 1.0, vWide));
+        c = mix(c, vec3(0.34, 0.51, 0.53), 0.35 * (1.0 - vWide));
         c *= 1.0 - 0.28 * cloudShadow(vWorld);
         c = mix(c, paperColor(vWorld.xz), 0.14);
         gl_FragColor = vec4(atmosphere(c, vWorld), vAlpha * shore * cap);
@@ -1249,9 +1231,10 @@ const SHADERS = (() => {
 
   const journeyVert = /* glsl */ `
     uniform float uRelief, uPixelK, uLane, uWidth;   // uWidth: 1 for a journey; Follow along's lines are wider
+    uniform float uTotal;   // ours: the journey's length in miles, for its dashes
     attribute vec3 aSide;   // side direction x,z · signed edge
     attribute float aT;     // 0..1 along the journey
-    varying float vT, vEdge; varying vec3 vWorld;
+    varying float vT, vEdge, vDash; varying vec3 vWorld;
     void main() {
       vec3 c = vec3(position.x, position.y * uRelief + 0.2 * uRelief + 0.05, position.z);
       float px = length(c - cameraPosition) * uPixelK;
@@ -1260,6 +1243,7 @@ const SHADERS = (() => {
       vec4 mv = viewMatrix * vec4(wp, 1.0);
       mv.z += 0.4 + 3.2 * uRelief;   // stay on top of the relief and the trees it crosses
       vT = aT; vEdge = aSide.z; vWorld = wp;
+      vDash = aT * uTotal / px;   // ours: screen pixels along the line
       gl_Position = projectionMatrix * mv;
     }
   `;
@@ -1267,9 +1251,10 @@ const SHADERS = (() => {
     ${common}
     uniform vec3 uColor;
     uniform float uReveal, uOpacity, uHighlight;
-    varying float vT, vEdge; varying vec3 vWorld;
+    varying float vT, vEdge, vDash; varying vec3 vWorld;
     void main() {
       if (vT > uReveal) discard;
+      if (fract(vDash / 10.0) > 0.6) discard;   // ours: dashes 6 pixels long, 4 apart
       float e = abs(vEdge), aa = fwidth(vEdge);
       float alpha = 1.0 - smoothstep(1.0 - aa * 1.5, 1.0, e);
       vec3 col = mix(uColor, uColor * 0.6, smoothstep(0.5, 0.95, e) * (0.4 + 0.6 * uHighlight));
@@ -1278,7 +1263,7 @@ const SHADERS = (() => {
     }
   `;
 
-  return { common, journeyVert, journeyFrag, terrainVert, terrainFrag, groundVert, groundFrag, skyVert, skyFrag, cloudFrag, treeVert, treeFrag, waterVert, waterFrag, roadVert, roadFrag, solidVert, solidFrag, smokeVert, smokeFrag };
+  return { common, journeyVert, journeyFrag, terrainVert, terrainFrag, groundVert, groundFrag, skyVert, skyFrag, treeVert, treeFrag, waterVert, waterFrag, roadVert, roadFrag, solidVert, solidFrag, smokeVert, smokeFrag };
 })();
 
 // ───────────────────────── Landmarks ─────────────────────────
@@ -1722,22 +1707,23 @@ function createControls(THREE, camera, dom, opts) {
 function createLabels(THREE, canvas, items, env) {
   const ctx = canvas.getContext('2d');
   const REST = ', "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif';
-  const FF = { ro: '"IM Fell English"' + REST, it: '"IM Fell English"' + REST, sc: '"IM Fell English SC"' + REST };
+  const FF = { ro: '"Alegreya"' + REST, it: '"Alegreya"' + REST, sc: '"Alegreya SC"' + REST };   // ours
+  // ours: darker inks than theirs, and smaller sizes, as Alegreya's letters are larger than IM Fell's
   const STYLES = {
-    realm: { f: 'sc', size: 21, sp: 0.34, ink: '74,58,40', a: 0.72, near: 330, far: 1e9, prio: 100 },
-    land: { f: 'sc', size: 13.5, sp: 0.2, ink: '84,66,46', a: 0.8, near: 100, far: 1900, prio: 50 },
-    sea: { f: 'it', size: 19, sp: 0.16, ink: '66,94,104', a: 0.8, near: 250, far: 1e9, prio: 90 },
-    water: { f: 'it', size: 13.5, sp: 0.06, ink: '58,88,100', a: 0.88, near: 0, far: 2800, prio: 60 },
-    forest: { f: 'it', size: 14.5, sp: 0.1, ink: '60,80,50', a: 0.88, near: 60, far: 2700, prio: 70 },
-    hills: { f: 'sc', size: 12, sp: 0.14, ink: '96,74,52', a: 0.82, near: 0, far: 1500, prio: 45 },
-    district: { f: 'sc', size: 11, sp: 0.16, ink: '96,74,52', a: 0.78, near: 0, far: 620, prio: 26 },
-    peak: { f: 'it', size: 11.5, sp: 0.02, ink: '96,74,52', a: 0.86, near: 0, far: 1200, prio: 30 },
-    range: { f: 'sc', size: 14, sp: 0.3, ink: '92,70,48', a: 0.84, near: 0, far: 3600, prio: 80 },
-    river: { f: 'it', size: 12.5, sp: 0.08, ink: '54,86,100', a: 0.9, near: 0, far: 1700, prio: 40 },
-    road: { f: 'it', size: 11.5, sp: 0.06, ink: '88,66,44', a: 0.86, near: 0, far: 1800, prio: 28 },
-    city: { f: 'ro', size: 14.5, sp: 0.02, ink: '52,38,26', a: 0.96, near: 0, far: 2500, prio: 85 },
-    town: { f: 'ro', size: 12.5, sp: 0.02, ink: '60,44,30', a: 0.93, near: 0, far: 1000, prio: 55 },
-    site: { f: 'it', size: 11.5, sp: 0.02, ink: '70,52,36', a: 0.9, near: 0, far: 460, prio: 25 },
+    realm: { f: 'sc', size: 19.5, sp: 0.3, ink: '58,42,28', a: 0.8, near: 330, far: 1e9, prio: 100 },
+    land: { f: 'sc', size: 12.5, sp: 0.18, ink: '62,46,30', a: 0.86, near: 100, far: 1900, prio: 50 },
+    sea: { f: 'it', size: 18, sp: 0.12, ink: '30,72,86', a: 0.86, near: 250, far: 1e9, prio: 90 },
+    water: { f: 'it', size: 12.5, sp: 0.04, ink: '28,68,82', a: 0.92, near: 0, far: 2800, prio: 60 },
+    forest: { f: 'it', size: 13.5, sp: 0.08, ink: '38,64,34', a: 0.92, near: 60, far: 2700, prio: 70 },
+    hills: { f: 'sc', size: 11.2, sp: 0.12, ink: '72,54,36', a: 0.86, near: 0, far: 1500, prio: 45 },
+    district: { f: 'sc', size: 10.3, sp: 0.14, ink: '72,54,36', a: 0.82, near: 0, far: 620, prio: 26 },
+    peak: { f: 'it', size: 10.8, sp: 0.02, ink: '72,54,36', a: 0.9, near: 0, far: 1200, prio: 30 },
+    range: { f: 'sc', size: 13, sp: 0.26, ink: '70,50,32', a: 0.88, near: 0, far: 3600, prio: 80 },
+    river: { f: 'it', size: 11.8, sp: 0.06, ink: '28,68,82', a: 0.94, near: 0, far: 1700, prio: 40 },
+    road: { f: 'it', size: 10.8, sp: 0.05, ink: '66,46,28', a: 0.9, near: 0, far: 1800, prio: 28 },
+    city: { f: 'ro', size: 13.5, sp: 0.02, ink: '32,24,16', a: 1, near: 0, far: 2500, prio: 85 },
+    town: { f: 'ro', size: 11.8, sp: 0.02, ink: '40,30,20', a: 0.96, near: 0, far: 1000, prio: 55 },
+    site: { f: 'it', size: 10.8, sp: 0.02, ink: '50,38,26', a: 0.92, near: 0, far: 460, prio: 25 },
   };
   const TIER_FAR = [1, 1, 0.72, 0.5, 0.34];
   const HALO = 'rgba(241,232,208,0.9)';
@@ -1804,7 +1790,7 @@ function createLabels(THREE, canvas, items, env) {
 
   function rebuild() {
     dpr = Math.min(window.devicePixelRatio || 1, 2); res = dpr * 1.2;
-    scOK = !document.fonts || document.fonts.check('12px "IM Fell English SC"');
+    scOK = !document.fonts || document.fonts.check('12px "Alegreya SC"');
     glyphs.clear();
     for (const L of items) { if (L.path) makePathGlyphs(L); else makeBitmap(L); }
   }
@@ -1897,12 +1883,22 @@ function createLabels(THREE, canvas, items, env) {
     return true;
   }
 
+  // ours: a place's marker, by its size: a dark dot in a pale rim, and round a city a ring
+  function marker(L) {
+    const r = L.kind === 'city' ? 3.2 : L.kind === 'town' ? 2.7 : 2.1, ink = 'rgb(' + L.st.ink + ')';
+    ctx.fillStyle = HALO; ctx.beginPath(); ctx.arc(L.sx, L.sy, r + 1.4, 0, 6.283); ctx.fill();
+    ctx.fillStyle = ink; ctx.beginPath(); ctx.arc(L.sx, L.sy, r, 0, 6.283); ctx.fill();
+    if (L.kind === 'city') { ctx.strokeStyle = ink; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.arc(L.sx, L.sy, r + 3, 0, 6.283); ctx.stroke(); }
+  }
+
   const cands = [], placed = [];
   let frame = 0;
-  function update(dt, relief, pixelK, haze) {
+  // under (ours): draws what goes beneath the names, such as the journeys' stops
+  function update(dt, relief, pixelK, haze, under) {
     frame++;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (under) under();
     view.copy(cam.matrixWorldInverse);
     const k = 1 - Math.exp(-dt * 7);
     cands.length = 0; placed.length = 0;
@@ -1954,7 +1950,7 @@ function createLabels(THREE, canvas, items, env) {
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         const w = L.w * L.scale, h = L.h * L.scale;
         ctx.drawImage(L.bmp, L.sx - w / 2, L.cy - h / 2, w, h);
-        if (L.dot) { ctx.fillStyle = 'rgba(' + L.st.ink + ',0.85)'; ctx.beginPath(); ctx.arc(L.sx, L.sy, 1.9, 0, 6.283); ctx.fill(); }
+        if (L.dot) marker(L);
       }
     }
     ctx.globalAlpha = 1;
@@ -2057,7 +2053,7 @@ const JourneyKit = (() => {
       geo.setAttribute('aT', new THREE.BufferAttribute(tt, 1));
       geo.setIndex(index);
       const uniforms = Object.assign({}, env.U, {
-        uColor: { value: new THREE.Color(j.color) }, uReveal: { value: 1 }, uOpacity: { value: env.opacity || 0.92 }, uHighlight: { value: 0 }, uLane: { value: (env.lanes || LANE)[j.id] || 0 },
+        uColor: { value: new THREE.Color(j.color) }, uTotal: { value: total }, uReveal: { value: 1 }, uOpacity: { value: env.opacity || 0.92 }, uHighlight: { value: 0 }, uLane: { value: (env.lanes || LANE)[j.id] || 0 },
         uWidth: { value: env.width || 1 },
       });
       const mesh = new THREE.Mesh(geo, new THREE.ShaderMaterial({ vertexShader: env.vert, fragmentShader: env.frag, uniforms, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
@@ -2124,12 +2120,13 @@ export async function startMap(element) {
   const small = touch || Math.min(screen.width, screen.height) < 700;
   const Q = small ? { N: 513, seg: 384, treeGrid: 2.1 } : { N: 769, seg: 640, treeGrid: 1.5 };
   const CX = GEO.CENTER.x, CY = GEO.CENTER.y, B = GEO.BOUNDS;
-  const sunV = new THREE.Vector3(-0.62, 0.52, -0.45).normalize();
+  // ours: a lower sun than theirs, from the south-west, and a warmer light (uTone)
+  const sunV = new THREE.Vector3(-0.6, 0.4, 0.45).normalize();
   const FOG = new THREE.Vector3(0.925, 0.89, 0.8);
 
   // fonts load alongside generation; names are redrawn if they arrive late
   const fontsReady = document.fonts
-    ? Promise.race([Promise.all([document.fonts.load('16px "IM Fell English"', 'aû'), document.fonts.load('italic 16px "IM Fell English"', 'aû'), document.fonts.load('16px "IM Fell English SC"', 'aû')]).catch(() => {}), new Promise((r) => setTimeout(r, 2600))])
+    ? Promise.race([Promise.all([document.fonts.load('16px "Alegreya"', 'aû'), document.fonts.load('italic 16px "Alegreya"', 'aû'), document.fonts.load('16px "Alegreya SC"', 'aû')]).catch(() => {}), new Promise((r) => setTimeout(r, 2600))])
     : Promise.resolve();
 
   const W = await WorldGen.generate({ N: Q.N, sun: [sunV.x, sunV.y, sunV.z], treeGrid: Q.treeGrid, meshCell: GEO.SIZE / Q.seg }, async () => { await new Promise((r) => setTimeout(r, 0)); });
@@ -2149,10 +2146,10 @@ export async function startMap(element) {
   const dataTex = (arr, type) => { const t = new THREE.DataTexture(arr, N, N, THREE.RGBAFormat, type); t.magFilter = t.minFilter = THREE.LinearFilter; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.needsUpdate = true; return t; };
   const U = {
     tNoise: { value: noiseTex }, tA: { value: dataTex(dA, THREE.HalfFloatType) }, tB: { value: dataTex(dB, THREE.UnsignedByteType) }, tC: { value: dataTex(dC, THREE.UnsignedByteType) },
-    uTime: { value: 0 }, uRelief: { value: 0 }, uHaze: { value: 1 }, uCloud: { value: 1 }, uCloudAlt: { value: 82 },
+    uTime: { value: 0 }, uRelief: { value: 1 }, uHaze: { value: 1 }, uCloudAlt: { value: 82 },
     uFieldSize: { value: S }, uFieldN: { value: N }, uSun: { value: sunV }, uFogColor: { value: FOG },
     uBounds: { value: new THREE.Vector4(B.x0 - CX, CY - B.y1, B.x1 - CX, CY - B.y0) }, uPixelK: { value: 0.001 },
-    uCover: { value: 0.5 }, uDark: { value: 0.22 }, uPlate: { value: 0 }, uOcean: { value: GEO.OCEAN ? 1 : 0 }, uTone: { value: new THREE.Vector3(1, 1, 1) },
+    uDark: { value: 0.22 }, uPlate: { value: 0 }, uOcean: { value: GEO.OCEAN ? 1 : 0 }, uTone: { value: new THREE.Vector3(1.05, 1.0, 0.9) },
     uPall: { value: new THREE.Vector4(...(GEO.PALL || [0, 0, 1, 1])) },
     uSurround: { value: new THREE.Vector3(0.059, 0.102, 0.122) }, uFarColor: { value: new THREE.Vector3(0.925, 0.89, 0.8) }, uSkyZen: { value: new THREE.Vector3(0.70, 0.76, 0.77) },
   };
@@ -2236,8 +2233,6 @@ export async function startMap(element) {
     ground.position.y = -0.4; ground.frustumCulled = false; scene.add(ground);
     const sky = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 12), mat(SHADERS.skyVert, SHADERS.skyFrag, { side: THREE.BackSide, depthWrite: false, depthTest: false }));
     sky.frustumCulled = false; sky.renderOrder = -10; scene.add(sky);
-    const clouds = new THREE.Mesh(new THREE.PlaneGeometry(10000, 10000).rotateX(-Math.PI / 2), mat(SHADERS.groundVert, SHADERS.cloudFrag, { transparent: true, depthWrite: false, side: THREE.DoubleSide }));
-    clouds.position.y = U.uCloudAlt.value; clouds.renderOrder = 20; clouds.frustumCulled = false; scene.add(clouds);
   }
 
   // ── rivers and lakes ──
@@ -2410,7 +2405,8 @@ export async function startMap(element) {
   });
   const lakeLevelAt = (x, y) => { const L = W.lakeAt(x, y); return L ? L.level : groundAt(x, y); };
   let landmarkMesh, smokeMesh;
-  const marks = buildLandmarks(THREE, places, groundAt, lakeLevelAt, WorldGen.mulberry32(77));
+  // ours: places get markers (createLabels), not their buildings, so none is built; Mount Doom keeps its glow
+  const marks = buildLandmarks(THREE, places.map((p) => ({ ...p, model: 'none' })), groundAt, lakeLevelAt, WorldGen.mulberry32(77));
   if (!GEO.DOOM) { landmarkMesh = new THREE.Mesh(marks.geo, mat(SHADERS.solidVert, SHADERS.solidFrag)); landmarkMesh.frustumCulled = false; scene.add(landmarkMesh); }
   else {
     // the volcano's ember and its plume
@@ -2437,7 +2433,7 @@ export async function startMap(element) {
   for (const p of places) {
     if (p.kind === 'none') continue;
     const baseY = p.model === 'laketown' ? lakeLevelAt(p.x, p.y) : meshHeight(p.wx, p.wz);
-    items.push({ text: p.name, sub: p.sub, kind: p.kind, tier: 1, wx: p.wx, wz: p.wz, baseY, lift: marks.tops[p.name] + 0.5, above: true, dot: p.model === 'none' });
+    items.push({ text: p.name, sub: p.sub, kind: p.kind, tier: 1, wx: p.wx, wz: p.wz, baseY, lift: marks.tops[p.name] + 0.5, above: true, dot: true });
   }
   for (const nm of GEO.NAMES) {
     const wx = nm[1] - CX, wz = CY - nm[2];
@@ -2464,7 +2460,6 @@ export async function startMap(element) {
     }
   }
 
-  let relief = 0;
   const hazeAt = (t, yp) => {
     const yc = Math.max(camera.position.y, 0), b = 0.11; yp = Math.max(yp, 0);
     const dy = yc - yp, I = Math.abs(dy) > 0.01 ? (Math.exp(-b * yp) - Math.exp(-b * yc)) / (b * dy) : Math.exp(-b * yp);
@@ -2474,13 +2469,29 @@ export async function startMap(element) {
   const labels = createLabels(THREE, names, items, { camera, heightAt: meshHeight });
   labels.rebuild();
   if (document.fonts) document.fonts.addEventListener('loadingdone', () => labels.rebuild());
-  // ── journeys (ours: drawn through their stops, in our colour) ──
-  const journeys = JourneyKit.create(THREE, GEO.JOURNEYS.map((j) => ({ ...j, color: JOURNEY_COLOUR, pts: JourneyKit.resample(j.pts, 1.5) })), { heightAt: meshHeight, U, CX, CY, vert: SHADERS.journeyVert, frag: SHADERS.journeyFrag });
+  // ── journeys (ours: through their stops, in our colour, dashed and thicker) ──
+  const journeys = JourneyKit.create(THREE, GEO.JOURNEYS.map((j) => ({ ...j, color: JOURNEY_COLOUR, pts: JourneyKit.resample(j.pts, 1.5) })), { heightAt: meshHeight, U, CX, CY, width: 2.2, vert: SHADERS.journeyVert, frag: SHADERS.journeyFrag });
   scene.add(journeys.group);
+  // their stops: a red dot in a pale rim at each, under the names
+  const stops = GEO.JOURNEYS.flatMap((j) => j.pts.map(([x, y]) => { const wx = x - CX, wz = CY - y; return new THREE.Vector3(wx, meshHeight(wx, wz) + 0.3, wz); }));
+  const namesCtx = names.getContext('2d'), sp = new THREE.Vector3();
+  function drawStops() {
+    const k = names.width / vw;
+    namesCtx.setTransform(k, 0, 0, k, 0, 0);
+    for (const p of stops) {
+      sp.copy(p).project(camera);
+      if (sp.z > 1 || Math.abs(sp.x) > 1.05 || Math.abs(sp.y) > 1.05) continue;
+      const x = (sp.x * 0.5 + 0.5) * vw, y = (0.5 - sp.y * 0.5) * vh;
+      namesCtx.globalAlpha = 1 - 0.85 * hazeAt(camera.position.distanceTo(p), p.y);
+      namesCtx.fillStyle = 'rgb(243,236,220)'; namesCtx.beginPath(); namesCtx.arc(x, y, 4.2, 0, 6.283); namesCtx.fill();
+      namesCtx.fillStyle = JOURNEY_COLOUR; namesCtx.beginPath(); namesCtx.arc(x, y, 3, 0, 6.283); namesCtx.fill();
+    }
+    namesCtx.globalAlpha = 1;
+  }
 
   // ── camera ──
   const controls = createControls(THREE, camera, canvas, {
-    heightAt: (x, z) => meshHeight(x, z) * relief, minDist: 80, maxDist: 6000,
+    heightAt: (x, z) => meshHeight(x, z), minDist: 80, maxDist: 6000,
     bounds: { minX: B.x0 - CX, maxX: B.x1 - CX, minZ: CY - B.y1, maxZ: CY - B.y0 },
   });
   const rad = (d) => (d * Math.PI) / 180;
@@ -2522,7 +2533,7 @@ export async function startMap(element) {
   }
   // the whole map as the whole-map view shows it beside the rail: where the edges of that part of the screen meet the ground
 
-  // ── opening view: the flat sheet, then the land rises ──
+  // ── opening view ──
   // A wide screen opens on the whole land: the west coast of Lindon, the Ice Bay of Forochel, the Bay of Belfalas
   // and the east end of the Sea of Núrnen, the last against the right edge. A narrow one opens closer, on the Misty
   // Mountains to Mordor, where the whole would be too small to read.
@@ -2536,13 +2547,8 @@ export async function startMap(element) {
     OPEN = Object.assign({}, HOME, { x: (x0 + x1) / 2 - CX, z: CY - (y0 + y1) / 2 + 20 });
     start = Math.max(Math.abs(y0 - y1) / 2 / t, Math.abs(x1 - x0) / 2 / (t * camera.aspect)) * 0.95;
   }
-  let introT = 0, revealed = false;
-  controls.setView(Object.assign({ dist: start * (reduceMotion ? 1 : 1.12) }, OPEN, reduceMotion ? {} : { pol: 0.05 }), true);
-  function reveal() {
-    revealed = true;
-    element.classList.add('ready');
-    if (reduceMotion) introT = 1; else controls.flyTo(Object.assign({ dist: start }, OPEN), 0.9);
-  }
+  // ours: the view opens as it stays, without their opening in which the flat sheet tilts and the land rises
+  controls.setView(Object.assign({ dist: start }, OPEN), true);
 
   // ── buttons ──
   const fly = (v, speed) => controls.flyTo(v, reduceMotion ? 60 : speed);
@@ -2552,16 +2558,12 @@ export async function startMap(element) {
   const compass = element.querySelector('.compass');
 
   // ── frame loop ──
-  const reliefGoal = 1, cloudGoal = 1, hazeGoal = 1, darknessBase = 0.22, darkOn = true, windOn = !reduceMotion;
+  const hazeGoal = 1, darknessBase = 0.22, darkOn = true, windOn = !reduceMotion;
   let last = performance.now(), ema = 16, slow = 0, shownOnce = false;
   function frame(now) {
     const dt = Math.min(0.1, Math.max(0.001, (now - last) / 1000)); last = now;
     if (windOn) U.uTime.value += dt;
-    if (revealed && introT < 1) introT = Math.min(1, introT + dt / 3.4);
-    const e = introT * introT * (3 - 2 * introT), k3 = 1 - Math.exp(-dt * 3);
-    relief += (reliefGoal * e - relief) * (1 - Math.exp(-dt * (introT < 1 ? 30 : 6)));
-    U.uRelief.value = relief;
-    U.uCloud.value += (cloudGoal * sstep(0.1, 0.9, introT) - U.uCloud.value) * k3;
+    const k3 = 1 - Math.exp(-dt * 3);
     U.uHaze.value += (hazeGoal - U.uHaze.value) * k3;
     U.uDark.value += ((darkOn ? darknessBase * (0.84 + 0.16 * Math.sin(U.uTime.value * 0.05)) : 0) - U.uDark.value) * k3;
     controls.update(dt);
@@ -2573,9 +2575,9 @@ export async function startMap(element) {
     U.uPixelK.value = pixelK;
     if (journeys.anyPlaying()) journeys.update(now);
     renderer.render(scene, camera);
-    labels.update(dt, relief, pixelK, hazeAt);
+    labels.update(dt, 1, pixelK, hazeAt, drawStops);
     if (compass) compass.style.transform = `rotate(${controls.cur.az}rad)`;
-    if (!shownOnce) { shownOnce = true; setTimeout(reveal, 450); }
+    if (!shownOnce) { shownOnce = true; element.classList.add('ready'); }
     // ease off the resolution if frames run long
     ema += (dt * 1000 - ema) * 0.08;
     if (ema > 36 && pr > 0.85) { if (++slow > 45) { pr = Math.max(0.85, pr * 0.8); slow = 0; ema = 20; renderer.setPixelRatio(pr); renderer.setSize(vw, vh, false); } } else slow = 0;
