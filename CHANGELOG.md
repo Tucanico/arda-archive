@@ -17,6 +17,10 @@ If the time is unknown, omit it: `## YYYY-MM-DD — type(scope): summary`.
 
 ---
 
+## 2026-12-22 16:45 — feat(map): two more bays from Fenlon's poster
+
+Two more stretches of coast on the extended map that the first tracing cut short now follow Fenlon's poster: the long bay south-west of Far Harad's gulf, and the two northern arms of Koros Bay, one of them taking the river from the north. Kôrlan moves to the head of that arm, where the river comes in, as on ICE's map of Mûmakan. [data/basemap/README.md](data/basemap/README.md) records both. Checked with `npm run check` and screenshots near and close at desktop, and at 390 and 320.
+
 ## 2026-12-22 16:32 — feat(map): Far Harad's gulf, Sûza-Rîy's lake and the far south's cities
 
 On the extended map, the head of the gulf in Far Harad, which the first tracing cut short, now follows Fenlon's poster: an arm reaches the river, with an inlet beside it and a deeper south-east corner. Bozisha-Dar moves onto the headland where that arm opens, as on ICE's module map, and Pred to the gulf's south-east corner. The small lake in the hills east of it (Sûza-Rîy in the modules) is traced too, unnamed as on the poster. Seventeen places from ICE's maps of Mirëdor and Pel and of Mûmakan (with *The Court of Ardor*'s Sarûl, Kôrlan, Tauronde and Tanith) are added as rough guesses: those maps can't be matched to the poster closely, so they show only with the "Guessed places" switch, which base map places can now use (`confidence: "guess"`, read by [src/world.ts](src/world.ts), with a test). [data/basemap/README.md](data/basemap/README.md) records the method and the spellings, and [docs/data-model.md](docs/data-model.md) the new field. Checked with `npm run check` and screenshots near and far with the switch off and on, at desktop, 390 and 320.

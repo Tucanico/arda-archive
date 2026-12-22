@@ -6,8 +6,6 @@ Open work only. When something is done, delete it here; [CHANGELOG.md](CHANGELOG
 - Check Mordor against the text of *The Return of the King* (Book VI, ch. 2-3) when it can be read: so far only summaries were found, and they fit the map (see the base map README).
 - Choose the host (Cloudflare proposed, see the brief's publishing plan) and deploy: only with the user's go.
 - Change the map's final look: the condition of LotR Project's permission to use their code (the map page runs their 3D view). Done so far: names, markers, light and colours, sea and coast, journeys, no clouds and no opening animation, tree shapes, mountains (slate stone, snow on the highest summits), land cover, roads and borders, no contour lines, a parchment sky, other names on hover. The opening view stays as theirs (the user's choice).
-- Extended map: other coasts the photo's tracing cut short, as it did Far Harad's gulf (a long bay south-west of
-  that gulf, the north arm of Koros Bay).
 - Extended map: it draws about 8.8 million tree vertices, twice the main map; check it on a slower computer and a phone.
 - The map is fixed at Third Age 3018 and draws every journey: add a date control.
 - Check the name "Arda Archive" in the EU (EUIPO) and US (USPTO) trademark databases and find a free domain.

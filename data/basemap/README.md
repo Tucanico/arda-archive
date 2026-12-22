@@ -156,10 +156,11 @@ spellings are read from Fenlon's lettering, whose r looks like a small capital R
 range) and size follow the lettering. Names that ended up on the wrong side of a coast were moved by 5 to
 25 miles. Left out: nine labels too small or too faint to read. The lake of Helcarth, which the colour
 sorting of the photo missed, was traced afterwards from the large copy, by filling its water. So, later,
-were the head of the gulf in Far Harad (the arm that reaches the river, an inlet beside it and its
-south-east corner), which the photo's tracing had cut short, and a small lake in the hills east of it,
-which the modules call Sûza-Rîy and the poster leaves unnamed. The poster marks no cities; those on this
-map come from ICE's modules (below).
+were three stretches of coast the photo's tracing had cut short: the head of the gulf in Far Harad (the
+arm that reaches the river, an inlet beside it and its south-east corner), the long bay south-west of it,
+and the two northern arms of Koros Bay, one of them taking the river; and a small lake in the hills east
+of that gulf, which the modules call Sûza-Rîy and the poster leaves unnamed. The poster marks no cities;
+those on this map come from ICE's modules (below).
 
 The rivers (2026-12-22) were traced from the same large copy. Fenlon draws them in two inks: a dark teal
 for the large ones and a pale green-teal, close to his forests' colour, for many small ones. Pixels of
