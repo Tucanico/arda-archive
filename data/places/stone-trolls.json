@@ -1,0 +1,12 @@
+{
+  "id": "stone-trolls",
+  "name": "The Stone Trolls",
+  "type": "landmark",
+  "position": { "x": 348.0, "y": 10.2, "confidence": "conjecture", "note": "The texts put the clearing in the wooded hills north of the East Road, between the Last Bridge and the Ford of Bruinen and not far from the Road; placed by eye." },
+  "summary": "The clearing in the Trollshaws where Bert, Tom and William, quarrelling over how to cook Bilbo and the dwarves, were caught by the dawn and turned to stone. Frodo and his companions find them still standing there on the way to Rivendell.",
+  "sources": [
+    { "work": "hobbit", "ref": "ch. 2 'Roast Mutton'" },
+    { "work": "lotr", "ref": "Book I, ch. 12 'Flight to the Ford'" }
+  ],
+  "existed": { "from": { "age": "third", "year": 2941 } }
+}

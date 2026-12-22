@@ -1,0 +1,8 @@
+{
+  "id": "forlond",
+  "name": "Forlond",
+  "type": "haven",
+  "position": { "x": -328.4, "y": 14.6, "confidence": "conjecture", "note": "Tolkien's map sets it on the north shore of the Gulf of Lune, at the mouth of a river out of Forlindon, across the gulf from the Harlond; placed by eye at that river's mouth on LotR Project's map (used with their permission)." },
+  "summary": "The Elves' haven on the north shore of the Gulf of Lune, in Forlindon, across the gulf from the Harlond.",
+  "sources": [{ "work": "lotr", "ref": "the general map of Middle-earth" }]
+}

@@ -1,0 +1,8 @@
+{
+  "id": "newbury",
+  "name": "Newbury",
+  "type": "settlement",
+  "position": { "x": 46.6, "y": 1.6, "confidence": "conjecture", "note": "Tolkien's map of the Shire puts it north of Crickhollow, by the High Hay; placed by eye between the road from the Brandywine Bridge and the Hay." },
+  "summary": "A village in the north of Buckland, north of Crickhollow and close to the High Hay.",
+  "sources": [{ "work": "lotr", "ref": "the map 'A Part of the Shire'" }]
+}

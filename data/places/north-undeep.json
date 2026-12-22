@@ -1,0 +1,8 @@
+{
+  "id": "north-undeep",
+  "name": "North Undeep",
+  "type": "ford",
+  "position": { "x": 562.9, "y": -298.0, "confidence": "conjecture", "note": "Tolkien's map names two westward bends of the Anduin below the Limlight, between the Wold and the Brown Lands; placed on the first such bend of the Anduin on LotR Project's map (used with their permission)." },
+  "summary": "The northern of the Anduin's two westward bends between the Wold of Rohan and the Brown Lands, below the mouth of the Limlight. As the name says, the river runs shallow there.",
+  "sources": [{ "work": "lotr", "ref": "the general map of Middle-earth" }]
+}

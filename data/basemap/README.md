@@ -145,8 +145,8 @@ Each mountain area was thinned to its spine, which became a range of height poin
 the area and its height from its width.
 
 It holds 51 land outlines, 17 lakes, 116 forests (pine in the north, broadleaf in the far south, mixed
-between), 13 ranges (289 height points), 90 names (three of them along rivers) 102 rivers, four of
-Tolkien's own places and 32 places from ICE's modules (17 of them guesses).
+between), 13 ranges (289 height points), 90 names (three of them along rivers) 102 rivers, five of
+Tolkien's own places and 35 places from ICE's modules (19 of them guesses).
 
 The names (2026-12-22) were read from a copy of the poster 9,644 pixels wide, which the user downloaded
 from Tolkien Gateway. That copy was matched to the photo at 158 points across the poster (a quadratic
@@ -177,7 +177,7 @@ Project's frame were kept, as with the lands. Three river names follow their riv
 Talathrant and Ralian. Five streams that run into Helcarth from the mountains at its east end, too faint
 for the colour sorting, were traced afterwards by hand from the large copy (two of them branches).
 
-Four of Tolkien's own places are on this map only, placed on Fenlon's lands, so they stray from the books
+Five of Tolkien's own places are on this map only, placed on Fenlon's lands, so they stray from the books
 as much as his lands do; each carries its source. Cuiviénen, the Water of Awakening, a bay of the inland
 sea of Helcar in the east (*The Silmarillion*, "Of the Coming of the Elves and the Captivity of Melkor",
 and its index under Helcar), is a site at the east end of the lake Fenlon names Helcarth, below his
@@ -191,7 +191,10 @@ its English name, the Red Mountains, a little to the north and shown from farthe
 map. The Last Desert, where Bilbo offers to go "to the East of East and fight the wild Were-worms" (*The
 Hobbit*, "An Unexpected Party"), is mentioned nowhere else, may be only hobbit lore, and has no place in
 the book: its name stands by eye on open ground in Fenlon's far east, between Hildórien and his own Wôm
-Shayac. None is an entry, since their places exist only on Fenlon's map.
+Shayac. The Mountains of the Wind, which the *Ambarkanta* maps (*The Shaping of Middle-earth*) set in the
+east between the Red Mountains and the Yellow, with Hildórien east of them, name the southern part of the
+same range, south of the Red Mountains; Hildórien, placed earlier, stands farther north. None is an entry,
+since their places exist only on Fenlon's map.
 
 The cities (2026-12-22) come from Iron Crown Enterprises' modules for the game, at the user's choice, and
 are credited on the page like the lands. The modules' own maps could only be read where copies are
@@ -205,18 +208,20 @@ forest beyond. In Sîrayn each city is on the river, junction or bend where the 
 Harar at the Sîresha's mouth, Tûl Póac and Tarnet Barzain in the open land to the north-west; the wiki's
 town pages confirm several (Rintark at the junction of the Sîresha and the Maudar, Rásk where the caravan
 road meets the river, Akhûl on the Akhûlsu). Eleven are shown as cities and four as towns, each with its
-source. The modules are set around T.A. 1640, so the map shows the cities as they stood then: Tresti, for
-one, was abandoned in T.A. 2178 by ICE's account.
+source, and Tûr Aylra, a ruin on the Sîresha where the river turns north above Baud Selen, as a site.
+The modules are set around T.A. 1640, so the map shows the cities as they stood then: Tresti, for one,
+was abandoned in T.A. 2178 by ICE's account.
 
-Seventeen more, in the far south, are rough guesses (`confidence: "guess"`), shown only with the "Guessed
+Nineteen more, in the far south, are rough guesses (`confidence: "guess"`), shown only with the "Guessed
 places" switch. They come from ICE's detailed maps of Mirëdor and Pel and of Mûmakan (copies on Tolkien
 Gateway), and Mûmakan's four, Sarûl, Kôrlan, Tauronde and Tanith, are places *The Court of Ardor*
 describes. Both maps draw other coasts than Fenlon's, who makes Mirëdor and Pel about twice as large, so
 each map was laid on the poster by two points it shares with it (the river through Pel and the bay east
 of it; the heads of Ûsakan Bay and Koros Bay), its ports were then set 3 miles inside our shore, and its
-inland places kept where that put them. Six are shown as cities, ten as towns and one, Dabu Cûpem, a fort
-in the mountains, as a site. Spellings follow Fenlon's lettering where it is clear and the Notion Club
+inland places kept where that put them. Six are shown as cities, twelve as towns and one, Dabu Cûpem, a
+fort in the mountains, as a site. Spellings follow Fenlon's lettering where it is clear and the Notion Club
 Archives' where it is not (his r looks like a small capital R and his t like τ, so Ostelor, Orp Angwi,
-Látor). Not placed: Gar and Bar Anaphon, a few miles from Malmirion and Karasalas, whose labels they
-would cover; Tûr Aylra, a ruin; and Near Harad, which lies inside LotR Project's frame.
+Látor). Gar and Bar Anaphon, 8 and 9 miles from Malmirion and Karasalas, were set from them by the same
+fit; their names give way to their neighbours', as overlapping names do, so they show only close up. Not
+placed: Near Harad, which lies inside LotR Project's frame.
 

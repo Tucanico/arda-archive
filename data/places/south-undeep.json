@@ -1,0 +1,8 @@
+{
+  "id": "south-undeep",
+  "name": "South Undeep",
+  "type": "ford",
+  "position": { "x": 588.3, "y": -349.0, "confidence": "conjecture", "note": "Placed on the second westward bend of the Anduin below the Limlight on LotR Project's map (used with their permission), as Tolkien's map names it." },
+  "summary": "The southern of the Anduin's two westward bends between the Wold of Rohan and the Brown Lands, above the Emyn Muil. As the name says, the river runs shallow there.",
+  "sources": [{ "work": "lotr", "ref": "the general map of Middle-earth" }]
+}

@@ -1,0 +1,8 @@
+{
+  "id": "standelf",
+  "name": "Standelf",
+  "type": "settlement",
+  "position": { "x": 49.75, "y": -11.2, "confidence": "conjecture", "note": "Tolkien's map of the Shire puts it south of Bucklebury, where Buckland narrows toward Haysend; placed by eye between the Brandywine and the Hay. The base map's road runs on to Haysend, where his ends at Standelf." },
+  "summary": "A village in the south of Buckland, where the land between the Brandywine and the High Hay narrows toward Haysend. Tolkien's map of the Shire ends the road from the Brandywine Bridge there; the story never mentions it.",
+  "sources": [{ "work": "lotr", "ref": "the map 'A Part of the Shire'" }]
+}
