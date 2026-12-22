@@ -91,6 +91,16 @@ The copies were made by one-off scripts that aren't kept: from now on the file i
   Causeway Forts to the Harlond, 3.5 miles from the City. Osgiliath, the Morgulduin's and the Erui's
   mouths and the road to Pelargir stayed put. The book's knee goes "about the hills of Emyn Arnen",
   which their map puts 45 miles further south; they weren't moved.
+- The Causeway Forts and the Emyn Arnen moved to fit Book V, ch. 1. The book puts the Rammas Echor
+  furthest from the City on the north-east, four leagues out, where the walled causeway from
+  Osgiliath comes in through a gate; their forts stood 18 miles east. The forts are now 12 miles from
+  the City at a bearing of 50°, the wall's furthest point on the plain (it leaves the mountains 11.8
+  miles out; their two points up on Mindolluin stayed). The wall's east side now runs from the gate
+  south to the river, so it follows the bank only from there to the Harlond, and the road to
+  Osgiliath turns north-east past the City to go through the gate. The Emyn Arnen (their relief,
+  outline and name, as one piece) moved 28 miles north, into the river's knee south-east of the
+  Harlond, across the Anduin and 27 miles from the City. The Pelennor Fields and Rammas Echor names
+  moved inside and along the new wall, where the City's and the forts' names don't hide them.
 
 ## Checked against the books and left as they are
 

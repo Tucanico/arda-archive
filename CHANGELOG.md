@@ -17,6 +17,10 @@ If the time is unknown, omit it: `## YYYY-MM-DD — type(scope): summary`.
 
 ---
 
+## 2026-12-22 10:53 — feat(map): the Causeway Forts and the Emyn Arnen moved to fit Book V
+
+The user asked for both to fit the book. Book V, ch. 1 puts the Rammas Echor furthest from Minas Tirith on the north-east, four leagues out, where the causeway from Osgiliath comes through a gate, and has the Anduin's knee go about the hills of Emyn Arnen. LotR Project's forts stood 18 miles east and their hills 45 miles further south. The forts are now 12 miles north-east of the City, the wall's east side runs from them south to the river, and the road to Osgiliath goes through them; the Emyn Arnen moved into the river's knee, across the Anduin south-east of the Harlond. The Pelennor Fields and Rammas Echor names moved with the wall so the City's and the forts' names don't hide them; at the widest zooms the forts' name still wins over the wall's. Record in [data/basemap/README.md](data/basemap/README.md). Checked with `npm run check` and screenshots at 1280, 390 and 320.
+
 ## 2026-12-22 10:28 — feat(map): the Anduin bends to the Harlond
 
 The user asked for the river reshaped and the Harlond added. Book V, ch. 1 puts the Rammas Echor's nearest point a little more than a league south-east of Minas Tirith, on the Anduin's brink where it turns sharply west, with the Harlond's quays below; LotR Project's river never came within 20 miles of the City. Below Osgiliath it now makes a knee and bends west to within 6 miles of the City before turning south, and the Rammas follows its north bank from the Causeway Forts to the Harlond, a new entry 3.5 miles from the City ([data/places/harlond-gondor.json](data/places/harlond-gondor.json); the record is in [data/basemap/README.md](data/basemap/README.md)). The Causeway Forts and the Emyn Arnen still differ from the same chapter (TODO). Checked with `npm run check` and screenshots before and after.
