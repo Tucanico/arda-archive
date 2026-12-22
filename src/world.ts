@@ -45,7 +45,11 @@ export type World = {
   PALL: [number, number, number, number];
   // The extended map only: the points its view first fits, and the 3D view's detail, finer for its larger world.
   OPEN?: XY[];
-  QUALITY?: { N: number; seg: number; treeGrid: number; treeScale: number; small: { N: number; seg: number; treeGrid: number; treeScale: number } };
+  // the terrain grid (N), the mesh (seg), the trees' spacing and size, and the coast's grid (coastN, 385 if left out)
+  QUALITY?: {
+    N: number; seg: number; treeGrid: number; treeScale: number; coastN: number;
+    small: { N: number; seg: number; treeGrid: number; treeScale: number; coastN: number };
+  };
   WARP: number;
   // Ours, not theirs: the journeys, through their stops.
   JOURNEYS: { id: string; name: string; who: string; pts: XY[] }[];
@@ -74,7 +78,8 @@ const EXTENDED_FRAME = {
   PALL: FRAME.PALL,
   WARP: FRAME.WARP,
   OPEN: [[-422.3, 55.4], [1600, 1150], [1500, -3350], [4100, -1000]] as XY[],
-  QUALITY: { N: 1153, seg: 960, treeGrid: 4, treeScale: 2.4, small: { N: 769, seg: 576, treeGrid: 5, treeScale: 3 } },
+  // the coast's grid as fine as the terrain's, so narrow inlets keep their shape
+  QUALITY: { N: 1153, seg: 960, treeGrid: 4, treeScale: 2.4, coastN: 1153, small: { N: 769, seg: 576, treeGrid: 5, treeScale: 3, coastN: 769 } },
 } satisfies Pick<World, "BOUNDS" | "CENTER" | "SIZE" | "CLIMATE" | "PALL" | "WARP" | "OPEN" | "QUALITY">;
 
 // How their view draws the features and places that became entries, from their data: a river's width

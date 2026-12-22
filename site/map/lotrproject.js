@@ -1,14 +1,15 @@
-// LotR Project's 3D map of Middle-earth (lotrproject.com/map): their code, used with their permission, on
-// condition that the map's final look is changed (data/basemap/README.md). Taken on 2026-12-21 from their map's
-// script (app.js): the world generation, shaders, landmarks, camera controls, names and journeys whole, and from
-// its assembly only what draws the 3D view, without their panels, search, timeline, drawn map and loading screen.
-// Their comments are kept. What is ours: the data comes from data/ (src/world.ts, served as /world.json), the view
-// fills the map's element instead of the window, and the buttons. So is the look, changed from theirs as their
-// permission asks (comments marked "ours"): names in Alegreya with darker inks, ink markers for places instead of
-// their small buildings, greener land under a lower, warmer sun, a deeper sea with one inked shoreline, journeys as
-// dashed red lines with their stops, no clouds, no opening in which the land rises, rounded trees, slate-grey
-// mountains with less snow, charcoal Mordor and hatched waste land, roads as double lines, borders dotted on a band,
-// no contour lines, a parchment sky, and other names for a place shown only on hover.
+// LotR Project's 3D map of Middle-earth (lotrproject.com/map): their code, used with their permission, on condition
+// that the map's final look is changed (data/basemap/README.md). Taken on 2026-12-21 from their map's script
+// (app.js): the world generation, shaders, landmarks, camera controls, names and journeys whole, and from its
+// assembly only what draws the 3D view, without their panels, search, timeline, drawn map and loading screen. Their
+// comments are kept. What is ours: the data comes from data/ (src/world.ts, served as /world.json), the view fills
+// the map's element instead of the window, the buttons, and a quicker measure of the coast near the shore, so its
+// grid can be finer. So is the look, changed from theirs as their permission asks (comments marked "ours"): names in
+// Alegreya with darker inks, ink markers for places instead of their small buildings, greener land under a lower,
+// warmer sun, a deeper sea with one inked shoreline, journeys as dashed red lines with their stops, no clouds, no
+// opening in which the land rises, rounded trees, slate-grey mountains with less snow, charcoal Mordor and hatched
+// waste land, roads as double lines, borders dotted on a band, no contour lines, a parchment sky, and other names
+// for a place shown only on hover.
 //
 // It stays their plain JavaScript, so it isn't type-checked.
 import * as THREE from "three";
@@ -129,6 +130,70 @@ const WorldGen = (() => {
     }
     d = Math.sqrt(d);
     return inside ? d : -d;
+  }
+
+  // ours: the coast's signed distance (the max over the coast and islands of polySDF) measured only against the shore
+  // segments near a point, from a grid of buckets, with inside or outside from each row's crossings: the same arithmetic
+  // as polySDF, so the same values, but quick on a fine grid. Points must come row by row, left to right; a point with no
+  // shore within reach falls back to measuring every segment.
+  function shoreField(polys, X0, Y1, S) {
+    const P = polys.length, R = 64, R2 = R * R, bs = 16, nb = Math.ceil(S / bs) + 1;
+    const bi = (x) => clamp(Math.floor((x - X0) / bs), 0, nb - 1), bj = (y) => clamp(Math.floor((Y1 - y) / bs), 0, nb - 1);
+    const buckets = new Array(nb * nb);
+    for (let p = 0; p < P; p++) {
+      const poly = polys[p];
+      for (let i = 0, n = poly.length, j = n - 1; i < n; j = i++) {
+        const ax = poly[j][0], ay = poly[j][1], bx = poly[i][0], by = poly[i][1];
+        const u0 = bi(Math.min(ax, bx)), u1 = bi(Math.max(ax, bx)), v0 = bj(Math.max(ay, by)), v1 = bj(Math.min(ay, by));
+        for (let v = v0; v <= v1; v++) for (let u = u0; u <= u1; u++) (buckets[v * nb + u] ||= []).push(p, ax, ay, bx, by);
+      }
+    }
+    const best = new Float64Array(P).fill(Infinity), seen = [], xs = new Array(P), ptr = new Int32Array(P);
+    let rowY = NaN;
+    const row = (py) => {   // each polygon's crossings of this row, as polySDF finds them, in order
+      rowY = py;
+      for (let p = 0; p < P; p++) {
+        const poly = polys[p], c = [];
+        for (let i = 0, n = poly.length, j = n - 1; i < n; j = i++) {
+          const ax = poly[j][0], ay = poly[j][1], bx = poly[i][0], by = poly[i][1];
+          if ((ay > py) !== (by > py)) c.push(((bx - ax) * (py - ay)) / (by - ay) + ax);
+        }
+        xs[p] = Float64Array.from(c).sort(); ptr[p] = 0;
+      }
+    };
+    const every = (px, py) => { let d = -Infinity; for (const poly of polys) d = Math.max(d, polySDF(px, py, poly)); return d; };
+    return (px, py) => {
+      if (py !== rowY) row(py);
+      const u0 = bi(px - R), u1 = bi(px + R), v0 = bj(py + R), v1 = bj(py - R);
+      for (let v = v0; v <= v1; v++) for (let u = u0; u <= u1; u++) {
+        const b = buckets[v * nb + u]; if (!b) continue;
+        for (let k = 0; k < b.length; k += 5) {
+          const p = b[k], ax = b[k + 1], ay = b[k + 2], bx = b[k + 3], by = b[k + 4];
+          const vx = bx - ax, vy = by - ay, wx = px - ax, wy = py - ay;
+          const l2 = vx * vx + vy * vy;
+          let t = (wx * vx + wy * vy) / l2; t = t < 0 ? 0 : t > 1 ? 1 : t;
+          const dx = wx - vx * t, dy = wy - vy * t, dd = dx * dx + dy * dy;
+          if (dd < best[p]) { if (best[p] === Infinity) seen.push(p); best[p] = dd; }
+        }
+      }
+      let out = -Infinity, inside = false, nearest = Infinity, ok = true;
+      for (let p = 0; p < P; p++) {
+        const a = xs[p]; let q = ptr[p];
+        while (q < a.length && a[q] <= px) q++;
+        ptr[p] = q;
+        if ((a.length - q) % 2 === 1) {   // inside this polygon: its own distance, which must be within reach
+          inside = true;
+          if (!(best[p] <= R2)) { ok = false; break; }
+          out = Math.max(out, Math.sqrt(best[p]));
+        }
+      }
+      if (!inside && ok) for (const p of seen) if (best[p] < nearest) nearest = best[p];
+      for (const p of seen) best[p] = Infinity;
+      seen.length = 0;
+      if (!ok) return every(px, py);
+      if (inside) return out;
+      return nearest <= R2 ? -Math.sqrt(nearest) : every(px, py);
+    };
   }
 
   // Catmull-Rom through control points, resampled to an even spacing
@@ -262,16 +327,18 @@ const WorldGen = (() => {
 
     // ── 1. coast ──
     await tick('Tracing the coasts');
-    const Ns = 385, cs = S / (Ns - 1);
+    // ours: the grid can be finer than theirs (opts.coastN), so a narrow inlet holds its shape
+    const Ns = opts.coastN || 385, cs = S / (Ns - 1);
     const raw = new Float32Array(Ns * Ns);
     {
       const landSDF = (x, y) => { let d = polySDF(x, y, GEO.COAST); for (const isl of GEO.ISLANDS) d = Math.max(d, polySDF(x, y, isl)); return d; };
+      const near = shoreField([GEO.COAST, ...GEO.ISLANDS], X0, Y1, S);   // ours: the same values as landSDF, quicker
       const Nc = 97, st = (Ns - 1) / (Nc - 1), far = new Float32Array(Nc * Nc);
       for (let j = 0; j < Nc; j++) for (let i = 0; i < Nc; i++) far[j * Nc + i] = landSDF(X0 + i * st * cs, Y1 - j * st * cs);
       for (let j = 0; j < Ns; j++) for (let i = 0; i < Ns; i++) {
         const fi = Math.min(i / st, Nc - 1.001), fj = Math.min(j / st, Nc - 1.001), a = fi | 0, b = fj | 0, tx = fi - a, ty = fj - b, k = b * Nc + a;
         const approx = lerp(lerp(far[k], far[k + 1], tx), lerp(far[k + Nc], far[k + Nc + 1], tx), ty);
-        raw[j * Ns + i] = Math.abs(approx) > 48 ? approx : landSDF(X0 + i * cs, Y1 - j * cs);
+        raw[j * Ns + i] = Math.abs(approx) > 48 ? approx : near(X0 + i * cs, Y1 - j * cs);
       }
     }
     const sampleRaw = (x, y) => {
@@ -1880,7 +1947,7 @@ export async function startMap(element) {
     ? Promise.race([Promise.all([document.fonts.load('16px "Alegreya"', 'aû'), document.fonts.load('italic 16px "Alegreya"', 'aû'), document.fonts.load('16px "Alegreya SC"', 'aû')]).catch(() => {}), new Promise((r) => setTimeout(r, 2600))])
     : Promise.resolve();
 
-  const W = await WorldGen.generate({ N: Q.N, sun: [sunV.x, sunV.y, sunV.z], treeGrid: Q.treeGrid, treeScale: Q.treeScale, meshCell: GEO.SIZE / Q.seg }, async () => { await new Promise((r) => setTimeout(r, 0)); });
+  const W = await WorldGen.generate({ N: Q.N, coastN: Q.coastN, sun: [sunV.x, sunV.y, sunV.z], treeGrid: Q.treeGrid, treeScale: Q.treeScale, meshCell: GEO.SIZE / Q.seg }, async () => { await new Promise((r) => setTimeout(r, 0)); });
   const { N, S, H } = W;
 
   // ── shared uniforms ──

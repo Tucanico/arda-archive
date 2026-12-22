@@ -17,6 +17,10 @@ If the time is unknown, omit it: `## YYYY-MM-DD — type(scope): summary`.
 
 ---
 
+## 2026-12-22 17:08 — fix(map): a finer coast on the extended map
+
+The 3D view measures the coast on a grid of 385 by 385 points across the whole frame, which on the extended map, 5,000 miles wide, is a point every 13 miles: narrow inlets such as the new arms of Far Harad's gulf and Koros Bay broke into ragged edges and specks. The extended map now sets that grid as fine as its terrain's (1153 points, 769 on phones), through `coastN` in its `QUALITY` in [src/world.ts](src/world.ts). To keep it quick, [site/map/lotrproject.js](site/map/lotrproject.js) measures the distance to the shore only against the segments near each point and works out inside or outside once per row; checked in Node against the old way on both maps' coasts, it gives the same value at every point, and builds the finer extended grid in 0.4 s against 0.7 s for the old coarse one. The main map keeps its grid. The two arms' shores were also smoothed slightly in [data/basemap/merp.json](data/basemap/merp.json). Checked with `npm run check` and screenshots close up before and after, at desktop, 390 and 320, and with the phone setting.
+
 ## 2026-12-22 16:45 — feat(map): two more bays from Fenlon's poster
 
 Two more stretches of coast on the extended map that the first tracing cut short now follow Fenlon's poster: the long bay south-west of Far Harad's gulf, and the two northern arms of Koros Bay, one of them taking the river from the north. Kôrlan moves to the head of that arm, where the river comes in, as on ICE's map of Mûmakan. [data/basemap/README.md](data/basemap/README.md) records both. Checked with `npm run check` and screenshots near and close at desktop, and at 390 and 320.
