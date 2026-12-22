@@ -1055,7 +1055,7 @@ const SHADERS = (() => {
       vec3 c = mix(sea, landc, land);
 
       // ink: the shoreline (ours: one darker, finer shoreline, no ripple lines offshore, no contour lines on the land)
-      float ink = (1.0 - smoothstep(0.5 * aa, 1.3 * aa, abs(sdf))) * 0.85;
+      float ink = (1.0 - smoothstep(0.2 * aa, 0.9 * aa, abs(sdf))) * 0.85;
       float rip = 1.0 - smoothstep(1.2, 3.2, aa);
       if (uOcean > 0.5) {
         // an island map rings its coast with the lines of Christopher Tolkien's Númenórë, out into the open sea
@@ -1066,7 +1066,7 @@ const SHADERS = (() => {
         }
         ink = max(ink, far * rip);
       }
-      c = mix(c, vec3(0.30, 0.24, 0.18), ink * inkFade);
+      c = mix(c, vec3(0.48, 0.37, 0.25), ink * inkFade);   // ours: a lighter brown than the hatching's ink
       // ours: the hatching on half-burnt dry land
       float hu = (xz.x + xz.y) / 2.4, hfw = max(fwidth(hu), 1e-5);
       float hatch = (1.0 - smoothstep(0.5 * hfw, 1.5 * hfw, abs(fract(hu + 0.5) - 0.5))) * (1.0 - smoothstep(0.25, 0.5, hfw));
