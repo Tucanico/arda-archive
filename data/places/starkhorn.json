@@ -1,0 +1,8 @@
+{
+  "id": "starkhorn",
+  "name": "Starkhorn",
+  "type": "peak",
+  "position": { "x": 419.0, "y": -501.0, "confidence": "guess", "note": "The text only places it at the head of Harrowdale, above Dunharrow." },
+  "summary": "A great peak at the head of Harrowdale, above Dunharrow.",
+  "sources": [{ "work": "lotr", "ref": "Book V, ch. 3 'The Muster of Rohan'" }]
+}

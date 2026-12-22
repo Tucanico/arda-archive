@@ -6,6 +6,7 @@ Open work only. When something is done, delete it here; [CHANGELOG.md](CHANGELOG
 - Check Mordor against the text of *The Return of the King* (Book VI, ch. 2-3) when it can be read: so far only summaries were found, and they fit the map (see the base map README).
 - Choose the host (Cloudflare proposed, see the brief's publishing plan) and deploy: only with the user's go.
 - Change the map's final look: the condition of LotR Project's permission to use their code (the map page runs their 3D view). Done so far: names, markers, light and colours, sea and coast, journeys, no clouds and no opening animation.
+- The Harlond, Minas Tirith's river quays, isn't on the map: Book V, ch. 1 puts the Anduin there a little over a league from the City, but the base map's river runs about 20 miles away. Reshaping the river is the user's call.
 - The map is fixed at Third Age 3018 and draws every journey: add a date control.
 - Check the name "Arda Archive" in the EU (EUIPO) and US (USPTO) trademark databases and find a free domain.
 - Add a `people` collection and link journey travellers to it.

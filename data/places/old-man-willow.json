@@ -1,0 +1,8 @@
+{
+  "id": "old-man-willow",
+  "name": "Old Man Willow",
+  "type": "landmark",
+  "position": { "x": 69.0, "y": -14.3, "confidence": "conjecture", "note": "Placed by eye on LotR Project's map (used with their permission): on the Withywindle in the middle of the Old Forest, downstream of Tom Bombadil's house." },
+  "summary": "A huge, ill-willed willow on the bank of the Withywindle in the heart of the Old Forest. It traps Merry and Pippin until Tom Bombadil makes it let them go.",
+  "sources": [{ "work": "lotr", "ref": "Book I, ch. 6 'The Old Forest'" }]
+}

@@ -1,0 +1,8 @@
+{
+  "id": "combe",
+  "name": "Combe",
+  "type": "settlement",
+  "position": { "x": 128.2, "y": 0.2, "confidence": "conjecture", "note": "Placed by eye on LotR Project's map (used with their permission): the text puts it in a deep valley a little east of Staddle." },
+  "summary": "One of the four villages of Bree-land, in a deep valley east of Bree-hill.",
+  "sources": [{ "work": "lotr", "ref": "Book I, ch. 9 'At the Sign of the Prancing Pony'" }]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "tom-bombadils-house",
+  "name": "Tom Bombadil's House",
+  "type": "dwelling",
+  "position": { "x": 89.0, "y": -27.6, "confidence": "conjecture", "note": "Placed by eye on LotR Project's map (used with their permission): up the Withywindle from Old Man Willow, at the Old Forest's eastern edge below the Barrow-downs, which the hobbits climb when they leave." },
+  "summary": "Home of Tom Bombadil and Goldberry, where the Old Forest meets the Barrow-downs. The hobbits spend two nights there.",
+  "sources": [
+    { "work": "lotr", "ref": "Book I, ch. 6 'The Old Forest'" },
+    { "work": "lotr", "ref": "Book I, ch. 7 'In the House of Tom Bombadil'" }
+  ]
+}

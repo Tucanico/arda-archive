@@ -1,0 +1,11 @@
+{
+  "id": "cerin-amroth",
+  "name": "Cerin Amroth",
+  "type": "hill",
+  "position": { "x": 481.0, "y": -193.0, "confidence": "conjecture", "note": "Placed by eye on LotR Project's map (used with their permission): in the Naith of Lórien, on the Company's way from the crossing of the Silverlode to Caras Galadhon." },
+  "summary": "A green hill crowned with mallorn trees in the heart of Lothlórien. Aragorn and Arwen plight their troth there, and Frodo looks out over the land from its top.",
+  "sources": [
+    { "work": "lotr", "ref": "Book II, ch. 6 'Lothlórien'" },
+    { "work": "lotr", "ref": "Appendix A, I (v) 'Here Follows a Part of the Tale of Aragorn and Arwen'" }
+  ]
+}

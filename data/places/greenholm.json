@@ -1,0 +1,8 @@
+{
+  "id": "greenholm",
+  "name": "Greenholm",
+  "type": "settlement",
+  "position": { "x": -60.0, "y": -26.0, "confidence": "guess", "note": "The text only puts it on the Far Downs." },
+  "summary": "Home of Fastred, who marries Sam's daughter Elanor in the Shire year 1451.",
+  "sources": [{ "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Shire Reckoning 1451" }]
+}

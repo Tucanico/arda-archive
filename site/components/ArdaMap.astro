@@ -7,6 +7,7 @@
     <button type="button" class="zoom-out" aria-label="Zoom out">−</button>
     <button type="button" class="north" aria-label="Turn north and reset the tilt"><span class="compass">▲</span></button>
   </div>
+  <label class="layer"><input type="checkbox" class="guesses" /> Guessed places</label>
   <div class="credit">Map data and 3D view from <a href="https://lotrproject.com/map/">LotR Project</a>, used with permission</div>
 </div>
 
@@ -105,6 +106,26 @@
   .map .compass {
     display: inline-block;
     font-size: 12px;
+  }
+
+  /* Places whose position the sources don't give: hidden until this is ticked. */
+  .map .layer {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 3;
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    padding: 2px 10px 2px 6px;
+    border-radius: 12px;
+    background: rgb(255 255 255 / 0.8);
+    color: #333;
+    font: 12px/20px system-ui, sans-serif;
+    cursor: pointer;
+  }
+  .map .layer input {
+    margin: 0;
   }
 
   .map .credit {

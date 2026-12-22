@@ -27,6 +27,7 @@ const data: Dataset = {
       sources,
       position: { x: 398, y: 11, confidence: "conjecture" },
     },
+    { id: "gamwich", name: "Gamwich", type: "settlement", summary: "s", sources, position: { x: 10, y: 30, confidence: "guess" } },
   ],
   features: [
     {
@@ -64,7 +65,7 @@ const basemap = base(
   [ring([740, 80], [746, 80], [746, 100], [740, 100]), { id: "longlake", kind: "lake", rx: 5, ry: 15, turn: 0 }],
   [ring([1100, -300], [1250, -300], [1200, -150]), { id: "rhun", kind: "lake", x: 1172, y: -225, rx: 93, ry: 75 }],
   [ring([10, -10], [30, -10], [30, 0], [10, 0]), { id: "marsh-1", kind: "marsh" }],
-  [at(-80, 20), { kind: "place", name: "Tharbad", size: "site", model: "ruinbridge", river: "brandywine" }],
+  [at(-80, 20), { kind: "place", name: "Tharbad", size: "site", river: "brandywine" }],
   [at(75, -170), { kind: "name", name: "Eriador", class: "realm", tier: 1 }],
   [at(420, 100), { kind: "name", name: "Misty Mountains", class: "range", tier: 1, rotate: 80, path: "misty", t: 0.36 }],
 );
@@ -86,11 +87,13 @@ test("a world in LotR Project's shape from the entries in force and the base map
   assert.deepEqual(w.LAKES["rhun"]?.slice(0, 5), [1172, -225, 93, 75, 0]);
   assert.equal((w.LAKES["rhun"]?.[5] as unknown[]).length, 3);
   assert.deepEqual(w.MARSH, [[20, -5, 10, 5]]);
-  // Places: entries with their model and other name; base map places with theirs and their river.
+  // Places: the first entries with their size and other name, base map places with theirs and their river,
+  // then the other entries, flagged when their position is a guess.
   assert.deepEqual(w.PLACES, [
-    ["Hobbiton", 0, 0, "burrows", "city"],
-    ["Rivendell", 398, 11, "elven", "city", "Imladris"],
-    ["Tharbad", -80, 20, "ruinbridge", "site", "", "brandywine"],
+    { name: "Hobbiton", x: 0, y: 0, size: "city" },
+    { name: "Rivendell", x: 398, y: 11, size: "city", alt: "Imladris" },
+    { name: "Tharbad", x: -80, y: 20, size: "site", river: "brandywine" },
+    { name: "Gamwich", x: 10, y: 30, size: "site", guess: true },
   ]);
   // Names on a point, names along a line, and the names of entries that are areas.
   assert.deepEqual(w.NAMES[0], ["Eriador", 75, -170, "realm", 1]);

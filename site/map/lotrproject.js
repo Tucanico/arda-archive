@@ -1266,288 +1266,6 @@ const SHADERS = (() => {
   return { common, journeyVert, journeyFrag, terrainVert, terrainFrag, groundVert, groundFrag, skyVert, skyFrag, treeVert, treeFrag, waterVert, waterFrag, roadVert, roadFrag, solidVert, solidFrag, smokeVert, smokeFrag };
 })();
 
-// ───────────────────────── Landmarks ─────────────────────────
-// Small symbolic models built from boxes, cylinders and cones, merged into one mesh.
-function buildLandmarks(THREE, places, groundAt, lakeLevelAt, rnd) {
-  const pos = [], nor = [], col = [], glow = [];
-  const m4 = new THREE.Matrix4(), n3 = new THREE.Matrix3(), v = new THREE.Vector3();
-  const q = new THREE.Quaternion(), sc = new THREE.Vector3(), tr = new THREE.Vector3(), eul = new THREE.Euler();
-
-  const unit = (g) => (g.index ? g.toNonIndexed() : g);
-  const G = {
-    box: unit(new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0)),
-    cyl: {}, dome: unit(new THREE.SphereGeometry(1, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2)),
-    blob: unit(new THREE.IcosahedronGeometry(1, 0)),
-    ring: unit(new THREE.TorusGeometry(1, 0.045, 4, 28).rotateX(Math.PI / 2)),
-  };
-  const cylGeo = (top, segs) => {
-    const key = top.toFixed(2) + '/' + segs;
-    if (!G.cyl[key]) G.cyl[key] = unit(new THREE.CylinderGeometry(top, 1, 1, segs, 1, false).translate(0, 0.5, 0));
-    return G.cyl[key];
-  };
-
-  function add(geo, matrix, color, g) {
-    const p = geo.attributes.position, n = geo.attributes.normal;
-    n3.getNormalMatrix(matrix);
-    for (let i = 0; i < p.count; i++) {
-      v.fromBufferAttribute(p, i).applyMatrix4(matrix); pos.push(v.x, v.y, v.z);
-      v.fromBufferAttribute(n, i).applyMatrix3(n3).normalize(); nor.push(v.x, v.y, v.z);
-      col.push(color[0], color[1], color[2]); glow.push(g || 0);
-    }
-  }
-
-  // a drawing context anchored at one place: local x east, y up, z south, turned by rot and scaled by s
-  function at(wx, gy, wz, rot, s) {
-    const c = Math.cos(rot), sn = Math.sin(rot);
-    const place = (geo, x, y, z, sx, sy, sz, color, ry, g) => {
-      tr.set(wx + (x * c + z * sn) * s, gy + y * s, wz + (-x * sn + z * c) * s);
-      q.setFromEuler(eul.set(0, rot + (ry || 0), 0));
-      sc.set(sx * s, sy * s, sz * s);
-      add(geo, m4.compose(tr, q, sc), color, g);
-    };
-    const api = {
-      box: (x, y, z, w, h, d, color, ry, g) => place(G.box, x, y, z, w, h, d, color, ry, g),
-      cyl: (x, y, z, r, h, color, top = 1, segs = 8, g) => place(cylGeo(top, segs), x, y, z, r, h, r, color, 0, g),
-      cone: (x, y, z, r, h, color, segs = 8, g) => place(cylGeo(0, segs), x, y, z, r, h, r, color, 0, g),
-      dome: (x, y, z, r, h, color) => place(G.dome, x, y, z, r, h, r, color),
-      blob: (x, y, z, r, h, color, g) => place(G.blob, x, y, z, r, h, r, color, 0, g),
-      ring: (x, y, z, r, color, thick = 1) => place(G.ring, x, y, z, r, r * thick, r, color),
-      house: (x, z, w, h, d, wall, roof, ry, y0 = 0) => {
-        place(G.box, x, y0, z, w, h, d, wall, ry);
-        tr.set(wx + (x * c + z * sn) * s, gy + (y0 + h) * s, wz + (-x * sn + z * c) * s);
-        q.setFromEuler(eul.set(0, rot + (ry || 0) + Math.PI / 4, 0));
-        sc.set(w * 0.78 * s, h * 0.8 * s, d * 0.78 * s);
-        add(cylGeo(0, 4), m4.compose(tr, q, sc), roof);
-      },
-      tower: (x, z, r, h, wall, roof, segs = 8) => { api.cyl(x, 0, z, r, h, wall, 0.86, segs); api.cone(x, h, z, r * 1.25, r * 2.2, roof, segs); },
-      boat: (x, z, ry, hull) => {
-        place(G.box, x, 0, z, 0.5, 0.09, 0.16, hull, ry);
-        place(G.box, x, 0.09, z, 0.02, 0.42, 0.02, C.wood, ry);
-        place(G.box, x, 0.2, z, 0.3, 0.24, 0.015, C.sail, ry);
-      },
-    };
-    return api;
-  }
-
-  const C = {
-    white: [0.92, 0.9, 0.84], pale: [0.84, 0.82, 0.76], grey: [0.66, 0.64, 0.6], greyD: [0.5, 0.49, 0.47],
-    dark: [0.2, 0.19, 0.2], iron: [0.29, 0.28, 0.29], slate: [0.42, 0.45, 0.5], thatch: [0.76, 0.66, 0.42],
-    wood: [0.52, 0.42, 0.3], red: [0.64, 0.4, 0.32], gold: [0.82, 0.7, 0.38], morgul: [0.74, 0.82, 0.74],
-    grass: [0.52, 0.6, 0.4], sail: [0.93, 0.9, 0.8], ember: [1.0, 0.46, 0.16], silver: [0.78, 0.78, 0.74],
-    mallorn: [0.8, 0.7, 0.4], doorG: [0.32, 0.47, 0.3], doorY: [0.82, 0.68, 0.28], doorB: [0.36, 0.46, 0.56], doorR: [0.62, 0.34, 0.26],
-    tree: [0.45, 0.53, 0.35], turf: [0.42, 0.52, 0.33], path: [0.82, 0.76, 0.6],
-  };
-  const SCALE = 1.7;
-  const rr = (a, b) => a + rnd() * (b - a);
-  const tops = {};
-
-  function village(L, n, radius, wall, roofs) {
-    for (let i = 0; i < n; i++) {
-      const a = (i / n) * 6.283 + rr(-0.4, 0.4), r = radius * rr(0.25, 1);
-      L.house(Math.cos(a) * r, Math.sin(a) * r, rr(0.36, 0.5), rr(0.24, 0.34), rr(0.3, 0.4), wall, roofs[(rnd() * roofs.length) | 0], rr(0, 3.14));
-    }
-  }
-  function ruins(L, n, radius) {
-    for (let i = 0; i < n; i++) {
-      const a = (i / n) * 6.283 + rr(-0.3, 0.3), r = radius * rr(0.55, 1);
-      L.cyl(Math.cos(a) * r, 0, Math.sin(a) * r, 0.085, rr(0.25, 0.95), C.pale, 0.9, 6);
-    }
-    L.box(0.15, 0, -0.1, 0.5, 0.14, 0.2, C.grey, 0.5); L.box(-0.3, 0, 0.3, 0.34, 0.1, 0.16, C.pale, 1.9);
-  }
-  function door(L, w, h) {
-    L.box(0, 0, -0.25, w * 1.7, h * 1.35, 0.5, C.grey);
-    L.box(0, 0, 0.02, w, h, 0.06, C.dark);
-    L.box(-w * 0.62, 0, 0.04, w * 0.2, h * 1.12, 0.14, C.pale); L.box(w * 0.62, 0, 0.04, w * 0.2, h * 1.12, 0.14, C.pale);
-    L.box(0, h, 0.04, w * 1.5, h * 0.16, 0.16, C.pale);
-  }
-  function darkfort(L) {
-    L.box(0, 0, 0, 1.5, 0.9, 1.3, C.dark, 0.2);
-    L.cyl(-0.5, 0, 0.2, 0.3, 2.4, C.iron, 0.8, 6); L.cone(-0.5, 2.4, 0.2, 0.36, 0.9, C.dark, 6);
-    L.cyl(0.5, 0, -0.2, 0.36, 3.3, C.dark, 0.75, 6); L.cone(0.5, 3.3, -0.2, 0.4, 1.2, C.iron, 6);
-    for (let i = 0; i < 5; i++) { const a = i * 1.257 + 0.3; L.cone(Math.cos(a) * 0.95, 0, Math.sin(a) * 0.85, 0.16, rr(0.6, 1.1), C.iron, 4); }
-  }
-
-  const build = {
-    burrows(L) {
-      const doors = [C.doorG, C.doorY, C.doorB, C.doorR, C.doorG];
-      L.cyl(0, 0, 0.3, 1.9, 0.03, C.path, 1, 18);
-      [[0, -0.2, 0.62], [-0.95, 0.25, 0.5], [0.95, 0.15, 0.52], [-0.45, -0.95, 0.46], [0.55, -0.9, 0.44]].forEach((d, i) => {
-        L.dome(d[0], 0, d[1], d[2], d[2] * 0.66, C.turf);
-        L.cyl(d[0], d[2] * 0.06, d[1] + d[2] * 0.86, d[2] * 0.3, 0.07, doors[i], 1, 10);
-        L.box(d[0] + d[2] * 0.3, d[2] * 0.5, d[1] - d[2] * 0.2, 0.09, 0.3, 0.09, C.red);
-      });
-      L.cyl(1.6, 0, -0.5, 0.07, 0.8, C.wood, 0.7, 5); L.blob(1.6, 1.15, -0.5, 0.62, 0.56, C.tree);
-      L.house(-1.5, 0.9, 0.42, 0.3, 0.34, C.pale, C.thatch, 0.5);
-      return 1.8;
-    },
-    'burrows-s'(L) {
-      L.cyl(0, 0, 0.2, 1.3, 0.03, C.path, 1, 14);
-      [[0, 0, 0.5], [-0.75, 0.3, 0.42], [0.7, -0.3, 0.42]].forEach((d, i) => { L.dome(d[0], 0, d[1], d[2], d[2] * 0.62, C.turf); L.cyl(d[0], d[2] * 0.06, d[1] + d[2] * 0.86, d[2] * 0.3, 0.07, [C.doorY, C.doorG, C.doorR][i], 1, 10); });
-      return 1.0;
-    },
-    beacon(L) { L.cyl(0, 0, 0, 0.32, 0.36, C.grey, 0.75, 6); L.cone(0, 0.36, 0, 0.26, 0.42, C.wood, 6); L.blob(0, 0.62, 0, 0.17, 0.3, C.ember, 0.9); return 1.0; },
-    village(L) { village(L, 9, 1.25, C.pale, [C.thatch, C.red, C.wood]); L.house(0, 0, 0.62, 0.42, 0.46, C.wood, C.thatch, 0.4); return 1.5; },
-    'village-s'(L) { village(L, 5, 0.9, C.pale, [C.thatch, C.wood]); return 1.2; },
-    town(L) { village(L, 12, 1.4, C.pale, [C.red, C.slate, C.red]); L.tower(0, 0, 0.16, 1.3, C.pale, C.red); return 2.2; },
-    hall(L) {
-      L.ring(0, 0.12, 0, 1.75, C.wood, 3.2);
-      village(L, 9, 1.5, C.wood, [C.thatch]);
-      L.box(0, 0, 0, 1.25, 0.2, 0.72, C.greyD);
-      L.house(0, 0, 0.62, 0.55, 0.42, C.wood, C.gold, 0); L.house(0.3, 0, 0.62, 0.55, 0.42, C.wood, C.gold, 0); L.house(-0.3, 0, 0.62, 0.55, 0.42, C.wood, C.gold, 0);
-      return 2.0;
-    },
-    'hall-s'(L) { L.house(0, 0, 1.0, 0.42, 0.5, C.wood, C.thatch, 0.3); L.house(0.8, 0.5, 0.4, 0.26, 0.3, C.wood, C.thatch, 1.2); L.house(-0.7, 0.4, 0.36, 0.24, 0.3, C.wood, C.thatch, 2.0); return 1.3; },
-    elven(L) {
-      L.house(0, 0, 0.5, 0.5, 0.4, C.white, C.slate, 0.3); L.house(0.6, 0.35, 0.4, 0.42, 0.34, C.white, C.slate, 1.0); L.house(-0.55, 0.3, 0.42, 0.46, 0.32, C.white, C.slate, -0.5);
-      L.tower(0.25, -0.5, 0.11, 1.15, C.white, C.slate, 6); L.tower(-0.4, -0.35, 0.09, 0.85, C.white, C.slate, 6);
-      L.box(0.1, 0.02, 0.85, 0.7, 0.06, 0.12, C.pale, 0.2);
-      return 2.0;
-    },
-    haven(L) {
-      L.tower(0, 0, 0.17, 1.5, C.white, C.slate, 8); L.tower(0.55, -0.35, 0.13, 1.1, C.white, C.slate, 8);
-      L.house(-0.5, -0.4, 0.46, 0.34, 0.36, C.white, C.slate, 0.4); L.house(0.2, -0.75, 0.4, 0.3, 0.34, C.white, C.slate, 1.2);
-      L.box(-0.5, 0, 0.75, 1.5, 0.07, 0.16, C.pale, 0.35);
-      L.boat(-1.3, 1.15, 0.5, C.white); L.boat(-0.5, 1.6, 0.2, C.white);
-      return 2.4;
-    },
-    tower(L) { L.cyl(0, 0, 0, 0.5, 0.16, C.pale, 1, 10); L.tower(0, 0, 0.17, 1.9, C.white, C.pale, 8); return 2.3; },
-    towers3(L) { L.tower(0, 0, 0.12, 1.5, C.white, C.pale, 6); L.tower(-0.7, 0.9, 0.1, 1.1, C.white, C.pale, 6); L.tower(0.5, -1.0, 0.1, 1.0, C.white, C.pale, 6); return 2.2; },
-    ruin(L) { ruins(L, 7, 0.75); return 1.3; },
-    ringruin(L) { for (let i = 0; i < 9; i++) { if (i === 3 || i === 6) continue; const a = i * 0.698; L.box(Math.cos(a) * 0.62, 0, Math.sin(a) * 0.62, 0.3, rr(0.1, 0.36), 0.1, C.pale, -a + 1.57); } return 1.0; },
-    ruinbridge(L) { for (let i = -2; i <= 2; i++) L.box(i * 0.62, 0, 0, 0.16, rr(0.2, 0.5), 0.24, C.grey); L.box(-1.0, 0.42, 0, 0.9, 0.08, 0.24, C.pale); L.box(1.15, 0.4, 0, 0.5, 0.08, 0.24, C.pale); ruins(L, 4, 1.4); return 1.2; },
-    bridge(L) { L.box(0, 0.34, 0, 2.2, 0.1, 0.26, C.pale); for (let i = -1; i <= 1; i++) L.box(i * 0.66, 0, 0, 0.16, 0.36, 0.3, C.grey); return 1.0; },
-    darkfort(L) { darkfort(L); return 4.8; },
-    'darktower-s'(L) { L.cyl(0, 0, 0, 0.26, 2.3, C.iron, 0.8, 6); L.cone(0, 2.3, 0, 0.32, 0.8, C.dark, 6); L.box(0, 1.7, 0.2, 0.1, 0.14, 0.06, C.ember, 0, 0.8); return 3.4; },
-    darktower(L) {
-      L.box(0, 0, 0, 2.6, 1.1, 2.6, C.dark, 0.78);
-      const tiers = [[1.9, 3.2], [1.45, 3.0], [1.05, 2.8], [0.72, 2.4], [0.44, 2.0]];
-      let y = 1.1;
-      tiers.forEach((t, i) => { L.cyl(0, y, 0, t[0] * 0.62, t[1], i % 2 ? C.iron : C.dark, 0.78, 4); y += t[1]; });
-      for (let i = 0; i < 4; i++) { const a = i * 1.571 + 0.78; L.cone(Math.cos(a) * 0.26, y - 0.2, Math.sin(a) * 0.26, 0.11, 1.3, C.dark, 4); }
-      L.cone(0, y, 0, 0.14, 1.9, C.iron, 4);
-      for (let i = 0; i < 4; i++) { const a = i * 1.571; L.cone(Math.cos(a) * 1.5, 0, Math.sin(a) * 1.5, 0.42, 3.4, C.iron, 4); }
-      L.box(0, 8.2, 0.5, 0.16, 0.3, 0.1, C.ember, 0, 0.85); L.box(0.5, 5.0, 0, 0.1, 0.26, 0.14, C.ember, 0, 0.7);
-      return 16.4;
-    },
-    orthanc(L) {
-      L.ring(0, 0.14, 0, 2.5, C.greyD, 4.5);
-      L.cyl(0, 0, 0, 0.46, 0.5, C.dark, 0.85, 4);
-      L.cyl(0, 0.5, 0, 0.36, 4.4, C.dark, 0.82, 4);
-      for (let i = 0; i < 4; i++) { const a = i * 1.571; L.cone(Math.cos(a) * 0.22, 4.9, Math.sin(a) * 0.22, 0.1, 0.8, C.iron, 4); }
-      return 6.4;
-    },
-    whitecity(L) {
-      const tiers = [2.7, 2.3, 1.92, 1.56, 1.22, 0.9, 0.6];
-      tiers.forEach((r, i) => L.cyl(0, i * 0.56, 0, r, 0.58, i % 2 ? C.pale : C.white, 0.96, 20));
-      L.box(1.25, 0, 0, 2.9, 3.9, 0.3, C.pale);
-      L.cyl(0, 3.92, 0, 0.17, 2.0, C.white, 0.8, 8); L.cone(0, 5.92, 0, 0.22, 0.6, C.silver, 8);
-      return 7.2;
-    },
-    morgul(L) {
-      [1.5, 1.15, 0.8].forEach((r, i) => L.cyl(0, i * 0.6, 0, r, 0.62, C.morgul, 0.94, 14));
-      L.cyl(0, 1.8, 0, 0.2, 2.2, C.morgul, 0.85, 8, 0.25); L.cone(0, 4.0, 0, 0.3, 0.7, [0.6, 0.72, 0.62], 8, 0.35);
-      return 5.4;
-    },
-    ruincity(L) {
-      for (const sx of [-1, 1]) { L.dome(sx * 0.95, 0, 0.1, 0.42, 0.36, C.pale); L.dome(sx * 1.5, 0, -0.5, 0.3, 0.26, C.grey); ruins(at2(L, sx * 1.2, 0.5), 4, 0.5); }
-      L.box(-0.55, 0.26, 0, 0.5, 0.08, 0.22, C.pale); L.box(0.5, 0.26, 0, 0.6, 0.08, 0.22, C.pale);
-      for (let i = -1; i <= 1; i++) L.box(i * 0.5, 0, 0, 0.12, 0.28, 0.24, C.grey);
-      return 1.3;
-    },
-    gate(L) {
-      L.box(0, 0, 0, 6.4, 1.5, 0.5, C.iron); L.box(0, 0, 0.05, 1.5, 1.25, 0.56, C.dark);
-      for (const sx of [-1, 1]) { L.cyl(sx * 3.3, 0, 0, 0.6, 3.0, C.dark, 0.8, 6); L.cone(sx * 3.3, 3.0, 0, 0.62, 1.1, C.iron, 6); }
-      for (let i = -5; i <= 5; i++) L.box(i * 0.56, 1.5, 0, 0.26, 0.24, 0.5, C.dark);
-      return 4.6;
-    },
-    pillars(L) {
-      // one on each bank: far enough apart that the river (L.span, its half width in miles) runs between them
-      const d = Math.max(1.25, (L.span + 0.75) / L.s + 0.35);
-      for (const sx of [-1, 1]) {
-        L.box(sx * d, 0, 0, 0.7, 0.5, 0.7, C.grey);
-        L.cyl(sx * d, 0.5, 0, 0.3, 2.5, C.pale, 0.72, 5); L.box(sx * d, 3.0, 0, 0.3, 0.36, 0.3, C.pale);
-        L.box(sx * d - sx * 0.3, 2.2, -0.24, 0.14, 0.14, 0.6, C.pale);
-      }
-      return 4.0;
-    },
-    fort(L) {
-      L.box(0.9, 0, 0.3, 2.6, 0.55, 0.2, C.grey, 0.25);
-      L.cyl(-0.5, 0, 0, 0.6, 1.0, C.grey, 0.92, 10); L.cyl(-0.5, 1.0, 0, 0.42, 0.7, C.pale, 0.9, 10); L.cone(-0.5, 1.7, 0, 0.3, 0.4, C.greyD, 10);
-      L.cyl(0.5, 0, -0.5, 0.2, 1.1, C.grey, 0.9, 6);
-      return 2.6;
-    },
-    'fort-s'(L) { L.cyl(0, 0, 0, 0.42, 0.6, C.grey, 0.92, 8); L.cyl(0, 0.6, 0, 0.2, 0.7, C.pale, 0.9, 6); return 1.7; },
-    castle(L) {
-      L.box(0, 0, 0, 1.3, 0.8, 1.0, C.white);
-      for (const a of [[-0.65, -0.5], [0.65, -0.5], [-0.65, 0.5], [0.65, 0.5]]) L.tower(a[0], a[1], 0.2, 1.25, C.white, C.doorB, 8);
-      L.tower(0, 0, 0.26, 1.9, C.white, C.doorB, 8);
-      village(at2(L, 0.3, 1.5), 5, 0.8, C.pale, [C.slate, C.red]);
-      return 3.2;
-    },
-    port(L) {
-      village(L, 14, 1.5, C.pale, [C.red, C.slate, C.thatch]);
-      L.tower(0.2, -0.2, 0.16, 1.2, C.pale, C.red);
-      L.box(0, 0, 1.75, 2.6, 0.07, 0.18, C.grey);
-      L.boat(-0.9, 2.2, 0.3, C.wood); L.boat(0.3, 2.45, -0.2, C.wood); L.boat(1.2, 2.15, 0.6, C.wood);
-      return 2.2;
-    },
-    laketown(L) {
-      L.cyl(0, 0.12, 0, 1.15, 0.08, C.wood, 1, 14);
-      for (let i = 0; i < 8; i++) { const a = i * 0.785; L.cyl(Math.cos(a) * 0.95, -0.4, Math.sin(a) * 0.95, 0.04, 0.55, C.wood, 1, 4); }
-      village(at2(L, 0, 0, 0.2), 10, 0.95, C.wood, [C.thatch, C.red]);
-      L.box(-1.6, 0.12, 0, 1.0, 0.05, 0.12, C.wood);
-      return 1.5;
-    },
-    mallorn(L) {
-      [[0, 0, 1.3], [0.9, 0.5, 1], [-0.8, 0.6, 1], [0.4, -0.9, 0.95], [-0.7, -0.6, 1.05], [1.4, -0.4, 0.85]].forEach((t) => {
-        const h = 2.1 * t[2];
-        L.cyl(t[0], 0, t[1], 0.1 * t[2], h, C.silver, 0.6, 6);
-        L.blob(t[0], h + 0.25, t[1], 0.78 * t[2], 0.62 * t[2], C.mallorn);
-        L.cyl(t[0], h * 0.62, t[1], 0.3 * t[2], 0.04, C.white, 1, 8);
-      });
-      return 4.0;
-    },
-    stone(L) { L.blob(0, 0.26, 0, 0.3, 0.3, C.dark); return 1.0; },
-    rock(L) { L.blob(0, 0.2, 0, 0.55, 0.5, C.greyD); L.blob(0.3, 0.1, 0.2, 0.3, 0.24, C.grey); return 1.2; },
-    door(L) { door(L, 0.5, 0.8); return 1.8; },
-    bigdoor(L) { door(L, 0.9, 1.4); L.box(-1.1, 0, 0.5, 0.3, 1.1, 0.3, C.pale); L.box(1.1, 0, 0.5, 0.3, 1.1, 0.3, C.pale); return 2.8; },
-  };
-  // offset sub-context helper
-  function at2(L, dx, dz, dy) { return { ...L, house: (x, z, w, h, d, wall, roof, ry) => L.house(x + dx, z + dz, w, h, d, wall, roof, ry, dy || 0), cyl: (x, y, z, ...r) => L.cyl(x + dx, y + (dy || 0), z + dz, ...r), box: (x, y, z, ...r) => L.box(x + dx, y + (dy || 0), z + dz, ...r) }; }
-
-  // model name → [builder, turn (radians), scale]
-  const SPEC = {
-    'door-e': ['door', -Math.PI / 2, 1.2], 'door-s': ['door', 0.5, 1.1], 'door-s2': ['bigdoor', 0, 1.3],
-    'burrows-xs': ['burrows-s', 0.4, 0.6], whitecity: ['whitecity', 0, 0.82], gate: ['gate', 0.98, 1.0], pillars: ['pillars', 0.15, 1.0],
-    haven: ['haven', -0.8, 1.0], port: ['port', 0.78, 1.0], fort: ['fort', 3.14, 1.0], ruinbridge: ['ruinbridge', 0.75, 1.0],
-    ruincity: ['ruincity', 0.05, 1.0], castle: ['castle', 2.2, 1.0], hall: ['hall', 0.3, 1.0], morgul: ['morgul', 0, 0.9],
-  };
-
-  places.forEach((p) => {
-    const { name, x, y, model } = p;
-    if (model === 'none') { tops[name] = 0.6; return; }
-    const spec = SPEC[model] || [model, rr(0, 6.28) * (model.startsWith('village') || model === 'ruin' || model === 'town' ? 1 : 0), 1];
-    let gy = groundAt(x, y);
-    if (model === 'laketown') gy = lakeLevelAt(x, y) + 0.02;
-    if (model === 'pillars' && p.span) {   // stand on the two banks, not in the riverbed between them
-      const r = p.span + 1.2, c = Math.cos(p.rot), sn = Math.sin(p.rot);
-      gy = 0.5 * (groundAt(x + c * r, y + sn * r) + groundAt(x - c * r, y - sn * r));
-    }
-    let rot = p.rot != null ? p.rot : spec[1];
-    if (name === 'Umbar') rot = -1.57;
-    const L = at(p.wx, gy, p.wz, rot, spec[2] * SCALE);
-    L.s = spec[2] * SCALE; L.span = p.span || 0;
-    tops[name] = build[spec[0]](L) * spec[2] * SCALE;
-  });
-
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
-  geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-  geo.setAttribute('aGlow', new THREE.Float32BufferAttribute(glow, 1));
-  return { geo, tops, at, C };
-}
-
 // ───────────────────────── Camera controls ─────────────────────────
 // Map-style: drag pans the ground, wheel or pinch zooms toward the pointer,
 // right-drag / shift-drag / twist turns, two-finger vertical drag tilts.
@@ -1727,7 +1445,7 @@ function createLabels(THREE, canvas, items, env) {
   };
   const TIER_FAR = [1, 1, 0.72, 0.5, 0.34];
   const HALO = 'rgba(241,232,208,0.9)';
-  let dpr = 1, res = 1, W = 1, H = 1, scOK = true, enabled = true;
+  let dpr = 1, res = 1, W = 1, H = 1, scOK = true, enabled = true, guesses = false;   // guesses: ours
   const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   const fontOf = (st, size) => (st.f === 'it' ? 'italic ' : '') + size + 'px ' + FF[st.f];
   const mctx = document.createElement('canvas').getContext('2d');
@@ -1907,7 +1625,7 @@ function createLabels(THREE, canvas, items, env) {
       const ay = (L.baseY + L.lift) * relief + 0.2;
       const dx = L.wx - cam.position.x, dy = ay - cam.position.y, dz = L.wz - cam.position.z;
       const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
-      let a = enabled ? L.st.a * (1 - sstep(L.far * 0.8, L.far, d)) : 0;
+      let a = enabled && (guesses || !L.guess) ? L.st.a * (1 - sstep(L.far * 0.8, L.far, d)) : 0;   // ours: guessed places only on request
       if (L.st.near > 0) a *= sstep(L.st.near * 0.65, L.st.near, d);
       if (a < 0.01 && L.alpha < 0.01) continue;
       if (!project(L.wx, ay, L.wz)) continue;
@@ -1966,7 +1684,7 @@ function createLabels(THREE, canvas, items, env) {
     }
     return best ? best.ref : null;
   }
-  return { update, rebuild, resize, pick, setEnabled: (b) => { enabled = b; }, items };
+  return { update, rebuild, resize, pick, setEnabled: (b) => { enabled = b; }, setGuesses: (b) => { guesses = b; }, items };
 }
 
 // ───────────────────────── Journeys ─────────────────────────
@@ -2204,7 +1922,6 @@ export async function startMap(element) {
     const ha = MH[k], hd = MH[k + 1], hb = MH[k + V], hc = MH[k + V + 1];
     return u + v <= 1 ? ha + (hd - ha) * u + (hb - ha) * v : hc + (hb - hc) * (1 - u) + (hd - hc) * (1 - v);
   }
-  const groundAt = (x, y) => meshHeight(x - CX, CY - y);
   {
     const pos = new Float32Array(V * V * 3), idx = new Uint32Array(seg * seg * 6);
     for (let j = 0; j < V; j++) for (let i = 0; i < V; i++) { const k = (j * V + i) * 3; pos[k] = i * ms - S / 2; pos[k + 1] = MH[j * V + i]; pos[k + 2] = j * ms - S / 2; }
@@ -2388,43 +2105,33 @@ export async function startMap(element) {
     plant(conifer, W.conif); plant(blob.index ? blob.toNonIndexed() : blob, W.broad); plant(low.index ? low.toNonIndexed() : low, W.shrub);
   }
 
-  // ── landmarks ──
+  // ── places (ours: drawn as markers by createLabels; their small buildings are gone) ──
   const places = GEO.PLACES.map((p) => {
-    const o = { name: p[0], x: p[1], y: p[2], model: p[3], kind: p[4], sub: p[5] };
-    // a place set on a river (a seventh value names it) stands on the river as generated here, meanders and all,
-    // turned so that its bridge or pillars span the stream (rot: the model's north faces upstream)
-    const R = p[6] && W.rivers[p[6]];
+    const o = { name: p.name, x: p.x, y: p.y, kind: p.size, sub: p.alt, guess: p.guess };
+    // a place on a river stands on the river as generated here, meanders and all
+    const R = p.river && W.rivers[p.river];
     if (R) {
       let bi = 0, bd = 1e9;
       R.pts.forEach((q, i) => { const d = Math.hypot(q[0] - o.x, q[1] - o.y); if (d < bd) { bd = d; bi = i; } });
-      const a = R.pts[Math.max(0, bi - 2)], b = R.pts[Math.min(R.pts.length - 1, bi + 2)];
-      o.x = R.pts[bi][0]; o.y = R.pts[bi][1]; o.rot = Math.atan2(b[0] - a[0], a[1] - b[1]); o.span = R.hw[bi];
+      o.x = R.pts[bi][0]; o.y = R.pts[bi][1];
     }
     o.wx = o.x - CX; o.wz = CY - o.y;
     return o;
   });
-  const lakeLevelAt = (x, y) => { const L = W.lakeAt(x, y); return L ? L.level : groundAt(x, y); };
-  let landmarkMesh, smokeMesh;
-  // ours: places get markers (createLabels), not their buildings, so none is built; Mount Doom keeps its glow
-  const marks = buildLandmarks(THREE, places.map((p) => ({ ...p, model: 'none' })), groundAt, lakeLevelAt, WorldGen.mulberry32(77));
-  if (!GEO.DOOM) { landmarkMesh = new THREE.Mesh(marks.geo, mat(SHADERS.solidVert, SHADERS.solidFrag)); landmarkMesh.frustumCulled = false; scene.add(landmarkMesh); }
-  else {
+  if (GEO.DOOM) {
     // the volcano's ember and its plume
     const dx = GEO.DOOM[0] - CX, dz = CY - GEO.DOOM[1], dy = meshHeight(dx, dz);
-    const g = marks.geo, ember = new THREE.CylinderGeometry(1.7, 1.7, 0.2, 12).toNonIndexed();
-    const add = (name, arr, size) => { const old = g.attributes[name].array, out = new Float32Array(old.length + arr.length); out.set(old); out.set(arr, old.length); g.setAttribute(name, new THREE.BufferAttribute(out, size)); };
-    const ep = Array.from(ember.attributes.position.array); for (let i = 0; i < ep.length; i += 3) { ep[i] += dx; ep[i + 1] += dy + 0.35; ep[i + 2] += dz; }
-    const cnt = ep.length / 3, ec = [], eg = [];
-    for (let i = 0; i < cnt; i++) { ec.push(1.0, 0.44, 0.14); eg.push(1); }
-    add('position', ep, 3); add('normal', Array.from(ember.attributes.normal.array), 3); add('color', ec, 3); add('aGlow', eg, 1);
-    landmarkMesh = new THREE.Mesh(g, mat(SHADERS.solidVert, SHADERS.solidFrag)); landmarkMesh.frustumCulled = false; scene.add(landmarkMesh);
+    const ember = new THREE.CylinderGeometry(1.7, 1.7, 0.2, 12).toNonIndexed().translate(dx, dy + 0.35, dz), cnt = ember.attributes.position.count;
+    ember.setAttribute('color', new THREE.Float32BufferAttribute(Array.from({ length: cnt }, () => [1.0, 0.44, 0.14]).flat(), 3));
+    ember.setAttribute('aGlow', new THREE.Float32BufferAttribute(new Array(cnt).fill(1), 1));
+    const emberMesh = new THREE.Mesh(ember, mat(SHADERS.solidVert, SHADERS.solidFrag)); emberMesh.frustumCulled = false; scene.add(emberMesh);
 
     const sg = new THREE.InstancedBufferGeometry(), quad = new THREE.PlaneGeometry(2, 2);
     sg.index = quad.index; sg.setAttribute('position', quad.attributes.position);
     const puffs = new Float32Array(16 * 4);
     for (let i = 0; i < 16; i++) puffs.set([dx, dy + 1.2, dz, i / 16 + Math.random() * 0.03], i * 4);
     sg.setAttribute('aPuff', new THREE.InstancedBufferAttribute(puffs, 4)); sg.instanceCount = 16;
-    smokeMesh = new THREE.Mesh(sg, mat(SHADERS.smokeVert, SHADERS.smokeFrag, { transparent: true, depthWrite: false }));
+    const smokeMesh = new THREE.Mesh(sg, mat(SHADERS.smokeVert, SHADERS.smokeFrag, { transparent: true, depthWrite: false }));
     smokeMesh.frustumCulled = false; smokeMesh.renderOrder = 15; scene.add(smokeMesh);
   }
 
@@ -2432,8 +2139,8 @@ export async function startMap(element) {
   const items = [];
   for (const p of places) {
     if (p.kind === 'none') continue;
-    const baseY = p.model === 'laketown' ? lakeLevelAt(p.x, p.y) : meshHeight(p.wx, p.wz);
-    items.push({ text: p.name, sub: p.sub, kind: p.kind, tier: 1, wx: p.wx, wz: p.wz, baseY, lift: marks.tops[p.name] + 0.5, above: true, dot: true });
+    const lake = W.lakeAt(p.x, p.y), baseY = lake ? lake.level : meshHeight(p.wx, p.wz);   // Lake-town stands on its lake
+    items.push({ text: p.name, sub: p.sub, kind: p.kind, tier: 1, wx: p.wx, wz: p.wz, baseY, lift: 1.1, above: true, dot: true, guess: p.guess });
   }
   for (const nm of GEO.NAMES) {
     const wx = nm[1] - CX, wz = CY - nm[2];
@@ -2550,7 +2257,9 @@ export async function startMap(element) {
   // ours: the view opens as it stays, without their opening in which the flat sheet tilts and the land rises
   controls.setView(Object.assign({ dist: start }, OPEN), true);
 
-  // ── buttons ──
+  // ── buttons, and the switch for places whose position is a guess ──
+  const guessSwitch = element.querySelector('.guesses');
+  if (guessSwitch) { labels.setGuesses(guessSwitch.checked); guessSwitch.addEventListener('change', () => labels.setGuesses(guessSwitch.checked)); }
   const fly = (v, speed) => controls.flyTo(v, reduceMotion ? 60 : speed);
   element.querySelector('.zoom-in')?.addEventListener('click', () => fly({ dist: controls.goal.dist / 1.6 }, 7));
   element.querySelector('.zoom-out')?.addEventListener('click', () => fly({ dist: controls.goal.dist * 1.6 }, 7));

@@ -1,0 +1,9 @@
+{
+  "id": "fanuidhol",
+  "name": "Fanuidhol",
+  "names": [{ "name": "Cloudyhead", "lang": "english" }, { "name": "Bundushathûr", "lang": "khuzdul" }],
+  "type": "peak",
+  "position": { "x": 415.8, "y": -125.1, "confidence": "guess", "note": "The text only names it with Caradhras and Celebdil, the mountains above Moria; set on the unnamed peak of LotR Project's map next to Caradhras." },
+  "summary": "The third of the great mountains above Moria, with Caradhras and Celebdil.",
+  "sources": [{ "work": "lotr", "ref": "Book II, ch. 3 'The Ring Goes South'" }]
+}

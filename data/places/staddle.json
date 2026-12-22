@@ -1,0 +1,8 @@
+{
+  "id": "staddle",
+  "name": "Staddle",
+  "type": "settlement",
+  "position": { "x": 124.6, "y": -0.4, "confidence": "conjecture", "note": "Placed by eye on LotR Project's map (used with their permission): the text puts it on the other side of Bree-hill from Bree, which stands on the hill's western side." },
+  "summary": "One of the four villages of Bree-land, on the side of Bree-hill away from Bree.",
+  "sources": [{ "work": "lotr", "ref": "Book I, ch. 9 'At the Sign of the Prancing Pony'" }]
+}

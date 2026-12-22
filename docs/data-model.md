@@ -17,7 +17,8 @@ holds the entry with `"id": "bree"`). `npm run validate` checks all of it. The s
   touch (one ends in the year the next starts) don't overlap.
 - **Confidence**: every position and shape says how it was placed. `stated`: the books give it.
   `inferred`: worked out from distances, directions or travel times in the books. `conjecture`: placed
-  by eye.
+  by eye. `guess`: the sources only say which land or area it is in, so the point is ours; the map
+  shows such places only when "Guessed places" is ticked.
 - **Sources**: every entry cites at least one work from `data/sources.json`, by book and chapter
   (or appendix and year), never by page, because page numbers differ between editions.
 - **Text**: summaries are our own words. Short quotes only, and always cited.

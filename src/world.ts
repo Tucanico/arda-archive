@@ -34,8 +34,8 @@ export type World = {
   ASH: [number, number, number, number, number][];
   MORDOR?: XY[];
   MARSH: [number, number, number, number][];
-  // name, x, y, model, size (city, town, site), another name, and the river it stands on
-  PLACES: [string, number, number, string, string, string?, string?][];
+  // size: city, town or site; alt: another name; river: the river it stands on; guess: only its area is known
+  PLACES: { name: string; x: number; y: number; size: string; alt?: string; river?: string; guess?: true }[];
   // name, x, y, kind, tier (1 shows furthest out), another name
   NAMES: [string, number, number, string, number, string?][];
   // name, kind, the river, road or range it follows, where along it (0 to 1), tier
@@ -60,8 +60,8 @@ const FRAME = {
 } satisfies Pick<World, "BOUNDS" | "CENTER" | "SIZE" | "CLIMATE" | "PALL" | "WARP">;
 
 // How their view draws the features and places that became entries, from their data: a river's width
-// (miles), what it flows into and leaves, how much it winds; a place's model and size. Their Hoarwell is
-// our Hoarwell above Tharbad and the Greyflood below.
+// (miles), what it flows into and leaves, how much it winds; a place's size. Their Hoarwell is our
+// Hoarwell above Tharbad and the Greyflood below.
 const ENTRY_RIVERS: Record<string, Omit<River, "id" | "pts">> = {
   lune: { w: 1.6, into: "sea" },
   brandywine: { w: 2.2, into: "sea", from: "lake-evendim", meander: 0.25 },
@@ -70,13 +70,13 @@ const ENTRY_RIVERS: Record<string, Omit<River, "id" | "pts">> = {
   loudwater: { w: 1.4, into: "hoarwell" },
   glanduin: { w: 1.2, into: "hoarwell" },
 };
-const ENTRY_PLACES: Record<string, { model: string; size: string }> = {
-  hobbiton: { model: "burrows", size: "city" },
-  bree: { model: "village", size: "town" },
-  weathertop: { model: "ringruin", size: "town" },
-  rivendell: { model: "elven", size: "city" },
-  "grey-havens": { model: "haven", size: "city" },
-  "tower-hills": { model: "towers3", size: "site" },
+const ENTRY_PLACES: Record<string, string> = {
+  hobbiton: "city",
+  bree: "town",
+  weathertop: "town",
+  rivendell: "city",
+  "grey-havens": "city",
+  "tower-hills": "site",
 };
 // Lakes that are entries: the middle their shore is measured from, and its size across (miles).
 const ENTRY_LAKES: Record<string, [number, number, number, number]> = {
@@ -176,20 +176,30 @@ export function buildWorld(data: Dataset, basemap: BaseMap, date: ArdaDate): Wor
   });
 
   // ---- names ----
-  const PLACES: World["PLACES"] = [
-    ...data.places.flatMap((p): World["PLACES"] => {
+  // Where two names of one size would overlap, their view shows the one that comes first. So the places that
+  // were entries from the start come first, then the base map's, then the minor places added from the texts,
+  // and last the guessed ones.
+  const rank = (p: World["PLACES"][number]) => (p.guess ? 2 : 1);
+  const [first, added] = [data.places.filter((p) => p.id in ENTRY_PLACES), data.places.filter((p) => !(p.id in ENTRY_PLACES))];
+  const fromEntries = (places: typeof data.places) =>
+    places.flatMap((p): World["PLACES"] => {
       if (!isWithin(date, p.existed)) return [];
-      const look = ENTRY_PLACES[p.id] ?? { model: "none", size: "site" };
-      const other = p.names?.[0]?.name;
-      return [other ? [p.name, p.position.x, p.position.y, look.model, look.size, other] : [p.name, p.position.x, p.position.y, look.model, look.size]];
-    }),
+      const place: World["PLACES"][number] = { name: p.name, x: p.position.x, y: p.position.y, size: ENTRY_PLACES[p.id] ?? "site" };
+      const alt = p.names?.[0]?.name;
+      if (alt) place.alt = alt;
+      if (p.position.confidence === "guess") place.guess = true;
+      return [place];
+    });
+  const PLACES: World["PLACES"] = [
+    ...fromEntries(first),
     ...base("place").map((f): World["PLACES"][number] => {
-      const place: World["PLACES"][number] = [str(f, "name") ?? "", ...point(f), str(f, "model") ?? "none", str(f, "size") ?? "site"];
+      const [x, y] = point(f), place: World["PLACES"][number] = { name: str(f, "name") ?? "", x, y, size: str(f, "size") ?? "site" };
       const alt = str(f, "alt"), river = str(f, "river");
-      if (alt || river) place.push(alt ?? "");
-      if (river) place.push(river);
+      if (alt) place.alt = alt;
+      if (river) place.river = river;
       return place;
     }),
+    ...fromEntries(added).sort((a, b) => rank(a) - rank(b)),
   ];
   const NAMES: World["NAMES"] = [];
   const PATH_NAMES: World["PATH_NAMES"] = [];

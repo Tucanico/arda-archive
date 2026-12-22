@@ -53,7 +53,8 @@ export type FeatureKind = (typeof FEATURE_KINDS)[number];
 
 export const REGION_KINDS = ["realm", "land"] as const;
 export const EVENT_KINDS = ["battle", "founding", "destruction", "gathering", "other"] as const;
-export const CONFIDENCE = ["stated", "inferred", "conjecture"] as const;
+// From surest to least sure. `guess`: the sources only say which land or area it is in.
+export const CONFIDENCE = ["stated", "inferred", "conjecture", "guess"] as const;
 
 // Ids are file names and will be URLs, so they stay plain ASCII.
 const id = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "use lowercase letters, digits and hyphens");

@@ -1,0 +1,11 @@
+{
+  "id": "rhosgobel",
+  "name": "Rhosgobel",
+  "type": "dwelling",
+  "position": { "x": 572.0, "y": -36.0, "confidence": "guess", "note": "The texts only put it near the borders of Mirkwood (near its southern borders, in The Hobbit)." },
+  "summary": "Home of the wizard Radagast the Brown, near the borders of Mirkwood.",
+  "sources": [
+    { "work": "lotr", "ref": "Book II, ch. 2 'The Council of Elrond'" },
+    { "work": "hobbit", "ref": "ch. 7 'Queer Lodgings'" }
+  ]
+}

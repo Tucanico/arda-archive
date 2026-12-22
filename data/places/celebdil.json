@@ -1,0 +1,12 @@
+{
+  "id": "celebdil",
+  "name": "Celebdil",
+  "names": [{ "name": "Silvertine", "lang": "english" }, { "name": "Zirakzigil", "lang": "khuzdul" }],
+  "type": "peak",
+  "position": { "x": 400.4, "y": -131.3, "confidence": "conjecture", "note": "An unnamed peak of LotR Project's map, over Moria south-west of Caradhras, named here: the Endless Stair climbs from Moria to its top." },
+  "summary": "One of the three great mountains above Moria, with Durin's Tower on its summit. Gandalf casts down the Balrog there.",
+  "sources": [
+    { "work": "lotr", "ref": "Book II, ch. 3 'The Ring Goes South'" },
+    { "work": "lotr", "ref": "Book III, ch. 5 'The White Rider'" }
+  ]
+}

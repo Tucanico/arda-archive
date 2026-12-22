@@ -35,8 +35,8 @@ condition that the map's final look is changed. The map page now draws Middle-ea
   features already here: each `height` point along a range names its `range` and its width `w`; a
   hill's point has its radii `rx` and `ry`; Erebor and Mount Doom are `lone` with a radius `r`. Rivers
   say what they flow `into` (another river or a lake; the sea when missing) and leave (`from`), and how
-  much they wind (`meander`, `valley`); minor roads are `minor`; forests have a thickness `d`; places a
-  `model` (the small building their view draws; our look draws a marker instead, so the page does not use it) and the `river` one stands on. Lakes have their
+  much they wind (`meander`, `valley`); minor roads are `minor`; forests have a thickness `d`; places the
+  `river` one stands on. Lakes have their
   ellipse (`rx`, `ry`, `turn`), or, for a lake whose shore they traced (the Sea of Rhûn and Núrnen), the
   point `x`, `y` it is measured from. Names along rivers, ranges and roads have the line they follow
   (`path`, a feature, entry or range id) and where along it (`t`, 0 to 1). Their values for the
