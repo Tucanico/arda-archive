@@ -1054,8 +1054,8 @@ const SHADERS = (() => {
       vec3 landc = mix(paper * mix(1.0, cs, 0.6), col, colorFade * 0.84);
       vec3 c = mix(sea, landc, land);
 
-      // ink: the shoreline (ours: one bolder shoreline, no ripple lines offshore, no contour lines on the land)
-      float ink = (1.0 - smoothstep(1.0 * aa, 2.2 * aa, abs(sdf))) * 0.85;
+      // ink: the shoreline (ours: one darker, finer shoreline, no ripple lines offshore, no contour lines on the land)
+      float ink = (1.0 - smoothstep(0.5 * aa, 1.3 * aa, abs(sdf))) * 0.85;
       float rip = 1.0 - smoothstep(1.2, 3.2, aa);
       if (uOcean > 0.5) {
         // an island map rings its coast with the lines of Christopher Tolkien's Númenórë, out into the open sea

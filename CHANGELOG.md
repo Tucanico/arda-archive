@@ -17,6 +17,10 @@ If the time is unknown, omit it: `## YYYY-MM-DD — type(scope): summary`.
 
 ---
 
+## 2026-12-22 17:22 — style(map): a thinner coast line on both maps
+
+The user found the inked coast line too thick. In the 3D view's terrain shader ([site/map/lotrproject.js](site/map/lotrproject.js)) the line now runs out to 1.3 screen pixels on each side of the shore, with full ink within half a pixel, instead of 2.2 and 1 pixel: about half as wide, and finer than LotR Project's own (1.7 and 0.7), with the same dark ink. River mouths still meet it cleanly, the water covering the line across each mouth. Checked with close-up screenshots before and after at the Grey Havens, the Mouths of Anduin, the Bay of Belfalas and Far Harad's gulf on the extended map, at desktop, 390 and 320.
+
 ## 2026-12-22 17:08 — fix(map): a finer coast on the extended map
 
 The 3D view measures the coast on a grid of 385 by 385 points across the whole frame, which on the extended map, 5,000 miles wide, is a point every 13 miles: narrow inlets such as the new arms of Far Harad's gulf and Koros Bay broke into ragged edges and specks. The extended map now sets that grid as fine as its terrain's (1153 points, 769 on phones), through `coastN` in its `QUALITY` in [src/world.ts](src/world.ts). To keep it quick, [site/map/lotrproject.js](site/map/lotrproject.js) measures the distance to the shore only against the segments near each point and works out inside or outside once per row; checked in Node against the old way on both maps' coasts, it gives the same value at every point, and builds the finer extended grid in 0.4 s against 0.7 s for the old coarse one. The main map keeps its grid. The two arms' shores were also smoothed slightly in [data/basemap/merp.json](data/basemap/merp.json). Checked with `npm run check` and screenshots close up before and after, at desktop, 390 and 320, and with the phone setting.
