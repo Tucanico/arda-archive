@@ -145,7 +145,7 @@ Each mountain area was thinned to its spine, which became a range of height poin
 the area and its height from its width.
 
 It holds 51 land outlines, 15 lakes, 116 forests (pine in the north, broadleaf in the far south, mixed
-between) and 13 ranges (289 height points), and 86 names.
+between), 13 ranges (289 height points), 86 names and 97 rivers.
 
 The names (2026-12-22) were read from a copy of the poster 9,644 pixels wide, which the user downloaded
 from Tolkien Gateway. That copy was matched to the photo at 158 points across the poster (a quadratic
@@ -153,7 +153,20 @@ fit, within 1.6 pixels at every point), so each name lands on the lands traced f
 spellings are read from Fenlon's lettering, whose r looks like a small capital R and whose W looks like
 "Ul"; only Avikangsdar, Urd, Uab and Uax could be checked online. Each name's class (land, sea, water,
 range) and size follow the lettering. Names that ended up on the wrong side of a coast were moved by 5 to
-25 miles. Left out: the river names (Relmether, Talathrant, Ralian), which wait for the rivers, Helcarth,
-whose lake the tracing missed, and nine labels too small or too faint to read. The poster marks no
-cities, and its rivers are not traced yet.
+25 miles. Left out: Helcarth, whose lake the tracing missed, and nine labels too small or too faint to
+read. The poster marks no cities.
+
+The rivers (2026-12-22) were traced from the same large copy. Fenlon draws them in two inks: a dark teal
+for the large ones and a pale green-teal, close to his forests' colour, for many small ones. Pixels of
+either colour were kept where they form thin lines on open ground: away from the sea and lakes and, for
+the pale ink, outside the traced forests. The lines were thinned to their middles, gaps of up to about 20
+miles were bridged where a line runs on in the same direction, and each network was split into rivers
+from its mouth: the longest course is the main river, and each branch at least 35 miles long is a
+tributary flowing into it. A network's mouth is its end nearest the coast, if within 40 miles, or else
+its end at a traced lake. A network whose lower course is hidden in a forest is drawn on to the sea if
+its end is within 90 miles of the coast; one farther inland simply ends (13 rivers). Widths follow the
+size of each network (0.8 to 2.4 miles), and the view adds little winding of its own, since the traced
+courses already wind. Rivers hidden under Fenlon's forests are missing, and only the parts outside LotR
+Project's frame were kept, as with the lands. Three river names follow their rivers: Relmether,
+Talathrant and Ralian.
 
