@@ -113,8 +113,12 @@ The copies were made by one-off scripts that aren't kept: from now on the file i
   Deeping-stream, out of the Deep and down the Coomb (Book III, ch. 7); and Cirith Gorgor, the pass behind
   the Black Gate (Book IV, ch. 3). No source says where the Deeping-stream ends, so it is drawn into the
   Isen below the Fords, about 17 miles. The four names are small (tier 2) and give way to places' names.
-  One mismatch was left as it is: the books have the Snowbourn come down Harrowdale past Dunharrow to
-  Edoras, while LotR Project's runs from the west past Edoras and never enters the dale.
+- The Snowbourn rerouted on 2026-12-23 at the user's choice. The books have it rise below the Starkhorn
+  and come down Harrowdale past Dunharrow to Edoras, then bend east to the Entwash (Book III, ch. 6;
+  Book V, ch. 3); LotR Project's ran from the west, 4 miles north of Edoras, and never entered the dale.
+  Its stretch from the west is gone; it now rises below the Starkhorn, runs north just west of
+  Dunharrow, Underharrow and Upbourn, passes 2 miles east of Edoras and joins its old course there. It
+  winds less than before (`meander` 0.3), so that it keeps to the dale's villages.
 
 ## Checked against the books and left as they are
 

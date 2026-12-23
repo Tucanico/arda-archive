@@ -2,7 +2,7 @@
   "id": "underharrow",
   "name": "Underharrow",
   "type": "settlement",
-  "position": { "x": 429.6, "y": -483.5, "confidence": "conjecture", "note": "Placed by eye on LotR Project's map (used with their permission): on the floor of Harrowdale under the cliff of Dunharrow. The map draws no river up the dale, where the text has the Snowbourn." },
+  "position": { "x": 429.6, "y": -483.5, "confidence": "conjecture", "note": "Placed by eye on LotR Project's map (used with their permission): on the floor of Harrowdale under the cliff of Dunharrow. Our map's Snowbourn, drawn up the dale as the text has it, runs just west of it." },
   "summary": "A hamlet of Harrowdale at the foot of the cliff of Dunharrow. The riders of the Muster pass through it.",
   "sources": [{ "work": "lotr", "ref": "Book V, ch. 3 'The Muster of Rohan'" }]
 }

@@ -2,7 +2,7 @@
   "id": "upbourn",
   "name": "Upbourn",
   "type": "settlement",
-  "position": { "x": 428.4, "y": -478.5, "confidence": "conjecture", "note": "Placed by eye on LotR Project's map (used with their permission): in Harrowdale between Edoras and Underharrow. The map draws no river up the dale, where the text has the Snowbourn." },
+  "position": { "x": 428.4, "y": -478.5, "confidence": "conjecture", "note": "Placed by eye on LotR Project's map (used with their permission): in Harrowdale between Edoras and Underharrow. Our map's Snowbourn, drawn up the dale as the text has it, runs just west of it." },
   "summary": "A hamlet of Harrowdale on the Snowbourn, below Dunharrow. The riders of the Muster pass through it.",
   "sources": [{ "work": "lotr", "ref": "Book V, ch. 3 'The Muster of Rohan'" }]
 }
