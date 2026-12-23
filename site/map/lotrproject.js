@@ -1918,7 +1918,7 @@ const JourneyKit = (() => {
       const mesh = new THREE.Mesh(geo, new THREE.ShaderMaterial({ vertexShader: env.vert, fragmentShader: env.frag, uniforms, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
       mesh.frustumCulled = false; mesh.renderOrder = env.order || 6;
       group.add(mesh);
-      items.set(j.id, { id: j.id, name: j.name, who: j.who, route: j.route, color: j.color, mesh, uniforms, pts, cum, total, playing: false, startTime: 0, duration: 0 });
+      items.set(j.id, { id: j.id, name: j.name, who: j.who, route: j.route, color: j.color, mesh, uniforms, pts, cum, total, playing: false, startTime: 0, duration: 0, target: 1 });
     }
     const api = {
       group, items,
@@ -1937,9 +1937,11 @@ const JourneyKit = (() => {
         return [it.pts[lo][0] + (it.pts[hi][0] - it.pts[lo][0]) * t, it.pts[lo][1] + (it.pts[hi][1] - it.pts[lo][1]) * t];
       },
       distanceTo(id, x, y) { const it = items.get(id); let best = 1e9; for (let i = 0; i < it.pts.length; i += 2) best = Math.min(best, hyp(it.pts[i][0] - x, it.pts[i][1] - y)); return best; },
-      play(id) {
+      // ours: `to`, the share of the route to stop at (all of it when left out)
+      play(id, to) {
         const it = items.get(id); if (!it) return;
         it.mesh.visible = true; it.playing = true; it.duration = Math.min(26000, 5000 + it.total * 6); it.startTime = performance.now(); it.uniforms.uReveal.value = 0;
+        it.target = to === undefined ? 1 : to;
       },
       stop(id) { const it = items.get(id); if (!it) return; it.playing = false; it.uniforms.uReveal.value = 1; },
       update(now) {
@@ -1948,7 +1950,7 @@ const JourneyKit = (() => {
           if (!it.playing) continue;
           const f = Math.min(1, (now - it.startTime) / it.duration);
           const eased = f < 0.5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2;
-          it.uniforms.uReveal.value = eased;
+          it.uniforms.uReveal.value = eased * it.target;
           moving.push({ id, name: it.who || it.name, color: it.color, f: eased, at: api.pointAt(id, eased) });
           if (f >= 1) it.playing = false;
         }
@@ -2364,8 +2366,14 @@ export async function startMap(element) {
   const stops = routes.flatMap((r, i) => r.stops.map(([x, y], k) => { const wx = x - CX, wz = CY - y; return { v: new THREE.Vector3(wx, meshHeight(wx, wz) + 0.3, wz), j: i, share: r.share[k] }; }));
   // the map at a date (a dayNumber, or null for every date): each journey drawn as far as its travellers had come by
   // then, at an even pace along the route from one dated stop to the next, and only the places that stood then
-  //    (reach: how far, a share of the route, or -1 before the journey begins)
-  const reach = GEO.JOURNEYS.map(() => 1);
+  //    (reach: how far, a share of the route, or -1 before the journey begins). A journey is drawn only once a reader
+  //    has started it from the menu (shown), and is then revealed from its start up to that point.
+  const reach = GEO.JOURNEYS.map(() => 1), shown = new Set(), kit = GEO.JOURNEYS.map((j) => journeys.items.get(j.id));
+  function apply(i, play) {
+    const it = kit[i], on = shown.has(it.id) && reach[i] >= 0;
+    if (on && play) journeys.play(it.id, reach[i]);
+    else { it.playing = false; it.mesh.visible = on; it.uniforms.uReveal.value = Math.max(0, reach[i]); }
+  }
   function setDate(n) {
     labels.setDate(n);
     GEO.JOURNEYS.forEach((j, i) => {
@@ -2378,16 +2386,16 @@ export async function startMap(element) {
         else if (prev >= 0) f = share[prev];   // past its last dated stop: as far as that stop
       }
       reach[i] = f;
-      journeys.items.get(j.id).uniforms.uReveal.value = Math.max(0, f);
-      journeys.setVisible(j.id, f >= 0);
+      apply(i, false);
     });
   }
+  GEO.JOURNEYS.forEach((_, i) => apply(i, false));
   const namesCtx = names.getContext('2d'), sp = new THREE.Vector3();
   function drawStops() {
     const k = names.width / vw;
     namesCtx.setTransform(k, 0, 0, k, 0, 0);
     for (const { v: p, j, share } of stops) {
-      if (share > reach[j] + 1e-6) continue;
+      if (!kit[j].mesh.visible || share > kit[j].uniforms.uReveal.value + 1e-6) continue;
       sp.copy(p).project(camera);
       if (sp.z > 1 || Math.abs(sp.x) > 1.05 || Math.abs(sp.y) > 1.05) continue;
       const x = (sp.x * 0.5 + 0.5) * vw, y = (0.5 - sp.y * 0.5) * vh;
@@ -2418,8 +2426,9 @@ export async function startMap(element) {
   resize();
   new ResizeObserver(resize).observe(element);
   const HOME = { x: 0, z: 30, az: 0, pol: 0.72 };
-  function fitView(pts, left, pol, right, bottom, top) {
-    const cam = camera.clone(), v = new THREE.Vector3(), t = Math.tan(rad(camera.fov) / 2), rw = vw - left, top0 = top || 0, rh = vh - (bottom || 0) - top0;
+  // ours: pad, a margin in pixels kept free around the points
+  function fitView(pts, left, pol, right, bottom, top, pad) {
+    const m = pad || 0, cam = camera.clone(), v = new THREE.Vector3(), t = Math.tan(rad(camera.fov) / 2), rw = vw - left - 2 * m, top0 = (top || 0) + m, rh = vh - (bottom || 0) - top0 - m;
     let tx = 0, tz = 0, dist = fitDist();
     for (const p of pts) { tx += (p[0] - CX) / pts.length; tz += (CY - p[1]) / pts.length; }
     for (let k = 0; k < 60; k++) {
@@ -2434,7 +2443,7 @@ export async function startMap(element) {
       // the new distance (at the old one, a free part far off the screen's middle, as on a phone under the chapter bar,
       // sent the view past the points and on down to the closest zoom)
       const s = Math.min(4, Math.max(0.25, (x1 - x0) / rw, (y1 - y0) / rh)), kx = (2 * dist * t * camera.aspect) / vw, kz = (2 * dist * t) / vh / Math.cos(pol);
-      tx += right ? (x1 - (vw * (1 + s)) / 2) * kx : ((x0 + x1) / 2 - vw / 2) * kx - (left + rw / 2 - vw / 2) * kx * s;
+      tx += right ? (x1 - (vw * (1 + s)) / 2) * kx : ((x0 + x1) / 2 - vw / 2) * kx - (left + m + rw / 2 - vw / 2) * kx * s;
       tz += ((y0 + y1) / 2 - vh / 2) * kz - (top0 + rh / 2 - vh / 2) * kz * s;
       dist *= s;
     }
@@ -2462,6 +2471,39 @@ export async function startMap(element) {
   // ── buttons, and the switch for places whose position is a guess ──
   const guessSwitch = element.querySelector('.guesses');
   if (guessSwitch) { labels.setGuesses(guessSwitch.checked); guessSwitch.addEventListener('change', () => labels.setGuesses(guessSwitch.checked)); }
+  // ours: a dayNumber (src/dates.ts) as the Tale of Years gives a date, and its year with its age
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const AGES = ['YL', 'YT', 'FA', 'SA', 'TA', 'FoA'];   // src/dates.ts
+  const yearName = (n) => { const y = Math.floor(n / 360); return `${AGES[Math.floor(y / 100000)]} ${y % 100000}`; };
+  const dayName = (n) => { const y = Math.floor(n / 360), d = n - y * 360; return `${(d % 30) + 1} ${MONTHS[Math.floor(d / 30)]}, ${yearName(n)}`; };
+  const fly = (v, speed) => controls.flyTo(v, reduceMotion ? 60 : speed);
+
+  // ours: the menu's journeys, earliest first. Choosing one starts it: it is drawn from its start, and the view moves to
+  // take it in, beside the menu where the menu stays open (on a narrow screen the menu closes to show it). Choosing it
+  // again takes it away.
+  const list = element.querySelector('.journey-list'), menu = element.querySelector('.menu');
+  if (list) {
+    const order = GEO.JOURNEYS.map((j, i) => ({ i, d: j.dates.filter((n) => n !== null) })).sort((a, b) => (a.d[0] ?? Infinity) - (b.d[0] ?? Infinity));
+    for (const { i, d } of order) {
+      const j = GEO.JOURNEYS[i], li = document.createElement('li'), b = document.createElement('button'), name = document.createElement('span'), when = document.createElement('span');
+      b.type = 'button'; b.className = 'journey'; b.title = j.who; b.setAttribute('aria-pressed', 'false');
+      name.className = 'journey-name'; name.textContent = j.name;
+      when.className = 'journey-when';
+      if (d.length) { const a = yearName(d[0]), z = yearName(d[d.length - 1]); when.textContent = a === z ? a : `${a} to ${z.split(' ')[1]}`; }
+      b.append(name, when); li.append(b); list.append(li);
+      b.addEventListener('click', () => {
+        const on = !shown.has(j.id);
+        if (on) shown.add(j.id); else shown.delete(j.id);
+        b.setAttribute('aria-pressed', String(on));
+        apply(i, on);
+        if (!on) return;
+        const open = element.classList.contains('menu-shown');
+        if (open && narrow()) element.querySelector('.menu-close')?.click();
+        fly(fitView(routes[i].pts, open && !narrow() && menu ? menu.offsetWidth : 0, HOME.pol, false, 0, 0, narrow() ? 24 : 60));
+      });
+    }
+  }
+
   // ours: the date control. Off, the map shows every date at once; on, one day of those the journeys take (from each
   // one's first dated stop to its last), as the Tale of Years gives it.
   const dateSwitch = element.querySelector('.by-date'), slider = element.querySelector('.date'), dateText = element.querySelector('.date-text');
@@ -2471,9 +2513,6 @@ export async function startMap(element) {
       for (let n = d[0]; n <= d[d.length - 1]; n++) out.push(n);
       return out;
     }))].sort((a, b) => a - b);
-    const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-    const AGES = ['YL', 'YT', 'FA', 'SA', 'TA', 'FoA'];   // src/dates.ts
-    const dayName = (n) => { const y = Math.floor(n / 360), d = n - y * 360; return `${(d % 30) + 1} ${MONTHS[Math.floor(d / 30)]}, ${AGES[Math.floor(y / 100000)]} ${y % 100000}`; };
     const show = () => { const n = days[+slider.value]; dateText.textContent = dayName(n); slider.setAttribute('aria-valuetext', dateText.textContent); setDate(n); };
     slider.max = String(Math.max(0, days.length - 1));
     slider.addEventListener('input', show);
@@ -2481,7 +2520,6 @@ export async function startMap(element) {
     dateSwitch.addEventListener('change', turn);
     if (days.length) turn(); else dateSwitch.closest('.when').hidden = true;
   }
-  const fly = (v, speed) => controls.flyTo(v, reduceMotion ? 60 : speed);
   element.querySelector('.zoom-in')?.addEventListener('click', () => fly({ dist: controls.goal.dist / 1.6 }, 7));
   element.querySelector('.zoom-out')?.addEventListener('click', () => fly({ dist: controls.goal.dist * 1.6 }, 7));
   element.querySelector('.north')?.addEventListener('click', () => fly({ az: 0, pol: HOME.pol }, 5));

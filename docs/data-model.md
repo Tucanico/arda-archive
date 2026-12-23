@@ -62,9 +62,9 @@ plus an optional `date` and `note`. Dated stops must be in order. A stop's `alon
 river or road (the base map's, or a feature entry's) that the leg from the stop before follows: from
 where the line comes nearest the one stop to where it comes nearest the other. On a river the map draws
 the leg on the river as it generates it, meanders and all, and moves a stop within 8 miles of it onto
-it. The map's date control draws each journey as far as its travellers had come by the day chosen, at
-an even pace along the route from one dated stop to the next, and hides the places that didn't stand
-then (`existed`).
+it. The map draws a journey only once a reader starts it from its menu. Its date control draws each
+started journey as far as its travellers had come by the day chosen, at an even pace along the route
+from one dated stop to the next, and hides the places that didn't stand then (`existed`).
 
 Which region a place belongs to isn't stored: it comes from the place's position and the region's
 borders at the date you're looking at.
