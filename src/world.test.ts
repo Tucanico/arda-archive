@@ -159,6 +159,28 @@ test("the extended map joins another base map's land and features to ours, in a 
   assert.deepEqual(main.NAMES[0], ["Eriador", 75, -170, "realm", 1]);
 });
 
+test("the earlier ages' map adds the lands of its age to ours, and keeps only the lie of ours", () => {
+  const ages = base(
+    [ring([-1000, 0], [-300, 0], [-300, 300]), { id: "beleriand", kind: "land", age: "first" }],
+    [ring([-1200, -500], [-900, -500], [-900, -300]), { id: "numenor", kind: "land", age: "second" }],
+    [ring([-2600, -1640], [-1600, -1640], [-1500, 860]), { id: "aman", kind: "land" }],
+    [line([-300, 0], [-250, 10]), { id: "lune", kind: "river", w: 1, into: "sea" }],
+  );
+  const first = buildWorld(data, basemap, ta(3018), ages, "first"), second = buildWorld(data, basemap, ta(3018), ages, "second");
+  assert.deepEqual(first.BOUNDS, { x0: -2200, x1: 1354.4, y0: -1226.2, y1: 446.2 });
+  // Each age has its own land, and land with no age stands in both; in the First Age Lindon's rivers lie under Beleriand.
+  assert.deepEqual(first.ISLANDS.map((r) => r[0]), [[-400, 0], [-1000, 0], [-2600, -1640]]);
+  assert.deepEqual(second.ISLANDS.map((r) => r[0]), [[-400, 0], [-1200, -500], [-2600, -1640]]);
+  assert.equal(first.RIVERS.some((r) => r.id === "lune"), false);
+  assert.equal(second.RIVERS.some((r) => r.id === "lune"), true);
+  // No places, roads, borders or journeys of the Third Age, and only the names of ranges, rivers, seas, lakes and peaks.
+  assert.deepEqual([first.PLACES, first.ROADS, first.BORDERS, first.JOURNEYS, first.NAMES], [[], [], [], [], []]);
+  assert.deepEqual(first.PATH_NAMES, [["Misty Mountains", "range", "misty", 0.36, 1]]);
+  // No darkness over Mirkwood, and a narrow screen opens on the age's own land.
+  assert.equal(first.PALL[1], 100000);
+  assert.deepEqual([first.OPEN_NARROW?.[0], second.OPEN_NARROW?.[0]], [[-1020, 320], [-1470, -200]]);
+});
+
 test("rivers come after the river they flow into and the one they leave", () => {
   const river = (id: string, into: string, from?: string) => ({ id, w: 1, into, pts: [], ...(from ? { from } : {}) });
   const order = inOrder([river("stream", "tributary"), river("arm", "sea", "great"), river("tributary", "great"), river("great", "sea")]);

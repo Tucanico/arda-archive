@@ -2,23 +2,35 @@
 import { formatDate } from "../../src/dates.ts";
 import { MAP_DATE } from "../lib/dataset.ts";
 
-// extended: the version with the lands of Iron Crown Enterprises' map beyond Tolkien's (data/basemap/merp.json)
-type Props = { extended?: boolean };
-const { extended = false } = Astro.props;
+// extended: the version with the lands of Iron Crown Enterprises' map beyond Tolkien's (data/basemap/merp.json);
+// age: the earlier ages' map in that age, with the lands traced from Christopher Tolkien's maps (data/basemap/ages.json)
+type Props = { extended?: boolean; age?: "first" | "second" };
+const { extended = false, age } = Astro.props;
+const ageName = age === "first" ? "First Age" : "Second Age";
+const when = age ? ageName : formatDate(MAP_DATE);
+const world = age ? `/world-${age}-age.json` : extended ? "/world-extended.json" : "/world.json";
+const credit =
+  "Beleriand traced from Christopher Tolkien's map in The Silmarillion, Númenor from his map in Unfinished Tales and Aman after J.R.R. Tolkien's sketch in The Shaping of Middle-earth, each changed a little to follow the texts";
 const disclaimer = "Unofficial fan project, not affiliated with the Tolkien Estate, Middle-earth Enterprises, Warner Bros. or Amazon.";
 ---
 
 <div class="atlas">
   <nav class="rail" aria-label="Map menu">
     <a class="brand" href="/">Arda<br />Archive</a>
-    <button type="button" class="tab" data-page="journeys" aria-controls="map-sheet" aria-expanded="false">
-      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 17c3-1 3.5-6 7-7s4.5 1.5 7-5" stroke-dasharray="2.6 2.4"></path><circle cx="4" cy="17" r="2"></circle><circle cx="18" cy="5" r="2"></circle></svg>
-      <span>Journeys</span>
-    </button>
-    <button type="button" class="tab" data-page="places" aria-controls="map-sheet" aria-expanded="false">
-      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M11 19.5s-5.5-5.6-5.5-9.8a5.5 5.5 0 0 1 11 0c0 4.2-5.5 9.8-5.5 9.8z"></path><circle cx="11" cy="9.6" r="2"></circle></svg>
-      <span>Places</span>
-    </button>
+    {
+      !age && (
+        <>
+          <button type="button" class="tab" data-page="journeys" aria-controls="map-sheet" aria-expanded="false">
+            <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 17c3-1 3.5-6 7-7s4.5 1.5 7-5" stroke-dasharray="2.6 2.4" /><circle cx="4" cy="17" r="2" /><circle cx="18" cy="5" r="2" /></svg>
+            <span>Journeys</span>
+          </button>
+          <button type="button" class="tab" data-page="places" aria-controls="map-sheet" aria-expanded="false">
+            <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M11 19.5s-5.5-5.6-5.5-9.8a5.5 5.5 0 0 1 11 0c0 4.2-5.5 9.8-5.5 9.8z" /><circle cx="11" cy="9.6" r="2" /></svg>
+            <span>Places</span>
+          </button>
+        </>
+      )
+    }
     <button type="button" class="tab" data-page="maps" aria-controls="map-sheet" aria-expanded="false">
       <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M3 5.5l5-1.8 6 1.8 5-1.8v13l-5 1.8-6-1.8-5 1.8z"></path><path d="M8 3.7v13M14 5.5v13"></path></svg>
       <span>Maps</span>
@@ -32,24 +44,32 @@ const disclaimer = "Unofficial fan project, not affiliated with the Tolkien Esta
 
   <div class="sheet" id="map-sheet" hidden>
     <button type="button" class="sheet-close" aria-label="Close">×</button>
-    <section data-page="journeys" hidden>
-      <h2>Journeys</h2>
-      <p class="hint">Choose one to follow it, and again to take it away.</p>
-      <ul class="journey-list"></ul>
-    </section>
-    <section data-page="places" hidden>
-      <h2>Places</h2>
-      <label class="check"><input type="checkbox" class="guesses" /> Guessed places</label>
-      <p class="hint">Places the sources only put in a land or area, shown at a point of ours.</p>
-    </section>
+    {
+      !age && (
+        <>
+          <section data-page="journeys" hidden>
+            <h2>Journeys</h2>
+            <p class="hint">Choose one to follow it, and again to take it away.</p>
+            <ul class="journey-list" />
+          </section>
+          <section data-page="places" hidden>
+            <h2>Places</h2>
+            <label class="check"><input type="checkbox" class="guesses" /> Guessed places</label>
+            <p class="hint">Places the sources only put in a land or area, shown at a point of ours.</p>
+          </section>
+        </>
+      )
+    }
     <section data-page="maps" hidden>
       <h2>Maps</h2>
-      <a class="map-choice" href="/" aria-current={extended ? undefined : "page"}><b>Tolkien's lands</b><span>The lands of Tolkien's maps</span></a>
+      <a class="map-choice" href="/" aria-current={extended || age ? undefined : "page"}><b>Tolkien's lands</b><span>The lands of Tolkien's maps</span></a>
       <a class="map-choice" href="/extended" aria-current={extended ? "page" : undefined}><b>Extended map</b><span>With lands from other maps, beyond Tolkien's</span></a>
+      <a class="map-choice" href="/ages/first" aria-current={age ? "page" : undefined}><b>The earlier ages</b><span>Beleriand, Númenor and Aman</span></a>
     </section>
     <section data-page="about" hidden>
       <h2>About</h2>
       <p>{disclaimer}</p>
+      {age && <p>{credit}.</p>}
       {
         extended && (
           <p>
@@ -61,14 +81,21 @@ const disclaimer = "Unofficial fan project, not affiliated with the Tolkien Esta
     </section>
   </div>
 
-  <div id="map" class="map" role="region" aria-label="Map of Arda" data-world={extended ? "/world-extended.json" : "/world.json"}>
+  <div id="map" class="map" role="region" aria-label="Map of Arda" data-world={world}>
     <canvas class="ground" tabindex="0" aria-label="3D map of Middle-earth. Drag to move, scroll to zoom, right-drag to turn."></canvas>
     <canvas class="names" aria-hidden="true"></canvas>
     <p class="loading">Drawing the map…</p>
     <a class="name-tag" href="/">Arda Archive</a>
     <div class="corner">
-      <button type="button" class="date-card" aria-controls="date-pop" aria-expanded="false" aria-label={`Date: ${formatDate(MAP_DATE)}. Choose a day`}>
-        <span class="card-day"></span><span class="card-month"></span><span class="card-sep">, </span><span class="card-year">{formatDate(MAP_DATE)}</span>
+      <button
+        type="button"
+        class="date-card"
+        aria-controls="date-pop"
+        aria-expanded="false"
+        aria-label={`Date: ${when}. ${age ? "Choose an age" : "Choose a day"}`}
+        data-choose={age ? "Choose an age" : undefined}
+      >
+        <span class="card-day"></span><span class="card-month"></span><span class="card-sep">, </span><span class="card-year">{when}</span>
         <span class="card-bar"><i></i></span>
       </button>
       <div class="buttons">
@@ -78,12 +105,27 @@ const disclaimer = "Unofficial fan project, not affiliated with the Tolkien Esta
       </div>
     </div>
     <div class="date-pop" id="date-pop" hidden>
-      <label class="check"><input type="checkbox" class="by-date" /> One day <output class="date-text"></output></label>
-      <p class="off-hint">Off, the map shows every date at once.</p>
-      <input type="range" class="date" min="0" max="0" value="0" aria-label="Day" />
-      <div class="date-ends"><span></span><span></span></div>
+      {
+        age ? (
+          <>
+            <nav class="age-choice" aria-label="Age">
+              <a href="/ages/first" aria-current={age === "first" ? "page" : undefined}>First Age</a>
+              <a href="/ages/second" aria-current={age === "second" ? "page" : undefined}>Second Age</a>
+            </nav>
+            <p class="off-hint">Beleriand sank at the end of the First Age, and Númenor rose at the start of the Second.</p>
+          </>
+        ) : (
+          <>
+            <label class="check"><input type="checkbox" class="by-date" /> One day <output class="date-text" /></label>
+            <p class="off-hint">Off, the map shows every date at once.</p>
+            <input type="range" class="date" min="0" max="0" value="0" aria-label="Day" />
+            <div class="date-ends"><span /><span /></div>
+          </>
+        )
+      }
     </div>
     <div class="notes">
+      {age && <p class="credit">{credit}</p>}
       {
         extended && (
           <p class="credit">
@@ -571,8 +613,33 @@ const disclaimer = "Unofficial fan project, not affiliated with the Tolkien Esta
   .atlas.dated .date-ends {
     display: flex;
   }
+  /* on the earlier ages' map, the two ages instead */
+  .age-choice {
+    display: flex;
+    gap: 6px;
+  }
+  .age-choice a {
+    flex: 1;
+    padding: 6px 8px;
+    border-radius: 4px;
+    box-shadow: inset 0 0 0 1px var(--ctl-rule);
+    color: var(--ui-ink);
+    font: 15px/1.2 "Alegreya SC", serif;
+    text-align: center;
+    text-decoration: none;
+  }
+  .age-choice a:hover {
+    background: var(--hover);
+  }
+  .age-choice a[aria-current] {
+    background: var(--sel);
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+  .age-choice + .off-hint {
+    margin-top: 8px;
+  }
 
-  /* bottom right: the disclaimer, and on the extended map the credit for its lands above it */
+  /* bottom right: the disclaimer, and on the extended and earlier ages' maps the credit for their lands above it */
   .map .notes {
     position: absolute;
     right: 10px;

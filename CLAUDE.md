@@ -25,6 +25,11 @@ It is a data set in `data/` with a validator, and an Astro site in `site/` (one 
   2026-12-22, knowing that a credit does not give permission. The same day the user chose to add cities
   from ICE's MERP modules too, read from the modules' maps found online and credited the same way. Nothing
   from either goes into the main map or the entries, and the extended map may stray from the books.
+- A second exception, the earlier ages' map (`/ages/first`, `/ages/second`): Beleriand traced from Christopher
+  Tolkien's map in *The Silmarillion*, Númenor from his map in *Unfinished Tales*, and Aman placed after J.R.R.
+  Tolkien's Map V of the Ambarkanta (`data/basemap/ages.json`, record in [data/basemap/README.md](data/basemap/README.md)),
+  each changed a little to follow the texts, and credited on those pages. The user chose this on 2026-12-23, knowing
+  that a credit does not give permission. For now nothing from them goes into the main map or the entries.
 - No images from the films, games or illustrated editions.
 - Cite by book and chapter (or appendix and year), never by page.
 - `confidence` must be honest: `conjecture` for anything placed by eye or taken from the base map, `guess`

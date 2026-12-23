@@ -71,6 +71,11 @@ Rules on top of the content rules in CLAUDE.md:
 - The extended map (`/extended`) shows lands traced from Iron Crown Enterprises' map for Middle-earth Role
   Playing (1982), which is their copyrighted work. On 2026-12-22 the user chose to publish it with a credit,
   knowing that a credit does not give permission. It is the first thing to take down if anyone objects.
+- The earlier ages' map (`/ages/first`, `/ages/second`) shows Beleriand traced from Christopher Tolkien's map in The
+  Silmarillion, Númenor from his map in Unfinished Tales, and Aman placed after J.R.R. Tolkien's Map V of the
+  Ambarkanta, all the Tolkien Estate's copyrighted work, changed a little to follow the texts. On 2026-12-23 the user
+  chose to publish it with a credit, knowing that a credit does not give permission. It goes down with the extended
+  map if anyone objects.
 
 ## Name
 

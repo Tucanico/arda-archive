@@ -2461,7 +2461,7 @@ export async function startMap(element) {
     OPEN = fitView(GEO.OPEN || [[-422.3, 55.4], [-42.4, 316.1], [305.3, -907.1], [1088.4, -696.9]], 0, HOME.pol, true);   // ours: GEO.OPEN for the extended map
     start = OPEN.dist;
   } else {
-    const [[x0, y0], [x1, y1]] = [[122.4, -73.5], [892.4, -651]], t = Math.tan(rad(camera.fov) / 2);
+    const [[x0, y0], [x1, y1]] = GEO.OPEN_NARROW || [[122.4, -73.5], [892.4, -651]], t = Math.tan(rad(camera.fov) / 2);   // ours: GEO.OPEN_NARROW for the earlier ages' map
     OPEN = Object.assign({}, HOME, { x: (x0 + x1) / 2 - CX, z: CY - (y0 + y1) / 2 + 20 });
     start = Math.max(Math.abs(y0 - y1) / 2 / t, Math.abs(x1 - x0) / 2 / (t * camera.aspect)) * 0.95;
   }
@@ -2573,7 +2573,7 @@ export async function startMap(element) {
       let k = 0; while (k < days.length - 1 && days[k] < n) k++;
       if (cardBar) cardBar.style.width = `${days.length > 1 ? (100 * k) / (days.length - 1) : 100}%`;
     }
-    card.setAttribute('aria-label', `Date: ${full ? dayName(n) : cardYear.textContent}. Choose a day`);
+    card.setAttribute('aria-label', `Date: ${full ? dayName(n) : cardYear.textContent}. ${card.dataset.choose || 'Choose a day'}`);
   }
   drawCard();
   element.querySelector('.zoom-in')?.addEventListener('click', () => fly({ dist: controls.goal.dist / 1.6 }, 7));

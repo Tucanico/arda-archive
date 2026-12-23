@@ -50,7 +50,8 @@ river's width in miles) or `forest` (the kind of wood). Places and names are poi
 with the "Guessed places" switch), and where markers stand close a `label` (`right`, `left` or
 `below`: the side of its marker its name tries first, above when left out); a name has a `class` and a `tier` (1 to 4, the zoom it shows from).
 On the extended map, a name in `merp.json` with `replaces` (the name of one in `lotrproject.json`) is
-drawn instead of that one, so a name can stand elsewhere there.
+drawn instead of that one, so a name can stand elsewhere there. On the earlier ages' map, a feature in
+`ages.json` with `age` (`first` or `second`) stands only in that age; one without stands in both.
 The 3D view's data are `height` points (`h` in LotR Project's units, `rough` from 0 to 1), `peak`
 points (`r` miles across, `h`), a `vale` line (`w` miles wide) and `terrain` polygons (`terrain`:
 `arid`, `ash` or `plain`, with a `strength`). It isn't made of entries, has no summaries or

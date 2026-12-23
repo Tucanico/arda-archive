@@ -6,3 +6,5 @@ dist/
 
 # Module maps from ICE, saved by hand to place the extended map's cities (not ours to publish)
 /ice-maps/
+# Scans of Christopher Tolkien's maps and Tolkien's Map V, traced for the earlier ages' map (not ours to publish)
+/ages-maps/

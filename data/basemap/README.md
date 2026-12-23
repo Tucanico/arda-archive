@@ -260,3 +260,55 @@ extended map in the middle of the desert that map shows whole, between Umbar, Kh
 the gulf at Bozisha-Dar (2026-12-22, the user's choice). A name here with `replaces` is drawn on the
 extended map instead of LotR Project's of that name; the main map keeps theirs.
 
+
+## The earlier ages' lands (`ages.json`)
+
+The earlier ages' map (`/ages/first` and `/ages/second`, two versions of one page) adds Beleriand, Númenor, Aman and
+Tol Eressëa west of LotR Project's frame. Beleriand is traced from Christopher Tolkien's *Map of Beleriand and the
+Lands to the North* in *The Silmarillion*, Númenor from his map in *Unfinished Tales*, and Aman is placed after
+J.R.R. Tolkien's Map V of the Ambarkanta (*The Shaping of Middle-earth*). These are the Tolkien Estate's maps, used
+without permission: the user chose on 2026-12-23 to trace them, changed a little to follow the texts, with a credit on
+the page, knowing that a credit does not give permission. For now nothing from them goes into the main map or the
+entries. The scans used are kept, not published, in the gitignored `ages-maps/` folder.
+
+A feature with `age` (`first` or `second`) stands only in that age; one without stands in both. The map shows
+Middle-earth east of the Blue Mountains as the entries have it at the start of the Second Age, in both ages, since no
+entry has a First Age shape yet; in the First Age the Lhûn, its two streams, the Forlond's river and two of Lindon's
+woods are left out, as they lie under Beleriand. Only names of seas, lakes, ranges, rivers and peaks are kept from
+LotR Project's map (in the First Age none west of the Blue Mountains), and no places, roads, borders or journeys yet.
+
+How it was made (2026-12-23):
+
+- **Beleriand.** The scan (2,836 pixels wide) was sorted into sea and land by its blank gaps: the long thin gaps between
+  the sea's form lines are sea, the lines between them were closed over, and the rest is land (a whorl in the open sea
+  and some patches inside forests were put right). It is fitted with no turn: Himring's hill is set on LotR Project's
+  Himling, the island Tolkien's later map shows where Himring's top stayed above the sea, and the scale is set by the
+  Sirion, which runs 130 leagues (390 miles) from the Pass of Sirion to its mouths (*The Silmarillion*, "Of Beleriand
+  and its Realms"): 1,370 pixels on the scan, so 0.285 miles a pixel. As a check, the scan's Blue Mountains then fall
+  at about x -225, within LotR Project's (x -251 to -141), and the Gelion runs about where Lindon's coast is, Lindon
+  being what was left of Ossiriand. Past the scan's top the land is carried north beyond the frame; past its east
+  edge, over the Blue Mountains onto Eriador, curving in the north onto the peninsula west of the Ice Bay of Forochel,
+  which stays sea; Lindon and the Gulf of Lhûn lie under it. Christopher Tolkien's map stops short of Beleriand's
+  south coast. The Gelion is "twice the length of Sirion" (same chapter), about 780 miles, but has run only about 470
+  by the scan's bottom edge; so the coast is placed by us about 300 miles further south, with the Gelion's mouth near
+  (-420, -500), and runs from there east and north to meet Middle-earth's coast off Minhiriath. The Isle of Balar comes
+  from the scan.
+- **Númenor.** Sorted the same way from its scan (1,853 pixels wide), at 0.515 miles a pixel by its scale bar, then
+  made 2.5% larger, so that the Mittalmar is about 250 miles across, as *Unfinished Tales* gives it ("A Description of
+  the Island of Númenor"). Its place is ours: Meneltarma at (-978, -480), level with the land between Lindon, where
+  Elendil came ashore, and the mouths of Anduin, where his sons came (*The Silmarillion*, "Akallabêth"), and near
+  enough to Tol Eressëa that the far-sighted might see Avallónë from the Meneltarma or a ship off the western coast
+  (same chapter).
+- **Aman.** Map V is in Christopher Tolkien's words "a very rough sketch not to be interpreted too strictly" (*The
+  Shaping of Middle-earth*, "The Ambarkanta"), and at its own scale it would put the Calacirya some 3,800 miles south of
+  Beleriand. Its layout is kept (a long land down the west, its east coast running south-west from the far north) but
+  drawn by hand and set to the texts: the Bay of Eldamar opens on the Calacirya at Tol Eressëa's latitude, the coast
+  lies about 500 miles west of the Falas, wide Araman lies in the north and narrow Avathar in the south. Aman runs on
+  beyond the frame's north, west and south edges; small bays and capes along it are ours.
+- **Tol Eressëa** is drawn by hand in the Bay of Eldamar, about 165 miles long, its east end broken off: that eastern
+  horn, grounded off the mouths of Sirion, became the Isle of Balar (*The Silmarillion*, "Of the Coming of the Elves
+  and the Captivity of Melkor").
+
+The frame runs from x -2200 to LotR Project's east edge, between their north and south edges. The darkness over
+Mirkwood, which came in the Third Age, is not drawn. Still to come: the mountains (the Pelóri, the Ered Wethrin,
+Dorthonion, the Meneltarma), rivers and lakes, and then names and places.

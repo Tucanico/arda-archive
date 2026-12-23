@@ -47,6 +47,9 @@ export type World = {
   PALL: [number, number, number, number];
   // The extended map only: the points its view first fits, and the 3D view's detail, finer for its larger world.
   OPEN?: XY[];
+  // The earlier ages' map only: the box (north-west and south-east corners) a narrow screen first shows, the Misty
+  // Mountains to Mordor otherwise.
+  OPEN_NARROW?: [XY, XY];
   // the terrain grid (N), the mesh (seg), the trees' spacing and size, and the coast's grid (coastN, 385 if left out)
   QUALITY?: {
     N: number; seg: number; treeGrid: number; treeScale: number; coastN: number;
@@ -84,6 +87,28 @@ const EXTENDED_FRAME = {
   // the coast's grid as fine as the terrain's, so narrow inlets keep their shape
   QUALITY: { N: 1153, seg: 960, treeGrid: 4, treeScale: 2.4, coastN: 1153, small: { N: 769, seg: 576, treeGrid: 5, treeScale: 3, coastN: 769 } },
 } satisfies Pick<World, "BOUNDS" | "CENTER" | "SIZE" | "CLIMATE" | "PALL" | "WARP" | "OPEN" | "QUALITY">;
+
+// The earlier ages' frame (/ages/first and /ages/second): LotR Project's carried west over Beleriand, Númenor and Aman
+// (data/basemap/ages.json), so that Middle-earth's coast is still pushed out past its north, south and east edges. The
+// darkness over Mirkwood came only in the Third Age, so the pall is put far off the map.
+const AGES_FRAME = {
+  BOUNDS: { ...FRAME.BOUNDS, x0: -2200 },
+  CENTER: { x: -422.8, y: -390.0 },
+  SIZE: 3700,
+  CLIMATE: FRAME.CLIMATE,
+  PALL: [0, 100000, 1, 1],
+  WARP: FRAME.WARP,
+  OPEN: [[-1800, 380], [-100, 380], [-1800, -700], [-100, -700]] as XY[],
+  QUALITY: EXTENDED_FRAME.QUALITY,
+} satisfies Pick<World, "BOUNDS" | "CENTER" | "SIZE" | "CLIMATE" | "PALL" | "WARP" | "OPEN" | "QUALITY">;
+// In the First Age, Lindon's rivers and woods lie under Beleriand: the Lhûn and its two streams, the Forlond's river
+// and two woods (entries and base map ids).
+const FIRST_AGE_GONE = new Set(["lune", "lune-w", "lune-e", "forlond", "forest-1", "forest-3"]);
+// The earlier ages' map keeps only the names of seas, lakes, ranges, rivers and peaks, none of the realms, lands, roads
+// and hills that the Third Age named, and in the First Age none west of the Blue Mountains (Lindon's, the Gulf of
+// Lhûn's and the sea's off them).
+const AGES_NAMES = new Set(["sea", "water", "range", "river", "peak"]);
+const FIRST_AGE_WEST = -260;
 
 // How their view draws the features and places that became entries, from their data: a river's width
 // (miles), what it flows into and leaves, how much it winds; a place's size. Their Hoarwell is our
@@ -124,14 +149,17 @@ const ENTRY_NAMES: Record<string, { kind: string; tier: number }> = {
 const BEYOND = 400;
 
 // With `extra`, the extended map: the base map's features and extra's together, in the larger frame, extra's land
-// joined to ours.
-export function buildWorld(data: Dataset, basemap: BaseMap, date: ArdaDate, extra?: BaseMap): World {
-  const frame = extra ? EXTENDED_FRAME : FRAME;
-  const features = extra ? [...basemap.features, ...extra.features] : basemap.features;
+// joined to ours. With `age` as well, the earlier ages' map: extra's features of that age (those with no `age` stand
+// in both), and of ours only the lie of the land, with no places, roads, borders or journeys yet.
+export function buildWorld(data: Dataset, basemap: BaseMap, date: ArdaDate, extra?: BaseMap, age?: "first" | "second"): World {
+  const frame = age ? AGES_FRAME : extra ? EXTENDED_FRAME : FRAME;
+  const gone = (id: unknown) => age === "first" && FIRST_AGE_GONE.has(String(id));
+  const kept = (f: BaseMapFeature) => (!age || !f.properties["age"] || f.properties["age"] === age) && !gone(f.properties["id"]);
+  const features = (extra ? [...basemap.features, ...extra.features] : basemap.features).filter(kept);
   const inForce = (versions: Version[]) => versions.find((v) => isWithin(date, v.period))?.geometry;
   const entries = (kind: string) =>
     data.features.flatMap((f) => {
-      const geometry = f.kind === kind ? inForce(f.versions) : undefined;
+      const geometry = f.kind === kind && !gone(f.id) ? inForce(f.versions) : undefined;
       return geometry ? [{ id: f.id, name: f.name, geometry }] : [];
     });
   const base = (kind: string) => features.filter((f) => f.properties.kind === kind);
@@ -257,7 +285,7 @@ export function buildWorld(data: Dataset, basemap: BaseMap, date: ArdaDate, extr
   }
 
   const positions = new Map(data.places.map((p) => [p.id, [p.position.x, p.position.y] as XY]));
-  const JOURNEYS = data.journeys.map((j) => {
+  const JOURNEYS = (age ? [] : data.journeys).map((j) => {
     // The validator guarantees every stop has a known place or an `at` position.
     const stops = j.stops.map((s) => (s.at ? [s.at.x, s.at.y] : positions.get(s.place ?? "")) as XY);
     const legs = j.stops.slice(1).map((s, i) => {
@@ -293,6 +321,13 @@ export function buildWorld(data: Dataset, basemap: BaseMap, date: ArdaDate, extr
     PATH_NAMES,
     JOURNEYS,
   };
+  if (age) {
+    Object.assign(world, { PLACES: [], ROADS: [], BORDERS: [], HEDGES: [], WALLS: [] });
+    world.NAMES = NAMES.filter(([, x, , kind]) => AGES_NAMES.has(kind) && !(age === "first" && x < FIRST_AGE_WEST));
+    world.PATH_NAMES = PATH_NAMES.filter(([, kind, path]) => AGES_NAMES.has(kind) && !gone(path));
+    // a narrow screen opens on the age's own land: Beleriand, or Númenor and Tol Eressëa
+    world.OPEN_NARROW = age === "first" ? [[-1020, 320], [-280, -270]] : [[-1470, -200], [-640, -700]];
+  }
   if (EREBOR) world.EREBOR = EREBOR;
   if (DOOM) world.DOOM = DOOM;
   if (plain) world.MORDOR = open(polygons(plain.geometry)[0]?.[0] ?? []);
