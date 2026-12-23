@@ -228,7 +228,7 @@
     {"type":"Feature","properties":{"kind":"place","name":"Helm's Deep","size":"city"},"geometry":{"type":"Point","coordinates":[330.0,-427.2]}},
     {"type":"Feature","properties":{"kind":"place","name":"Fords of Isen","size":"site"},"geometry":{"type":"Point","coordinates":[318.8,-414.4]}},
     {"type":"Feature","properties":{"kind":"place","name":"Edoras","size":"city"},"geometry":{"type":"Point","coordinates":[426.6,-471.6]}},
-    {"type":"Feature","properties":{"kind":"place","name":"Dunharrow","size":"site"},"geometry":{"type":"Point","coordinates":[430.4,-487.4]}},
+    {"type":"Feature","properties":{"kind":"place","name":"Dunharrow","size":"site","label":"below"},"geometry":{"type":"Point","coordinates":[430.4,-487.4]}},
     {"type":"Feature","properties":{"kind":"place","name":"Minas Tirith","size":"city"},"geometry":{"type":"Point","coordinates":[686.9,-595.4]}},
     {"type":"Feature","properties":{"kind":"place","name":"Osgiliath","size":"town","river":"anduin"},"geometry":{"type":"Point","coordinates":[711.1,-593.3]}},
     {"type":"Feature","properties":{"kind":"place","name":"Minas Morgul","size":"city"},"geometry":{"type":"Point","coordinates":[747.7,-591.0]}},

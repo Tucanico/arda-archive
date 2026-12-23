@@ -6,7 +6,8 @@ import type { BaseMap } from "../../src/geo.ts";
 import { loadDataset } from "../../src/load.ts";
 import { geometrySchema, type ArdaDate, type Dataset } from "../../src/schema.ts";
 
-// Until the map gets a timeline, it shows the world at the War of the Ring.
+// The map's geography (the versions of features and regions) is that of the War of the Ring; its date
+// control moves only the journeys and the places.
 export const MAP_DATE: ArdaDate = { age: "third", year: 3018 };
 
 // Read on every request in dev, so an edit in data/ shows on the next reload. The build stops on any

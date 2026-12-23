@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { compareDates, formatDate, isWithin, spansOverlap } from "./dates.ts";
+import { compareDates, dayNumber, formatDate, isWithin, spansOverlap } from "./dates.ts";
 
 test("compareDates orders by age before year", () => {
   assert.ok(compareDates({ age: "second", year: 3441 }, { age: "third", year: 1 }) < 0);
@@ -25,4 +25,10 @@ test("spansOverlap: touching spans don't overlap, open spans do", () => {
   assert.ok(!spansOverlap({ to: ta(1601) }, { from: ta(1601) }));
   assert.ok(spansOverlap({ to: ta(1700) }, { from: ta(1601) }));
   assert.ok(spansOverlap(undefined, { from: ta(1601) }));
+});
+
+test("dayNumber counts days, thirty to a month, in the order of the dates", () => {
+  assert.equal(dayNumber({ age: "third", year: 3019, month: 3, day: 1 }) - dayNumber({ age: "third", year: 3019, month: 2, day: 30 }), 1);
+  assert.equal(dayNumber({ age: "third", year: 3019 }), dayNumber({ age: "third", year: 3019, month: 1, day: 1 }));
+  assert.ok(dayNumber({ age: "second", year: 3441, month: 12, day: 30 }) < dayNumber({ age: "third", year: 1 }));
 });

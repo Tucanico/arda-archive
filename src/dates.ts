@@ -30,6 +30,12 @@ export function formatDate(d: ArdaDate): string {
   return (d.approx ? "c. " : "") + parts.join("-");
 }
 
+// A date as a count of days, for the map page to compare dates and step through them: 360 to a year, the Shire's
+// twelve months of thirty days, and the ages far apart. A missing month or day counts as the first.
+export function dayNumber(d: ArdaDate): number {
+  return (AGES.indexOf(d.age) * 100000 + d.year) * 360 + ((d.month ?? 1) - 1) * 30 + (d.day ?? 1) - 1;
+}
+
 // Unknown ends count as open, so they never make a date fall outside.
 export function isWithin(date: ArdaDate, span: Span | undefined): boolean {
   if (!span) return true;

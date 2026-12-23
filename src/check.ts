@@ -76,6 +76,7 @@ export function checkDataset(data: Dataset): Issue[] {
         previous = stop.date;
       }
       if (stop.place) checkPlaceAt(add, places, stop.place, stop.date);
+      if (i === 0 && stop.along) add("stop 1 has 'along', but no leg leads to it");
     });
   }
 

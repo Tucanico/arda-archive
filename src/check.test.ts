@@ -108,6 +108,12 @@ test("reports journey stops out of order", () => {
   assert.deepEqual(messages(data), ["journeys/walk.json: stop 2 is dated before the stop before it"]);
 });
 
+test("reports a first stop that goes along a line, since no leg leads to it", () => {
+  const data = dataset();
+  data.journeys[0]!.stops[0]!.along = "great-east-road";
+  assert.deepEqual(messages(data), ["journeys/walk.json: stop 1 has 'along', but no leg leads to it"]);
+});
+
 test("reports open polygon rings, wrong geometry and overlapping versions", () => {
   const data = dataset();
   data.regions[0]!.versions[0]!.geometry = { type: "Polygon", coordinates: [[[0, 0], [1, 0], [1, 1], [0, 1]]] };

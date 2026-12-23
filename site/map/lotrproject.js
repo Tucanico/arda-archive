@@ -1524,7 +1524,7 @@ function createLabels(THREE, canvas, items, env) {
   };
   const TIER_FAR = [1, 1, 0.72, 0.5, 0.34];
   const HALO = 'rgba(241,232,208,0.9)';
-  let dpr = 1, res = 1, W = 1, H = 1, scOK = true, enabled = true, guesses = false;   // guesses: ours
+  let dpr = 1, res = 1, W = 1, H = 1, scOK = true, enabled = true, guesses = false, when = null;   // guesses and when (a dayNumber, or null for every date): ours
   const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   const fontOf = (st, size) => (st.f === 'it' ? 'italic ' : '') + size + 'px ' + FF[st.f];
   const mctx = document.createElement('canvas').getContext('2d');
@@ -1740,7 +1740,9 @@ function createLabels(THREE, canvas, items, env) {
       const ay = (L.baseY + L.lift) * relief + 0.2;
       const dx = L.wx - cam.position.x, dy = ay - cam.position.y, dz = L.wz - cam.position.z;
       const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
-      let a = enabled && (guesses || !L.guess) ? L.st.a * (1 - sstep(L.far * 0.8, L.far, d)) : 0;   // ours: guessed places only on request
+      // ours: guessed places only on request, and with a date set, only the places that stood then
+      const then = when === null || ((L.from === undefined || when >= L.from) && (L.to === undefined || when <= L.to));
+      let a = enabled && then && (guesses || !L.guess) ? L.st.a * (1 - sstep(L.far * 0.8, L.far, d)) : 0;
       if (L.st.near > 0) a *= sstep(L.st.near * 0.65, L.st.near, d);
       if (a < 0.01 && L.alpha < 0.01) continue;
       if (!project(L.wx, ay, L.wz)) continue;
@@ -1757,7 +1759,7 @@ function createLabels(THREE, canvas, items, env) {
       } else {
         if (L.bmpSub) { const v = L === hovered ? L.bmpSub : L.bmpPlain; L.bmp = v.bmp; L.w = v.w; L.h = v.h; }   // ours
         L.hw = L.w * L.scale * 0.5 - L.st.size * 0.5; L.hh = L.h * L.scale * 0.5 - L.st.size * 0.45;
-        if (L.above) toSide(L, 'above');
+        if (L.above) toSide(L, L.prefer || 'above');
         else { L.cx = sx; L.cy = sy; L.box[0] = sx - L.hw; L.box[1] = sy - L.hh; L.box[2] = sx + L.hw; L.box[3] = sy + L.hh; }
       }
       L.live = true; L.want = a; L.eff = L.prio + (L.alpha > 0.25 ? 7 : 0);
@@ -1766,21 +1768,21 @@ function createLabels(THREE, canvas, items, env) {
     cands.sort((p, q) => q.eff - p.eff);
     const rest = [];
     for (const L of cands) {
-      if (!hits(L.box)) { placed.push(L.box); L.target = L.want; if (L.above) L.side = 'above'; }
+      if (!hits(L.box)) { placed.push(L.box); L.target = L.want; if (L.above) L.side = L.prefer || 'above'; }
       else if (L.above) rest.push(L);
     }
-    // ours: then a name with no room above its marker tries the marker's other sides (the one it shows on first), where
-    // it covers no other marker and no other name covers its own
+    // ours: then a name with no room above its marker (or on the side it prefers, L.prefer) tries the marker's other
+    // sides (the one it shows on first), where it covers no other marker and no other name covers its own
     for (const L of rest) {
-      const was = L.alpha > 0.25 && L.side !== 'above' ? L.side : null;
+      const first = L.prefer || 'above', was = L.alpha > 0.25 && L.side !== first ? L.side : null;
       let side = null;
       for (let i = -1; i < SIDES.length && !side; i++) {
         const s = i < 0 ? was : SIDES[i];
-        if (!s || s === 'above' || (i >= 0 && s === was)) continue;
+        if (!s || s === first || (i >= 0 && s === was)) continue;
         toSide(L, s);
         if (!hits(L.box) && !onMarker(L.box, L) && !underName(L)) side = s;
       }
-      if (side) { L.side = side; placed.push(L.box); L.target = L.want; } else toSide(L, L.side || 'above');
+      if (side) { L.side = side; placed.push(L.box); L.target = L.want; } else toSide(L, L.side || first);
     }
     for (const L of items) {
       L.alpha += (L.target - L.alpha) * k;
@@ -1823,7 +1825,7 @@ function createLabels(THREE, canvas, items, env) {
       if (x >= b[0] - 3 && x <= b[2] + 3 && y >= b[1] - 3 && y <= b[3] + 3) { hovered = L; break; }
     }
   }
-  return { update, rebuild, resize, pick, hover, setEnabled: (b) => { enabled = b; }, setGuesses: (b) => { guesses = b; }, items };
+  return { update, rebuild, resize, pick, hover, setEnabled: (b) => { enabled = b; }, setGuesses: (b) => { guesses = b; }, setDate: (n) => { when = n; }, items };
 }
 
 // ───────────────────────── Journeys ─────────────────────────
@@ -2257,7 +2259,7 @@ export async function startMap(element) {
 
   // ── places (ours: drawn as markers by createLabels; their small buildings are gone) ──
   const places = GEO.PLACES.map((p) => {
-    const o = { name: p.name, x: p.x, y: p.y, kind: p.size, sub: p.alt, guess: p.guess };
+    const o = { name: p.name, x: p.x, y: p.y, kind: p.size, sub: p.alt, guess: p.guess, from: p.from, to: p.to, prefer: p.label };
     // a place on a river stands on the river as generated here, meanders and all
     const R = p.river && W.rivers[p.river];
     if (R) {
@@ -2290,7 +2292,7 @@ export async function startMap(element) {
   for (const p of places) {
     if (p.kind === 'none') continue;
     const lake = W.lakeAt(p.x, p.y), baseY = lake ? lake.level : meshHeight(p.wx, p.wz);   // Lake-town stands on its lake
-    items.push({ text: p.name, sub: p.sub, kind: p.kind, tier: 1, wx: p.wx, wz: p.wz, baseY, lift: 1.1, above: true, dot: true, guess: p.guess });
+    items.push({ text: p.name, sub: p.sub, kind: p.kind, tier: 1, wx: p.wx, wz: p.wz, baseY, lift: 1.1, above: true, dot: true, guess: p.guess, from: p.from, to: p.to, prefer: p.prefer });
   }
   for (const nm of GEO.NAMES) {
     const wx = nm[1] - CX, wz = CY - nm[2];
@@ -2331,15 +2333,61 @@ export async function startMap(element) {
   canvas.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') hoverAt(e); });
   canvas.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') hoverAt(e); });
   // ── journeys (ours: through their stops, in our colour, dashed and thicker) ──
-  const journeys = JourneyKit.create(THREE, GEO.JOURNEYS.map((j) => ({ ...j, color: JOURNEY_COLOUR, pts: JourneyKit.resample(j.pts, 1.5) })), { heightAt: meshHeight, U, CX, CY, width: 2.2, vert: SHADERS.journeyVert, frag: SHADERS.journeyFrag });
+  //    A journey's route is joined from its legs (GEO.JOURNEYS); a leg by river is swapped for the river as generated
+  //    here, meanders and all, and a stop within 8 miles of that river moves onto it.
+  const nearestTo = (P, q) => { let bi = 0, bd = 1e9; P.forEach((p, i) => { const d = Math.hypot(p[0] - q[0], p[1] - q[1]); if (d < bd) { bd = d; bi = i; } }); return [bi, bd]; };
+  const routes = GEO.JOURNEYS.map((j) => {
+    const pts = [], at = [];
+    for (const leg of j.legs) {
+      let P = leg.pts;
+      const R = leg.river && W.rivers[leg.river];
+      if (R) {
+        const a = P[0], b = P[P.length - 1], [ra, da] = nearestTo(R.pts, a), [rb, db] = nearestTo(R.pts, b);
+        const S = (ra <= rb ? R.pts.slice(ra, rb + 1) : R.pts.slice(rb, ra + 1).reverse()).map((p) => [p[0], p[1]]);
+        P = (da > 8 ? [a] : []).concat(S, db > 8 ? [b] : []);
+      }
+      if (!pts.length) { pts.push(P[0]); at.push(0); } else if (R) pts[pts.length - 1] = P[0];
+      for (let i = 1; i < P.length; i++) pts.push(P[i]);
+      at.push(pts.length - 1);
+    }
+    const cum = [0];
+    for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    const total = cum[cum.length - 1] || 1;
+    // where along the route each stop is (a share of its length)
+    return { pts, share: at.map((i) => cum[i] / total), stops: at.map((i) => pts[i]) };
+  });
+  // companions who part (or one journey that takes up another's road) keep lanes of their own, side by side
+  const LANES = { 'three-hunters': -1, 'merry-and-pippin': 1, 'bilbo-there-and-back': 1 };
+  const journeys = JourneyKit.create(THREE, GEO.JOURNEYS.map((j, i) => ({ ...j, color: JOURNEY_COLOUR, pts: JourneyKit.resample(routes[i].pts, 1.5) })), { heightAt: meshHeight, U, CX, CY, width: 2.2, vert: SHADERS.journeyVert, frag: SHADERS.journeyFrag, lanes: LANES });
   scene.add(journeys.group);
   // their stops: a red dot in a pale rim at each, under the names
-  const stops = GEO.JOURNEYS.flatMap((j) => j.pts.map(([x, y]) => { const wx = x - CX, wz = CY - y; return new THREE.Vector3(wx, meshHeight(wx, wz) + 0.3, wz); }));
+  const stops = routes.flatMap((r, i) => r.stops.map(([x, y], k) => { const wx = x - CX, wz = CY - y; return { v: new THREE.Vector3(wx, meshHeight(wx, wz) + 0.3, wz), j: i, share: r.share[k] }; }));
+  // the map at a date (a dayNumber, or null for every date): each journey drawn as far as its travellers had come by
+  // then, at an even pace along the route from one dated stop to the next, and only the places that stood then
+  //    (reach: how far, a share of the route, or -1 before the journey begins)
+  const reach = GEO.JOURNEYS.map(() => 1);
+  function setDate(n) {
+    labels.setDate(n);
+    GEO.JOURNEYS.forEach((j, i) => {
+      const { dates } = j, { share } = routes[i];
+      let f = 1;
+      if (n !== null) {
+        let prev = -1, next = -1;
+        for (let k = 0; k < dates.length && next < 0; k++) if (dates[k] !== null) { if (n < dates[k]) next = k; else prev = k; }
+        if (next >= 0) f = prev < 0 ? -1 : share[prev] + ((share[next] - share[prev]) * (n - dates[prev])) / (dates[next] - dates[prev]);
+        else if (prev >= 0) f = share[prev];   // past its last dated stop: as far as that stop
+      }
+      reach[i] = f;
+      journeys.items.get(j.id).uniforms.uReveal.value = Math.max(0, f);
+      journeys.setVisible(j.id, f >= 0);
+    });
+  }
   const namesCtx = names.getContext('2d'), sp = new THREE.Vector3();
   function drawStops() {
     const k = names.width / vw;
     namesCtx.setTransform(k, 0, 0, k, 0, 0);
-    for (const p of stops) {
+    for (const { v: p, j, share } of stops) {
+      if (share > reach[j] + 1e-6) continue;
       sp.copy(p).project(camera);
       if (sp.z > 1 || Math.abs(sp.x) > 1.05 || Math.abs(sp.y) > 1.05) continue;
       const x = (sp.x * 0.5 + 0.5) * vw, y = (0.5 - sp.y * 0.5) * vh;
@@ -2414,6 +2462,25 @@ export async function startMap(element) {
   // ── buttons, and the switch for places whose position is a guess ──
   const guessSwitch = element.querySelector('.guesses');
   if (guessSwitch) { labels.setGuesses(guessSwitch.checked); guessSwitch.addEventListener('change', () => labels.setGuesses(guessSwitch.checked)); }
+  // ours: the date control. Off, the map shows every date at once; on, one day of those the journeys take (from each
+  // one's first dated stop to its last), as the Tale of Years gives it.
+  const dateSwitch = element.querySelector('.by-date'), slider = element.querySelector('.date'), dateText = element.querySelector('.date-text');
+  if (dateSwitch && slider && dateText) {
+    const days = [...new Set(GEO.JOURNEYS.flatMap((j) => {
+      const d = j.dates.filter((n) => n !== null), out = [];
+      for (let n = d[0]; n <= d[d.length - 1]; n++) out.push(n);
+      return out;
+    }))].sort((a, b) => a - b);
+    const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const AGES = ['YL', 'YT', 'FA', 'SA', 'TA', 'FoA'];   // src/dates.ts
+    const dayName = (n) => { const y = Math.floor(n / 360), d = n - y * 360; return `${(d % 30) + 1} ${MONTHS[Math.floor(d / 30)]}, ${AGES[Math.floor(y / 100000)]} ${y % 100000}`; };
+    const show = () => { const n = days[+slider.value]; dateText.textContent = dayName(n); slider.setAttribute('aria-valuetext', dateText.textContent); setDate(n); };
+    slider.max = String(Math.max(0, days.length - 1));
+    slider.addEventListener('input', show);
+    const turn = () => { element.classList.toggle('dated', dateSwitch.checked); if (dateSwitch.checked) show(); else setDate(null); };
+    dateSwitch.addEventListener('change', turn);
+    if (days.length) turn(); else dateSwitch.closest('.when').hidden = true;
+  }
   const fly = (v, speed) => controls.flyTo(v, reduceMotion ? 60 : speed);
   element.querySelector('.zoom-in')?.addEventListener('click', () => fly({ dist: controls.goal.dist / 1.6 }, 7));
   element.querySelector('.zoom-out')?.addEventListener('click', () => fly({ dist: controls.goal.dist * 1.6 }, 7));

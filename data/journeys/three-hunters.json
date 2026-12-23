@@ -1,0 +1,66 @@
+{
+  "id": "three-hunters",
+  "name": "Aragorn, Legolas and Gimli from Parth Galen to Helm's Deep",
+  "travellers": ["Aragorn", "Legolas", "Gimli"],
+  "stops": [
+    {
+      "at": { "x": 585.6, "y": -466.2 },
+      "date": { "age": "third", "year": 3019, "month": 2, "day": 26 },
+      "note": "Send Boromir down the river in a boat, then set out after the Orcs that took Merry and Pippin. Parth Galen as the base map has it."
+    },
+    {
+      "at": { "x": 565.0, "y": -447.0 },
+      "date": { "age": "third", "year": 3019, "month": 2, "day": 27 },
+      "note": "Reach the cliff of the East Wall of Rohan at sunrise. Placed by eye at the western cliff of the Emyn Muil."
+    },
+    {
+      "at": { "x": 478.0, "y": -390.0 },
+      "date": { "age": "third", "year": 3019, "month": 2, "day": 30 },
+      "note": "After three days' running, meet Éomer and his Riders coming back from the battle, who lend them horses. Placed by eye."
+    },
+    {
+      "at": { "x": 452.0, "y": -372.0 },
+      "date": { "age": "third", "year": 3019, "month": 2, "day": 30 },
+      "note": "Find the battlefield at the eaves of Fangorn and camp there. Placed by eye by the Entwash at the forest's edge."
+    },
+    {
+      "at": { "x": 449.0, "y": -363.0 },
+      "date": { "age": "third", "year": 3019, "month": 3, "day": 1 },
+      "note": "Follow the hobbits' tracks into the forest and meet Gandalf, come back as the White Rider; with him they set out for Edoras. Placed by eye."
+    },
+    {
+      "at": { "x": 426.6, "y": -471.6 },
+      "date": { "age": "third", "year": 3019, "month": 3, "day": 2 },
+      "note": "Gandalf heals Théoden at Edoras (the base map's), and the Riders go west against Saruman."
+    },
+    {
+      "at": { "x": 330.0, "y": -427.2 },
+      "along": "greenway",
+      "date": { "age": "third", "year": 3019, "month": 3, "day": 3 },
+      "note": "Théoden falls back to Helm's Deep (the base map's), and the battle of the Hornburg is fought that night."
+    },
+    {
+      "at": { "x": 318.1, "y": -384.4 },
+      "along": "greenway",
+      "date": { "age": "third", "year": 3019, "month": 3, "day": 5 },
+      "note": "With Théoden and Gandalf to Isengard (the base map's) at noon, and the parley with Saruman in Orthanc."
+    },
+    {
+      "at": { "x": 309.5, "y": -411.4 },
+      "date": { "age": "third", "year": 3019, "month": 3, "day": 5 },
+      "note": "Camp at Dol Baran (the base map's), where Pippin looks into the palantír."
+    },
+    {
+      "at": { "x": 330.0, "y": -427.2 },
+      "along": "greenway",
+      "date": { "age": "third", "year": 3019, "month": 3, "day": 6 },
+      "note": "Overtaken by the Dúnedain in the early hours on the ride back; at the Hornburg Aragorn chooses the Paths of the Dead."
+    }
+  ],
+  "summary": "After the breaking of the Fellowship, Aragorn, Legolas and Gimli hunt the Orcs across Rohan, meet Éomer and then Gandalf in Fangorn, ride with him to Edoras, fight at Helm's Deep and come to Isengard.",
+  "sources": [
+    { "work": "lotr", "ref": "Book III, ch. 1 'The Departure of Boromir', ch. 2 'The Riders of Rohan', ch. 5 'The White Rider' to ch. 8 'The Road to Isengard', ch. 10 'The Voice of Saruman' and ch. 11 'The Palantír'" },
+    { "work": "lotr", "ref": "Book V, ch. 2 'The Passing of the Grey Company'" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 3019" }
+  ]
+}

@@ -119,6 +119,8 @@ The copies were made by one-off scripts that aren't kept: from now on the file i
   Its stretch from the west is gone; it now rises below the Starkhorn, runs north just west of
   Dunharrow, Underharrow and Upbourn, passes 2 miles east of Edoras and joins its old course there. It
   winds less than before (`meander` 0.3), so that it keeps to the dale's villages.
+- Dunharrow's name set below its marker (`label`) on 2026-12-23, at the user's go, so that the names of
+  Upbourn, Underharrow and Dunharrow all show at mid zoom; nothing moved.
 
 ## Checked against the books and left as they are
 

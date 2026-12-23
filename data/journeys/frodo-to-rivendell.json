@@ -35,8 +35,9 @@
     },
     {
       "place": "bree",
+      "along": "great-east-road",
       "date": { "age": "third", "year": 3018, "month": 9, "day": 29 },
-      "note": "Reaches the Prancing Pony at night and meets Strider."
+      "note": "Back on the Road, reaches the Prancing Pony at night and meets Strider."
     },
     {
       "at": { "x": 153.2, "y": 18.9 },
@@ -58,8 +59,9 @@
     },
     {
       "at": { "x": 388.9, "y": -0.6 },
+      "along": "great-east-road",
       "date": { "age": "third", "year": 3018, "month": 10, "day": 20 },
-      "note": "Rides across the Ford of Bruinen ahead of the Riders; the river rises and sweeps them away."
+      "note": "Down the Road again, rides across the Ford of Bruinen ahead of the Riders; the river rises and sweeps them away."
     },
     {
       "place": "rivendell",

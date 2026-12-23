@@ -1,0 +1,108 @@
+{
+  "id": "bilbo-there-and-back",
+  "name": "Bilbo's journey to the Lonely Mountain and back",
+  "travellers": ["Bilbo Baggins", "Thorin Oakenshield and his twelve companions", "Gandalf"],
+  "stops": [
+    {
+      "place": "hobbiton",
+      "date": { "age": "third", "year": 2941, "month": 4, "day": 28, "approx": true },
+      "note": "Runs from Bag End to join the Dwarves at Bywater, the morning after the party. The book gives no day; c. 28 April, the date later timelines take from Tolkien's notes."
+    },
+    {
+      "place": "stone-trolls",
+      "along": "great-east-road",
+      "note": "East along the Road into the rainy Lone-lands, where they stray from it to a fire and three trolls catch them; Gandalf keeps the trolls arguing till the dawn turns them to stone."
+    },
+    {
+      "place": "rivendell",
+      "along": "great-east-road",
+      "date": { "age": "third", "year": 2941, "month": 6, "day": 30, "approx": true },
+      "note": "Down to the Ford and up to Rivendell, where they rest. On Midsummer's Eve Elrond finds the moon-letters on Thrór's map, and they leave the next morning; Midsummer falls between June and July in the Shire's reckoning."
+    },
+    {
+      "at": { "x": 434.3, "y": 24.6 },
+      "note": "Up into the mountains; a storm drives them into a cave near the pass (the base map's High Pass), where goblins seize them."
+    },
+    {
+      "at": { "x": 446.6, "y": 41.2 },
+      "note": "Dragged down to Goblin-town (the base map's). Bilbo, lost in the tunnels, finds a ring and wins his way past Gollum."
+    },
+    {
+      "at": { "x": 459.3, "y": 58.1 },
+      "note": "Bilbo slips out of the goblins' back gate (the base map's Goblin-gate), invisible, and finds the others."
+    },
+    {
+      "at": { "x": 471.6, "y": 70.1 },
+      "note": "Treed by wolves and goblins, they are carried off by the Eagles to their eyrie (the base map's)."
+    },
+    {
+      "at": { "x": 523.2, "y": 53.1 },
+      "note": "The Eagles set them down on the Carrock (the base map's)."
+    },
+    {
+      "at": { "x": 539.0, "y": 45.8 },
+      "note": "Guests of Beorn in his hall (the base map's), who lends them ponies to the forest."
+    },
+    {
+      "at": { "x": 553.0, "y": 100.0 },
+      "note": "At the gate of the Elf-path, the base map's start of it, Gandalf leaves them."
+    },
+    {
+      "at": { "x": 640.0, "y": 96.0 },
+      "along": "elf-path",
+      "note": "Across the enchanted stream; starving, they leave the path for the lights of an Elvish feast, Bilbo saves the Dwarves from the spiders, and the Wood-elves take them. Placed by eye near the path's end."
+    },
+    {
+      "at": { "x": 684.1, "y": 114.3 },
+      "note": "Prisoners in the Elvenking's halls (the base map's), till Bilbo, with the ring, finds a way out."
+    },
+    {
+      "at": { "x": 740.8, "y": 100.5 },
+      "along": "forest",
+      "note": "Floated in barrels down the Forest River to Lake-town (the base map's), where they are welcomed."
+    },
+    {
+      "at": { "x": 748.1, "y": 138.2 },
+      "along": "celduin",
+      "note": "Up the lake and the river to the Lonely Mountain (the base map's Erebor). On Durin's Day they find the hidden door; Smaug dies at Lake-town; the Battle of Five Armies is fought before the Mountain, and Thorin dies."
+    },
+    {
+      "at": { "x": 712.0, "y": 146.0 },
+      "note": "Starts home with Gandalf, Beorn and the Elvenking; at the edge of Mirkwood the Elves turn home. Placed by eye."
+    },
+    {
+      "at": { "x": 690.0, "y": 173.0 },
+      "note": "Round the northern end of the forest, since Bilbo will not go through it again. Placed by eye."
+    },
+    {
+      "at": { "x": 536.0, "y": 152.0 },
+      "note": "Placed by eye at the forest's north-western corner."
+    },
+    {
+      "at": { "x": 539.0, "y": 45.8 },
+      "date": { "age": "third", "year": 2941, "month": 12, "day": 30, "approx": true },
+      "note": "Spends Yule at Beorn's (the base map's hall) and stays till spring; Yule falls at the turn of the year."
+    },
+    {
+      "place": "rivendell",
+      "date": { "age": "third", "year": 2942, "month": 5, "day": 1 },
+      "note": "Back over the mountains to Rivendell on 1 May."
+    },
+    {
+      "place": "stone-trolls",
+      "along": "great-east-road",
+      "note": "Down to the Road; they dig up the gold buried by the trolls' cave."
+    },
+    {
+      "place": "hobbiton",
+      "along": "great-east-road",
+      "date": { "age": "third", "year": 2942, "month": 6, "day": 22 },
+      "note": "Home to Bag End in the middle of the auction of his things, on 22 June."
+    }
+  ],
+  "summary": "Hired as the burglar of Thorin's company, Bilbo goes east over the Misty Mountains and through Mirkwood to the Lonely Mountain, finding the Ring on the way, and comes home a year later with Gandalf, round the north of Mirkwood and by Beorn's hall and Rivendell.",
+  "sources": [
+    { "work": "hobbit", "ref": "ch. 2 'Roast Mutton' to ch. 19 'The Last Stage'" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 2941 and 2942" }
+  ]
+}

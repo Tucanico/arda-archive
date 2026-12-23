@@ -1,0 +1,117 @@
+{
+  "id": "frodo-and-sam-to-mount-doom",
+  "name": "Frodo and Sam from Parth Galen to Mount Doom",
+  "travellers": ["Frodo Baggins", "Samwise Gamgee"],
+  "stops": [
+    {
+      "at": { "x": 585.6, "y": -466.2 },
+      "date": { "age": "third", "year": 3019, "month": 2, "day": 26 },
+      "note": "Frodo slips away from the Company with the Ring, and Sam catches him at the boats. Parth Galen as the base map has it."
+    },
+    {
+      "at": { "x": 602.0, "y": -456.0 },
+      "date": { "age": "third", "year": 3019, "month": 2, "day": 26 },
+      "note": "Cross the lake, land on its eastern shore and go up into the eastern Emyn Muil. Placed by eye."
+    },
+    {
+      "at": { "x": 641.0, "y": -430.0 },
+      "date": { "age": "third", "year": 3019, "month": 2, "day": 29 },
+      "note": "After days lost in the hills, climb down their eastern cliff, and Gollum, caught, swears to lead them. Placed by eye at the hills' eastern edge."
+    },
+    {
+      "at": { "x": 667.0, "y": -440.0 },
+      "date": { "age": "third", "year": 3019, "month": 3, "day": 1 },
+      "note": "Gollum leads them into the Dead Marshes at dawn. Placed by eye at the marshes' northern edge."
+    },
+    {
+      "at": { "x": 716.0, "y": -470.0 },
+      "date": { "age": "third", "year": 3019, "month": 3, "day": 2 },
+      "note": "Come out at the end of the marshes. Placed by eye."
+    },
+    {
+      "at": { "x": 722.0, "y": -497.0 },
+      "date": { "age": "third", "year": 3019, "month": 3, "day": 4 },
+      "note": "Reach the slag-mounds at the edge of the Desolation before the Morannon. Placed by eye."
+    },
+    {
+      "at": { "x": 725.0, "y": -511.0 },
+      "date": { "age": "third", "year": 3019, "month": 3, "day": 5 },
+      "note": "Hide in sight of the Black Gate, find it shut, and leave at dusk to go south by Gollum's other way. Placed by eye."
+    },
+    {
+      "at": { "x": 710.7, "y": -544.4 },
+      "date": { "age": "third", "year": 3019, "month": 3, "day": 7 },
+      "note": "Taken by Faramir's men in Ithilien to the hidden refuge of Henneth Annûn (the base map's), which they leave the next day."
+    },
+    {
+      "at": { "x": 723.0, "y": -584.0 },
+      "date": { "age": "third", "year": 3019, "month": 3, "day": 9 },
+      "note": "Come at dusk to the woods above the road, a little north of the Cross-roads. Placed by eye."
+    },
+    {
+      "at": { "x": 728.0, "y": -591.7 },
+      "date": { "age": "third", "year": 3019, "month": 3, "day": 10 },
+      "note": "Pass the Cross-roads (the base map's) in the dark of the sunless day."
+    },
+    {
+      "place": "stairs-of-cirith-ungol",
+      "along": "osgiliath-road",
+      "date": { "age": "third", "year": 3019, "month": 3, "day": 10 },
+      "note": "Up the road into the Morgul Vale, where they see the host set out from Minas Morgul, then up the Stairs."
+    },
+    {
+      "at": { "x": 756.1, "y": -583.3 },
+      "date": { "age": "third", "year": 3019, "month": 3, "day": 12 },
+      "note": "Gollum leads them into Shelob's Lair (the base map's); Shelob stings Frodo, and Sam, thinking him dead, takes the Ring."
+    },
+    {
+      "at": { "x": 759.6, "y": -581.0 },
+      "date": { "age": "third", "year": 3019, "month": 3, "day": 13 },
+      "note": "Orcs carry Frodo to the tower that guards the pass, the base map's Cirith Ungol; Sam finds him there the next day."
+    },
+    {
+      "at": { "x": 765.0, "y": -580.0 },
+      "date": { "age": "third", "year": 3019, "month": 3, "day": 15 },
+      "note": "Escape from the tower and go north in the trench between the mountains and the Morgai. Placed by eye."
+    },
+    {
+      "at": { "x": 765.0, "y": -558.0 },
+      "date": { "age": "third", "year": 3019, "month": 3, "day": 16 },
+      "note": "From the ridge of the Morgai, look out over the camps of Gorgoroth to Mount Doom. Placed by eye."
+    },
+    {
+      "at": { "x": 775.0, "y": -537.0 },
+      "date": { "age": "third", "year": 3019, "month": 3, "day": 18 },
+      "note": "Come down to the road in sight of the Isenmouthe, and are driven along it in a troop of Orcs. Placed by eye."
+    },
+    {
+      "at": { "x": 775.0, "y": -519.8 },
+      "along": "isenmouthe-road",
+      "date": { "age": "third", "year": 3019, "month": 3, "day": 19 },
+      "note": "Slip away in the crowd at the Isenmouthe (the base map's), and go east along the road to Barad-dûr."
+    },
+    {
+      "at": { "x": 804.0, "y": -511.0 },
+      "along": "udun-road",
+      "date": { "age": "third", "year": 3019, "month": 3, "day": 22 },
+      "note": "Leave the road and turn south across the plain toward the Mountain; the next day they throw away their arms and gear. Placed by eye."
+    },
+    {
+      "at": { "x": 815.0, "y": -541.0 },
+      "date": { "age": "third", "year": 3019, "month": 3, "day": 24 },
+      "note": "Struggle to the feet of Mount Doom, Sam carrying Frodo at the last. Placed by eye."
+    },
+    {
+      "at": { "x": 817.4, "y": -550.2 },
+      "date": { "age": "third", "year": 3019, "month": 3, "day": 25 },
+      "note": "Up to the Sammath Naur, where Frodo claims the Ring and Gollum bites it from his hand and falls into the fire."
+    }
+  ],
+  "summary": "Frodo and Sam leave the Company at Parth Galen, cross the Emyn Muil and the Dead Marshes led by Gollum, are turned from the Black Gate to Ithilien and the pass of Cirith Ungol, and cross Mordor to Mount Doom, where the Ring is destroyed.",
+  "sources": [
+    { "work": "lotr", "ref": "Book II, ch. 10 'The Breaking of the Fellowship'" },
+    { "work": "lotr", "ref": "Book IV, ch. 1 'The Taming of Sméagol' to ch. 10 'The Choices of Master Samwise'" },
+    { "work": "lotr", "ref": "Book VI, ch. 1 'The Tower of Cirith Ungol' to ch. 3 'Mount Doom'" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 3019" }
+  ]
+}

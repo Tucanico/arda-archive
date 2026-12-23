@@ -1,0 +1,63 @@
+{
+  "id": "grey-company",
+  "name": "The Grey Company from Helm's Deep to the Harlond",
+  "travellers": ["Aragorn", "Legolas", "Gimli", "Halbarad and the Rangers of the North", "Elladan", "Elrohir"],
+  "stops": [
+    {
+      "at": { "x": 330.0, "y": -427.2 },
+      "date": { "age": "third", "year": 3019, "month": 3, "day": 6 },
+      "note": "Set out from the Hornburg (the base map's Helm's Deep) after Théoden has gone."
+    },
+    {
+      "at": { "x": 430.4, "y": -487.4 },
+      "along": "greenway",
+      "date": { "age": "third", "year": 3019, "month": 3, "day": 7 },
+      "note": "By the road under the mountains and up Harrowdale to Dunharrow (the base map's), at nightfall."
+    },
+    {
+      "at": { "x": 429.0, "y": -503.3 },
+      "date": { "age": "third", "year": 3019, "month": 3, "day": 8 },
+      "note": "Take the Paths of the Dead (the base map's) at daybreak, and the Dead follow them."
+    },
+    {
+      "at": { "x": 432.4, "y": -552.5 },
+      "date": { "age": "third", "year": 3019, "month": 3, "day": 8 },
+      "note": "Come out under the mountains and reach the Stone of Erech (the base map's Erech) at midnight, where Aragorn calls the Dead to his oath."
+    },
+    {
+      "at": { "x": 467.0, "y": -613.7 },
+      "along": "erech-road",
+      "date": { "age": "third", "year": 3019, "month": 3, "day": 9 },
+      "note": "Ride on to Calembel (the base map's)."
+    },
+    {
+      "at": { "x": 493.0, "y": -614.0 },
+      "date": { "age": "third", "year": 3019, "month": 3, "day": 10 },
+      "note": "Cross the Ringló. Placed by eye on the river where the road to Lebennin begins."
+    },
+    {
+      "at": { "x": 539.4, "y": -708.0 },
+      "along": "lebennin-road",
+      "date": { "age": "third", "year": 3019, "month": 3, "day": 11 },
+      "note": "At Linhir (the base map's) the enemy flees before the Dead; they cross into Lebennin."
+    },
+    {
+      "at": { "x": 645.3, "y": -721.9 },
+      "along": "lebennin-road",
+      "date": { "age": "third", "year": 3019, "month": 3, "day": 13 },
+      "note": "Reach Pelargir (the base map's) and take the Corsairs' fleet; the Dead are released."
+    },
+    {
+      "place": "harlond-gondor",
+      "along": "anduin",
+      "date": { "age": "third", "year": 3019, "month": 3, "day": 15 },
+      "note": "Up the Anduin in the black ships to the Harlond, on the morning of the Battle of the Pelennor Fields."
+    }
+  ],
+  "summary": "Joined by Halbarad's Rangers and Elrond's sons, Aragorn takes the Paths of the Dead, calls the Dead to fulfil their oath at Erech, drives the Corsairs from Pelargir and brings their ships up the Anduin to the battle before Minas Tirith.",
+  "sources": [
+    { "work": "lotr", "ref": "Book V, ch. 2 'The Passing of the Grey Company'" },
+    { "work": "lotr", "ref": "Book V, ch. 6 'The Battle of the Pelennor Fields' and ch. 9 'The Last Debate'" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 3019" }
+  ]
+}

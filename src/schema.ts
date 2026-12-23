@@ -162,6 +162,8 @@ const stopSchema = z
   .strictObject({
     place: id.optional(),
     at: z.strictObject({ x: z.number(), y: z.number() }).optional(),
+    // the river or road the leg from the stop before follows (an id of the base map's, or of a feature entry)
+    along: id.optional(),
     date: dateSchema.optional(),
     note: text.optional(),
   })

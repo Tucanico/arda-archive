@@ -1,10 +1,20 @@
 import path from "node:path";
 import { checkDataset } from "../src/check.ts";
 import { loadDataset } from "../src/load.ts";
+import { buildWorld } from "../src/world.ts";
+import { loadBaseMap, MAP_DATE } from "../site/lib/dataset.ts";
 
 const dir = path.resolve(import.meta.dirname, "../data");
 const { data, issues } = await loadDataset(dir);
 issues.push(...checkDataset(data));
+// The map's two worlds too: building one stops on a journey leg along a river or road the map doesn't have.
+if (issues.length === 0) {
+  try {
+    for (const extra of [undefined, await loadBaseMap("merp")]) buildWorld(data, await loadBaseMap(), MAP_DATE, extra);
+  } catch (error) {
+    issues.push({ where: "basemap", message: error instanceof Error ? error.message : String(error) });
+  }
+}
 
 if (issues.length > 0) {
   for (const issue of issues) console.error(`data/${issue.where}: ${issue.message}`);

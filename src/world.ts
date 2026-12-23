@@ -1,4 +1,4 @@
-import { isWithin } from "./dates.ts";
+import { dayNumber, isWithin } from "./dates.ts";
 import { labelPoint, type BaseMap, type BaseMapFeature } from "./geo.ts";
 import type { ArdaDate, Dataset, Geometry, Version } from "./schema.ts";
 
@@ -34,8 +34,10 @@ export type World = {
   ASH: [number, number, number, number, number][];
   MORDOR?: XY[];
   MARSH: [number, number, number, number][];
-  // size: city, town or site; alt: another name; river: the river it stands on; guess: only its area is known
-  PLACES: { name: string; x: number; y: number; size: string; alt?: string; river?: string; guess?: true }[];
+  // size: city, town or site; alt: another name; river: the river it stands on; guess: only its area is known;
+  // from and to: the days it stood from and to (dayNumber), for the page's date control; label: the side of its
+  // marker its name tries first (right, left or below; above when left out)
+  PLACES: { name: string; x: number; y: number; size: string; alt?: string; river?: string; guess?: true; from?: number; to?: number; label?: string }[];
   // name, x, y, kind, tier (1 shows furthest out), another name
   NAMES: [string, number, number, string, number, string?][];
   // name, kind, the river, road or range it follows, where along it (0 to 1), tier
@@ -51,8 +53,9 @@ export type World = {
     small: { N: number; seg: number; treeGrid: number; treeScale: number; coastN: number };
   };
   WARP: number;
-  // Ours, not theirs: the journeys, through their stops.
-  JOURNEYS: { id: string; name: string; who: string; pts: XY[] }[];
+  // Ours, not theirs: the journeys, leg by leg from stop to stop (a leg on a river names it, for their view to draw
+  // it on the river as generated), and the day of each stop (dayNumber; null where the sources give none).
+  JOURNEYS: { id: string; name: string; who: string; legs: { pts: XY[]; river?: string }[]; dates: (number | null)[] }[];
 };
 
 // LotR Project's frame for Middle-earth: the box their drawing covers, the square their view lays the
@@ -100,6 +103,11 @@ const ENTRY_PLACES: Record<string, string> = {
   rivendell: "city",
   "grey-havens": "city",
   "tower-hills": "site",
+};
+// Places that are entries whose names try another side of their marker first, where markers stand close together
+// (base map places say so with their own `label`).
+const ENTRY_LABELS: Record<string, string> = {
+  underharrow: "right",
 };
 // Lakes that are entries: the middle their shore is measured from, and its size across (miles).
 const ENTRY_LAKES: Record<string, [number, number, number, number]> = {
@@ -209,21 +217,25 @@ export function buildWorld(data: Dataset, basemap: BaseMap, date: ArdaDate, extr
   const rank = (p: World["PLACES"][number]) => (p.guess ? 2 : 1);
   const [first, added] = [data.places.filter((p) => p.id in ENTRY_PLACES), data.places.filter((p) => !(p.id in ENTRY_PLACES))];
   const fromEntries = (places: typeof data.places) =>
-    places.flatMap((p): World["PLACES"] => {
-      if (!isWithin(date, p.existed)) return [];
+    places.map((p): World["PLACES"][number] => {
       const place: World["PLACES"][number] = { name: p.name, x: p.position.x, y: p.position.y, size: ENTRY_PLACES[p.id] ?? "site" };
       const alt = p.names?.[0]?.name;
       if (alt) place.alt = alt;
       if (p.position.confidence === "guess") place.guess = true;
-      return [place];
+      const label = ENTRY_LABELS[p.id];
+      if (label) place.label = label;
+      if (p.existed?.from) place.from = dayNumber(p.existed.from);
+      if (p.existed?.to) place.to = dayNumber(p.existed.to);
+      return place;
     });
   const PLACES: World["PLACES"] = [
     ...fromEntries(first),
     ...base("place").map((f): World["PLACES"][number] => {
       const [x, y] = point(f), place: World["PLACES"][number] = { name: str(f, "name") ?? "", x, y, size: str(f, "size") ?? "site" };
-      const alt = str(f, "alt"), river = str(f, "river");
+      const alt = str(f, "alt"), river = str(f, "river"), label = str(f, "label");
       if (alt) place.alt = alt;
       if (river) place.river = river;
+      if (label) place.label = label;
       if (str(f, "confidence") === "guess") place.guess = true;
       return place;
     }),
@@ -245,13 +257,18 @@ export function buildWorld(data: Dataset, basemap: BaseMap, date: ArdaDate, extr
   }
 
   const positions = new Map(data.places.map((p) => [p.id, [p.position.x, p.position.y] as XY]));
-  const JOURNEYS = data.journeys.map((j) => ({
-    id: j.id,
-    name: j.name,
-    who: j.travellers.join(", "),
+  const JOURNEYS = data.journeys.map((j) => {
     // The validator guarantees every stop has a known place or an `at` position.
-    pts: j.stops.map((s) => (s.at ? [s.at.x, s.at.y] : positions.get(s.place ?? "")) as XY),
-  }));
+    const stops = j.stops.map((s) => (s.at ? [s.at.x, s.at.y] : positions.get(s.place ?? "")) as XY);
+    const legs = j.stops.slice(1).map((s, i) => {
+      const a = stops[i] as XY, b = stops[i + 1] as XY;
+      if (!s.along) return { pts: [a, b] };
+      const river = RIVERS.find((r) => r.id === s.along), line = river ?? ROADS.find((r) => r.id === s.along);
+      if (!line) throw new Error(`journey "${j.id}", stop ${i + 2}: no river or road "${s.along}" on the map`);
+      return river ? { pts: follow(line.pts, a, b), river: river.id } : { pts: follow(line.pts, a, b) };
+    });
+    return { id: j.id, name: j.name, who: j.travellers.join(", "), legs, dates: j.stops.map((s) => (s.date ? dayNumber(s.date) : null)) };
+  });
 
   const world: World = {
     ...frame,
@@ -304,6 +321,27 @@ export function inOrder(rivers: River[]): River[] {
 
 function polygons(g: Geometry | BaseMapFeature["geometry"]): XY[][][] {
   return g.type === "Polygon" ? [g.coordinates as XY[][]] : g.type === "MultiPolygon" ? (g.coordinates as XY[][][]) : [];
+}
+
+// A leg that follows a line from a to b: from a to the point of the line nearest it, along the line to the point
+// nearest b, and on to b.
+export function follow(line: XY[], a: XY, b: XY): XY[] {
+  const p = nearestOn(line, a), q = nearestOn(line, b), forward = p.at <= q.at, [lo, hi] = forward ? [p, q] : [q, p];
+  const stretch = [lo.pt, ...line.slice(Math.floor(lo.at) + 1, Math.ceil(hi.at)), hi.pt];
+  const pts = [a, ...(forward ? stretch : stretch.reverse()), b];
+  return pts.filter((pt, i) => i === 0 || Math.hypot(pt[0] - (pts[i - 1] as XY)[0], pt[1] - (pts[i - 1] as XY)[1]) > 1e-6);
+}
+
+// The point of a line nearest another, and where it is along the line: the segment it is on, plus how far along it.
+function nearestOn(line: XY[], [x, y]: XY): { pt: XY; at: number } {
+  let best = { pt: line[0] as XY, at: 0 }, bestD = Infinity;
+  for (let i = 0; i < line.length - 1; i++) {
+    const [ax, ay] = line[i] as XY, [bx, by] = line[i + 1] as XY, dx = bx - ax, dy = by - ay, len = dx * dx + dy * dy;
+    const t = len ? Math.min(1, Math.max(0, ((x - ax) * dx + (y - ay) * dy) / len)) : 0, px = ax + dx * t, py = ay + dy * t;
+    const d = Math.hypot(x - px, y - py);
+    if (d < bestD) [best, bestD] = [{ pt: [px, py], at: i + t }, d];
+  }
+  return best;
 }
 
 function lines(g: Geometry | BaseMapFeature["geometry"]): XY[][] {

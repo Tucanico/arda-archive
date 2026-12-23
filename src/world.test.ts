@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { BaseMap, BaseMapFeature } from "./geo.ts";
 import type { Dataset } from "./schema.ts";
-import { buildWorld, inOrder } from "./world.ts";
+import { buildWorld, follow, inOrder } from "./world.ts";
 
 const ta = (year: number) => ({ age: "third" as const, year });
 const sources = [{ work: "lotr", ref: "Prologue" }];
@@ -53,7 +53,17 @@ const data: Dataset = {
   ],
   regions: [{ id: "the-shire", name: "The Shire", kind: "realm", summary: "s", sources, versions: [{ geometry: ring([-40, -50], [60, -50], [60, 50], [-40, 50]), confidence: "stated" }] }],
   events: [],
-  journeys: [{ id: "there", name: "There", travellers: ["Frodo", "Sam"], summary: "s", sources, stops: [{ place: "hobbiton" }, { at: { x: 200, y: 5 } }, { place: "rivendell" }] }],
+  journeys: [
+    {
+      id: "there",
+      name: "There",
+      travellers: ["Frodo", "Sam"],
+      summary: "s",
+      sources,
+      stops: [{ place: "hobbiton", date: { ...ta(3018), month: 9, day: 23 } }, { at: { x: 200, y: 5 } }, { place: "rivendell", along: "east-road", date: { ...ta(3018), month: 10, day: 20 } }],
+    },
+    { id: "down", name: "Down", travellers: ["Tom"], summary: "s", sources, stops: [{ at: { x: 55, y: 42 } }, { at: { x: 70, y: 30 }, along: "withywindle" }] },
+  ],
 };
 
 const basemap = base(
@@ -65,7 +75,8 @@ const basemap = base(
   [ring([740, 80], [746, 80], [746, 100], [740, 100]), { id: "longlake", kind: "lake", rx: 5, ry: 15, turn: 0 }],
   [ring([1100, -300], [1250, -300], [1200, -150]), { id: "rhun", kind: "lake", x: 1172, y: -225, rx: 93, ry: 75 }],
   [ring([10, -10], [30, -10], [30, 0], [10, 0]), { id: "marsh-1", kind: "marsh" }],
-  [at(-80, 20), { kind: "place", name: "Tharbad", size: "site", river: "brandywine" }],
+  [line([200, 5], [300, 30], [398, 11]), { id: "east-road", kind: "road" }],
+  [at(-80, 20), { kind: "place", name: "Tharbad", size: "site", river: "brandywine", label: "below" }],
   [at(-60, 40), { kind: "place", name: "Sarn Ford", size: "site", confidence: "guess" }],
   [at(75, -170), { kind: "name", name: "Eriador", class: "realm", tier: 1 }],
   [at(420, 100), { kind: "name", name: "Misty Mountains", class: "range", tier: 1, rotate: 80, path: "misty", t: 0.36 }],
@@ -93,7 +104,7 @@ test("a world in LotR Project's shape from the entries in force and the base map
   assert.deepEqual(w.PLACES, [
     { name: "Hobbiton", x: 0, y: 0, size: "city" },
     { name: "Rivendell", x: 398, y: 11, size: "city", alt: "Imladris" },
-    { name: "Tharbad", x: -80, y: 20, size: "site", river: "brandywine" },
+    { name: "Tharbad", x: -80, y: 20, size: "site", river: "brandywine", label: "below" },
     { name: "Sarn Ford", x: -60, y: 40, size: "site", guess: true },
     { name: "Gamwich", x: 10, y: 30, size: "site", guess: true },
   ]);
@@ -101,9 +112,27 @@ test("a world in LotR Project's shape from the entries in force and the base map
   assert.deepEqual(w.NAMES[0], ["Eriador", 75, -170, "realm", 1]);
   assert.deepEqual(w.NAMES[1]?.slice(0, 1).concat(w.NAMES[1].slice(3)), ["The Shire", "land", 1]);
   assert.deepEqual(w.PATH_NAMES, [["Misty Mountains", "range", "misty", 0.36, 1]]);
-  // A region is drawn as a border; a journey runs through its stops.
+  // A region is drawn as a border; a journey runs from stop to stop, along a road or river where a leg says so,
+  // with the day of each stop.
   assert.deepEqual(w.BORDERS.map((b) => b.id), ["the-shire"]);
-  assert.deepEqual(w.JOURNEYS, [{ id: "there", name: "There", who: "Frodo, Sam", pts: [[0, 0], [200, 5], [398, 11]] }]);
+  assert.deepEqual(w.JOURNEYS, [
+    {
+      id: "there",
+      name: "There",
+      who: "Frodo, Sam",
+      legs: [{ pts: [[0, 0], [200, 5]] }, { pts: [[200, 5], [300, 30], [398, 11]] }],
+      dates: [(4 * 100000 + 3018) * 360 + 8 * 30 + 22, null, (4 * 100000 + 3018) * 360 + 9 * 30 + 19],
+    },
+    { id: "down", name: "Down", who: "Tom", legs: [{ pts: [[55, 42], [55, 40], [70, 30]], river: "withywindle" }], dates: [null, null] },
+  ]);
+  assert.throws(() => buildWorld({ ...data, journeys: [{ ...data.journeys[1]!, stops: [{ at: { x: 0, y: 0 } }, { at: { x: 1, y: 1 }, along: "nowhere" }] }] }, basemap, ta(3018)), /journey "down", stop 2: no river or road "nowhere" on the map/);
+});
+
+test("a leg along a line leaves it where it comes nearest each end, in either direction", () => {
+  const road: [number, number][] = [[0, 0], [10, 0], [20, 0]];
+  assert.deepEqual(follow(road, [2, 3], [15, -4]), [[2, 3], [2, 0], [10, 0], [15, 0], [15, -4]]);
+  assert.deepEqual(follow(road, [15, -4], [2, 3]), [[15, -4], [15, 0], [10, 0], [2, 0], [2, 3]]);
+  assert.deepEqual(follow(road, [12, 0], [18, 1]), [[12, 0], [18, 0], [18, 1]]);
 });
 
 test("the extended map joins another base map's land and features to ours, in a larger frame", () => {

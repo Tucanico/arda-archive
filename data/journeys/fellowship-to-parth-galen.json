@@ -48,20 +48,14 @@
       "note": "Leave Lórien in three boats from the Tongue, where the Silverlode meets the Anduin."
     },
     {
-      "at": {"x": 561.3, "y": -284.5},
-      "note": "Days down the river, with the Brown Lands on the east bank. The book gives no day; placed by eye on the river."
-    },
-    {
-      "at": {"x": 602.9, "y": -369.2},
-      "note": "Further down, where the river runs faster toward the Emyn Muil. The book gives no day; placed by eye on the river."
-    },
-    {
       "at": {"x": 593.7, "y": -416.2},
+      "along": "anduin",
       "date": {"age": "third", "year": 3019, "month": 2, "day": 23},
-      "note": "Orcs shoot at the boats at night near the rapids of Sarn Gebir; the boats are carried round them on the west bank."
+      "note": "Orcs shoot at the boats at night near the rapids of Sarn Gebir; the boats are carried round them on the west bank. Down the river from Lórien, past the Brown Lands, to here."
     },
     {
       "at": {"x": 593.7, "y": -433.9},
+      "along": "anduin",
       "date": {"age": "third", "year": 3019, "month": 2, "day": 25},
       "note": "Pass between the Argonath into Nen Hithoel."
     },

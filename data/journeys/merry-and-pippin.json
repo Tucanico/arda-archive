@@ -1,0 +1,47 @@
+{
+  "id": "merry-and-pippin",
+  "name": "Merry and Pippin from Parth Galen to Isengard",
+  "travellers": ["Meriadoc Brandybuck", "Peregrin Took"],
+  "stops": [
+    {
+      "at": { "x": 585.6, "y": -466.2 },
+      "date": { "age": "third", "year": 3019, "month": 2, "day": 26 },
+      "note": "Seized by Orcs in the woods near Parth Galen (the base map's), where Boromir falls defending them."
+    },
+    {
+      "at": { "x": 565.0, "y": -447.0 },
+      "note": "Carried down the East Wall of Rohan; the Orcs run on north-west across the plains. Placed by eye at the western cliff of the Emyn Muil."
+    },
+    {
+      "at": { "x": 452.0, "y": -372.0 },
+      "date": { "age": "third", "year": 3019, "month": 2, "day": 29 },
+      "note": "Éomer's Riders surround the Orcs just outside Fangorn on the 28th and destroy them at sunrise; the hobbits get away into the forest. Placed by eye by the Entwash at the forest's edge."
+    },
+    {
+      "at": { "x": 449.0, "y": -363.0 },
+      "date": { "age": "third", "year": 3019, "month": 2, "day": 29 },
+      "note": "Climb a hill in the forest and meet Treebeard. Placed by eye."
+    },
+    {
+      "place": "wellinghall",
+      "date": { "age": "third", "year": 3019, "month": 2, "day": 29 },
+      "note": "Treebeard carries them to his house for the night."
+    },
+    {
+      "place": "derndingle",
+      "date": { "age": "third", "year": 3019, "month": 2, "day": 30 },
+      "note": "The Entmoot begins in Derndingle, and lasts three days."
+    },
+    {
+      "at": { "x": 318.1, "y": -384.4 },
+      "date": { "age": "third", "year": 3019, "month": 3, "day": 2 },
+      "note": "The Ents march on Isengard and reach it at night (the base map's Isengard); the hobbits wait at its broken gates for Théoden, who comes on 5 March."
+    }
+  ],
+  "summary": "Captured by Saruman's Orcs at Parth Galen, Merry and Pippin are carried across Rohan to the eaves of Fangorn, escape when the Riders attack, meet Treebeard and go with the Ents to the overthrow of Isengard.",
+  "sources": [
+    { "work": "lotr", "ref": "Book III, ch. 3 'The Uruk-hai' and ch. 4 'Treebeard'" },
+    { "work": "lotr", "ref": "Book III, ch. 9 'Flotsam and Jetsam'" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 3019" }
+  ]
+}
