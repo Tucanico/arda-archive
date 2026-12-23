@@ -17,6 +17,10 @@ If the time is unknown, omit it: `## YYYY-MM-DD — type(scope): summary`.
 
 ---
 
+## 2026-12-23 22:30 — feat(map): the first sixteen place models remade, with ideas from the films and Tolkien's drawings
+
+Minas Tirith, Orthanc, Bag End, the West-gate of Moria, Barad-dûr, Minas Morgul, Rivendell, Edoras, Helm's Deep, Bree, the Grey Havens, Weathertop, Caras Galadhon, the Argonath, the Black Gate and Dol Guldur are rebuilt in [site/map/places3d.js](site/map/places3d.js), keeping their layouts and the ways they face. Each still follows the books first. The films and Tolkien's drawings give only ideas, as the rule in [CLAUDE.md](CLAUDE.md) allows, and each model's comment says which parts are ours or after the films (Bag End's tree is after Tolkien's drawing *The Hill*). New helpers merge many small parts into one mesh (`many`), so the extra detail (Minas Tirith's houses, the merlons, the Black Gate's studs) costs one draw per material. Others build walls on an arc, house rows, curved elven roofs and spires.
+
 ## 2026-12-23 22:03 — fix(map): every place model shows from the opening view
 
 The user still could not see Dale and the other new models. The cause: a model showed only once its place's name did, a city's from 2,500 miles, a town's from 1,000, a site's from 460, and the map opens from 1,300 to 1,800 miles, so only the cities' models showed there. Dale, Lake-town, the Front Gate and all the other new ones but Mount Doom are towns or sites, and so were Bree, Weathertop, Caras Galadhon, the Argonath and the West-gate. Now every model shows from as far as a city's name, whatever its own name's range, and a name with a marker keeps off every model on screen, not only those whose names show ([site/map/lotrproject.js](site/map/lotrproject.js)). Checked with `npm run check`, each model's visibility read at the opening view (all 32 shown, before only 15), the opening view, the north, the south and Eriador at middle zoom, and the opening view at 390 and 320.

@@ -1,8 +1,10 @@
 // ours: small 3D models of the great places, drawn on the map in place of their markers. Each is built from the books'
-// descriptions (cited by each), painted, with ink edges. Units: about 100 to the top, on the ground at y = 0, the
+// descriptions (cited by each), with ideas from the films and Tolkien's drawings where its comment says so (we copy
+// nothing from them), painted, with ink edges. Units: about 100 to the top, on the ground at y = 0, the
 // front toward +z. The map draws without colour management, so colours are taken as they are.
 import * as THREE from "three";
 import { SVGLoader } from "three/addons/loaders/SVGLoader.js";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 const INK = 0x3a2a1c, GOLD = 0xb8913a;
 const lineMat = new THREE.LineBasicMaterial({ color: INK, transparent: true, opacity: 0.55 });
@@ -141,157 +143,404 @@ function tube(points, r0, r1, material) {
   return mesh(geo, material, { edges: false });
 }
 
+// many small parts drawn as one mesh, so that detail costs one draw: [geometry, pos, rot, scale] each
+const BOX = new THREE.BoxGeometry(1, 1, 1);
+function many(parts, material, edges = false) {
+  const q = new THREE.Quaternion(), e = new THREE.Euler(), m4 = new THREE.Matrix4();
+  const geos = parts.map(([geo, pos = [0, 0, 0], rot = [0, 0, 0], scale = [1, 1, 1]]) => {
+    const g = geo.index ? geo.toNonIndexed() : geo.clone();
+    g.clearGroups();
+    return g.applyMatrix4(m4.compose(V(pos), q.setFromEuler(e.set(...rot)), V(scale)));
+  });
+  return mesh(mergeGeometries(geos), material, { edges });
+}
+// a wall along an arc about the origin (radius r; angles as a lathe's, 0 toward +z and π/2 toward +x), h high and t
+//    thick, its foot at y0, with merlons every `step` (0: none)
+function arcWall(r, a0, da, y0, h, t, material, step = 0) {
+  const p = [[r - t / 2, y0], [r + t / 2, y0], [r + t / 2, y0 + h], [r - t / 2, y0 + h], [r - t / 2, y0]].map(([x, y]) => new THREE.Vector2(x, y));
+  const g = new THREE.Group();
+  g.add(mesh(new THREE.LatheGeometry(p, Math.max(6, Math.round((da * r) / 3)), a0, da), material));
+  const parts = [];
+  if (step) for (let s = step / 2; s < da * r; s += step) { const a = a0 + s / r; parts.push([BOX, [Math.sin(a) * (r + t * 0.3), y0 + h + 0.8, Math.cos(a) * (r + t * 0.3)], [0, a, 0], [1.6, 1.6, t * 0.4]]); }
+  if (da < Math.PI * 2 - 0.01) for (const a of [a0, a0 + da]) parts.push([BOX, [Math.sin(a) * r, y0 + h / 2, Math.cos(a) * r], [0, a, 0], [0.6, h, t]]);
+  if (parts.length) g.add(many(parts, material));
+  return g;
+}
+// a gabled roof along x, w long and d wide, h high, its eaves at y = 0
+function roofGeo(w, d, h) {
+  const g = new THREE.ExtrudeGeometry(new THREE.Shape([new THREE.Vector2(-d / 2, 0), new THREE.Vector2(d / 2, 0), new THREE.Vector2(0, h)]), { depth: w, bevelEnabled: false });
+  g.rotateY(Math.PI / 2); g.translate(-w / 2, 0, 0); return g;
+}
+// houses in two meshes, walls and roofs: [x, y, z, w, d, h, roof, turn] each, w along x before turning
+function town(list, wall, roof) {
+  const walls = [], roofs = [];
+  for (const [x, y, z, w, d, h, r, t = 0] of list) {
+    walls.push([BOX, [x, y + h / 2, z], [0, t, 0], [w, h, d]]);
+    roofs.push([roofGeo(w + 1, d + 1.4, r), [x, y + h, z], [0, t, 0]]);
+  }
+  const g = new THREE.Group(); g.add(many(walls, wall, true), many(roofs, roof, true)); return g;
+}
+// an elven roof along x (after the films): its slopes curved in, its eaves turned up
+function elfRoof(w, d, h) {
+  const a = d / 2 + 1.5, s = new THREE.Shape();
+  s.moveTo(-a, 0.8); s.quadraticCurveTo(-a * 0.2, h * 0.1, 0, h); s.quadraticCurveTo(a * 0.2, h * 0.1, a, 0.8); s.lineTo(a - 1, 0); s.lineTo(1 - a, 0); s.lineTo(-a, 0.8);
+  const g = new THREE.ExtrudeGeometry(s, { depth: w, bevelEnabled: false, curveSegments: 10 }); g.rotateY(Math.PI / 2); g.translate(-w / 2, 0, 0); return g;
+}
+// a round roof or spire with its sides curved in: r wide at its foot, h high
+function spire(r, h, n = 16) {
+  const pts = [new THREE.Vector2(0, 0)];
+  for (let i = 0; i <= 8; i++) { const t = i / 8; pts.push(new THREE.Vector2(0.04 + r * (1 - t) ** 2, h * t)); }
+  return new THREE.LatheGeometry(pts, n);
+}
+// a hill: a cone cut flat at the top, its sides made uneven
+function hillGeo(rTop, rFoot, h, seed) {
+  const geo = new THREE.CylinderGeometry(rTop, rFoot, h, 18, 4), p = geo.attributes.position;
+  for (let i = 0; i < p.count; i++) { const y = p.getY(i), k = 1 + 0.08 * Math.sin(p.getX(i) * 0.3 + p.getZ(i) * 0.2 + seed); p.setXYZ(i, p.getX(i) * k, y + h / 2, p.getZ(i) * k); }
+  geo.computeVertexNormals(); return geo;
+}
+// a bare dead tree: a trunk and three branches
+const deadTree = (x, z, h, material, y = 0) => many([[new THREE.CylinderGeometry(0.4, 0.8, h, 6), [x, y + h / 2, z]],
+  ...[[1, 0.6], [-1, 0.75], [0.3, 0.9]].map(([s, f]) => [new THREE.CylinderGeometry(0.15, 0.35, h * 0.45, 5), [x + s * h * 0.12, y + h * f, z + s * h * 0.04], [0.2 * s, 0, -0.7 * s]])], material);
+
 export const MODELS = {
-  // seven walled circles, one above another, the rock's prow between them, the Tower of Ecthelion at the top, against
-  // Mindolluin (RotK V.1)
+  // Minas Tirith: seven walled circles cut into the Hill of Guard, one above another, and the great prow of rock between
+  // them pointing east, its edge like a ship's keel, its top the Citadel's court with the White Tree withered in it and
+  // the Tower of Ecthelion above (RotK V.1). The white stone and slate roofs, the circles set back into Mindolluin, the
+  // court out on the prow and the tower's balcony are after the films.
   "minas-tirith": () => {
-    const g = new THREE.Group(), stone = mat(0xe9e5da), rock = mat(0x8e8a80, { flat: true }), pale = mat(0xb9b4a6, { flat: true });
-    for (const [x, y, z, sx, sy, sz] of [[24, 30, -44, 46, 92, 30], [-14, 18, -46, 34, 58, 26], [52, 14, -36, 26, 40, 24]]) g.add(lump(sx, sy, sz, x + z, rock, [x, 0, z]));
-    for (let i = 0; i < 7; i++) g.add(mesh(new THREE.CylinderGeometry(40 - i * 5, 40.8 - i * 5, 7, 32), stone, { pos: [0, i * 7 + 3.5, -6] }));
-    const prow = new THREE.Shape([new THREE.Vector2(0, 0), new THREE.Vector2(0, 49), new THREE.Vector2(46, 6), new THREE.Vector2(46, 0)]);
-    g.add(mesh(new THREE.ExtrudeGeometry(prow, { depth: 5, bevelEnabled: false }), pale, { pos: [2.5, 0, -6], rot: [0, -Math.PI / 2, 0] }));
-    g.add(mesh(new THREE.CylinderGeometry(2.6, 3.2, 34, 12), stone, { pos: [0, 66, -12] }), mesh(new THREE.ConeGeometry(2.7, 8, 12), stone, { pos: [0, 87, -12] }));
-    g.add(mesh(new THREE.BoxGeometry(6, 6, 1.2), mat(0x2a2420), { pos: [-12, 3, 31.5], rot: [0, -0.35, 0] }));
+    const g = new THREE.Group(), stone = mat(0xeeeadf), wall = mat(0xe2ddd0), roof = mat(0x7c8694, { flat: true }), rock = mat(0x8f8b82, { flat: true });
+    const dark = mat(0x2a2622), C = -14, A = 1.78;
+    g.add(lump(130, 86, 46, 5, rock, [12, 0, -52]), lump(64, 58, 44, 9, rock, [-50, 0, -40]), lump(56, 50, 40, 13, rock, [56, 0, -34]));
+    const houses = [], hsh = (i) => { const v = Math.sin(i * 91.7 + 3.1) * 43758.5; return v - Math.floor(v); };
+    let n = 0;
+    for (let i = 0; i < 7; i++) {
+      const R = 48 - 5.6 * i, top = 9 + 8.2 * i;
+      // the circle, and the wall about it
+      g.add(mesh(new THREE.CylinderGeometry(R, R, top, 48, 1, false, -A, 2 * A), stone, { pos: [0, top / 2, C] }));
+      const w = arcWall(R + 0.3, -A, 2 * A, top - 0.2, 2.4, 1.4, wall, 3.4); w.position.z = C; g.add(w);
+      // houses on it, below the next wall
+      if (i < 6) for (let a = -A + 0.08; a < A - 0.08; a += 5.2 / R) {
+        if (Math.abs(a) < 0.16) continue;
+        const k = hsh(n++), rr = R - 4 + 2.6 * hsh(n++);
+        houses.push([Math.sin(a) * rr, top, C + Math.cos(a) * rr, 3 + 2 * k, 2.4, 2.6 + 2.4 * hsh(n++), 1.6, a]);
+      }
+    }
+    g.add(town(houses, wall, roof));
+    // the prow, from the first circle up to the seventh
+    const pg = new THREE.ExtrudeGeometry(new THREE.Shape([[C - 4, 0], [C - 4, 61], [14, 61], [33, 15], [33, 0]].map(([z, y]) => new THREE.Vector2(z, y))), { depth: 6, bevelEnabled: false });
+    pg.rotateY(-Math.PI / 2); pg.translate(3, 0, 0); g.add(mesh(pg, stone));
+    // the Citadel: the court, the White Tree, the hall and the tower
+    g.add(mesh(new THREE.BoxGeometry(16, 1.2, 30), wall, { pos: [0, 61.6, -2] }));
+    const white = mat(0xf2efe8);
+    g.add(rod([0, 62, 6], [0, 70, 6], 0.5, white), rod([0, 67, 6], [2.6, 71, 6.6], 0.3, white), rod([0, 68, 6], [-2.4, 72, 5.4], 0.3, white), rod([0, 69.6, 6], [0.6, 73, 4.6], 0.25, white));
+    g.add(mesh(new THREE.BoxGeometry(12, 8, 10), stone, { pos: [0, 66, -11] }), mesh(roofGeo(13, 11.4, 4), roof, { pos: [0, 70, -11] }));
+    g.add(mesh(new THREE.CylinderGeometry(3, 3.8, 30, 16), stone, { pos: [0, 77, -14] }), mesh(new THREE.CylinderGeometry(4.4, 4.4, 1, 16), wall, { pos: [0, 87, -14] }));
+    g.add(mesh(new THREE.ConeGeometry(3.2, 9, 16), stone, { pos: [0, 96.5, -14] }));
+    // the Great Gate in the first wall, under the prow's point, between two towers
+    g.add(mesh(new THREE.BoxGeometry(6, 7.5, 1.2), dark, { pos: [0, 3.75, C + 48.9], edges: false }));
+    for (const s of [-1, 1]) g.add(tower(3, 13, wall, { pos: [s * 5.6, 0, C + 47.6] }));
     return g;
   },
-  // Orthanc: four piers of black stone joined in one, parting at the top into horns, in the ring of Isengard (TT III.8)
+  // Orthanc: four mighty piers of many-sided black stone welded into one, opening near the summit into gaping horns
+  // with a narrow floor between them, a stair up to its door, in the ring-wall of Isengard with its one gate in the south,
+  // a road paved with stone from the gate, the plain within pitted with shafts (TT III.8). Its ridged faces are after
+  // the films; the fires in the pits ours.
   orthanc: () => {
-    const g = new THREE.Group(), black = mat(0x26262b, { rough: 0.45, metal: 0.25, flat: true }), wall = mat(0x5d5b57, { flat: true });
-    g.add(mesh(new THREE.LatheGeometry([new THREE.Vector2(42, 0), new THREE.Vector2(46, 0), new THREE.Vector2(46, 6), new THREE.Vector2(42, 6)], 48), wall));
-    g.add(mesh(new THREE.CylinderGeometry(42, 42, 0.6, 48), mat(0x77756a), { pos: [0, 0.3, 0], edges: false }));
+    const g = new THREE.Group(), black = mat(0x222227, { rough: 0.35, metal: 0.3, flat: true }), wall = mat(0x5a5850, { flat: true }), pit = mat(0x171412);
+    const ember = mat(0x4a1e0a, { glow: 0xb0461a });
+    g.add(arcWall(45, 0.16, Math.PI * 2 - 0.32, 0, 9, 4, wall, 3.6));
+    for (const s of [-1, 1]) g.add(mesh(new THREE.BoxGeometry(6, 13, 7), wall, { pos: [Math.sin(s * 0.2) * 45, 6.5, Math.cos(s * 0.2) * 45], rot: [0, s * 0.2, 0] }));
+    g.add(mesh(new THREE.CylinderGeometry(43, 43, 0.6, 48), mat(0x6d6a60), { pos: [0, 0.3, 0], edges: false }));
+    g.add(mesh(new THREE.BoxGeometry(5, 0.4, 30), mat(0x8e8a7e), { pos: [0, 0.7, 28], edges: false }));
+    const pits = [], embers = [];
+    for (const [x, z, r, lit] of [[-24, 10, 4, 1], [22, 16, 3.4, 0], [-18, -22, 3.6, 1], [26, -14, 4.2, 1], [-32, -6, 3, 0], [8, -30, 3.2, 0], [30, 4, 2.8, 1], [-10, 28, 2.8, 0]]) {
+      pits.push([new THREE.CylinderGeometry(r, r, 0.7, 12), [x, 0.4, z]]);
+      if (lit) embers.push([new THREE.CylinderGeometry(r * 0.55, r * 0.55, 0.8, 10), [x, 0.45, z]]);
+    }
+    g.add(many(pits, pit), many(embers, ember));
+    const piers = [], ridges = [];
     for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
-      g.add(mesh(new THREE.CylinderGeometry(6.5, 7.5, 66, 6), black, { pos: [sx * 5.2, 33, sz * 5.2], rot: [0, Math.PI / 6, 0] }));
-      g.add(mesh(new THREE.ConeGeometry(6.4, 17, 6), black, { pos: [sx * 6.6, 74, sz * 6.6], rot: [sz * 0.22, Math.PI / 6, -sx * 0.22] }));
+      piers.push([new THREE.CylinderGeometry(6, 7.6, 72, 8), [sx * 4.4, 36, sz * 4.4], [0, Math.PI / 8, 0]]);
+      ridges.push([BOX, [sx * 9.4, 35, sz * 9.4], [0, Math.PI / 4, 0], [1.4, 68, 1.4]]);
+      g.add(tube([[sx * 4.6, 68, sz * 4.6], [sx * 7, 80, sz * 7], [sx * 8.4, 92, sz * 8.4], [sx * 7.6, 99, sz * 7.6]], 6.2, 0.25, black));
     }
-    g.add(mesh(new THREE.BoxGeometry(10, 4, 9), mat(0x3a3a40, { flat: true }), { pos: [0, 2, 15] }), mesh(new THREE.BoxGeometry(4.2, 7, 0.6), mat(0x0d0d10), { pos: [0, 7.5, 12.6], edges: false }));
+    g.add(many(piers, black, true), many(ridges, black));
+    g.add(mesh(new THREE.CylinderGeometry(6, 6, 1, 8), mat(0x3a3a42, { rough: 0.2, metal: 0.4 }), { pos: [0, 74, 0], edges: false }));
+    const steps = []; for (let k = 0; k < 7; k++) steps.push([BOX, [0, 0.55 * (k + 1), 22 - k * 1.5], [0, 0, 0], [13 - k * 0.4, 1.1 * (k + 1), 1.5]]);
+    g.add(many(steps, black, true), mesh(new THREE.BoxGeometry(4.6, 7.4, 0.6), pit, { pos: [0, 11.4, 12.4], edges: false }));
+    g.add(many([30, 46, 58].flatMap((y) => [-1, 1].map((s) => [BOX, [s * 4.4, y, 11.6], [0, 0, 0], [1.1, 3.4, 0.5]])), pit));
     return g;
   },
-  // Bag End: a hole in the hill, with a round green door and a yellow knob in the middle, and round windows (The Hobbit,
-  // ch. 1)
+  // Bag End: a hole in the Hill with a perfectly round door like a porthole, painted green, a shiny yellow brass knob in
+  // the exact middle, and deep-set round windows on the left-hand side going in, looking over the garden (The Hobbit,
+  // ch. 1); the notice on the gate (FotR I.1). The tree on the Hill is after Tolkien's drawing The Hill; the door's
+  // stone frame, the fence and the flowers after the films.
   "bag-end": () => {
-    const g = new THREE.Group();
-    g.add(mesh(new THREE.SphereGeometry(42, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2), mat(0x8fa45f), { scale: [1, 0.55, 0.8], edges: false }));
-    g.add(mesh(new THREE.TorusGeometry(9.8, 1.3, 10, 40), mat(0xcdbd94), { pos: [0, 10, 30.6] }));
-    g.add(mesh(new THREE.CylinderGeometry(9, 9, 1.2, 40), mat(0x2e5b37), { pos: [0, 10, 30.6], rot: [Math.PI / 2, 0, 0] }));
-    g.add(mesh(new THREE.SphereGeometry(1.1, 12, 8), mat(GOLD, { metal: 0.7, rough: 0.3 }), { pos: [0, 10, 31.5], edges: false }));
-    for (const sx of [-1, 1]) {
-      g.add(mesh(new THREE.CylinderGeometry(3.6, 3.6, 1, 28), mat(0xefe6cf), { pos: [sx * 18, 9, 27.6], rot: [Math.PI / 2, 0, 0] }));
-      g.add(mesh(new THREE.TorusGeometry(3.9, 0.7, 8, 28), mat(0x6b4c2e), { pos: [sx * 18, 9, 28], rot: [0, sx * 0.4, 0], edges: false }));
+    const g = new THREE.Group(), grass = mat(0x86a058), stone = mat(0xc4b99c, { flat: true }), wood = mat(0x7a5432), cream = mat(0xefe6cf);
+    g.add(mesh(new THREE.SphereGeometry(44, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2), grass, { pos: [0, 0, -8], scale: [1, 0.64, 0.78], edges: false }));
+    // the Hill's front dug back where the door is
+    const face = new THREE.Shape(); face.moveTo(-34, 0); face.absellipse(0, 0, 34, 21, 0, Math.PI, false); face.lineTo(-34, 0);
+    g.add(mesh(new THREE.ExtrudeGeometry(face, { depth: 16, bevelEnabled: false, curveSegments: 20 }), grass, { pos: [0, 0, 12], edges: false }));
+    g.add(mesh(new THREE.TorusGeometry(9.6, 1.4, 10, 40), stone, { pos: [0, 10, 28.4] }));
+    g.add(mesh(new THREE.CylinderGeometry(8.6, 8.6, 1, 40), mat(0x2f6a3a), { pos: [0, 10, 28.3], rot: [Math.PI / 2, 0, 0] }));
+    g.add(mesh(new THREE.SphereGeometry(1.1, 12, 8), mat(GOLD, { metal: 0.7, rough: 0.3 }), { pos: [0, 10, 29], edges: false }));
+    g.add(many([[BOX, [0, 0.6, 29.8], [0, 0, 0], [12, 1.2, 2.4]], [BOX, [0, 0.3, 31.8], [0, 0, 0], [14, 0.6, 2]]], stone, true));
+    const glass = mat(0x9fb0b4, { rough: 0.3 });
+    for (const [x, y] of [[-18, 9], [-28, 7.5]]) {
+      g.add(mesh(new THREE.TorusGeometry(3.6, 0.8, 8, 28), cream, { pos: [x, y, 28.3], edges: false }));
+      g.add(mesh(new THREE.CylinderGeometry(3.4, 3.4, 0.6, 24), glass, { pos: [x, y, 28.1], rot: [Math.PI / 2, 0, 0], edges: false }));
+      g.add(many([[BOX, [x, y, 28.5], [0, 0, 0], [0.5, 6.8, 0.4]], [BOX, [x, y, 28.5], [0, 0, 0], [6.8, 0.5, 0.4]]], cream));
     }
-    g.add(mesh(new THREE.CylinderGeometry(1.7, 1.7, 8, 10), mat(0x8a5a3c, { flat: true }), { pos: [15, 22, 2] }));
-    g.add(mesh(new THREE.BoxGeometry(8, 0.6, 16), mat(0xc8b48a), { pos: [0, 0.3, 40], edges: false }));
+    g.add(mesh(new THREE.CylinderGeometry(1.8, 2, 6, 10), stone, { pos: [14, 29, -8] }), mesh(new THREE.BoxGeometry(4.4, 0.8, 4.4), stone, { pos: [14, 32.4, -8] }));
+    g.add(tree(30, mat(0x5e4630), mat(0x5f7d3c, { flat: true }), { pos: [-10, 25.5, -16], crown: 0.5 }));
+    // the fence and its gate, the notice on its post, the path and the lane
+    const fence = [];
+    for (let x = -32; x <= 32; x += 4) if (Math.abs(x) > 3) fence.push([BOX, [x, 2, 42], [0, 0, 0], [0.8, 4, 0.8]]);
+    for (const [a, b] of [[-32, -4], [4, 32]]) for (const y of [1.6, 3.2]) fence.push([BOX, [(a + b) / 2, y, 42], [0, 0, 0], [b - a, 0.5, 0.4]]);
+    fence.push([BOX, [3.4, 2.1, 44.2], [0, 1.2, 0], [5, 3.4, 0.4]]);
+    g.add(many(fence, wood, true), mesh(new THREE.BoxGeometry(2.6, 1.6, 0.3), cream, { pos: [-4, 3.8, 42.5] }));
+    const path = mat(0xc8b48a);
+    g.add(many([[BOX, [0, 0.15, 37], [0, 0, 0], [5, 0.3, 10]], [BOX, [0, 0.15, 47], [0, 0, 0], [12, 0.3, 6]]], path));
+    const fl = [[], [], [], []], cols = [0xc9483a, 0xe2c04a, 0xf0ece0, 0x8a5ab0];
+    let i = 0;
+    for (let x = -30; x <= 30; x += 2.6) for (const z of [39.5, 30.8]) if (Math.abs(x) > 8) fl[i++ % 4].push([new THREE.SphereGeometry(0.9, 6, 4), [x + Math.sin(i) * 0.6, 0.8, z + Math.cos(i * 1.7) * 0.6]]);
+    fl.forEach((list, k) => g.add(many(list, mat(cols[k]))));
     return g;
   },
-  // the West-gate of Moria: the doors' lines of ithildin in the cliff, shining under the moon (FotR II.4)
+  // the West-gate of Moria: the doors' lines of ithildin in a sheer cliff, shining under the moon, the drawing after
+  // Tolkien's own; two holly-trees at the cliff's foot, a narrow strip of stony ground before it, and the dark lake beyond
+  // with the Watcher's pale-green tentacles (FotR II.4). The cliffs towering about the doors are after the films.
   durin: async () => {
     const g = new THREE.Group();
     const lines = (bg, col) => `<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="${bg}"/>${DURIN.line.map((d) => `<path d="${d}" fill="none" stroke="${col}" stroke-width="1.3" stroke-linecap="round"/>`).join("")}${DURIN.dot.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${col}"/>`).join("")}</svg>`;
     const map = await texture(lines("#55575f", "#cfd8e0")), emap = await texture(lines("#000", "#bcd2e6"));
-    const front = mat(0xffffff, { map, emap, rough: 0.8 }), side = mat(0x4d4f57, { flat: true });
-    for (const sh of shapes(DURIN.mass)) g.add(mesh(new THREE.ExtrudeGeometry(sh, { depth: 26, bevelEnabled: true, bevelThickness: 1, bevelSize: 0.8, bevelSegments: 1 }), [front, side], { pos: [-50, 96, -26] }));
-    g.add(mesh(new THREE.BoxGeometry(52, 3, 8), mat(0x6a6b72, { flat: true }), { pos: [0, 1.5, 4] }));
+    const front = mat(0xffffff, { map, emap, rough: 0.8 }), side = mat(0x4d4f57, { flat: true }), rock = mat(0x5a5c63, { flat: true });
+    for (const sh of shapes(DURIN.mass)) g.add(mesh(new THREE.ExtrudeGeometry(sh, { depth: 26, bevelEnabled: true, bevelThickness: 1, bevelSize: 0.8, bevelSegments: 1 }), [front, side], { pos: [-31, 59.5, -24], scale: [0.62, 0.62, 1] }));
+    for (const sx of [-1, 1]) g.add(cliff([[30, 6], [40, 12], [56, 8], [64, -12], [58, -36], [34, -34], [29, -14]].map(([x, z]) => [sx * x, z]), sx > 0 ? 80 : 74, 3 + sx, rock));
+    g.add(cliff([[-34, -18], [34, -18], [40, -40], [-40, -42]], 86, 9, rock));
+    g.add(mesh(new THREE.BoxGeometry(70, 1.4, 9), mat(0x6e6a62, { flat: true }), { pos: [0, 0.7, 7], edges: false }));
+    g.add(mesh(new THREE.CylinderGeometry(46, 46, 0.6, 40), mat(0x34403f, { rough: 0.3 }), { pos: [0, 0.3, 34], scale: [1, 1, 0.52], edges: false }));
+    for (const sx of [-1, 1]) g.add(tree(26, mat(0x4a3a2c), mat(0x29452c, { flat: true }), { pos: [sx * 26, 1.4, 7], crown: 0.5 }));
+    const arm = mat(0x8fae86, { glow: 0x1c2e1c });
+    for (const [x, z, s] of [[12, 30, 1], [-6, 36, -1], [20, 40, 1]]) g.add(tube([[x, 0, z], [x + s * 2, 6, z - 1], [x - s, 11, z - 3], [x - s * 4, 12.5, z - 5]], 1.5, 0.25, arm));
     return g;
   },
-  // Barad-dûr: tower upon tower, battlement upon battlement, black (FotR II.10), its topmost tower with cruel pinnacles
-  // and an iron crown (RotK VI.3)
+  // Barad-dûr: tower upon tower, battlement upon battlement, black, immeasurably strong (FotR II.10), its topmost tower
+  // with cruel pinnacles and an iron crown, and in it the window where the Eye looked out (RotK VI.3). The great
+  // buttresses at its foot and the two horns about the Eye are after the films.
   "barad-dur": () => {
-    const g = new THREE.Group(), black = mat(0x2b2a2f, { flat: true, rough: 0.6 }), iron = mat(0x3d3c44, { metal: 0.55, rough: 0.4, flat: true });
-    g.add(lump(100, 14, 84, 3, mat(0x403b37, { flat: true }), [0, 0, 0]));
-    for (const [w, h, d, y] of [[74, 14, 58, 12], [54, 16, 42, 27], [36, 16, 28, 43]]) g.add(mesh(new THREE.BoxGeometry(w, h, d), black, { pos: [0, y, 0] }));
-    for (const [x, z, r, h, y] of [[-32, -20, 5, 34, 6], [32, -18, 5, 38, 6], [-30, 22, 4.5, 28, 6], [30, 22, 4.5, 30, 6], [-20, 0, 4.5, 50, 20], [20, 2, 4.5, 52, 20], [0, -18, 4.5, 56, 20], [-10, 12, 4, 60, 35], [12, -10, 4, 62, 35]]) {
-      g.add(mesh(new THREE.CylinderGeometry(r, r * 1.1, h, 6), black, { pos: [x, y + h / 2, z] }));
-      g.add(mesh(new THREE.ConeGeometry(r * 0.9, r * 2.6, 6), iron, { pos: [x, y + h + r * 1.3, z] }));
+    const g = new THREE.Group(), black = mat(0x27262b, { flat: true, rough: 0.55 }), iron = mat(0x3c3b43, { metal: 0.55, rough: 0.4, flat: true });
+    g.add(lump(112, 12, 94, 3, mat(0x3f3a36, { flat: true }), [0, 0, 0]));
+    const tiers = [], spikes = [], spike = new THREE.ConeGeometry(0.9, 4, 4);
+    for (const [w, h, d, y] of [[78, 12, 64, 10], [60, 12, 50, 22], [44, 12, 36, 34]]) {
+      tiers.push([BOX, [0, y, 0], [0, 0, 0], [w, h, d]]);
+      for (let x = -w / 2; x <= w / 2; x += 5) for (const z of [-d / 2, d / 2]) spikes.push([spike, [x, y + h / 2 + 2, z]]);
+      for (let z = -d / 2 + 5; z < d / 2; z += 5) for (const x of [-w / 2, w / 2]) spikes.push([spike, [x, y + h / 2 + 2, z]]);
     }
-    g.add(mesh(new THREE.CylinderGeometry(7, 9.5, 52, 6), black, { pos: [0, 51 + 26, 0] }));
-    for (let i = 0; i < 9; i++) {
-      const a = (i / 9) * Math.PI * 2;
-      g.add(mesh(new THREE.ConeGeometry(1.4, 9, 4), iron, { pos: [Math.sin(a) * 6.4, 107, Math.cos(a) * 6.4], rot: [Math.cos(a) * 0.3, 0, -Math.sin(a) * 0.3] }));
+    g.add(many(tiers, black, true), many(spikes, iron));
+    const fin = new THREE.Shape([[0, 0], [34, 0], [30, 7], [24, 9], [21, 20], [15, 23], [12, 40], [6, 44], [2, 64], [0, 64]].map(([x, y]) => new THREE.Vector2(x, y)));
+    const fins = [];
+    for (let i = 0; i < 6; i++) { const fg = new THREE.ExtrudeGeometry(fin, { depth: 3, bevelEnabled: false }); fg.translate(8, 0, -1.5); fins.push([fg, [0, 0, 0], [0, (i / 6) * Math.PI * 2 + Math.PI / 6, 0]]); }
+    g.add(many(fins, black, true));
+    g.add(mesh(new THREE.CylinderGeometry(6.4, 12, 78, 6), black, { pos: [0, 51, 0] }));
+    const towers = [], caps = [];
+    for (const [x, z, r, h, y] of [[-30, -22, 4.6, 30, 16], [30, -20, 4.6, 34, 16], [-28, 24, 4.2, 26, 16], [28, 24, 4.2, 28, 16], [-18, 0, 4.2, 40, 28], [18, 2, 4.2, 44, 28], [0, -16, 4.4, 46, 28], [-9, 12, 3.8, 50, 40], [11, -9, 3.8, 50, 40]]) {
+      towers.push([new THREE.CylinderGeometry(r, r * 1.1, h, 6), [x, y + h / 2, z]]);
+      caps.push([new THREE.ConeGeometry(r * 0.9, r * 2.8, 6), [x, y + h + r * 1.4, z]]);
     }
+    g.add(many(towers, black, true), many(caps, iron, true));
+    const crown = [];
+    for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2; crown.push([new THREE.ConeGeometry(1.3, 8, 4), [Math.sin(a) * 6, 92, Math.cos(a) * 6], [Math.cos(a) * 0.35, 0, -Math.sin(a) * 0.35]]); }
+    g.add(many(crown, iron));
+    for (const s of [-1, 1]) g.add(tube([[s * 4.6, 88, 0], [s * 8.6, 98, -0.6], [s * 9, 106, -1], [s * 6, 113, 0]], 3.4, 0.25, iron));
+    g.add(mesh(new THREE.SphereGeometry(2.6, 14, 10), mat(0x6a2408, { glow: 0xff7a22 }), { pos: [0, 101, 0.4], scale: [1.5, 1, 0.7], edges: false }));
+    g.add(mesh(new THREE.BoxGeometry(0.7, 4.4, 0.5), mat(0x0a0606), { pos: [0, 101, 2.2], edges: false }));
     return g;
   },
-  // Minas Morgul: walls and tower pale, giving out a light like the moon's, the top of the tower turning slowly, first
-  // one way and then another (TT IV.8)
+  // Minas Morgul: walls and tower pale, giving out a light like the moon's, the topmost course of the tower turning slowly,
+  // first one way and then another; the white bridge before its gate over the stream, carved with figures of men and
+  // beasts, all corrupt (TT IV.8). The tower's crown of bent spikes and the windows' green light are after the films.
   "minas-morgul": () => {
-    const g = new THREE.Group(), pale = mat(0xc9d6c6, { glow: 0x2f4a3a }), rock = mat(0x5d5a54, { flat: true });
-    g.add(lump(84, 18, 70, 7, rock, [0, 0, 0]));
-    g.add(mesh(new THREE.LatheGeometry([new THREE.Vector2(30, 14), new THREE.Vector2(33, 14), new THREE.Vector2(33, 26), new THREE.Vector2(30, 26)], 40), pale));
-    g.add(mesh(new THREE.CylinderGeometry(22, 26, 10, 24), pale, { pos: [0, 19, 0] }));
-    g.add(mesh(new THREE.CylinderGeometry(6, 8, 52, 10), pale, { pos: [0, 24 + 26, 0] }));
-    for (const y of [40, 56]) g.add(mesh(new THREE.CylinderGeometry(7.6, 7.6, 2.4, 10), pale, { pos: [0, y, 0] }));
+    const g = new THREE.Group(), pale = mat(0xc6d4c2, { glow: 0x2c4a38 }), pale2 = mat(0xa9baa6, { glow: 0x203a2c, flat: true }), rock = mat(0x57544e, { flat: true });
+    const win = mat(0x9fe8b4, { glow: 0x86f0a8 });
+    g.add(lump(88, 18, 74, 7, rock, [0, 0, -6]), mesh(new THREE.CylinderGeometry(29, 30, 6, 32), pale2, { pos: [0, 15, 0] }));
+    g.add(arcWall(30, 0.14, Math.PI * 2 - 0.28, 15, 12, 2.4, pale, 3.2));
+    for (let i = 0; i < 6; i++) { const a = 0.55 + (i / 6) * Math.PI * 2; g.add(tower(3.4, 18, pale2, { pos: [Math.sin(a) * 30, 15, Math.cos(a) * 30], sides: 8, merlons: 6 })); }
+    for (const s of [-1, 1]) g.add(tower(3.6, 22, pale2, { pos: [Math.sin(s * 0.26) * 30, 15, Math.cos(s * 0.26) * 30], sides: 8, merlons: 6 }));
+    g.add(town([[-14, 18, 10, 8, 6, 5, 3.6, 0.4], [14, 18, 12, 8, 6, 6, 3.6, -0.5], [-18, 18, -10, 9, 6, 5, 3.6, 1.2], [18, 18, -12, 8, 6, 5, 3.6, -1.1], [0, 18, 18, 7, 5, 4, 3, 0]], pale2, mat(0x3a4842, { flat: true })));
+    g.add(mesh(new THREE.CylinderGeometry(6.6, 9, 44, 8), pale, { pos: [0, 40, -2] }), mesh(new THREE.CylinderGeometry(9.4, 6.6, 8, 8), pale2, { pos: [0, 66, -2] }));
+    for (const y of [36, 50]) g.add(mesh(new THREE.CylinderGeometry(7.8, 7.8, 2, 8), pale2, { pos: [0, y, -2], edges: false }));
+    const wins = [];
+    for (const y of [28, 44, 56]) for (let k = -2; k < 2; k++) { const a = Math.PI / 8 + (k * Math.PI) / 4, r = (9 - (2.4 * (y - 18)) / 44) * Math.cos(Math.PI / 8) + 0.2; wins.push([BOX, [Math.sin(a) * r, y, -2 + Math.cos(a) * r], [0, a, 0], [1.4, 2.6, 0.4]]); }
+    for (let a = -2.6; a <= 2.6; a += 0.52) wins.push([BOX, [Math.sin(a) * 31.3, 21, Math.cos(a) * 31.3], [0, a, 0], [1.2, 1.8, 0.4]]);
+    g.add(many(wins, win));
     const top = new THREE.Group();
-    top.add(mesh(new THREE.CylinderGeometry(8, 6, 10, 8), pale, { pos: [0, 5, 0] }));
-    for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; top.add(mesh(new THREE.ConeGeometry(1.6, 9, 4), pale, { pos: [Math.sin(a) * 7, 14, Math.cos(a) * 7] })); }
-    top.add(mesh(new THREE.BoxGeometry(5, 3, 1), mat(0x17221c, { glow: 0x3c6650 }), { pos: [0, 6, 7.4], edges: false }));
-    top.position.y = 76; g.add(top); g.userData.turning = top;
+    top.add(mesh(new THREE.CylinderGeometry(9, 8, 9, 8), pale, { pos: [0, 4.5, 0] }));
+    for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2, s = Math.sin(a), c = Math.cos(a); top.add(tube([[s * 7.6, 8, c * 7.6], [s * 10.4, 15, c * 10.4], [s * 8.4, 22, c * 8.4], [s * 4.6, 26, c * 4.6]], 1.8, 0.2, pale)); }
+    top.add(mesh(new THREE.BoxGeometry(4, 3, 1), win, { pos: [0, 5, 8.6], edges: false }));
+    top.position.set(0, 70, -2); g.add(top); g.userData.turning = top;
+    // the stream before it, the bridge to its gate with its carved figures, and the road
+    g.add(mesh(new THREE.BoxGeometry(110, 0.6, 7), mat(0x4c6662, { rough: 0.4 }), { pos: [0, 0.3, 48], edges: false }));
+    g.add(beam([0, 15, 30], [0, 2.4, 60], 7, 1.6, pale), mesh(new THREE.BoxGeometry(6, 0.3, 14), mat(0x7a766c), { pos: [0, 0.15, 67], edges: false }));
+    const figs = [];
+    for (const t of [0.2, 0.4, 0.6, 0.8]) for (const s of [-1, 1]) { const y = 15 - 12.6 * t, z = 30 + 30 * t; figs.push([new THREE.ConeGeometry(1, 3.4, 6), [s * 3.6, y + 2.5, z]], [new THREE.SphereGeometry(0.8, 6, 5), [s * 3.6, y + 4.7, z]]); }
+    g.add(many(figs, pale2));
     return g;
   },
-  // Rivendell: the Last Homely House, in a deep valley with the river below it (FotR II.1); the trees about it are ours
+  // Rivendell: the Last Homely House in a deep valley, the river below crossed by a narrow bridge of stone without a
+  // parapet, pine-trees on the slopes and the sound of falling water (FotR II.1; The Hobbit, ch. 3). The curved roofs,
+  // the round pavilion, the slender tower, the arcade, the falls and the autumn trees are after the films.
   rivendell: () => {
-    const g = new THREE.Group(), stone = mat(0xe3dccb), roof = mat(0x6a6e74, { flat: true }), rock = mat(0x8a8479, { flat: true }), pine = mat(0x3f5a3a, { flat: true }), bark = mat(0x5a4632);
-    g.add(lump(40, 40, 34, 11, rock, [-36, 0, -26]), lump(38, 34, 34, 13, rock, [38, 0, -24]));
-    g.add(house(34, 16, 14, 10, stone, roof, { pos: [0, 0, 0] }), house(16, 12, 12, 8, stone, roof, { pos: [-20, 0, 8], turn: Math.PI / 2 }));
-    g.add(mesh(new THREE.CylinderGeometry(3.4, 3.6, 26, 10), stone, { pos: [14, 13, -4] }), mesh(new THREE.ConeGeometry(4.2, 8, 10), roof, { pos: [14, 30, -4] }));
-    g.add(mesh(new THREE.BoxGeometry(14, 1, 8), stone, { pos: [4, 0.5, 13], edges: false }));
-    g.add(beam([-50, 0.4, 26], [50, 0.4, 30], 7, 0.6, mat(0x7c97a8), { edges: false }));
-    for (const [x, z, h] of [[-30, 10, 30], [-40, -2, 36], [30, 10, 32], [42, 0, 38], [24, 22, 24]]) g.add(tree(h, bark, pine, { pos: [x, 0, z], fir: true }));
+    const g = new THREE.Group(), stone = mat(0xe8e0cc), roof = mat(0x7b6450, { flat: true }), rock = mat(0x8a8479, { flat: true }), water = mat(0x86a6b4, { rough: 0.35 });
+    const fall = mat(0xeef4f6, { glow: 0x202628 }), bark = mat(0x5a4632);
+    g.add(cliff([[-64, 24], [-48, 18], [-40, -6], [-44, -40], [-66, -46]], 60, 3, rock), cliff([[64, 20], [48, 14], [42, -8], [46, -40], [66, -44]], 66, 5, rock));
+    g.add(cliff([[-46, -36], [46, -36], [48, -56], [-48, -56]], 72, 7, rock));
+    g.add(many([[BOX, [-30, 32, -33], [0, 0, 0], [4, 60, 1]], [BOX, [-38.5, 26, -16], [0, 1.35, 0], [3.6, 50, 1]], [BOX, [40, 28, -20], [0, -1.4, 0], [3.6, 54, 1]]], fall));
+    g.add(beam([-30, 0.3, -32], [-34, 0.3, 26], 3, 0.6, water), beam([-38.5, 0.3, -16], [-34, 0.3, 0], 2.4, 0.6, water), beam([40, 0.3, -20], [36, 0.3, 26], 3, 0.6, water));
+    g.add(beam([-66, 0.3, 30], [66, 0.3, 26], 9, 0.6, water));
+    // the terrace and the house upon it
+    g.add(mesh(new THREE.BoxGeometry(52, 7, 34), stone, { pos: [2, 3.5, -6] }));
+    g.add(mesh(new THREE.BoxGeometry(28, 11, 13), stone, { pos: [2, 12.5, -12] }), mesh(elfRoof(30, 13, 9), roof, { pos: [2, 18, -12] }));
+    g.add(mesh(new THREE.BoxGeometry(12, 9, 13), stone, { pos: [-16, 11.5, 0], rot: [0, Math.PI / 2, 0] }), mesh(elfRoof(14, 12, 7), roof, { pos: [-16, 16, 0], rot: [0, Math.PI / 2, 0] }));
+    const cols = []; for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; cols.push([new THREE.CylinderGeometry(0.55, 0.65, 9, 8), [17 + Math.sin(a) * 5.5, 11.5, 3 + Math.cos(a) * 5.5]]); }
+    for (let x = -6; x <= 10; x += 4) cols.push([new THREE.CylinderGeometry(0.5, 0.5, 7, 8), [x, 10.5, 9]]);
+    cols.push([BOX, [2, 14.4, 9], [0, 0, 0], [18, 1, 1.4]]);
+    g.add(many(cols, stone, true), mesh(new THREE.CylinderGeometry(6.6, 6.6, 1.2, 16), stone, { pos: [17, 16.4, 3], edges: false }), mesh(spire(7.6, 8), roof, { pos: [17, 17, 3] }));
+    g.add(mesh(new THREE.CylinderGeometry(3, 3.6, 34, 12), stone, { pos: [20, 24, -16] }), mesh(new THREE.CylinderGeometry(4.2, 4.2, 1, 12), stone, { pos: [20, 36, -16], edges: false }), mesh(spire(4.4, 12, 12), roof, { pos: [20, 41, -16] }));
+    // the steps down to the bridge, and the bridge over the river
+    const steps = []; for (let k = 0; k < 6; k++) steps.push([BOX, [-6, (7 - k * 1.2) / 2, 12 + k * 1.6], [0, 0, 0], [6, 7 - k * 1.2, 1.6]]);
+    g.add(many(steps, stone, true), beam([-6, 1, 20], [-6, 3, 28], 3, 1, stone), beam([-6, 3, 28], [-6, 1, 37], 3, 1, stone));
+    const pine = mat(0x3f5a3a, { flat: true }), gold = mat(0xd2a040, { flat: true }), rust = mat(0xc06a34, { flat: true });
+    for (const [x, z, h] of [[-33, 18, 22], [-36, -28, 26], [36, -32, 26], [35, 16, 20]]) g.add(tree(h, bark, pine, { pos: [x, 0, z], fir: true }));
+    for (const [x, z, h, leaf] of [[-28, 20, 14, gold], [31, 4, 16, rust], [-30, -12, 15, gold], [30, 20, 13, gold]]) g.add(tree(h, bark, leaf, { pos: [x, 0, z] }));
     return g;
   },
-  // Edoras: a green hill with a dike, a mighty wall and a thorny fence, houses within, and on its top the great hall
-  // Meduseld, its thatch shining like gold (TT III.6)
+  // Edoras: a green hill with a dike, a mighty wall and a thorny fence about it, the road up to its gate, houses within,
+  // and on its top on a green terrace the great hall Meduseld, its thatch shining like gold, a broad stair of stone up to
+  // it (TT III.6). The stakes of the wall, the carved horses' heads crossed on the gables and the banners are after the
+  // films.
   edoras: () => {
-    const g = new THREE.Group(), grass = mat(0x7f9a52), wood = mat(0x7a5236), thatch = mat(0x9a7a46), gold = mat(0xd2aa48, { metal: 0.35, rough: 0.45 });
-    g.add(mesh(new THREE.SphereGeometry(44, 40, 16, 0, Math.PI * 2, 0, Math.PI / 2), grass, { scale: [1, 0.48, 0.9], edges: false }));
-    for (let i = 0; i < 40; i++) { const a = (i / 40) * Math.PI * 2; g.add(mesh(new THREE.CylinderGeometry(0.9, 1.1, 7, 5), wood, { pos: [Math.sin(a) * 43, 2.5, Math.cos(a) * 38.5], edges: false })); }
-    for (const [x, z, t] of [[-20, 18, 0.3], [18, 20, -0.2], [-28, -4, 1.4], [26, -6, 1.6], [-8, 26, 0.1], [6, -24, 0]]) {
-      const y = 21 * Math.sqrt(Math.max(0, 1 - (x / 44) ** 2 - (z / 40) ** 2)) - 1;
-      g.add(house(8, 6, 4, 4, wood, thatch, { pos: [x, y, z], turn: t }));
-    }
-    g.add(house(26, 10, 7, 7, wood, gold, { pos: [0, 19.5, -2] }));
-    g.add(mesh(new THREE.BoxGeometry(3, 4, 2.4), wood, { pos: [14.2, 21.5, -2] }));
+    const g = new THREE.Group(), grass = mat(0x7f9a52), dark = mat(0x5a3e28, { flat: true }), wood = mat(0x7a5236), thatch = mat(0xa07c45, { flat: true });
+    const gold = mat(0xd8b04c, { metal: 0.35, rough: 0.45, flat: true }), stone = mat(0xb9b09c, { flat: true }), path = mat(0xbfae86);
+    const R = 42, H = 26, hy = (x, z) => H * Math.sqrt(Math.max(0, 1 - (x * x + z * z) / (R * R)));
+    g.add(mesh(new THREE.SphereGeometry(R, 40, 16, 0, Math.PI * 2, 0, Math.PI / 2), grass, { scale: [1, H / R, 1], edges: false }));
+    g.add(mesh(new THREE.TorusGeometry(R + 3, 1.4, 4, 48), mat(0x6a5a3c), { pos: [0, 0.3, 0], rot: [Math.PI / 2, 0, 0], scale: [1, 1, 0.4], edges: false }));
+    const stakes = [], tips = [];
+    for (let a = 0.16; a < Math.PI * 2 - 0.16; a += 2.2 / R) { const x = Math.sin(a) * (R - 1), z = Math.cos(a) * (R - 1), y = hy(x, z); stakes.push([new THREE.CylinderGeometry(0.9, 0.9, 7, 5), [x, y + 2.5, z]]); tips.push([new THREE.ConeGeometry(0.95, 2.2, 5), [x, y + 7.1, z]]); }
+    g.add(many(stakes, wood), many(tips, wood));
+    g.add(many([[BOX, [-4.6, 6, 42], [0, 0, 0], [2, 12, 2]], [BOX, [4.6, 6, 42], [0, 0, 0], [2, 12, 2]], [BOX, [0, 12.6, 42], [0, 0, 0], [12, 1.6, 2.4]]], dark, true), mesh(roofGeo(13, 4, 2.4), thatch, { pos: [0, 13.4, 42] }));
+    const way = [[0, 46], [0, 34], [14, 26], [6, 16], [0, 22]];
+    for (let i = 0; i < way.length - 1; i++) { const [x0, z0] = way[i], [x1, z1] = way[i + 1]; g.add(beam([x0, hy(x0, z0) + 0.3, z0], [x1, hy(x1, z1) + 0.3, z1], 3.4, 0.8, path, { edges: false })); }
+    const hs = [];
+    for (const [a, r] of [[-0.6, 30], [0.5, 31], [1.2, 28], [-1.3, 29], [2, 30], [-2.1, 31], [2.7, 28], [-2.8, 27], [0.9, 20], [-0.9, 21], [1.9, 21], [-1.8, 20], [3.1, 19], [0.28, 24]]) { const x = Math.sin(a) * r, z = Math.cos(a) * r; hs.push([x, hy(x, z) - 1, z, 8, 6, 4, 4.6, a]); }
+    g.add(town(hs, wood, thatch));
+    // Meduseld on its terrace, its gable and doors to the stair
+    g.add(mesh(new THREE.BoxGeometry(22, 7, 36), stone, { pos: [0, 23.5, -4] }));
+    const hall = new THREE.Group();
+    hall.add(mesh(new THREE.BoxGeometry(14, 8, 26), wood, { pos: [0, 4, 0] }), mesh(roofGeo(28, 17, 11), gold, { pos: [0, 8, 0], rot: [0, Math.PI / 2, 0] }));
+    for (const z of [-14, 14]) hall.add(rod([-3.6, 15.4, z], [2.4, 21.8, z], 0.45, dark), rod([3.6, 15.4, z], [-2.4, 21.8, z], 0.45, dark), many([[BOX, [-2.8, 22.2, z], [0, 0, 0.6], [1.8, 1.1, 0.8]], [BOX, [2.8, 22.2, z], [0, 0, -0.6], [1.8, 1.1, 0.8]]], dark));
+    hall.add(mesh(new THREE.BoxGeometry(4, 6.4, 0.4), mat(0x2a1e14), { pos: [0, 3.2, 13.1], edges: false }), rod([-3.4, 0, 13.6], [-3.4, 7.6, 13.6], 0.5, gold), rod([3.4, 0, 13.6], [3.4, 7.6, 13.6], 0.5, gold));
+    hall.position.set(0, 27, -8); g.add(hall);
+    const stair = []; for (let k = 0; k < 7; k++) { const t = 27 - (k + 1) * 0.8; stair.push([BOX, [0, t - 2, 14.7 + k * 1.4], [0, 0, 0], [10, 4, 1.4]]); }
+    g.add(many(stair, stone, true));
+    const banner = mat(0x3d6b3a, { double: true }), white = mat(0xefebe0);
+    for (const s of [-1, 1]) { const y = hy(s * 7, 25); g.add(rod([s * 7, y, 25], [s * 7, y + 13, 25], 0.35, dark), mesh(new THREE.PlaneGeometry(4.6, 3.2), banner, { pos: [s * 7 + 2.5, y + 11, 25], edges: false }), mesh(new THREE.BoxGeometry(1.6, 1.2, 0.2), white, { pos: [s * 7 + 2.5, y + 11, 25.1], edges: false })); }
     return g;
   },
-  // Helm's Deep: the Hornburg, a tower on a spur of rock by the northern cliff with its wall about it, and the Deeping
-  // Wall across the mouth of the coomb to its southern cliff (TT III.7); the Hornburg on the right, seen from the front
+  // Helm's Deep: the Hornburg on its spur of rock out from the northern cliff, a high tower within its wall, a causeway up
+  // to its gate; the Deeping Wall across the coomb to its southern cliff, broad enough for four to walk abreast behind
+  // its parapet, the Deeping-stream coming out through a culvert under it; the Deep beyond, and in its back the
+  // Glittering Caves (TT III.7, III.8). The keep's shape and the long ramp are after the films. Seen from the front, the
+  // Hornburg is on the right.
   "helms-deep": () => {
-    const g = new THREE.Group(), stone = mat(0xb5ae9e), rock = mat(0x8b8579, { flat: true });
-    g.add(lump(40, 50, 38, 21, rock, [-38, 0, -28]), lump(42, 46, 40, 23, rock, [38, 0, -30]));
-    g.add(lump(30, 24, 30, 25, rock, [20, 0, 6]));
-    g.add(mesh(new THREE.LatheGeometry([new THREE.Vector2(13, 18), new THREE.Vector2(15, 18), new THREE.Vector2(15, 30), new THREE.Vector2(13, 30)], 28), stone));
-    g.children[g.children.length - 1].position.set(20, 0, 6);
-    g.add(tower(6.5, 34, stone, { pos: [20, 20, 4] }));
-    g.add(beam([6, 6, 10], [-36, 6, -6], 5, 14, stone));
-    for (let i = 0; i < 9; i++) { const t = i / 8, x = 6 - t * 42, z = 10 - t * 16; g.add(mesh(new THREE.BoxGeometry(2.4, 2.4, 2.4), stone, { pos: [x, 14.2, z], edges: false })); }
+    const g = new THREE.Group(), stone = mat(0xb7b09f, { flat: true }), wall = mat(0xaaa392, { flat: true }), rock = mat(0x8b8579, { flat: true });
+    const dark = mat(0x262320), roof = mat(0x6c6f74, { flat: true });
+    g.add(cliff([[-72, 18], [-54, 12], [-44, -6], [-40, -40], [-60, -62], [-80, -40]], 66, 21, rock), cliff([[72, 12], [58, 10], [46, -4], [42, -40], [60, -62], [80, -38]], 74, 23, rock));
+    g.add(cliff([[-42, -42], [42, -42], [46, -64], [-46, -64]], 80, 27, rock));
+    const cave = new THREE.Shape(); cave.moveTo(-4.5, 0); cave.lineTo(-4.5, 6.5); cave.absarc(0, 6.5, 4.5, Math.PI, 0, true); cave.lineTo(4.5, 0); cave.lineTo(-4.5, 0);
+    g.add(mesh(new THREE.ExtrudeGeometry(cave, { depth: 0.8, bevelEnabled: false }), dark, { pos: [0, 0, -38.5], edges: false }));
+    g.add(cliff([[14, 12], [26, 18], [42, 10], [46, -10], [40, -26], [20, -24], [12, -8]], 26, 25, rock));
+    const hb = new THREE.Group();
+    hb.add(arcWall(15, 0, Math.PI * 2, 0, 9, 2.2, wall, 3));
+    hb.add(mesh(new THREE.BoxGeometry(16, 13, 12), stone, { pos: [-1, 6.5, 0] }), mesh(roofGeo(17, 13, 4), roof, { pos: [-1, 13, 0] }));
+    hb.add(tower(5.6, 40, stone, { pos: [5, 0, -5] }));
+    hb.add(mesh(new THREE.BoxGeometry(4, 6, 1), dark, { pos: [Math.sin(-0.6) * 15.6, 3, Math.cos(-0.6) * 15.6], rot: [0, -0.6, 0], edges: false }));
+    hb.position.set(28, 20, -4); g.add(hb);
+    g.add(beam([6, 1, 42], [17, 20, 11], 6, 3, stone));
+    // the Deeping Wall and its culvert, the stream coming out under it
+    const A = [13, 2], B = [-46, -8], d = [B[0] - A[0], B[1] - A[1]], L = Math.hypot(...d), u = [d[0] / L, d[1] / L], nrm = [-u[1], u[0]], ang = Math.atan2(-u[1], u[0]);
+    g.add(beam([A[0], 8, A[1]], [B[0], 8, B[1]], 7, 16, wall));
+    const mer = []; for (let s = 2; s < L - 1; s += 3.2) mer.push([BOX, [A[0] + u[0] * s + nrm[0] * 2.8, 16.9, A[1] + u[1] * s + nrm[1] * 2.8], [0, ang, 0], [1.8, 1.8, 1.4]]);
+    g.add(many(mer, wall));
+    const cx = A[0] + u[0] * L * 0.45, cz = A[1] + u[1] * L * 0.45;
+    g.add(mesh(new THREE.BoxGeometry(5, 6, 7.6), dark, { pos: [cx, 3, cz], rot: [0, ang, 0], edges: false }), beam([cx, 0.3, cz], [cx - 6, 0.3, 50], 4, 0.6, mat(0x7d98a6, { rough: 0.4 }), { edges: false }));
     return g;
   },
-  // Bree: some hundred houses of stone, most on the hill's side, with a dike and a hedge about them, and the Prancing
-  // Pony, a big inn (FotR I.9)
+  // Bree: some hundred houses of stone on the hill's side with windows looking west (+z), a deep dike and a thick hedge in
+  // more than half a circle from the hill and back to it, the Road crossing it to a great gate, and another gate in the
+  // south (+x) where it runs out; the Prancing Pony on the Road, two wings running back into the hill about a courtyard
+  // under a wide arch, its sign a fat white pony reared up (FotR I.9). The gatehouse and the timbers are after the films.
   bree: () => {
-    const g = new THREE.Group(), stone = mat(0xb9b2a2), thatch = mat(0x96763f), hill = mat(0x7d8a52, { flat: true }), hedge = mat(0x3f5a32);
-    g.add(lump(90, 46, 50, 31, hill, [0, 0, -30]));
-    for (const [x, z, t, s] of [[-26, 4, 0.3, 1], [-12, -8, 0, 0.9], [20, -4, -0.3, 1], [30, 10, 0.5, 0.9], [-30, 18, 0.1, 0.8], [12, 22, 0.2, 0.8], [-4, 26, -0.2, 0.8]])
-      g.add(house(11 * s, 8 * s, 6 * s, 5 * s, stone, thatch, { pos: [x, 0, z], turn: t }));
-    const inn = house(20, 12, 14, 8, mat(0xd8cdb4), thatch, { pos: [4, 0, 8] }); g.add(inn);
-    g.add(rod([-6, 0, 16], [-6, 12, 16], 0.6, mat(0x5a4030)), mesh(new THREE.BoxGeometry(5, 3.4, 0.5), mat(0xc9a446), { pos: [-6, 10, 16.4] }));
-    g.add(mesh(new THREE.TorusGeometry(46, 2.4, 6, 48, Math.PI * 1.25), hedge, { pos: [0, 1.2, 0], rot: [Math.PI / 2, 0, Math.PI * 0.12], scale: [1, 0.85, 1], edges: false }));
+    const g = new THREE.Group(), stone = mat(0xb6ad9b, { flat: true }), cream = mat(0xdcd1b6), thatch = mat(0x8f6f3e, { flat: true }), slate = mat(0x66676c, { flat: true });
+    const wood = mat(0x6a4a30), dark = mat(0x2b2420), road = mat(0xa8977a);
+    const hy = (x, z) => 36 * Math.sqrt(Math.max(0, 1 - (x / 54) ** 2 - ((z + 36) / 32) ** 2));
+    g.add(mesh(new THREE.SphereGeometry(54, 40, 16, 0, Math.PI * 2, 0, Math.PI / 2), mat(0x7d8a52), { pos: [0, 0, -36], scale: [1, 36 / 54, 32 / 54], edges: false }));
+    const hs = [];
+    for (const [x, z] of [[-30, -10], [-16, -14], [-2, -12], [14, -14], [28, -10], [-24, -22], [-8, -24], [8, -23], [22, -21], [-14, -32], [2, -33], [16, -31]]) hs.push([x, hy(x, z) - 0.8, z, 9, 7, 5.5, 4.4, 0]);
+    for (const [x, z, t] of [[-24, 4, 0.2], [26, 2, -0.3], [-34, 14, 0.5], [34, 14, -0.6], [20, 24, -0.2], [-18, 26, 0.3]]) hs.push([x, 0, z, 9, 7, 6, 4.4, t]);
+    g.add(town(hs, stone, thatch));
+    const inn = new THREE.Group();
+    inn.add(mesh(new THREE.BoxGeometry(28, 13, 9), cream, { pos: [0, 6.5, 0] }), mesh(roofGeo(29, 10.4, 6), slate, { pos: [0, 13, 0] }));
+    for (const x of [-10, 10]) inn.add(mesh(new THREE.BoxGeometry(8, 13, 16), cream, { pos: [x, 6.5, -12] }), mesh(roofGeo(17, 9.4, 5), slate, { pos: [x, 13, -12], rot: [0, Math.PI / 2, 0] }));
+    const timbers = [[BOX, [0, 3.5, 4.6], [0, 0, 0], [6, 7, 0.4]]];
+    for (const y of [4.6, 9]) timbers.push([BOX, [0, y, 4.6], [0, 0, 0], [28.2, 0.6, 0.3]]);
+    for (const x of [-13.6, -8, -3.4, 3.4, 8, 13.6]) timbers.push([BOX, [x, 6.5, 4.6], [0, 0, 0], [0.6, 13, 0.3]]);
+    inn.add(many(timbers, dark));
+    inn.add(rod([-9, 4, 6.4], [-9, 12, 6.4], 0.4, wood), mesh(new THREE.BoxGeometry(4.6, 3.2, 0.4), mat(0x3c4a3a), { pos: [-9, 13, 6.4] }), mesh(new THREE.BoxGeometry(2, 1.8, 0.3), mat(0xf2efe6), { pos: [-9, 13, 6.7], rot: [0, 0, 0.5], edges: false }));
+    inn.position.set(2, 0, 12); g.add(inn);
+    const way = [[-12, 64], [-7, 40], [-4, 22], [16, 19], [46, 10], [70, 6]];
+    for (let i = 0; i < way.length - 1; i++) g.add(beam([way[i][0], 0.2, way[i][1]], [way[i + 1][0], 0.2, way[i + 1][1]], 6, 0.4, road, { edges: false }));
+    const hedges = [], dikes = [];
+    for (const [a, b] of [[-0.47, 0.25], [0.41, 1.64], [1.8, 3.61]]) {
+      hedges.push([new THREE.TorusGeometry(46, 2.6, 6, Math.round((b - a) * 16), b - a), [0, 1.6, -6], [Math.PI / 2, 0, a]]);
+      dikes.push([new THREE.TorusGeometry(50, 1.8, 4, Math.round((b - a) * 16), b - a), [0, 0.1, -6], [Math.PI / 2, 0, a], [1, 1, 0.25]]);
+    }
+    g.add(many(hedges, mat(0x3f5a32, { flat: true })), many(dikes, mat(0x5e5038)));
+    const gate = (t, big) => {
+      const q = new THREE.Group(), hp = big ? 12 : 7, parts = [[BOX, [-4.4, hp / 2, 0], [0, 0, 0], [1.8, hp, 1.8]], [BOX, [4.4, hp / 2, 0], [0, 0, 0], [1.8, hp, 1.8]]];
+      if (big) parts.push([BOX, [0, 12.4, 0], [0, 0, 0], [11, 1.4, 2.2]], [BOX, [0, 4.6, 0], [0, 0, 0], [7, 8.6, 0.8]]); else parts.push([BOX, [0, 3, 0], [0, 0, 0], [7, 0.8, 0.6]]);
+      q.add(many(parts, wood, true)); if (big) q.add(mesh(roofGeo(12.4, 4.4, 2.6), thatch, { pos: [0, 13.1, 0] }));
+      q.position.set(Math.cos(t) * 46, 0, -6 + Math.sin(t) * 46); q.rotation.y = -t - Math.PI / 2; return q;
+    };
+    g.add(gate(1.72, true), gate(0.33, false));
     return g;
   },
-  // the Grey Havens: in the long firth of Lune, the gates where Círdan came out to meet them, and the white ship lying at the
-  // quay (RotK VI.9). The halls and the ship's swan neck are ours. The water is at +z, the sea at +x, the land and the
-  // gates at -z.
+  // the Grey Havens: in the long firth of Lune, the gates where Círdan came out to meet them, and the white ship lying at
+  // the quay (RotK VI.9). The arcade along the quay, the halls with curved roofs, the slender tower and the ship's swan
+  // neck are after the films. The water is at +z, the sea at +x, the land and the gates at -z.
   "grey-havens": () => {
     const g = new THREE.Group(), stone = mat(0xa3a29c, { flat: true }), dark = mat(0x8a8984, { flat: true }), roof = mat(0x6d7178, { flat: true });
     const white = mat(0xf4f1e8, { rough: 0.6 }), sail = mat(0xf1ede2, { double: true, rough: 0.9 }), gold = mat(GOLD, { metal: 0.6, rough: 0.35 }), wood = mat(0x8a6a48);
     // the quay along the shore, steps down to the water at each end, and posts to moor to
     g.add(mesh(new THREE.BoxGeometry(92, 5, 16), stone, { pos: [0, 2.5, -8] }));
-    for (const x of [-40, 40]) for (let k = 0; k < 3; k++) g.add(mesh(new THREE.BoxGeometry(8, 4 - k * 1.3, 2.2), dark, { pos: [x, (4 - k * 1.3) / 2, 1.1 + k * 2.2], edges: false }));
-    for (const x of [-20, -2, 16]) g.add(mesh(new THREE.CylinderGeometry(0.9, 1.1, 2.6, 8), dark, { pos: [x, 6.3, -1.6], edges: false }));
-    // halls of grey stone behind the quay, and the wall on the land side with its gates
-    g.add(house(26, 12, 12, 9, stone, roof, { pos: [-24, 0, -24] }), house(20, 11, 10, 8, stone, roof, { pos: [20, 0, -23], turn: 0.08 }), house(14, 10, 15, 8, stone, roof, { pos: [-2, 0, -27] }));
+    const steps = [];
+    for (const x of [-40, 40]) for (let k = 0; k < 3; k++) steps.push([BOX, [x, (4 - k * 1.3) / 2, 1.1 + k * 2.2], [0, 0, 0], [8, 4 - k * 1.3, 2.2]]);
+    for (const x of [-20, -2, 16]) steps.push([new THREE.CylinderGeometry(0.9, 1.1, 2.6, 8), [x, 6.3, -1.6]]);
+    g.add(many(steps, dark));
+    // the arcade along the quay, the halls behind it, the tower, and the wall on the land side with its gates
+    const arc = [];
+    for (let x = -36; x <= 36; x += 6) arc.push([new THREE.CylinderGeometry(0.9, 1, 11, 8), [x, 10.5, -14]]);
+    for (let x = -33; x <= 33; x += 6) arc.push([new THREE.TorusGeometry(3, 0.7, 4, 10, Math.PI), [x, 13, -14]]);
+    arc.push([BOX, [0, 16.8, -14], [0, 0, 0], [76, 1.6, 2]]);
+    g.add(many(arc, stone, true));
+    g.add(mesh(new THREE.BoxGeometry(60, 14, 10), stone, { pos: [-2, 7, -22] }), mesh(elfRoof(62, 10, 8), roof, { pos: [-2, 14, -22] }));
+    g.add(mesh(new THREE.CylinderGeometry(3.4, 4, 36, 12), stone, { pos: [-30, 23, -30] }), mesh(spire(4.6, 14, 12), roof, { pos: [-30, 41, -30] }));
     g.add(mesh(new THREE.BoxGeometry(80, 11, 5), stone, { pos: [-2, 5.5, -38] }));
-    for (let i = 0; i < 14; i++) if (i < 5 || i > 8) g.add(mesh(new THREE.BoxGeometry(3, 2.4, 5.4), stone, { pos: [-41 + i * 6, 12.2, -38], edges: false }));
-    const arch = new THREE.Shape(); arch.moveTo(-4.5, 0); arch.lineTo(-4.5, 6.5); arch.absarc(0, 6.5, 4.5, Math.PI, 0, true); arch.lineTo(4.5, 0); arch.lineTo(-4.5, 0);
-    g.add(mesh(new THREE.ExtrudeGeometry(arch, { depth: 0.8, bevelEnabled: false }), mat(0x3b3a38), { pos: [-2, 0, -41.3], edges: false }));
-    for (const sx of [-1, 1]) g.add(mesh(new THREE.BoxGeometry(5, 18, 7), stone, { pos: [-2 + sx * 8, 9, -38] }), mesh(new THREE.ConeGeometry(4.6, 6, 4), roof, { pos: [-2 + sx * 8, 21, -38], rot: [0, Math.PI / 4, 0] }));
+    const mer = []; for (let i = 0; i < 14; i++) if (i < 5 || i > 8) mer.push([BOX, [-41 + i * 6, 12.2, -38], [0, 0, 0], [3, 2.4, 5.4]]);
+    g.add(many(mer, stone));
+    const gateArch = new THREE.Shape(); gateArch.moveTo(-4.5, 0); gateArch.lineTo(-4.5, 6.5); gateArch.absarc(0, 6.5, 4.5, Math.PI, 0, true); gateArch.lineTo(4.5, 0); gateArch.lineTo(-4.5, 0);
+    g.add(mesh(new THREE.ExtrudeGeometry(gateArch, { depth: 0.8, bevelEnabled: false }), mat(0x3b3a38), { pos: [-2, 0, -41.3], edges: false }));
+    for (const sx of [-1, 1]) g.add(mesh(new THREE.BoxGeometry(5, 18, 7), stone, { pos: [-2 + sx * 8, 9, -38] }), mesh(spire(4.4, 10, 4), roof, { pos: [-2 + sx * 8, 18, -38], rot: [0, Math.PI / 4, 0] }));
     // the white ship, bow to the sea: a long hull, a swan's neck at the prow with a golden beak, the stern curled up
     const ship = new THREE.Group();
     ship.add(hull(58, 13, 9, white));
@@ -308,49 +557,79 @@ export const MODELS = {
     ship.position.set(4, -1.5, 9.5); g.add(ship);
     return g;
   },
-  // Weathertop: the bare hill, and on its flat top a broken ring of ancient stonework (FotR I.11)
+  // Weathertop: a bare hill, a path winding up to its flat top, and there a wide ring of ancient stonework, crumbling or
+  // covered with grass, with a cairn in the midst and a flat stone on it (FotR I.11). The broken arches and pillars of
+  // Amon Sûl's tower are after the films.
   weathertop: () => {
-    const g = new THREE.Group(), hill = mat(0x8a8660, { flat: true }), stone = mat(0xa8a292, { flat: true });
-    const geo = new THREE.CylinderGeometry(20, 46, 44, 18, 3); const p = geo.attributes.position;
-    for (let i = 0; i < p.count; i++) { const y = p.getY(i), k = 1 + 0.07 * Math.sin(p.getX(i) * 0.3 + p.getZ(i) * 0.2); p.setXYZ(i, p.getX(i) * k, y + 22, p.getZ(i) * k); }
-    geo.computeVertexNormals(); g.add(mesh(geo, hill, { edges: false }));
-    for (let i = 0; i < 18; i++) {
-      if (i % 6 === 4) continue;
-      const a = (i / 18) * Math.PI * 2, fallen = i % 5 === 2;
-      g.add(mesh(new THREE.BoxGeometry(4.5, fallen ? 3 : 7 + (i % 3) * 1.5, 3.4), stone, { pos: [Math.sin(a) * 15, 44 + (fallen ? 1.5 : 3.5), Math.cos(a) * 15], rot: [fallen ? 1.4 : 0, a, fallen ? 0.3 : 0] }));
+    const g = new THREE.Group(), stone = mat(0xaaa494, { flat: true });
+    g.add(mesh(hillGeo(16, 46, 50, 0), mat(0x8a8660, { flat: true }), { edges: false }));
+    for (const [x, z, s] of [[-30, 22, 14], [34, -10, 12], [-12, -34, 12]]) g.add(lump(s, s * 0.8, s, x, mat(0x8b867a, { flat: true }), [x, 0, z]));
+    const path = [];
+    for (let i = 0; i < 16; i++) {
+      const p = (k) => { const t = k / 16, r = 46 - 30 * t + 0.6, a = 0.4 + 1.6 * Math.PI * t; return [Math.sin(a) * r, 50 * t + 0.3, Math.cos(a) * r]; };
+      g.add(beam(p(i), p(i + 1), 2.4, 0.6, mat(0xa39a7c), { edges: false }));
     }
+    const ring = [];
+    for (let i = 0; i < 22; i++) { if (i % 7 === 3) continue; const a = (i / 22) * Math.PI * 2, h = 2 + ((i * 37) % 9); ring.push([BOX, [Math.sin(a) * 13, 50 + h / 2, Math.cos(a) * 13], [0, a, 0], [4.2, h, 2.4]]); }
+    for (const a of [2.2, 4.4]) {
+      for (const s of [-1, 1]) ring.push([BOX, [Math.sin(a + s * 0.2) * 13.4, 56, Math.cos(a + s * 0.2) * 13.4], [0, a, 0], [2, 12, 2]]);
+      ring.push([BOX, [Math.sin(a) * 13.4, 62.6, Math.cos(a) * 13.4], [0, a, 0], [7.6, 1.6, 2]]);
+    }
+    for (const [a, h] of [[0.6, 7], [1.5, 4], [3.3, 9], [5.4, 5]]) ring.push([new THREE.CylinderGeometry(1.1, 1.2, h, 8), [Math.sin(a) * 7, 50 + h / 2, Math.cos(a) * 7]]);
+    g.add(many(ring, stone, true), lump(7, 4, 7, 9, stone, [0, 50, 0]), mesh(new THREE.BoxGeometry(3.4, 0.6, 2.4), stone, { pos: [0, 54, 0] }));
     return g;
   },
-  // Caras Galadhon: a green wall about a hill of mallorn-trees, the mightiest in the midst; their bark silver-grey and
-  // their leaves gold in winter (FotR II.6, II.7)
+  // Caras Galadhon: a hill of mallorn-trees, the mightiest in the midst, within a green wall and a deep fosse, its gate on
+  // the south-west reached by a white bridge; their bark silver-grey, their leaves gold, and on their high flets many
+  // lamps, the topmost the house of Celeborn and Galadriel, up which white stairs climb (FotR II.6, II.7). The flets
+  // about the trunks and the stairs winding round them are after the films.
   "caras-galadhon": () => {
-    const g = new THREE.Group(), bank = mat(0x6f8a4a), bark = mat(0xc8c6bc), gold = mat(0xcda544, { flat: true });
-    g.add(mesh(new THREE.TorusGeometry(42, 4, 8, 48, Math.PI * 1.86), bank, { pos: [0, 0, 0], rot: [Math.PI / 2, 0, Math.PI / 2 + 0.22], scale: [1, 1, 1.2], edges: false }));
-    g.add(mesh(new THREE.SphereGeometry(38, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2), mat(0x7f9a52), { scale: [1, 0.22, 1], edges: false }));
-    for (const [x, z, h] of [[0, 0, 98], [-22, 12, 66], [20, 14, 70], [-18, -18, 62], [22, -16, 64], [0, 26, 58], [-30, -2, 56], [30, 0, 58]])
-      g.add(tree(h, bark, gold, { pos: [x, 6, z], crown: 0.36 }));
+    const g = new THREE.Group(), white = mat(0xf2efe6), G = -Math.PI / 4;
+    g.add(arcWall(47, G + 0.12, Math.PI * 2 - 0.24, -0.6, 1.2, 7, mat(0x3a4734)), arcWall(42, G + 0.12, Math.PI * 2 - 0.24, 0, 7, 4, mat(0x6f8a4a)));
+    g.add(beam([Math.sin(G) * 54, 1, Math.cos(G) * 54], [Math.sin(G) * 39, 1.6, Math.cos(G) * 39], 4, 1, white));
+    g.add(mesh(new THREE.SphereGeometry(40, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2), mat(0x7f9a52), { scale: [1, 0.25, 1], edges: false }));
+    const trunks = [], flets = [], crowns = [], crowns2 = [], lamps = [], stairs = [];
+    const mallorn = (x, z, h, r, fl) => {
+      const y0 = 10 * Math.sqrt(Math.max(0, 1 - (x * x + z * z) / 1600)) - 1;
+      trunks.push([new THREE.CylinderGeometry(r * 0.6, r, h * 0.78, 10), [x, y0 + h * 0.39, z]]);
+      for (const f of fl) {
+        flets.push([new THREE.CylinderGeometry(r * 2.6, r * 2.6, 0.7, 14), [x, y0 + h * f, z]]);
+        for (let k = 0; k < 4; k++) { const a = k * 1.57 + f * 5; lamps.push([new THREE.SphereGeometry(0.7, 6, 4), [x + Math.sin(a) * r * 2.4, y0 + h * f + 1, z + Math.cos(a) * r * 2.4]]); }
+      }
+      for (let k = 0; k < 18; k++) { const a = k * 0.6, y = y0 + 1 + (k * (h * fl[0] - 1)) / 18; stairs.push([BOX, [x + Math.sin(a) * (r * 1.2 + 1), y, z + Math.cos(a) * (r * 1.2 + 1)], [0, a, 0], [2.2, 0.4, 1]]); }
+      for (const [dx, dy, dz, s, two] of [[0, 0.86, 0, 0.46, 0], [0.22, 0.78, 0.1, 0.32, 1], [-0.2, 0.8, -0.08, 0.34, 1], [0.06, 0.95, -0.16, 0.3, 0], [-0.1, 0.74, 0.2, 0.3, 0]])
+        (two ? crowns2 : crowns).push([new THREE.SphereGeometry(h * s * 0.5, 10, 7), [x + dx * h, y0 + dy * h, z + dz * h], [0, 0, 0], [1, 0.62, 1]]);
+    };
+    mallorn(0, -2, 100, 5.4, [0.36, 0.52, 0.64]);
+    for (const [x, z, h] of [[-24, 10, 62], [22, 14, 66], [-18, -22, 58], [24, -16, 60], [2, 28, 54], [-30, -4, 52], [30, 2, 54]]) mallorn(x, z, h, 3, [0.42, 0.62]);
+    g.add(many(trunks, mat(0xd2d1c8), true), many(flets, white, true), many(stairs, white), many(crowns, mat(0xd4ab48, { flat: true })), many(crowns2, mat(0xc4962f, { flat: true })), many(lamps, mat(0xe8f0ff, { glow: 0xc8dcff })));
+    g.add(mesh(new THREE.BoxGeometry(10, 5, 8), white, { pos: [0, 66, -2] }), mesh(elfRoof(11, 8, 3.4), mat(0xe6e0d0), { pos: [0, 68.5, -2] }));
     return g;
   },
   // the Argonath: on great pedestals founded in the deep waters, two kings of stone, with blurred eyes and crannied brows
   // frowning upon the North; the left hand of each raised palm outward in warning, an axe in each right hand, on each
-  // head a crumbling helm and crown; beyond them the chasm, sheer cliffs on either side (FotR II.9). The front (+z) is
-  // north, so each king's left is at +x.
+  // head a crumbling helm and crown; beyond them the chasm, sheer cliffs on either side (FotR II.9). The cloaks, the robes'
+  // folds and the pedestals' cornices are after the films. The front (+z) is north, so each king's left is at +x.
   argonath: () => {
-    const g = new THREE.Group(), stone = mat(0x9d978b, { flat: true }), worn = mat(0x8c8679, { flat: true }), rock = mat(0x928c80, { flat: true });
+    const g = new THREE.Group(), stone = mat(0x9d978b, { flat: true }), worn = mat(0x8c8679, { flat: true }), rock = mat(0x928c80, { flat: true }), cloak = mat(0x938d81, { flat: true, double: true });
     const body = (y) => [[7.4, 0], [7.8, 2], [6.6, 12], [5.5, 24], [6.6, 33], [7.6, 39], [6.2, 43], [2.4, 45]].map(([r, h]) => new THREE.Vector2(r, h + y));
     for (const sx of [-1, 1]) {
       const k = new THREE.Group();
-      // the pedestal, rising out of the water, and a plinth
+      // the pedestal, rising out of the water, its cornice, and a plinth
       const ped = new THREE.CylinderGeometry(9.5, 11.5, 26, 6); ped.rotateY(Math.PI / 6);
-      k.add(mesh(ped, worn, { pos: [0, 9, 0] }), mesh(new THREE.BoxGeometry(17, 3, 14), stone, { pos: [0, 23.5, 0] }));
-      // the king: a long robe to the feet, the shoulders, a frowning head under its helm and crown
-      const lathe = new THREE.LatheGeometry(body(25), 10); k.add(mesh(lathe, stone, { scale: [1, 1, 0.72] }));
-      for (const s2 of [-1, 1]) k.add(mesh(new THREE.SphereGeometry(3.3, 8, 6), stone, { pos: [s2 * 7.2, 64.5, 0], edges: false }));
+      const cor = new THREE.CylinderGeometry(11.4, 10, 2, 6); cor.rotateY(Math.PI / 6);
+      k.add(mesh(ped, worn, { pos: [0, 9, 0] }), mesh(cor, stone, { pos: [0, 21.5, 0] }), mesh(new THREE.BoxGeometry(17, 3, 14), stone, { pos: [0, 23.5, 0] }));
+      // the king: a long robe to the feet with its folds, a cloak from the shoulders, a frowning head under its helm and crown
+      k.add(mesh(new THREE.LatheGeometry(body(25), 10), stone, { scale: [1, 1, 0.72] }));
+      k.add(mesh(new THREE.CylinderGeometry(8.6, 9.8, 39, 12, 1, true, Math.PI - 1.25, 2.5), cloak, { pos: [0, 45, -0.6], scale: [1, 1, 0.74] }));
+      k.add(many([-3.4, -1.2, 1.2, 3.4].map((x) => [BOX, [x, 37, 4.3], [0, 0, 0], [0.6, 22, 0.6]]), worn));
+      for (const s2 of [-1, 1]) k.add(mesh(new THREE.SphereGeometry(3.4, 8, 6), stone, { pos: [s2 * 7.2, 64.5, 0], edges: false }));
       k.add(mesh(new THREE.CylinderGeometry(5.9, 5.9, 1.8, 10), worn, { pos: [0, 49.5, 0], scale: [1, 1, 0.74], edges: false }));
       k.add(mesh(new THREE.SphereGeometry(3.6, 10, 8), stone, { pos: [0, 74, 0.3], scale: [0.92, 1.12, 1], edges: false }));
       k.add(mesh(new THREE.BoxGeometry(6.4, 1.1, 1.6), worn, { pos: [0, 74.6, 3.7], rot: [0.25, 0, 0], edges: false }));
       k.add(mesh(new THREE.CylinderGeometry(4.1, 4.3, 4.2, 10), worn, { pos: [0, 77.4, 0] }));
-      const cap = new THREE.CylinderGeometry(1.4, 4.1, 4.6, 10); k.add(mesh(cap, worn, { pos: [0.4, 81.6, 0], rot: [0.08, 0, -0.12] }));
+      for (const s2 of [-1, 1]) k.add(mesh(new THREE.BoxGeometry(1, 4.4, 3.4), worn, { pos: [s2 * 3.9, 74.4, 0.6], edges: false }));
+      k.add(mesh(new THREE.CylinderGeometry(1.4, 4.1, 4.6, 10), worn, { pos: [0.4, 81.6, 0], rot: [0.08, 0, -0.12] }));
       for (let i = 0; i < 7; i++) { if (i === 4) continue; const a = (i / 7) * Math.PI * 2; k.add(mesh(new THREE.ConeGeometry(0.9, 3.4 - (i % 2) * 1.2, 4), worn, { pos: [Math.sin(a) * 4.2, 80.6, Math.cos(a) * 4.2], edges: false })); }
       // the left arm raised, the hand open and its palm to the north
       k.add(rod([7.4, 64, 0], [12, 58.5, 1.6], 2.3, stone, 1.9), rod([12, 58.5, 1.6], [12.6, 71, 2.8], 1.8, stone, 1.5));
@@ -369,28 +648,55 @@ export const MODELS = {
     for (const sx of [-1, 1]) g.add(cliff([[31, 6], [42, 9], [53, 3], [57, -18], [52, -46], [36, -54], [27, -34], [29, -12]].map(([x, z]) => [sx * x, z]), sx > 0 ? 62 : 57, 7 + sx, rock));
     return g;
   },
-  // the Black Gate: the Morannon, a wall across the pass with its gate of iron, between the Towers of the Teeth, under
-  // the dark cliffs (TT IV.3)
+  // the Black Gate: the Morannon, a rampart of stone across the mouth of the pass from cliff to cliff, a single gate of
+  // iron in it, sentinels on its battlement, and on the hills on either side the Towers of the Teeth, tall and strong,
+  // the hills bored with caves (TT IV.3). The spikes, the buttresses and the gate's two great leaves are after the films.
   "black-gate": () => {
-    const g = new THREE.Group(), dark = mat(0x3a3836, { flat: true }), iron = mat(0x27262c, { metal: 0.5, rough: 0.45 }), rock = mat(0x4b4641, { flat: true });
-    g.add(lump(40, 70, 46, 41, rock, [-46, 0, -6]), lump(40, 64, 46, 43, rock, [46, 0, -6]));
-    g.add(mesh(new THREE.BoxGeometry(66, 24, 9), dark, { pos: [0, 12, 0] }));
-    for (let i = 0; i < 11; i++) g.add(mesh(new THREE.BoxGeometry(3, 3, 9.4), dark, { pos: [-30 + i * 6, 25.5, 0], edges: false }));
-    g.add(mesh(new THREE.BoxGeometry(14, 17, 1.4), iron, { pos: [0, 8.5, 4.8] }));
+    const g = new THREE.Group(), dark = mat(0x3a3834, { flat: true }), iron = mat(0x25242a, { metal: 0.5, rough: 0.45, flat: true }), rock = mat(0x4b4641, { flat: true });
+    const fire = mat(0x4a1606, { glow: 0xd8541a }), cave = mat(0x120f0d);
     for (const sx of [-1, 1]) {
-      g.add(mesh(new THREE.CylinderGeometry(6, 7, 58, 6), dark, { pos: [sx * 26, 29, 4] }));
-      g.add(mesh(new THREE.ConeGeometry(6.4, 12, 6), iron, { pos: [sx * 26, 64, 4] }));
+      g.add(cliff([[34, 14], [48, 22], [66, 12], [72, -16], [56, -32], [38, -18]].map(([x, z]) => [sx * x, z]), sx > 0 ? 54 : 58, 41 + sx, rock));
+      g.add(mesh(new THREE.CylinderGeometry(4.6, 7.4, 46, 6), dark, { pos: [sx * 46, 53, -4] }));
+      const tops = []; for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; tops.push([new THREE.ConeGeometry(1.2, 7, 4), [sx * 46 + Math.sin(a) * 4, 79, -4 + Math.cos(a) * 4], [Math.cos(a) * 0.3, 0, -Math.sin(a) * 0.3]]); }
+      g.add(many(tops, iron), many([[BOX, [sx * 46 - sx * 1.2, 64, 1.2], [0, -sx * 0.5, 0], [1.4, 2.6, 0.5]], [BOX, [sx * 46 - sx * 1.6, 70, 0.6], [0, -sx * 0.5, 0], [1.2, 2.2, 0.5]]], fire));
+      g.add(many([[new THREE.SphereGeometry(2.6, 8, 6), [sx * 47, 10, 24], [0, 0, 0], [1.6, 1, 0.5]], [new THREE.SphereGeometry(2.2, 8, 6), [sx * 60, 18, 16], [0, -sx * 0.6, 0], [1.6, 1, 0.5]]], cave));
     }
+    g.add(mesh(new THREE.BoxGeometry(70, 34, 12), dark, { pos: [0, 17, 0] }));
+    const parts = [], spikes = [];
+    for (const x of [-28, -19, 19, 28]) parts.push([BOX, [x, 16, 7.5], [0, 0, 0], [5, 32, 5]]);
+    for (const s of [-1, 1]) parts.push([BOX, [s * 11, 19, 7.4], [0, 0, 0], [3, 38, 3]]);
+    for (let x = -34; x <= 34; x += 3) spikes.push([new THREE.ConeGeometry(0.8, 4.4, 4), [x, 35.8, 5.2], [0.35, 0, 0]], [new THREE.ConeGeometry(0.8, 3.4, 4), [x + 1.5, 35.4, -5.2], [-0.3, 0, 0]]);
+    g.add(many(parts, dark, true), many(spikes, iron));
+    // the gate: two leaves of iron, studded, with spikes along their tops
+    const leaves = [], studs = [];
+    for (const s of [-1, 1]) {
+      leaves.push([BOX, [s * 4.85, 13, 6.6], [0, 0, 0], [9.4, 26, 1.6]]);
+      for (let y = 3; y < 25; y += 3.5) for (const dx of [1.6, 4.8, 8]) studs.push([new THREE.SphereGeometry(0.45, 6, 4), [s * dx, y, 7.5]]);
+      for (let dx = 1; dx < 9.5; dx += 2) studs.push([new THREE.ConeGeometry(0.6, 4.2, 4), [s * dx, 28.1, 6.6]]);
+    }
+    g.add(many(leaves, iron, true), many(studs, iron));
     return g;
   },
-  // Dol Guldur: on a stony height in a forest of dark fir, in the south of Mirkwood (FotR II.6)
+  // Dol Guldur: a fortress on a bare stony height in a forest of dark fir in the south of Mirkwood (FotR II.6; The Hobbit,
+  // ch. 7). Its ruinous walls and broken arches, the thorn-like spikes curving up from them and the tower's claw of a
+  // crown are after the films; the dead trees ours.
   "dol-guldur": () => {
-    const g = new THREE.Group(), hill = mat(0x5c554c, { flat: true }), dark = mat(0x2f2d32, { flat: true }), wood = mat(0x2f3d2a, { flat: true }), bark = mat(0x3a2e24);
-    g.add(lump(88, 40, 74, 51, hill, [0, 0, 0]));
-    g.add(mesh(new THREE.CylinderGeometry(20, 22, 10, 7), dark, { pos: [0, 40, 0] }));
-    g.add(tower(7, 34, dark, { pos: [0, 44, -2], sides: 7, merlons: 7 }));
-    for (const [x, z] of [[-16, 8], [16, 6], [0, 18]]) g.add(tower(3.6, 16, dark, { pos: [x, 42, z], sides: 6, cone: 6, coneMat: dark }));
-    for (const [x, z, h] of [[-40, 18, 22], [-34, 30, 20], [38, 22, 22], [28, 34, 18], [-44, -8, 24], [44, -6, 22]]) g.add(tree(h, bark, wood, { pos: [x, 0, z], fir: true }));
+    const g = new THREE.Group(), dark = mat(0x2c2a2f, { flat: true }), iron = mat(0x3a3840, { metal: 0.4, rough: 0.5, flat: true });
+    g.add(mesh(hillGeo(27, 46, 30, 2), mat(0x58524a, { flat: true }), { edges: false }));
+    const walls = [];
+    for (let i = 0; i < 20; i++) { if (i % 5 === 2) continue; const a = (i / 20) * Math.PI * 2, h = 4 + ((i * 53) % 9); walls.push([BOX, [Math.sin(a) * 22, 30 + h / 2, Math.cos(a) * 22], [0, a, 0], [6.4, h, 2.4]]); }
+    for (const a of [0.3, 2.6, 4.2]) {
+      for (const s of [-1, 1]) walls.push([BOX, [Math.sin(a + s * 0.16) * 22.4, 37, Math.cos(a + s * 0.16) * 22.4], [0, a, 0], [2, 14, 2]]);
+      walls.push([new THREE.TorusGeometry(3.5, 0.9, 4, 8, Math.PI), [Math.sin(a) * 22.4, 44, Math.cos(a) * 22.4], [0, a, 0]]);
+    }
+    g.add(many(walls, dark, true));
+    g.add(mesh(new THREE.CylinderGeometry(6.4, 9, 36, 7), dark, { pos: [0, 48, -2] }));
+    for (let i = 0; i < 7; i++) { const a = (i / 7) * Math.PI * 2, s = Math.sin(a), c = Math.cos(a); g.add(tube([[s * 6, 64, -2 + c * 6], [s * 10, 74, -2 + c * 10], [s * 8, 82, -2 + c * 8], [s * 4.5, 86, -2 + c * 4.5]], 1.8, 0.2, iron)); }
+    for (let i = 0; i < 10; i++) { const a = 0.3 + (i / 10) * Math.PI * 2, s = Math.sin(a), c = Math.cos(a); g.add(tube([[s * 22, 32, c * 22], [s * 24, 44, c * 24], [s * 20, 54, c * 20], [s * 15, 58, c * 15]], 1.5, 0.15, iron)); }
+    for (const [x, z] of [[-14, 8], [14, 6], [0, 16]]) g.add(tower(3.2, 16, dark, { pos: [x, 30, z], sides: 6, cone: 7, coneMat: iron }));
+    const fir = mat(0x26331f, { flat: true }), bark = mat(0x3a2e24), dead = mat(0x5e554c);
+    for (const [x, z, h] of [[-44, 18, 22], [-36, 32, 20], [40, 24, 22], [30, 36, 18], [-46, -8, 24], [46, -6, 22], [-20, 42, 18], [14, 44, 20]]) g.add(tree(h, bark, fir, { pos: [x, 0, z], fir: true }));
+    for (const [x, z, h] of [[-30, 38, 14], [36, 34, 12], [-48, 6, 13], [48, 10, 12]]) g.add(deadTree(x, z, h, dead));
     return g;
   },
   // Erebor's Front Gate: the great dark gate in the Lonely Mountain's southern face, the River Running coming out of it
