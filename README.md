@@ -14,6 +14,12 @@ permission ([site/map/lotrproject.js](site/map/lotrproject.js)), drawn with
 code reads (served as `/world.json`). The browser builds the land from it when the page opens. Its look (names, markers, colours, sea,
 journeys) is our own, as their permission asks.
 
+The great places have small 3D models of ours in place of their markers ([site/map/places3d.js](site/map/places3d.js)),
+and a traveller walks at the head of each journey that is drawn ([site/map/characters.js](site/map/characters.js)). The
+travellers are built on [Quaternius](https://quaternius.com)'s CC0 kits (Universal Base Characters, Modular Character
+Outfits - Fantasy, Universal Animation Library), in [public/models/people/](public/models/people/), with their record
+in its [LICENSE.txt](public/models/people/LICENSE.txt).
+
 ## Setup
 
 Needs Node.js 24 (it runs the TypeScript files directly).

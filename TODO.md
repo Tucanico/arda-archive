@@ -11,5 +11,11 @@ Open work only. When something is done, delete it here; [CHANGELOG.md](CHANGELOG
 - Add a `people` collection and link journey travellers to it.
 - Dates can't express the Shire calendar's special days yet (Yule, Lithe, Midyear's Day).
 - Add later versions of the Shire's border, with Buckland and the Westmarch.
+- Make the travellers better ([site/map/characters.js](site/map/characters.js)): faces and builds of their own rather than
+  Quaternius's one base body (its skin is repainted per character), Gandalf's and Gimli's faces under the beards, the
+  Fellowship in boats on the Anduin (Strider walks on the water from Lórien to Parth Galen), and the companions who walk
+  beside the one shown.
+- Make the place models better ([site/map/places3d.js](site/map/places3d.js)): more of what the books describe in each,
+  textures, and models for more places.
 - Earlier ages' map: names and places. Before places: decide whether entries may take positions from Christopher
   Tolkien's maps (for now nothing from them goes into the entries).

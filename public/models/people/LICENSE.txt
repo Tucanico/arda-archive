@@ -1,0 +1,8 @@
+The bodies, heads, hair, outfits and animations here are by Quaternius (https://quaternius.com), from the
+free (Standard) versions of three kits: Universal Base Characters, Modular Character Outfits - Fantasy and
+Universal Animation Library. They are released under CC0 1.0 Universal (public domain dedication):
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Changed for Arda Archive: the textures made smaller, only the parts in use kept, and the walk and idle
+animations fitted to the outfits' skeleton and saved in clips.json. The characters' own pieces (cloaks,
+robes, mail, hats, beards and gear) and colours are made in site/map/characters.js.

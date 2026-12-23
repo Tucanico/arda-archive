@@ -13,6 +13,7 @@
 //
 // It stays their plain JavaScript, so it isn't type-checked.
 import * as THREE from "three";
+import { createModels } from "./models.js";
 
 // Their data, which their code reads as a global. startMap sets it before anything reads it.
 let GEO;
@@ -1691,6 +1692,7 @@ function createLabels(THREE, canvas, items, env) {
 
   // ours: a place's marker, by its size: a dark dot in a pale rim, and round a city a ring
   function marker(L) {
+    if (L.icon) return;   // a place with a model (models.js) has no dot
     const r = L.kind === 'city' ? 3.2 : L.kind === 'town' ? 2.7 : 2.1, ink = 'rgb(' + L.st.ink + ')';
     ctx.fillStyle = HALO; ctx.beginPath(); ctx.arc(L.sx, L.sy, r + 1.4, 0, 6.283); ctx.fill();
     ctx.fillStyle = ink; ctx.beginPath(); ctx.arc(L.sx, L.sy, r, 0, 6.283); ctx.fill();
@@ -1703,9 +1705,11 @@ function createLabels(THREE, canvas, items, env) {
   const SIDES = ['above', 'right', 'left', 'below'];
   function toSide(L, side) {
     const w = L.hw, h = L.hh, g = L.kind === 'city' ? 9 : 6;
-    let cx = L.sx, cy = L.sy - h - 5;
-    if (side === 'right') { cx = L.sx + g + w; cy = L.sy; }
-    else if (side === 'left') { cx = L.sx - g - w; cy = L.sy; }
+    // ours: a place with a model keeps its name clear of the model's box (L.icon, in pixels), above it or beside it
+    const ih = L.icon ? L.icon.h * L.scale : 0, iw = L.icon ? (L.icon.w * L.scale) / 2 : 0;
+    let cx = L.sx, cy = L.sy - h - 5 - ih;
+    if (side === 'right') { cx = L.sx + g + w + iw; cy = L.sy - ih / 2; }
+    else if (side === 'left') { cx = L.sx - g - w - iw; cy = L.sy - ih / 2; }
     else if (side === 'below') cy = L.sy + g + 1 + h;
     L.cx = cx; L.cy = cy; L.box[0] = cx - w; L.box[1] = cy - h; L.box[2] = cx + w; L.box[3] = cy + h;
   }
@@ -1715,6 +1719,7 @@ function createLabels(THREE, canvas, items, env) {
   }
   // ours: whether a marker meets a name's box, less the box's 3 pixels of halo
   const meets = (b, M) => {
+    if (M.icon) { const iw = (M.icon.w * M.scale) / 2; return b[0] + 3 < M.sx + iw && b[2] - 3 > M.sx - iw && b[1] + 3 < M.sy + 3 && b[3] - 3 > M.sy - M.icon.h * M.scale; }
     const r = M.kind === 'city' ? 7 : 4;
     return b[0] + 3 < M.sx + r && b[2] - 3 > M.sx - r && b[1] + 3 < M.sy + r && b[3] - 3 > M.sy - r;
   };
@@ -1736,7 +1741,7 @@ function createLabels(THREE, canvas, items, env) {
     const k = 1 - Math.exp(-dt * 7);
     cands.length = 0; placed.length = 0;
     for (const L of items) {
-      L.target = 0; L.live = false;
+      L.target = 0; L.live = false; L.vis = 0;
       const ay = (L.baseY + L.lift) * relief + 0.2;
       const dx = L.wx - cam.position.x, dy = ay - cam.position.y, dz = L.wz - cam.position.z;
       const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
@@ -1753,6 +1758,7 @@ function createLabels(THREE, canvas, items, env) {
       if ((frame + L.idx) % 5 === 0) L.occ = occluded(L.wx, ay + 0.6, L.wz, relief) ? 0 : 1;
       L.occA += (L.occ - L.occA) * k;
       a *= L.occA * (1 - 0.85 * haze(d, ay));
+      L.vis = a;   // ours: how far it shows, before names that meet are put aside (models.js reads it)
       if (L.path) {
         if (!layoutPath(L, relief, pixelK)) continue;
         if (L.bend > 1.5) a = 0;
@@ -2362,6 +2368,8 @@ export async function startMap(element) {
   const LANES = { 'three-hunters': -1, 'merry-and-pippin': 1, 'bilbo-there-and-back': 1 };
   const journeys = JourneyKit.create(THREE, GEO.JOURNEYS.map((j, i) => ({ ...j, color: JOURNEY_COLOUR, pts: JourneyKit.resample(routes[i].pts, 1.5) })), { heightAt: meshHeight, U, CX, CY, width: 2.2, vert: SHADERS.journeyVert, frag: SHADERS.journeyFrag, lanes: LANES });
   scene.add(journeys.group);
+  // ours: the great places' models, and a traveller walking each journey that is drawn
+  const models = createModels({ scene, camera, items, sun: sunV, journeys, routes, GEO, CX, CY, meshHeight });
   // their stops: a red dot in a pale rim at each, under the names
   const stops = routes.flatMap((r, i) => r.stops.map(([x, y], k) => { const wx = x - CX, wz = CY - y; return { v: new THREE.Vector3(wx, meshHeight(wx, wz) + 0.3, wz), j: i, share: r.share[k] }; }));
   // the map at a date (a dayNumber, or null for every date): each journey drawn as far as its travellers had come by
@@ -2598,6 +2606,7 @@ export async function startMap(element) {
     const pixelK = (2 * Math.tan(rad(camera.fov) / 2)) / vh;
     U.uPixelK.value = pixelK;
     if (journeys.anyPlaying()) journeys.update(now);
+    models.update(now, dt, pixelK);
     drawCard();
     renderer.render(scene, camera);
     labels.update(dt, 1, pixelK, hazeAt, drawStops);
