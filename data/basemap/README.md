@@ -107,6 +107,14 @@ The copies were made by one-off scripts that aren't kept: from now on the file i
   Éothéod (Appendix A), north of Framsburg, and the Desolation of Smaug (*The Hobbit*, ch. 11), east of
   the Lonely Mountain. The map is drawn for TA 3018, when the Éothéod had long since left for Rohan and
   the Desolation had grown green again; both are shown anyway.
+- Four more names of ours and a stream, from Tolkien, added on 2026-12-23 at the user's choice, each with
+  its `source`: the Folde, east of Edoras; Harrowdale, west of Underharrow, as Dunharrow stands on the
+  dale's eastern side (both Book V, ch. 3); the Deeping-coomb, north-east of Helm's Deep, and the
+  Deeping-stream, out of the Deep and down the Coomb (Book III, ch. 7); and Cirith Gorgor, the pass behind
+  the Black Gate (Book IV, ch. 3). No source says where the Deeping-stream ends, so it is drawn into the
+  Isen below the Fords, about 17 miles. The four names are small (tier 2) and give way to places' names.
+  One mismatch was left as it is: the books have the Snowbourn come down Harrowdale past Dunharrow to
+  Edoras, while LotR Project's runs from the west past Edoras and never enters the dale.
 
 ## Checked against the books and left as they are
 

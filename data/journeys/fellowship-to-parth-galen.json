@@ -1,0 +1,79 @@
+{
+  "id": "fellowship-to-parth-galen",
+  "name": "The Fellowship from Rivendell to Parth Galen",
+  "travellers": ["Frodo Baggins", "Samwise Gamgee", "Meriadoc Brandybuck", "Peregrin Took", "Gandalf", "Aragorn", "Boromir", "Legolas", "Gimli"],
+  "stops": [
+    {
+      "place": "rivendell",
+      "date": {"age": "third", "year": 3018, "month": 12, "day": 25},
+      "note": "The nine walkers leave Rivendell at dusk, going south with the Misty Mountains on their left."
+    },
+    {
+      "at": {"x": 360.0, "y": -120.0},
+      "date": {"age": "third", "year": 3019, "month": 1, "day": 8},
+      "note": "Reach the borders of Hollin at dawn, forty-five leagues from Rivendell as the crow flies. Placed at that distance in the foothills west of the mountains."
+    },
+    {
+      "at": {"x": 405.0, "y": -126.0},
+      "date": {"age": "third", "year": 3019, "month": 1, "day": 11},
+      "note": "Climb toward the Redhorn Gate below Caradhras; snow on the 11th and 12th turns them back. Placed by eye on the western climb."
+    },
+    {
+      "at": {"x": 355.4, "y": -152.8},
+      "date": {"age": "third", "year": 3019, "month": 1, "day": 13},
+      "note": "After wolves attack in the early hours, reach the West-gate of Moria at nightfall and go in."
+    },
+    {
+      "at": {"x": 421.5, "y": -153.0},
+      "date": {"age": "third", "year": 3019, "month": 1, "day": 15},
+      "note": "Gandalf falls at the Bridge of Khazad-dûm; the others come out by the Great Gates into the Dimrill Dale. Placed by eye above the Mirrormere."
+    },
+    {
+      "at": {"x": 461.0, "y": -205.0},
+      "date": {"age": "third", "year": 3019, "month": 1, "day": 15},
+      "note": "Cross the Nimrodel late at night, near where it meets the Silverlode, and meet the Elves of Lórien. Placed by eye."
+    },
+    {
+      "place": "cerin-amroth",
+      "note": "Led blindfold across the Silverlode into the heart of Lórien; on Cerin Amroth they see again."
+    },
+    {
+      "at": {"x": 490.1, "y": -198.3},
+      "date": {"age": "third", "year": 3019, "month": 1, "day": 17},
+      "note": "Come to Caras Galadhon at evening, and stay a month."
+    },
+    {
+      "at": {"x": 494.5, "y": -230.5},
+      "date": {"age": "third", "year": 3019, "month": 2, "day": 16},
+      "note": "Leave Lórien in three boats from the Tongue, where the Silverlode meets the Anduin."
+    },
+    {
+      "at": {"x": 561.3, "y": -284.5},
+      "note": "Days down the river, with the Brown Lands on the east bank. The book gives no day; placed by eye on the river."
+    },
+    {
+      "at": {"x": 602.9, "y": -369.2},
+      "note": "Further down, where the river runs faster toward the Emyn Muil. The book gives no day; placed by eye on the river."
+    },
+    {
+      "at": {"x": 593.7, "y": -416.2},
+      "date": {"age": "third", "year": 3019, "month": 2, "day": 23},
+      "note": "Orcs shoot at the boats at night near the rapids of Sarn Gebir; the boats are carried round them on the west bank."
+    },
+    {
+      "at": {"x": 593.7, "y": -433.9},
+      "date": {"age": "third", "year": 3019, "month": 2, "day": 25},
+      "note": "Pass between the Argonath into Nen Hithoel."
+    },
+    {
+      "at": {"x": 585.6, "y": -466.2},
+      "date": {"age": "third", "year": 3019, "month": 2, "day": 25},
+      "note": "Camp at Parth Galen, below Amon Hen. The next day Boromir dies and the Fellowship breaks."
+    }
+  ],
+  "summary": "The Company of the Ring goes south from Rivendell, is turned back by the snow on Caradhras, passes under the mountains through Moria, where Gandalf falls, rests in Lórien and goes down the Anduin by boat to Parth Galen, where it breaks.",
+  "sources": [
+    { "work": "lotr", "ref": "Book II, ch. 3 'The Ring Goes South' to ch. 10 'The Breaking of the Fellowship'" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 3018 and 3019" }
+  ]
+}

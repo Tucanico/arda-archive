@@ -1,0 +1,8 @@
+{
+  "id": "oatbarton",
+  "name": "Oatbarton",
+  "type": "settlement",
+  "position": { "x": -1.2, "y": 23.8, "confidence": "guess", "note": "Tolkien's map of the Shire shows only the road to it, leaving the East Road between Bywater and Frogmorton and running north into the Northfarthing; placed a few miles past where that road ends on our map." },
+  "summary": "A village of the Northfarthing, at the far end of the road that runs north from the East Road between Bywater and Frogmorton.",
+  "sources": [{ "work": "lotr", "ref": "The Fellowship of the Ring, the map 'A Part of the Shire'" }]
+}

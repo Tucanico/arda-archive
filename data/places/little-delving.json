@@ -1,0 +1,8 @@
+{
+  "id": "little-delving",
+  "name": "Little Delving",
+  "type": "settlement",
+  "position": { "x": -36.5, "y": 9.6, "confidence": "guess", "note": "Tolkien's map of the Shire stops short of it, with a road marked 'To Little Delving' leaving the road from Waymeet to Nobottle; placed a few miles past where that road ends on our map, north of Michel Delving." },
+  "summary": "A village of the Westfarthing, north of Michel Delving, reached by a road off the one from Waymeet to Nobottle.",
+  "sources": [{ "work": "lotr", "ref": "The Fellowship of the Ring, the map 'A Part of the Shire'" }]
+}
