@@ -27,15 +27,17 @@ export function createModels({ scene, camera, items, sun, journeys, routes, GEO,
     const spec = it.dot && PLACE_MODELS[it.text];
     if (!spec) continue;
     it.icon = { h: 0, w: 0 };   // its box on screen in pixels, the room its name keeps clear of (set each frame)
-    const holder = new THREE.Group(); holder.visible = false; holder.position.set(it.wx, it.baseY, it.wz); group.add(holder);
-    holder.rotation.y = Math.PI - (spec.facing * Math.PI) / 180;   // its front (+z) the way it faces on the map
+    const holder = new THREE.Group(); holder.visible = false; group.add(holder);
+    // on its point, or set forward of it on the land by `forward` miles, the way it faces
+    const f = (spec.facing * Math.PI) / 180, fx = it.wx + Math.sin(f) * (spec.forward ?? 0), fz = it.wz - Math.cos(f) * (spec.forward ?? 0);
+    holder.position.set(fx, spec.forward ? meshHeight(fx, fz) : it.baseY, fz);
+    holder.rotation.y = Math.PI - f;   // its front (+z) the way it faces on the map
     const p = { it, holder, size: (SIZE[it.kind] ?? SIZE.site).map((v) => v * (spec.size ?? 1)), height: 0, boxH: 0, boxW: 0, model: null };
     places.push(p);
     Promise.resolve(MODELS[spec.model]()).then((m) => {
       const b = new THREE.Box3().setFromObject(m);
       p.boxH = b.max.y; p.boxW = Math.max(b.max.x - b.min.x, b.max.z - b.min.z);
       p.height = Math.max(p.boxH, 0.55 * p.boxW) || 1;
-      m.position.z = spec.forward ?? 0;
       holder.add(m); p.model = m;
     });
   }

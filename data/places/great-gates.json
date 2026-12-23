@@ -1,0 +1,12 @@
+{
+  "id": "great-gates",
+  "name": "Great Gates",
+  "names": [{ "name": "Dimrill Gate", "lang": "english" }],
+  "type": "gate",
+  "position": { "x": 421.5, "y": -153.0, "confidence": "conjecture", "note": "Placed by eye above the Mirrormere, where the Fellowship's journey has them come out of Moria." },
+  "summary": "The eastern gates of Moria, from which the Dimrill Stair goes down into the Dimrill Dale. The Fellowship come out through them after Gandalf falls at the Bridge of Khazad-dûm.",
+  "sources": [
+    { "work": "lotr", "ref": "Book II, ch. 5 'The Bridge of Khazad-dûm'" },
+    { "work": "lotr", "ref": "Book II, ch. 6 'Lothlórien'" }
+  ]
+}
