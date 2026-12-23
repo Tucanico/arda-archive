@@ -1,67 +1,142 @@
 ---
+import { formatDate } from "../../src/dates.ts";
+import { MAP_DATE } from "../lib/dataset.ts";
+
 // extended: the version with the lands of Iron Crown Enterprises' map beyond Tolkien's (data/basemap/merp.json)
 type Props = { extended?: boolean };
 const { extended = false } = Astro.props;
+const disclaimer = "Unofficial fan project, not affiliated with the Tolkien Estate, Middle-earth Enterprises, Warner Bros. or Amazon.";
 ---
 
-<div id="map" class="map" role="region" aria-label="Map of Arda" data-world={extended ? "/world-extended.json" : "/world.json"}>
-  <canvas class="ground" tabindex="0" aria-label="3D map of Middle-earth. Drag to move, scroll to zoom, right-drag to turn."></canvas>
-  <canvas class="names" aria-hidden="true"></canvas>
-  <p class="loading">Drawing the map…</p>
-  <div class="buttons">
-    <button type="button" class="zoom-in" aria-label="Zoom in">+</button>
-    <button type="button" class="zoom-out" aria-label="Zoom out">−</button>
-    <button type="button" class="north" aria-label="Turn north and reset the tilt"><span class="compass">▲</span></button>
-  </div>
-  <button type="button" class="menu-open" aria-controls="map-menu" aria-expanded="false"><span aria-hidden="true">☰</span> Menu</button>
-  <aside class="menu" id="map-menu" aria-label="Map menu" inert>
-    <div class="menu-head">
-      <h2>{extended ? "Extended map" : "Map"}</h2>
-      <button type="button" class="menu-close" aria-label="Close the menu">×</button>
-    </div>
-    <section>
-      <h3>Journeys</h3>
+<div class="atlas">
+  <nav class="rail" aria-label="Map menu">
+    <a class="brand" href="/">Arda<br />Archive</a>
+    <button type="button" class="tab" data-page="journeys" aria-controls="map-sheet" aria-expanded="false">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 17c3-1 3.5-6 7-7s4.5 1.5 7-5" stroke-dasharray="2.6 2.4"></path><circle cx="4" cy="17" r="2"></circle><circle cx="18" cy="5" r="2"></circle></svg>
+      <span>Journeys</span>
+    </button>
+    <button type="button" class="tab" data-page="places" aria-controls="map-sheet" aria-expanded="false">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M11 19.5s-5.5-5.6-5.5-9.8a5.5 5.5 0 0 1 11 0c0 4.2-5.5 9.8-5.5 9.8z"></path><circle cx="11" cy="9.6" r="2"></circle></svg>
+      <span>Places</span>
+    </button>
+    <button type="button" class="tab" data-page="maps" aria-controls="map-sheet" aria-expanded="false">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M3 5.5l5-1.8 6 1.8 5-1.8v13l-5 1.8-6-1.8-5 1.8z"></path><path d="M8 3.7v13M14 5.5v13"></path></svg>
+      <span>Maps</span>
+    </button>
+    <span class="gap"></span>
+    <button type="button" class="tab" data-page="about" aria-controls="map-sheet" aria-expanded="false">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="7.5"></circle><path d="M11 10v5.2M11 7v.2"></path></svg>
+      <span>About</span>
+    </button>
+  </nav>
+
+  <div class="sheet" id="map-sheet" hidden>
+    <button type="button" class="sheet-close" aria-label="Close">×</button>
+    <section data-page="journeys" hidden>
+      <h2>Journeys</h2>
       <p class="hint">Choose one to follow it, and again to take it away.</p>
       <ul class="journey-list"></ul>
     </section>
-    <section class="when">
-      <h3>Date</h3>
-      <label><input type="checkbox" class="by-date" /> By date <output class="date-text"></output></label>
-      <input type="range" class="date" min="0" max="0" value="0" aria-label="Date" />
+    <section data-page="places" hidden>
+      <h2>Places</h2>
+      <label class="check"><input type="checkbox" class="guesses" /> Guessed places</label>
+      <p class="hint">Places the sources only put in a land or area, shown at a point of ours.</p>
     </section>
-    <section>
-      <h3>Places</h3>
-      <label><input type="checkbox" class="guesses" /> Guessed places</label>
+    <section data-page="maps" hidden>
+      <h2>Maps</h2>
+      <a class="map-choice" href="/" aria-current={extended ? undefined : "page"}><b>Tolkien's lands</b><span>The lands of Tolkien's maps</span></a>
+      <a class="map-choice" href="/extended" aria-current={extended ? "page" : undefined}><b>Extended map</b><span>With lands from other maps, beyond Tolkien's</span></a>
     </section>
-    <a class="version" href={extended ? "/" : "/extended"}>{extended ? "Tolkien's lands only" : "Extended map, with lands from other maps"}</a>
-  </aside>
-  {
-    extended && (
-      <div class="credit">
-        Lands beyond Tolkien's maps traced from Peter C. Fenlon's map for <cite>Middle-earth Role Playing</cite> (Iron
-        Crown Enterprises, 1982), and cities from ICE's modules for the game
+    <section data-page="about" hidden>
+      <h2>About</h2>
+      <p>{disclaimer}</p>
+      {
+        extended && (
+          <p>
+            Lands beyond Tolkien's maps traced from Peter C. Fenlon's map for <cite>Middle-earth Role Playing</cite> (Iron
+            Crown Enterprises, 1982), and cities from ICE's modules for the game.
+          </p>
+        )
+      }
+    </section>
+  </div>
+
+  <div id="map" class="map" role="region" aria-label="Map of Arda" data-world={extended ? "/world-extended.json" : "/world.json"}>
+    <canvas class="ground" tabindex="0" aria-label="3D map of Middle-earth. Drag to move, scroll to zoom, right-drag to turn."></canvas>
+    <canvas class="names" aria-hidden="true"></canvas>
+    <p class="loading">Drawing the map…</p>
+    <a class="name-tag" href="/">Arda Archive</a>
+    <div class="corner">
+      <button type="button" class="date-card" aria-controls="date-pop" aria-expanded="false" aria-label={`Date: ${formatDate(MAP_DATE)}. Choose a day`}>
+        <span class="card-day"></span><span class="card-month"></span><span class="card-sep">, </span><span class="card-year">{formatDate(MAP_DATE)}</span>
+        <span class="card-bar"><i></i></span>
+      </button>
+      <div class="buttons">
+        <button type="button" class="zoom-in" aria-label="Zoom in">+</button>
+        <button type="button" class="zoom-out" aria-label="Zoom out">−</button>
+        <button type="button" class="north" aria-label="Turn north and reset the tilt"><span class="compass">▲</span></button>
       </div>
-    )
-  }
+    </div>
+    <div class="date-pop" id="date-pop" hidden>
+      <label class="check"><input type="checkbox" class="by-date" /> One day <output class="date-text"></output></label>
+      <p class="off-hint">Off, the map shows every date at once.</p>
+      <input type="range" class="date" min="0" max="0" value="0" aria-label="Day" />
+      <div class="date-ends"><span></span><span></span></div>
+    </div>
+    <div class="notes">
+      {
+        extended && (
+          <p class="credit">
+            Lands beyond Tolkien's maps traced from Peter C. Fenlon's map for <cite>Middle-earth Role Playing</cite> (Iron
+            Crown Enterprises, 1982), and cities from ICE's modules for the game
+          </p>
+        )
+      }
+      <p class="disclaimer">{disclaimer}</p>
+    </div>
+  </div>
 </div>
 
 <script>
   import { startMap } from "../map/lotrproject.js";
 
   const element = document.getElementById("map");
-  // The menu opens over the map's left side, and closes with its button or Escape; closed, it is out of the tab order.
-  const menu = element?.querySelector<HTMLElement>(".menu"), opener = element?.querySelector<HTMLButtonElement>(".menu-open");
-  if (element && menu && opener) {
-    const setMenu = (open: boolean) => {
-      element.classList.toggle("menu-shown", open);
-      menu.inert = !open;
-      opener.setAttribute("aria-expanded", String(open));
-      (open ? menu.querySelector<HTMLButtonElement>(".menu-close") : opener)?.focus();
+  const atlas = element?.closest<HTMLElement>(".atlas");
+  const sheet = atlas?.querySelector<HTMLElement>(".sheet");
+  // The menu's pages open one at a time beside the rail (on a phone, above the tab bar); a page's tab again, its × or
+  // Escape closes it. The date card opens the date control the same way.
+  if (atlas && sheet) {
+    const tabs = [...atlas.querySelectorAll<HTMLButtonElement>(".tab")];
+    const pop = atlas.querySelector<HTMLElement>(".date-pop"), card = atlas.querySelector<HTMLButtonElement>(".date-card");
+    let current: HTMLButtonElement | undefined;
+    const open = (tab?: HTMLButtonElement) => {
+      current = tab;
+      sheet.hidden = !tab;
+      for (const t of tabs) {
+        t.setAttribute("aria-expanded", String(t === tab));
+        t.classList.toggle("on", t === tab);
+      }
+      for (const s of sheet.querySelectorAll<HTMLElement>("section")) s.hidden = s.dataset.page !== tab?.dataset.page;
     };
-    opener.addEventListener("click", () => setMenu(true));
-    menu.querySelector(".menu-close")?.addEventListener("click", () => setMenu(false));
-    element.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && element.classList.contains("menu-shown")) setMenu(false);
+    const close = () => {
+      const t = current;
+      open();
+      t?.focus();
+    };
+    for (const t of tabs) t.addEventListener("click", () => open(current === t ? undefined : t));
+    sheet.querySelector(".sheet-close")?.addEventListener("click", close);
+    const setPop = (on: boolean) => {
+      if (!pop || !card) return;
+      pop.hidden = !on;
+      card.setAttribute("aria-expanded", String(on));
+    };
+    card?.addEventListener("click", () => setPop(!!pop?.hidden));
+    atlas.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      if (pop && !pop.hidden) {
+        setPop(false);
+        card?.focus();
+      } else if (current) close();
     });
   }
   if (element) {
@@ -90,6 +165,215 @@ const { extended = false } = Astro.props;
     font-family: "Alegreya SC";
     src: url("/fonts/alegreya-sc-regular.woff2") format("woff2");
     font-display: swap;
+  }
+
+  /* The map and its menu, in ink: a near-black brown with cream text and gold for what is chosen. The journeys stay
+     red on the map; their rings in the list are that red, lighter on the dark. */
+  .atlas {
+    --ui: #26211c;
+    --ui-ink: #efe6d2;
+    --ui-muted: #b3a589;
+    --ui-rule: #41382e;
+    --accent: #d6a94e;
+    --ring: #d9705a;
+    --sel: rgb(214 169 78 / 0.16);
+    --hover: rgb(255 255 255 / 0.06);
+    --ctl: #2b2520;
+    --ctl-muted: #b3a589;
+    --ctl-rule: #463c31;
+    --edge: rgb(0 0 0 / 0.3);
+    position: relative;
+    display: grid;
+    grid-template-columns: 68px minmax(0, 1fr);
+    height: 100%;
+    font: 13px/1.4 system-ui, sans-serif;
+  }
+  .atlas :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* the rail: the site's name, and a tab for each of the menu's pages */
+  .rail {
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 0 6px 8px;
+    background: var(--ui);
+    color: var(--ui-ink);
+    border-right: 1px solid var(--ui-rule);
+  }
+  .rail .brand {
+    display: grid;
+    place-items: center;
+    height: 50px;
+    margin: 0 -6px 6px;
+    border-bottom: 1px solid var(--ui-rule);
+    color: inherit;
+    font: 13px/1.05 "Alegreya SC", serif;
+    letter-spacing: 0.04em;
+    text-align: center;
+    text-decoration: none;
+  }
+  .rail .gap {
+    flex: 1;
+  }
+  .tab {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    width: 100%;
+    padding: 7px 2px 6px;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: inherit;
+    font: 500 10.5px/1.2 system-ui, sans-serif;
+    cursor: pointer;
+  }
+  .tab:hover {
+    background: var(--hover);
+  }
+  .tab.on {
+    background: var(--sel);
+    color: var(--accent);
+  }
+  .tab.on::before {
+    content: "";
+    position: absolute;
+    top: 8px;
+    bottom: 8px;
+    left: -6px;
+    width: 3px;
+    border-radius: 0 2px 2px 0;
+    background: var(--accent);
+  }
+  .tab svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* a page of the menu, over the map beside the rail */
+  .sheet {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 68px;
+    z-index: 4;
+    width: 300px;
+    max-width: calc(100% - 112px);
+    overflow-y: auto;
+    padding: 12px 16px 18px;
+    background: rgb(38 33 28 / 0.97);
+    color: var(--ui-ink);
+    box-shadow: 3px 0 14px rgb(0 0 0 / 0.3);
+  }
+  .sheet h2 {
+    margin: 2px 36px 6px 0;
+    font: 600 15px/1.3 system-ui, sans-serif;
+  }
+  .sheet p {
+    margin: 0 0 8px;
+  }
+  .sheet .hint {
+    color: var(--ui-muted);
+    font-size: 12px;
+  }
+  .sheet-close {
+    position: absolute;
+    top: 7px;
+    right: 8px;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: inherit;
+    font: 22px/1 system-ui, sans-serif;
+    cursor: pointer;
+  }
+  .sheet-close:hover {
+    background: var(--hover);
+  }
+  .journey-list {
+    margin: 0 -6px;
+    padding: 0;
+    list-style: none;
+  }
+  /* a journey: a ring in the journeys' colour, filled once it is started */
+  .journey {
+    display: grid;
+    grid-template-columns: 12px 1fr;
+    column-gap: 9px;
+    width: 100%;
+    padding: 6px;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .journey::before {
+    content: "";
+    grid-row: span 2;
+    width: 12px;
+    height: 12px;
+    margin-top: 3px;
+    border: 2px solid var(--ring);
+    border-radius: 50%;
+    box-sizing: border-box;
+  }
+  .journey[aria-pressed="true"]::before {
+    background: var(--ring);
+  }
+  .journey:hover {
+    background: var(--hover);
+  }
+  .journey-when {
+    color: var(--ui-muted);
+    font-size: 12px;
+  }
+  .atlas .check {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+    margin: 4px 0 6px;
+    cursor: pointer;
+  }
+  .atlas .check input {
+    margin: 0;
+    accent-color: var(--accent);
+  }
+  .map-choice {
+    display: block;
+    margin: 8px 0;
+    padding: 8px 10px;
+    border: 1px solid var(--ui-rule);
+    border-radius: 6px;
+    color: inherit;
+    text-decoration: none;
+  }
+  .map-choice:hover {
+    background: var(--hover);
+  }
+  .map-choice[aria-current] {
+    border-color: var(--accent);
+    background: var(--sel);
+  }
+  .map-choice span {
+    display: block;
+    color: var(--ui-muted);
+    font-size: 12px;
   }
 
   .map {
@@ -132,26 +416,49 @@ const { extended = false } = Astro.props;
   .map.ready .loading {
     display: none;
   }
+  /* the site's name on the map, where the rail is a tab bar */
+  .map .name-tag {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 3;
+    display: none;
+    padding: 2px 10px;
+    border-radius: 12px;
+    background: var(--ctl);
+    color: var(--ui-ink);
+    box-shadow: 0 0 0 2px var(--edge);
+    font: 13px/20px "Alegreya SC", serif;
+    letter-spacing: 0.03em;
+    text-decoration: none;
+  }
 
-  .map .buttons {
+  /* top right: the date card, and the zoom and north buttons under it */
+  .map .corner {
     position: absolute;
     top: 10px;
     right: 10px;
     z-index: 3;
     display: flex;
     flex-direction: column;
+    gap: 8px;
+    align-items: flex-end;
+  }
+  .map .buttons {
+    display: flex;
+    flex-direction: column;
     border-radius: 4px;
-    background: #fff;
-    box-shadow: 0 0 0 2px rgb(0 0 0 / 0.1);
+    background: var(--ctl);
+    box-shadow: 0 0 0 2px var(--edge);
   }
   .map .buttons button {
     width: 29px;
     height: 29px;
     padding: 0;
     border: 0;
-    border-top: 1px solid #ddd;
+    border-top: 1px solid var(--ctl-rule);
     background: none;
-    color: #333;
+    color: var(--ui-ink);
     font: 18px/1 system-ui, sans-serif;
     cursor: pointer;
   }
@@ -159,180 +466,212 @@ const { extended = false } = Astro.props;
     border-top: 0;
   }
   .map .buttons button:hover {
-    background: rgb(0 0 0 / 0.05);
+    background: var(--hover);
   }
   .map .compass {
     display: inline-block;
     font-size: 12px;
   }
-
-  /* The menu: the journeys, the date control, the guessed places and the other map, over the map's left side. */
-  .map .menu-open {
+  /* the date: the year alone, or with a journey on the day and month large, as on a calendar's page */
+  .date-card {
+    display: block;
+    width: 112px;
+    padding: 7px 8px 8px;
+    border: 0;
+    border-radius: 6px;
+    background: var(--ctl);
+    color: var(--ui-ink);
+    box-shadow: 0 0 0 2px var(--edge);
+    text-align: center;
+    cursor: pointer;
+  }
+  .date-card:disabled {
+    cursor: default;
+  }
+  .date-card:not(:disabled):hover {
+    background: #362e27;
+  }
+  .card-day,
+  .card-month,
+  .card-sep,
+  .card-bar {
+    display: none;
+  }
+  .card-year {
+    display: block;
+    font: 16px/1.3 "Alegreya SC", serif;
+  }
+  .with-day .card-day {
+    display: block;
+    font: 34px/1 "Alegreya", serif;
+  }
+  .with-day .card-month {
+    display: block;
+    font: 15px/1.2 "Alegreya SC", serif;
+  }
+  .with-day .card-year {
+    color: var(--ctl-muted);
+    font: 11.5px/1.4 system-ui, sans-serif;
+  }
+  .with-day .card-bar {
+    display: block;
+    height: 3px;
+    margin-top: 6px;
+    border-radius: 2px;
+    background: var(--ctl-rule);
+    overflow: hidden;
+  }
+  .card-bar i {
+    display: block;
+    width: 0;
+    height: 100%;
+    background: var(--accent);
+  }
+  /* the date control, beside the card */
+  .date-pop {
     position: absolute;
     top: 10px;
-    left: 10px;
-    z-index: 3;
-    display: flex;
-    gap: 6px;
-    align-items: center;
-    padding: 4px 12px 4px 10px;
-    border: 0;
-    border-radius: 4px;
-    background: #fff;
-    box-shadow: 0 0 0 2px rgb(0 0 0 / 0.1);
-    color: #333;
-    font: 13px/21px system-ui, sans-serif;
-    cursor: pointer;
+    right: 132px;
+    z-index: 6;
+    width: 270px;
+    max-width: calc(100% - 152px);
+    padding: 10px 12px 12px;
+    border-radius: 6px;
+    background: var(--ctl);
+    color: var(--ui-ink);
+    box-shadow: 0 0 0 2px var(--edge), 0 4px 14px rgb(0 0 0 / 0.3);
   }
-  .map .menu-open:hover {
-    background: #f2f2f2;
-  }
-  .map.menu-shown .menu-open {
-    visibility: hidden;
-  }
-  .map .menu {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    z-index: 4;
-    width: 300px;
-    max-width: calc(100% - 44px);
-    overflow-y: auto;
-    padding: 10px 16px 18px;
-    background: rgb(243 236 220 / 0.97);
-    box-shadow: 2px 0 14px rgb(0 0 0 / 0.2);
-    color: #2b2620;
-    font: 13px/1.4 system-ui, sans-serif;
-    transform: translateX(-110%);
-    transition: transform 0.2s ease;
-  }
-  .map.menu-shown .menu {
-    transform: none;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .map .menu {
-      transition: none;
-    }
-  }
-  .map .menu-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .map .menu h2 {
-    margin: 0;
-    font: 600 15px/1.3 system-ui, sans-serif;
-  }
-  .map .menu-close {
-    width: 30px;
-    height: 30px;
-    margin-right: -6px;
-    padding: 0;
-    border: 0;
-    border-radius: 4px;
-    background: none;
-    color: #333;
-    font: 22px/1 system-ui, sans-serif;
-    cursor: pointer;
-  }
-  .map .menu-close:hover {
-    background: rgb(0 0 0 / 0.06);
-  }
-  .map .menu h3 {
-    margin: 18px 0 6px;
-    color: #6b5d4a;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-  }
-  .map .menu .hint {
-    margin: 0 0 6px;
-    color: #6b5d4a;
-    font-size: 12px;
-  }
-  .map .journey-list {
-    margin: 0 -6px;
-    padding: 0;
-    list-style: none;
-  }
-  /* a journey: a ring in the journeys' colour, filled once it is started */
-  .map .journey {
-    display: grid;
-    grid-template-columns: 12px 1fr;
-    column-gap: 9px;
-    width: 100%;
-    padding: 6px;
-    border: 0;
-    border-radius: 4px;
-    background: none;
-    color: inherit;
-    font: inherit;
-    text-align: left;
-    cursor: pointer;
-  }
-  .map .journey::before {
-    content: "";
-    grid-row: span 2;
-    width: 12px;
-    height: 12px;
-    margin-top: 3px;
-    border: 2px solid #a33a2a;
-    border-radius: 50%;
-    box-sizing: border-box;
-  }
-  .map .journey[aria-pressed="true"]::before {
-    background: #a33a2a;
-  }
-  .map .journey:hover {
-    background: rgb(0 0 0 / 0.05);
-  }
-  .map .journey-when {
-    color: #6b5d4a;
-    font-size: 12px;
-  }
-  .map .menu label {
-    display: flex;
-    gap: 7px;
-    align-items: center;
-    cursor: pointer;
-  }
-  .map .menu input[type="checkbox"] {
-    margin: 0;
-  }
-  .map .when output {
+  .date-pop output {
     font-weight: 600;
   }
-  .map .when .date {
+  .date-pop .off-hint {
+    margin: 4px 0 0;
+    color: var(--ctl-muted);
+    font-size: 12px;
+  }
+  .date-pop .date {
     display: none;
     width: 100%;
     margin: 8px 0 0;
-    accent-color: #a33a2a;
+    accent-color: var(--accent);
   }
-  .map.dated .when .date {
-    display: block;
+  .date-ends {
+    display: none;
+    justify-content: space-between;
+    color: var(--ctl-muted);
+    font-size: 11px;
   }
-  .map:not(.dated) .when output {
+  .atlas:not(.dated) .date-pop output,
+  .atlas.dated .date-pop .off-hint {
     display: none;
   }
-  /* the other version of the map */
-  .map .version {
-    display: inline-block;
-    margin-top: 20px;
-    color: inherit;
+  .atlas.dated .date-pop .date {
+    display: block;
+  }
+  .atlas.dated .date-ends {
+    display: flex;
   }
 
-  .map .credit {
+  /* bottom right: the disclaimer, and on the extended map the credit for its lands above it */
+  .map .notes {
     position: absolute;
     right: 10px;
     bottom: 10px;
     z-index: 3;
-    padding: 2px 8px;
-    border-radius: 12px;
-    background: rgb(255 255 255 / 0.8);
-    color: #333;
-    font: 12px/20px system-ui, sans-serif;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    align-items: flex-end;
     max-width: calc(100% - 20px);
+  }
+  .map .notes p {
+    margin: 0;
+    padding: 2px 9px;
+    border-radius: 10px;
+    background: rgb(38 33 28 / 0.82);
+    color: var(--ui-ink);
+    font: 11.5px/18px system-ui, sans-serif;
+  }
+
+  /* On a phone, the rail is a tab bar under the map, a page rises above it, the name is a tag on the map, and the
+     disclaimer is in About; the date is a pill beside the buttons. */
+  @media (max-width: 720px) {
+    .atlas {
+      grid-template-rows: minmax(0, 1fr) 58px;
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .rail {
+      grid-row: 2;
+      flex-direction: row;
+      padding: 0 6px;
+      border-top: 1px solid var(--ui-rule);
+      border-right: 0;
+    }
+    .rail .brand,
+    .rail .gap {
+      display: none;
+    }
+    .tab {
+      flex: 1;
+      align-content: center;
+    }
+    .tab.on {
+      background: none;
+    }
+    .tab.on::before {
+      display: none;
+    }
+    .sheet {
+      top: auto;
+      right: 0;
+      bottom: 58px;
+      left: 0;
+      width: auto;
+      max-width: none;
+      height: 56%;
+      border-radius: 12px 12px 0 0;
+      box-shadow: 0 -3px 14px rgb(0 0 0 / 0.3);
+    }
+    .map .name-tag {
+      display: block;
+    }
+    .map .disclaimer {
+      display: none;
+    }
+    .map .corner {
+      flex-direction: row-reverse;
+      align-items: flex-start;
+    }
+    .date-card {
+      width: auto;
+      height: 29px;
+      padding: 0 10px;
+      line-height: 29px;
+      white-space: nowrap;
+    }
+    .card-year,
+    .with-day .card-day,
+    .with-day .card-month,
+    .with-day .card-sep {
+      display: inline;
+    }
+    .with-day .card-day,
+    .with-day .card-month,
+    .card-year,
+    .with-day .card-year {
+      color: var(--ui-ink);
+      font: 15px/1 "Alegreya SC", serif;
+    }
+    .with-day .card-day {
+      margin-right: 0.25em;
+    }
+    .with-day .card-bar {
+      display: none;
+    }
+    .date-pop {
+      top: 47px;
+      right: 10px;
+      max-width: calc(100% - 20px);
+    }
   }
 </style>

@@ -1,6 +1,8 @@
 ---
-type Props = { title: string; description: string };
-const { title, description } = Astro.props;
+// full: the page fills the screen, without the bars for the site's name and the disclaimer (the map pages, which
+// carry both themselves)
+type Props = { title: string; description: string; full?: boolean };
+const { title, description, full = false } = Astro.props;
 ---
 
 <!doctype html>
@@ -11,13 +13,17 @@ const { title, description } = Astro.props;
     <meta name="description" content={description} />
     <title>{title}</title>
   </head>
-  <body>
-    <header><a href="/">Arda Archive</a></header>
+  <body class:list={{ full }}>
+    {!full && <header><a href="/">Arda Archive</a></header>}
     <main><slot /></main>
-    <footer>
-      Unofficial fan project, not affiliated with the Tolkien Estate, Middle-earth Enterprises, Warner Bros. or
-      Amazon.
-    </footer>
+    {
+      !full && (
+        <footer>
+          Unofficial fan project, not affiliated with the Tolkien Estate, Middle-earth Enterprises, Warner Bros. or
+          Amazon.
+        </footer>
+      )
+    }
   </body>
 </html>
 
@@ -50,6 +56,9 @@ const { title, description } = Astro.props;
   header a {
     color: inherit;
     text-decoration: none;
+  }
+  body.full {
+    grid-template-rows: minmax(0, 1fr);
   }
   main {
     min-height: 0;

@@ -2469,7 +2469,10 @@ export async function startMap(element) {
   controls.setView(Object.assign({ dist: start }, OPEN), true);
 
   // ── buttons, and the switch for places whose position is a guess ──
-  const guessSwitch = element.querySelector('.guesses');
+  // ours: the menu's controls stand beside the map, in the atlas round it (site/components/ArdaMap.astro)
+  const ui = element.closest('.atlas') || element;
+  const tabbed = () => matchMedia('(max-width: 720px)').matches;   // the menu as a tab bar, as ArdaMap.astro's styles have it
+  const guessSwitch = ui.querySelector('.guesses');
   if (guessSwitch) { labels.setGuesses(guessSwitch.checked); guessSwitch.addEventListener('change', () => labels.setGuesses(guessSwitch.checked)); }
   // ours: a dayNumber (src/dates.ts) as the Tale of Years gives a date, and its year with its age
   const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -2477,49 +2480,102 @@ export async function startMap(element) {
   const yearName = (n) => { const y = Math.floor(n / 360); return `${AGES[Math.floor(y / 100000)]} ${y % 100000}`; };
   const dayName = (n) => { const y = Math.floor(n / 360), d = n - y * 360; return `${(d % 30) + 1} ${MONTHS[Math.floor(d / 30)]}, ${yearName(n)}`; };
   const fly = (v, speed) => controls.flyTo(v, reduceMotion ? 60 : speed);
+  // the days the journeys take, from each one's first dated stop to its last
+  const days = [...new Set(GEO.JOURNEYS.flatMap((j) => {
+    const d = j.dates.filter((n) => n !== null), out = [];
+    for (let n = d[0]; n <= d[d.length - 1]; n++) out.push(n);
+    return out;
+  }))].sort((a, b) => a - b);
+  let when = null, onCard = null;   // the day set with the date control (null for every date), and the day the date card shows
 
-  // ours: the menu's journeys, earliest first. Choosing one starts it: it is drawn from its start, and the view moves to
-  // take it in, beside the menu where the menu stays open (on a narrow screen the menu closes to show it). Choosing it
+  // ours: the Journeys page, earliest first. Choosing one starts it: it is drawn from its start, and the view moves to
+  // take it in, beside the page where the page stays open (on a narrow screen the page closes to show it). Choosing it
   // again takes it away.
-  const list = element.querySelector('.journey-list'), menu = element.querySelector('.menu');
+  const list = ui.querySelector('.journey-list'), sheet = ui.querySelector('.sheet');
   if (list) {
     const order = GEO.JOURNEYS.map((j, i) => ({ i, d: j.dates.filter((n) => n !== null) })).sort((a, b) => (a.d[0] ?? Infinity) - (b.d[0] ?? Infinity));
     for (const { i, d } of order) {
-      const j = GEO.JOURNEYS[i], li = document.createElement('li'), b = document.createElement('button'), name = document.createElement('span'), when = document.createElement('span');
+      const j = GEO.JOURNEYS[i], li = document.createElement('li'), b = document.createElement('button'), name = document.createElement('span'), span = document.createElement('span');
       b.type = 'button'; b.className = 'journey'; b.title = j.who; b.setAttribute('aria-pressed', 'false');
       name.className = 'journey-name'; name.textContent = j.name;
-      when.className = 'journey-when';
-      if (d.length) { const a = yearName(d[0]), z = yearName(d[d.length - 1]); when.textContent = a === z ? a : `${a} to ${z.split(' ')[1]}`; }
-      b.append(name, when); li.append(b); list.append(li);
+      span.className = 'journey-when';
+      if (d.length) { const a = yearName(d[0]), z = yearName(d[d.length - 1]); span.textContent = a === z ? a : `${a} to ${z.split(' ')[1]}`; }
+      b.append(name, span); li.append(b); list.append(li);
       b.addEventListener('click', () => {
         const on = !shown.has(j.id);
         if (on) shown.add(j.id); else shown.delete(j.id);
         b.setAttribute('aria-pressed', String(on));
         apply(i, on);
         if (!on) return;
-        const open = element.classList.contains('menu-shown');
-        if (open && narrow()) element.querySelector('.menu-close')?.click();
-        fly(fitView(routes[i].pts, open && !narrow() && menu ? menu.offsetWidth : 0, HOME.pol, false, 0, 0, narrow() ? 24 : 60));
+        const open = sheet && !sheet.hidden;
+        if (open && tabbed()) ui.querySelector('.sheet-close')?.click();
+        fly(fitView(routes[i].pts, open && !tabbed() ? sheet.offsetWidth : 0, HOME.pol, false, 0, 0, tabbed() ? 24 : 60));
       });
     }
   }
 
-  // ours: the date control. Off, the map shows every date at once; on, one day of those the journeys take (from each
-  // one's first dated stop to its last), as the Tale of Years gives it.
-  const dateSwitch = element.querySelector('.by-date'), slider = element.querySelector('.date'), dateText = element.querySelector('.date-text');
+  // ours: the date control, opened from the date card. Off, the map shows every date at once; on, one of the days the
+  // journeys take.
+  const dateSwitch = ui.querySelector('.by-date'), slider = ui.querySelector('.date'), dateText = ui.querySelector('.date-text');
+  const card = ui.querySelector('.date-card');
   if (dateSwitch && slider && dateText) {
-    const days = [...new Set(GEO.JOURNEYS.flatMap((j) => {
-      const d = j.dates.filter((n) => n !== null), out = [];
-      for (let n = d[0]; n <= d[d.length - 1]; n++) out.push(n);
-      return out;
-    }))].sort((a, b) => a - b);
-    const show = () => { const n = days[+slider.value]; dateText.textContent = dayName(n); slider.setAttribute('aria-valuetext', dateText.textContent); setDate(n); };
+    const show = () => { when = days[+slider.value]; dateText.textContent = dayName(when); slider.setAttribute('aria-valuetext', dateText.textContent); setDate(when); };
     slider.max = String(Math.max(0, days.length - 1));
     slider.addEventListener('input', show);
-    const turn = () => { element.classList.toggle('dated', dateSwitch.checked); if (dateSwitch.checked) show(); else setDate(null); };
+    const ends = ui.querySelectorAll('.date-ends span');
+    if (days.length && ends.length === 2) { ends[0].textContent = yearName(days[0]); ends[1].textContent = yearName(days[days.length - 1]); }
+    // switched on, the control starts at the day the card shows, if it shows one
+    const turn = () => {
+      ui.classList.toggle('dated', dateSwitch.checked);
+      if (!dateSwitch.checked) { when = null; setDate(null); return; }
+      if (onCard !== null) { let k = 0; while (k < days.length - 1 && days[k] < onCard) k++; slider.value = String(k); }
+      show();
+    };
     dateSwitch.addEventListener('change', turn);
-    if (days.length) turn(); else dateSwitch.closest('.when').hidden = true;
+    if (days.length) turn(); else if (card) card.disabled = true;
   }
+
+  // ours: the date card. With no journey on, it shows only the year: the map's own (as the page wrote it), or that of the
+  // day set. With one on, the day and the month too: the day its travellers have reached while it is drawn (the one
+  // started last), its last day once it is drawn, or the day set; and a bar for how far through the journeys' days it is.
+  const cardDay = card && card.querySelector('.card-day'), cardMonth = card && card.querySelector('.card-month');
+  const cardYear = card && card.querySelector('.card-year'), cardBar = card && card.querySelector('.card-bar i');
+  const ownYear = cardYear ? cardYear.textContent : '';
+  const index = new Map(GEO.JOURNEYS.map((j, i) => [j.id, i]));
+  // the day at a share f of a journey's route, at an even pace between its dated stops
+  function dayAt(i, f) {
+    const { dates } = GEO.JOURNEYS[i], { share } = routes[i];
+    let prev = -1;
+    for (let k = 0; k < dates.length; k++) {
+      if (dates[k] === null) continue;
+      if (share[k] >= f - 1e-9) return prev < 0 ? dates[k] : Math.round(dates[prev] + ((dates[k] - dates[prev]) * (f - share[prev])) / (share[k] - share[prev] || 1));
+      prev = k;
+    }
+    return prev < 0 ? null : dates[prev];
+  }
+  let cardShown = '';
+  function drawCard() {
+    if (!card) return;
+    const on = [...shown].map((id) => index.get(id)), drawing = on.filter((i) => kit[i].playing).pop();
+    let n = when, full = false;
+    if (drawing !== undefined) { n = dayAt(drawing, kit[drawing].uniforms.uReveal.value); full = true; }
+    else if (on.length) { if (n === null) n = dayAt(on[on.length - 1], 1); full = true; }
+    full = full && n !== null;
+    onCard = full ? n : null;
+    const key = `${n} ${full}`;
+    if (key === cardShown) return;
+    cardShown = key;
+    card.classList.toggle('with-day', full);
+    cardYear.textContent = n === null ? ownYear : yearName(n);
+    if (full) {
+      const d = n - Math.floor(n / 360) * 360;
+      cardDay.textContent = String((d % 30) + 1); cardMonth.textContent = MONTHS[Math.floor(d / 30)];
+      let k = 0; while (k < days.length - 1 && days[k] < n) k++;
+      if (cardBar) cardBar.style.width = `${days.length > 1 ? (100 * k) / (days.length - 1) : 100}%`;
+    }
+    card.setAttribute('aria-label', `Date: ${full ? dayName(n) : cardYear.textContent}. Choose a day`);
+  }
+  drawCard();
   element.querySelector('.zoom-in')?.addEventListener('click', () => fly({ dist: controls.goal.dist / 1.6 }, 7));
   element.querySelector('.zoom-out')?.addEventListener('click', () => fly({ dist: controls.goal.dist * 1.6 }, 7));
   element.querySelector('.north')?.addEventListener('click', () => fly({ az: 0, pol: HOME.pol }, 5));
@@ -2542,6 +2598,7 @@ export async function startMap(element) {
     const pixelK = (2 * Math.tan(rad(camera.fov) / 2)) / vh;
     U.uPixelK.value = pixelK;
     if (journeys.anyPlaying()) journeys.update(now);
+    drawCard();
     renderer.render(scene, camera);
     labels.update(dt, 1, pixelK, hazeAt, drawStops);
     if (compass) compass.style.transform = `rotate(${controls.cur.az}rad)`;
