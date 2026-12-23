@@ -31,6 +31,9 @@ It is a data set in `data/` with a validator, and an Astro site in `site/` (one 
   each changed a little to follow the texts, and credited on those pages. The user chose this on 2026-12-23, knowing
   that a credit does not give permission. For now nothing from them goes into the main map or the entries.
 - No images from the films, games or illustrated editions.
+- The 3D place models ([site/map/places3d.js](site/map/places3d.js)) may take ideas from the films and from Tolkien's
+  own drawings, as the user chose on 2026-12-23: they are modelled by us and copy nothing, and each model's comment
+  says what comes from the books and what is ours or after the films.
 - Cite by book and chapter (or appendix and year), never by page.
 - `confidence` must be honest: `conjecture` for anything placed by eye or taken from the base map, `guess`
   for a place the sources only put in a land or area.

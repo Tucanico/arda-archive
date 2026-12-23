@@ -42,8 +42,13 @@ export type World = {
   NAMES: [string, number, number, string, number, string?][];
   // name, kind, the river, road or range it follows, where along it (0 to 1), tier
   PATH_NAMES: [string, string, string, number, number][];
-  // wetSouth and aridEast: where the dry south turns green again, south and east (the extended map's)
-  CLIMATE: { aridSouth: XY; wetSouth?: XY; aridEast?: XY; taiga: [number, number, number, number]; cold: XY; coldTrees: XY };
+  // wetSouth and aridEast: where the dry south turns green again, south and east (the extended map's); milder: over a
+  // span of longitudes (miles east, rising then falling), the taiga and the cold of `by` miles further south (the
+  // earlier ages' map's)
+  CLIMATE: {
+    aridSouth: XY; wetSouth?: XY; aridEast?: XY; taiga: [number, number, number, number]; cold: XY; coldTrees: XY;
+    milder?: { x: [number, number, number, number]; by: number };
+  };
   PALL: [number, number, number, number];
   // The extended map only: the points its view first fits, and the 3D view's detail, finer for its larger world.
   OPEN?: XY[];
@@ -90,12 +95,15 @@ const EXTENDED_FRAME = {
 
 // The earlier ages' frame (/ages/first and /ages/second): LotR Project's carried west over Beleriand, Númenor and Aman
 // (data/basemap/ages.json), so that Middle-earth's coast is still pushed out past its north, south and east edges. The
-// darkness over Mirkwood came only in the Third Age, so the pall is put far off the map.
+// darkness over Mirkwood came only in the Third Age, so the pall is put far off the map. Beleriand's north is green
+// (Ard-galen, "the Green Region", was a plain of grass until the Dagor Bragollach burned it: The Silmarillion, ch. 18
+// and its index), so between Aman's coast and the Blue Mountains the cold is read 340 miles further south; Aman's north
+// (Araman, on the way to the cold of the Helcaraxë, ch. 9) and Middle-earth's keep it.
 const AGES_FRAME = {
   BOUNDS: { ...FRAME.BOUNDS, x0: -2200 },
   CENTER: { x: -422.8, y: -390.0 },
   SIZE: 3700,
-  CLIMATE: FRAME.CLIMATE,
+  CLIMATE: { ...FRAME.CLIMATE, milder: { x: [-1200, -1080, -260, -180], by: 340 } },
   PALL: [0, 100000, 1, 1],
   WARP: FRAME.WARP,
   OPEN: [[-1800, 380], [-100, 380], [-1800, -700], [-100, -700]] as XY[],
@@ -108,6 +116,8 @@ const FIRST_AGE_GONE = new Set(["lune", "lune-w", "lune-e", "forlond", "forest-1
 // and hills that the Third Age named, and in the First Age none west of the Blue Mountains (Lindon's, the Gulf of
 // Lhûn's and the sea's off them).
 const AGES_NAMES = new Set(["sea", "water", "range", "river", "peak"]);
+// and in the First Age none of those known only from the Third Age (Forochel: Appendix A, I iii)
+const FIRST_AGE_UNNAMED = new Set(["Ice Bay of Forochel"]);
 const FIRST_AGE_WEST = -260;
 
 // How their view draws the features and places that became entries, from their data: a river's width
@@ -323,7 +333,7 @@ export function buildWorld(data: Dataset, basemap: BaseMap, date: ArdaDate, extr
   };
   if (age) {
     Object.assign(world, { PLACES: [], ROADS: [], BORDERS: [], HEDGES: [], WALLS: [] });
-    world.NAMES = NAMES.filter(([, x, , kind]) => AGES_NAMES.has(kind) && !(age === "first" && x < FIRST_AGE_WEST));
+    world.NAMES = NAMES.filter(([name, x, , kind]) => AGES_NAMES.has(kind) && !(age === "first" && (x < FIRST_AGE_WEST || FIRST_AGE_UNNAMED.has(name))));
     world.PATH_NAMES = PATH_NAMES.filter(([, kind, path]) => AGES_NAMES.has(kind) && !gone(path));
     // a narrow screen opens on the age's own land: Beleriand, or Númenor and Tol Eressëa
     world.OPEN_NARROW = age === "first" ? [[-1020, 320], [-280, -270]] : [[-1470, -200], [-640, -700]];

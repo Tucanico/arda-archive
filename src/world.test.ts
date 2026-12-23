@@ -165,6 +165,7 @@ test("the earlier ages' map adds the lands of its age to ours, and keeps only th
     [ring([-1200, -500], [-900, -500], [-900, -300]), { id: "numenor", kind: "land", age: "second" }],
     [ring([-2600, -1640], [-1600, -1640], [-1500, 860]), { id: "aman", kind: "land" }],
     [line([-300, 0], [-250, 10]), { id: "lune", kind: "river", w: 1, into: "sea" }],
+    [at(-42.4, 291.1), { kind: "name", name: "Ice Bay of Forochel", class: "sea", tier: 2 }],
   );
   const first = buildWorld(data, basemap, ta(3018), ages, "first"), second = buildWorld(data, basemap, ta(3018), ages, "second");
   assert.deepEqual(first.BOUNDS, { x0: -2200, x1: 1354.4, y0: -1226.2, y1: 446.2 });
@@ -176,6 +177,11 @@ test("the earlier ages' map adds the lands of its age to ours, and keeps only th
   // No places, roads, borders or journeys of the Third Age, and only the names of ranges, rivers, seas, lakes and peaks.
   assert.deepEqual([first.PLACES, first.ROADS, first.BORDERS, first.JOURNEYS, first.NAMES], [[], [], [], [], []]);
   assert.deepEqual(first.PATH_NAMES, [["Misty Mountains", "range", "misty", 0.36, 1]]);
+  // A name known only from the Third Age is left out of the First Age.
+  assert.deepEqual(second.NAMES, [["Ice Bay of Forochel", -42.4, 291.1, "sea", 2]]);
+  // Beleriand's north is green: the cold is read further south there, and only on this map.
+  assert.equal(first.CLIMATE.milder?.by, 340);
+  assert.equal(buildWorld(data, basemap, ta(3018)).CLIMATE.milder, undefined);
   // No darkness over Mirkwood, and a narrow screen opens on the age's own land.
   assert.equal(first.PALL[1], 100000);
   assert.deepEqual([first.OPEN_NARROW?.[0], second.OPEN_NARROW?.[0]], [[-1020, 320], [-1470, -200]]);

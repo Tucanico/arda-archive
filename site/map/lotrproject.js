@@ -294,6 +294,10 @@ const WorldGen = (() => {
     // the climate (GEO.CLIMATE, miles north): a dry south, a band of northern taiga, the cold toward the pole
     const CL = GEO.CLIMATE || {};
     const band = (r, y) => (r ? sstep(r[0], r[1], y) : 0);
+    // ours: GEO.CLIMATE.milder, the earlier ages' map: over a span of longitudes (miles east, rising then falling) the
+    //    taiga and the cold are those of `by` miles further south (lat: the latitude they are read at)
+    const ML = CL.milder;
+    const lat = (x, y) => (ML ? y - ML.by * sstep(ML.x[0], ML.x[1], x) * (1 - sstep(ML.x[2], ML.x[3], x)) : y);
     // the land sinks into the parchment over this many miles at the sheet's edges (GEO.EDGE: from beyond the edge, to inside it)
     const EDGE = GEO.EDGE || [-20, 150];
     const NN = N * N;
@@ -764,7 +768,7 @@ const WorldGen = (() => {
       });
       const wnF = coarse(2, (x, y) => nA.fbm(x / 52 - 14.2, y / 52 + 31.7, 3));
       const tg = CL.taiga;
-      const taigaF = coarse(4, (x, y) => (tg ? sstep(tg[0], tg[1], y) * (1 - sstep(tg[2], tg[3], y)) * sstep(0.0, 0.45, nB.fbm(x / 40, y / 40, 3)) : 0));
+      const taigaF = coarse(4, (x, y) => (tg ? sstep(tg[0], tg[1], lat(x, y)) * (1 - sstep(tg[2], tg[3], lat(x, y))) * sstep(0.0, 0.45, nB.fbm(x / 40, y / 40, 3)) : 0));
       await tick('Planting the forests');
       const LAKEM = new Uint8Array(NN);
       const mc = opts.meshCell || 3.2;
@@ -787,7 +791,7 @@ const WorldGen = (() => {
           const ar = aridF(i, j), as = ashF(i, j), ma = marshF(i, j);
           ARID[k] = ar; ASH[k] = as; MARSH[k] = ma;
           // woods outside the named forests: scattered copses, pines on the lower slopes, northern taiga
-          const cold = band(CL.cold, y);
+          const cold = band(CL.cold, lat(x, y));
           const fertile = clamp(1 - ar * 1.9, 0, 1) * clamp(1 - as * 2.2, 0, 1);
           const wn = wnF(i, j);
           let wild = 0.5 * sstep(0.22, 0.6, wn) * fertile * (1 - 0.6 * cold);
@@ -851,7 +855,7 @@ const WorldGen = (() => {
       const r1 = rnd();
       if (r1 < f) {
         const kindIdx = KIND[k], kind = kindIdx ? GEO.FORESTS[kindIdx - 1].kind : 'wild';
-        const hgt = H[k], cold = CL.coldTrees ? sstep(CL.coldTrees[0], CL.coldTrees[1], ty) : 0;
+        const hgt = H[k], cold = CL.coldTrees ? sstep(CL.coldTrees[0], CL.coldTrees[1], lat(tx, ty)) : 0;
         const gcol = 0.9 + rnd() * 0.22, rot = rnd() * 6.283;
         let size = 1.05 + rnd() * 0.75;
         if (kind === 'gold') { size *= 1.35; pushTree(broad, tx, ty, size * 0.62, size * 1.15, rot, gcol, pick(PAL.gold)); }
@@ -962,8 +966,10 @@ const SHADERS = (() => {
     }
   `;
 
-  // centerY: the map's middle in miles north; cold: the miles north over which the land greys toward the pole
-  const terrainFrag = (centerY, cold) => /* glsl */ `
+  // centerY: the map's middle in miles north; cold: the miles north over which the land greys toward the pole; ours:
+  //    centerX, the map's middle in miles east, and milder, GEO.CLIMATE.milder (the cold read further south over a span
+  //    of longitudes)
+  const terrainFrag = (centerY, cold, centerX = 0, milder = null) => /* glsl */ `
     ${common}
     uniform sampler2D tA, tB, tC;
     varying vec3 vWorld; varying float vH;
@@ -1005,6 +1011,8 @@ const SHADERS = (() => {
       vec3 n = normalize(vec3(-(g.x + dg.x) * uRelief, 1.0, -(g.y + dg.y) * uRelief));
 
       float mapY = ${centerY.toFixed(1)} - xz.y;
+      ${milder ? `float mapX = ${centerX.toFixed(1)} + xz.x;
+      mapY -= ${milder.by.toFixed(1)} * smoothstep(${milder.x[0].toFixed(1)}, ${milder.x[1].toFixed(1)}, mapX) * (1.0 - smoothstep(${milder.x[2].toFixed(1)}, ${milder.x[3].toFixed(1)}, mapX));` : ''}
       float cold = smoothstep(${cold[0].toFixed(1)}, ${cold[1].toFixed(1)}, mapY + (nL.b - 0.5) * 90.0);
 
       // washes of colour, kept pale and a little grey so the sheet shows through
@@ -2078,7 +2086,7 @@ export async function startMap(element) {
     let q = 0;
     for (let j = 0; j < seg; j++) for (let i = 0; i < seg; i++) { const a = j * V + i, b = a + V, c = b + 1, d = a + 1; idx[q++] = a; idx[q++] = b; idx[q++] = d; idx[q++] = b; idx[q++] = c; idx[q++] = d; }
     // cut into tiles that share one vertex buffer, so off-screen country is skipped when zoomed in
-    const posAttr = new THREE.BufferAttribute(pos, 3), tMat = mat(SHADERS.terrainVert, SHADERS.terrainFrag(CY, (GEO.CLIMATE && GEO.CLIMATE.cold) || [1e5, 1e5 + 1]));
+    const posAttr = new THREE.BufferAttribute(pos, 3), tMat = mat(SHADERS.terrainVert, SHADERS.terrainFrag(CY, (GEO.CLIMATE && GEO.CLIMATE.cold) || [1e5, 1e5 + 1], CX, GEO.CLIMATE && GEO.CLIMATE.milder));
     const TS = seg / TILES;
     for (let tj = 0; tj < TILES; tj++) for (let ti = 0; ti < TILES; ti++) {
       const sub = new Uint32Array(TS * TS * 6); let n = 0, hi = 0;
@@ -2500,6 +2508,8 @@ export async function startMap(element) {
   // take it in, beside the page where the page stays open (on a narrow screen the page closes to show it). Choosing it
   // again takes it away.
   const list = ui.querySelector('.journey-list'), sheet = ui.querySelector('.sheet');
+  // ours: the travellers start loading when the Journeys page first opens, so the first is there when a journey starts
+  ui.querySelector('.tab[data-page="journeys"]')?.addEventListener('click', () => models.preload(), { once: true });
   if (list) {
     const order = GEO.JOURNEYS.map((j, i) => ({ i, d: j.dates.filter((n) => n !== null) })).sort((a, b) => (a.d[0] ?? Infinity) - (b.d[0] ?? Infinity));
     for (const { i, d } of order) {

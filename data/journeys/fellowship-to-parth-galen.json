@@ -24,9 +24,9 @@
       "note": "After wolves attack in the early hours, reach the West-gate of Moria at nightfall and go in."
     },
     {
-      "at": {"x": 421.5, "y": -153.0},
+      "place": "great-gates",
       "date": {"age": "third", "year": 3019, "month": 1, "day": 15},
-      "note": "Gandalf falls at the Bridge of Khazad-dûm; the others come out by the Great Gates into the Dimrill Dale. Placed by eye above the Mirrormere."
+      "note": "Gandalf falls at the Bridge of Khazad-dûm; the others come out by the Great Gates into the Dimrill Dale."
     },
     {
       "at": {"x": 461.0, "y": -205.0},

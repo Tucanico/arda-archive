@@ -58,7 +58,9 @@ The copies were made by one-off scripts that aren't kept: from now on the file i
   miles); the Carrock, a rock in the river (*The Hobbit*, ch. 7), onto the Anduin (18 miles), with
   Beorn's house moved alongside, as it stood on the river's west side and the Hobbit puts it east of
   it; Lake-town into the Long Lake by the Forest River's mouth (*The Hobbit*, ch. 10): theirs stood on
-  the shore.
+  the shore; Dale onto the east bank of the River Running, in the valley below the Front Gate, where the
+  dwarves see its ruins across the river (*The Hobbit*, ch. 11): theirs stood 9.6 miles east of it (12.5 miles
+  moved, down the valley below Ravenhill, so that it hides neither the gate nor Ravenhill's marker).
 - The Tower Hills entry is at the middle of their hills, not at their marker for the towers, 29
   miles further south: the road to the Havens passes the Towers (Book VI, ch. 9).
 - The East Road west of the Shire is ours (see its entry): theirs stopped at the Far Downs.
@@ -269,13 +271,17 @@ Lands to the North* in *The Silmarillion*, Númenor from his map in *Unfinished 
 J.R.R. Tolkien's Map V of the Ambarkanta (*The Shaping of Middle-earth*). These are the Tolkien Estate's maps, used
 without permission: the user chose on 2026-12-23 to trace them, changed a little to follow the texts, with a credit on
 the page, knowing that a credit does not give permission. For now nothing from them goes into the main map or the
-entries. The scans used are kept, not published, in the gitignored `ages-maps/` folder.
+entries. The scans used are kept, not published, in the gitignored `ages-maps/` folder, and the scripts that trace
+them into `ages.json` in [scripts/ages/](../../scripts/ages/README.md).
 
 A feature with `age` (`first` or `second`) stands only in that age; one without stands in both. The map shows
 Middle-earth east of the Blue Mountains as the entries have it at the start of the Second Age, in both ages, since no
 entry has a First Age shape yet; in the First Age the Lhûn, its two streams, the Forlond's river and two of Lindon's
 woods are left out, as they lie under Beleriand. Only names of seas, lakes, ranges, rivers and peaks are kept from
-LotR Project's map (in the First Age none west of the Blue Mountains), and no places, roads, borders or journeys yet.
+LotR Project's map (in the First Age none west of the Blue Mountains, nor the Ice Bay of Forochel's, a name known only
+from the Third Age), and no places, roads, borders or journeys yet. Beleriand's north is green, not pale with LotR
+Project's far-north cold: between Aman's coast and the Blue Mountains the map reads its cold 340 miles further south
+(`CLIMATE.milder` in [src/world.ts](../../src/world.ts)), while Araman and Middle-earth's north keep it.
 
 How it was made (2026-12-23):
 

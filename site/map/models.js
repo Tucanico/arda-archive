@@ -42,7 +42,7 @@ export function createModels({ scene, camera, items, sun, journeys, routes, GEO,
     });
   }
 
-  // the travellers, made when their journey is first drawn
+  // the travellers, made when their journey is first drawn, or all at once when the Journeys page first opens (preload)
   const walkers = GEO.JOURNEYS.map((j, i) => ({ id: j.id, i, plan: TRAVELLER[j.id] ?? [["frodo"]], figs: new Map() }));
   function figure(w, who) {
     let f = w.figs.get(who);
@@ -106,5 +106,6 @@ export function createModels({ scene, camera, items, sun, journeys, routes, GEO,
       f.g.userData.update();
     }
   }
-  return { update };
+  const preload = () => { for (const w of walkers) for (const [who] of w.plan) figure(w, who); };
+  return { update, preload };
 }
