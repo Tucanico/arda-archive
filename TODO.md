@@ -11,6 +11,5 @@ Open work only. When something is done, delete it here; [CHANGELOG.md](CHANGELOG
 - Add a `people` collection and link journey travellers to it.
 - Dates can't express the Shire calendar's special days yet (Yule, Lithe, Midyear's Day).
 - Add later versions of the Shire's border, with Buckland and the Westmarch.
-- Earlier ages' map: the mountains (the Pelóri, Ered Wethrin, Dorthonion, the Meneltarma), rivers and lakes, then names
-  and places. Before places: decide whether entries may take positions from Christopher Tolkien's maps (for now
-  nothing from them goes into the entries).
+- Earlier ages' map: names and places. Before places: decide whether entries may take positions from Christopher
+  Tolkien's maps (for now nothing from them goes into the entries).

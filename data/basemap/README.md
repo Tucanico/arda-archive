@@ -308,7 +308,25 @@ How it was made (2026-12-23):
 - **Tol Eressëa** is drawn by hand in the Bay of Eldamar, about 165 miles long, its east end broken off: that eastern
   horn, grounded off the mouths of Sirion, became the Isle of Balar (*The Silmarillion*, "Of the Coming of the Elves
   and the Captivity of Melkor").
+- **Beleriand's mountains, rivers and lakes** (same day) are read off the same scan. The rivers were found by eroding
+  the scan's grey ink, which keeps its thick river lines and drops woods, lettering and mountain strokes; each river
+  then follows the cheapest path along those lines between points set by hand, and is smoothed. Nineteen are drawn,
+  from the Sirion and Gelion to Ossiriand's six; the Gelion is run on past the scan to our south coast, and Ossiriand's
+  six, which rise in Ered Luin ("Of Beleriand and its Realms"), are run a little further east to the feet of our Blue
+  Mountains, which stand further east than the scan's. Mithrim, Ivrin and Helevorn are ellipses measured on the scan.
+  The ranges are lines set by hand along the scan's mountains (Ered Lómin, Ered Wethrin with its arms about Nevrast
+  to Mount Taras, the Mountains of Mithrim, the ring of the Echoriath, Dorthonion's rims with the Ered Gorgoroth to
+  the south, the Andram from Nargothrond to Ramdal, the hills of the Falas), with lone heights for Taras, the
+  Crissaegrim, Amon Rûdh, Amon Obel, Amon Ereb, Himring, Rerir and Dolmed; widths and heights are ours, set against
+  LotR Project's ranges. Ered Luin are LotR Project's, joined across the gap where the Gulf of Lhûn later broke
+  through.
+- **Númenor's** ridges (the Forostar with Sorontil, the Orrostar, the Hyarnustar), hills, the Siril, the Nunduinë and
+  the lake of Nísinen are read off its scan. The Meneltarma stands at the fit's point, with five low ridges running out
+  toward the five promontories: the Tarmasundar ("A Description of the Island of Númenor").
+- **Aman's** Pelóri are drawn by hand along its east coast, higher than any of Middle-earth's ("Of the Beginning of
+  Days"): far inland in the north, leaving Araman wide, and close to the sea in the south, leaving Avathar narrow. They
+  break at the Calacirya behind the Bay of Eldamar, with the green hill of Túna in the pass ("Of Eldamar and the
+  Princes of the Eldalië"); Taniquetil is set just south of the pass, a side the texts do not give.
 
 The frame runs from x -2200 to LotR Project's east edge, between their north and south edges. The darkness over
-Mirkwood, which came in the Third Age, is not drawn. Still to come: the mountains (the Pelóri, the Ered Wethrin,
-Dorthonion, the Meneltarma), rivers and lakes, and then names and places.
+Mirkwood, which came in the Third Age, is not drawn. Still to come: names and places.
