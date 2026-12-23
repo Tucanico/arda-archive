@@ -1735,9 +1735,10 @@ function createLabels(THREE, canvas, items, env) {
     for (const M of cands) if (M !== self && M.dot && meets(b, M)) return true;
     return false;
   }
-  // ours: whether a name's box covers another place's model
+  // ours: whether a name's box covers another place's model (onScreen: those on screen, with their names or not)
+  const onScreen = [];
   function onModel(b, self) {
-    for (const M of cands) if (M !== self && M.icon && meets(b, M)) return true;
+    for (const M of onScreen) if (M !== self && meets(b, M)) return true;
     return false;
   }
   function underName(L) {
@@ -1752,7 +1753,7 @@ function createLabels(THREE, canvas, items, env) {
     if (under) under();
     view.copy(cam.matrixWorldInverse);
     const k = 1 - Math.exp(-dt * 7);
-    cands.length = 0; placed.length = 0;
+    cands.length = 0; placed.length = 0; onScreen.length = 0;
     for (const L of items) {
       L.target = 0; L.live = false; L.vis = 0;
       const ay = (L.baseY + L.lift) * relief + 0.2;
@@ -1760,9 +1761,12 @@ function createLabels(THREE, canvas, items, env) {
       const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
       // ours: guessed places only on request, and with a date set, only the places that stood then
       const then = when === null || ((L.from === undefined || when >= L.from) && (L.to === undefined || when <= L.to));
-      let a = enabled && then && (guesses || !L.guess) ? L.st.a * (1 - sstep(L.far * 0.8, L.far, d)) : 0;
+      const on = enabled && then && (guesses || !L.guess);
+      let a = on ? L.st.a * (1 - sstep(L.far * 0.8, L.far, d)) : 0;
       if (L.st.near > 0) a *= sstep(L.st.near * 0.65, L.st.near, d);
-      if (a < 0.01 && L.alpha < 0.01) continue;
+      // ours: a place's model (L.icon) shows from as far as a city's name, whatever its own name's range
+      const m = L.icon && on ? 1 - sstep(STYLES.city.far * 0.8, STYLES.city.far, d) : 0;
+      if (a < 0.01 && m < 0.01 && L.alpha < 0.01) continue;
       if (!project(L.wx, ay, L.wz)) continue;
       const sx = out[0], sy = out[1];
       if (sx < -80 || sx > W + 80 || sy < -60 || sy > H + 60) continue;
@@ -1770,8 +1774,10 @@ function createLabels(THREE, canvas, items, env) {
       L.scale = Math.min(1.22, Math.max(0.8, Math.pow(700 / d, 0.2)));
       if ((frame + L.idx) % 5 === 0) L.occ = occluded(L.wx, ay + 0.6, L.wz, relief) ? 0 : 1;
       L.occA += (L.occ - L.occA) * k;
-      a *= L.occA * (1 - 0.85 * haze(d, ay));
-      L.vis = a;   // ours: how far it shows, before names that meet are put aside (models.js reads it)
+      const seen = L.occA * (1 - 0.85 * haze(d, ay));
+      a *= seen;
+      L.vis = L.icon ? m * seen : a;   // ours: how far its model shows (models.js reads it)
+      if (L.icon && L.vis > 0.05) onScreen.push(L);
       if (L.path) {
         if (!layoutPath(L, relief, pixelK)) continue;
         if (L.bend > 1.5) a = 0;
