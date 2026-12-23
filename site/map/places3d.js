@@ -204,17 +204,17 @@ export const MODELS = {
     g.add(mesh(new THREE.BoxGeometry(3, 4, 2.4), wood, { pos: [14.2, 21.5, -2] }));
     return g;
   },
-  // Helm's Deep: the Hornburg, a tower on a spur of rock with its wall about it, and the Deeping Wall across the mouth
-  // of the coomb to its southern cliff (TT III.7)
+  // Helm's Deep: the Hornburg, a tower on a spur of rock by the northern cliff with its wall about it, and the Deeping
+  // Wall across the mouth of the coomb to its southern cliff (TT III.7); the Hornburg on the right, seen from the front
   "helms-deep": () => {
     const g = new THREE.Group(), stone = mat(0xb5ae9e), rock = mat(0x8b8579, { flat: true });
     g.add(lump(40, 50, 38, 21, rock, [-38, 0, -28]), lump(42, 46, 40, 23, rock, [38, 0, -30]));
-    g.add(lump(30, 24, 30, 25, rock, [-20, 0, 6]));
+    g.add(lump(30, 24, 30, 25, rock, [20, 0, 6]));
     g.add(mesh(new THREE.LatheGeometry([new THREE.Vector2(13, 18), new THREE.Vector2(15, 18), new THREE.Vector2(15, 30), new THREE.Vector2(13, 30)], 28), stone));
-    g.children[g.children.length - 1].position.set(-20, 0, 6);
-    g.add(tower(6.5, 34, stone, { pos: [-20, 20, 4] }));
-    g.add(beam([-6, 6, 10], [36, 6, -6], 5, 14, stone));
-    for (let i = 0; i < 9; i++) { const t = i / 8, x = -6 + t * 42, z = 10 - t * 16; g.add(mesh(new THREE.BoxGeometry(2.4, 2.4, 2.4), stone, { pos: [x, 14.2, z], edges: false })); }
+    g.children[g.children.length - 1].position.set(20, 0, 6);
+    g.add(tower(6.5, 34, stone, { pos: [20, 20, 4] }));
+    g.add(beam([6, 6, 10], [-36, 6, -6], 5, 14, stone));
+    for (let i = 0; i < 9; i++) { const t = i / 8, x = 6 - t * 42, z = 10 - t * 16; g.add(mesh(new THREE.BoxGeometry(2.4, 2.4, 2.4), stone, { pos: [x, 14.2, z], edges: false })); }
     return g;
   },
   // Bree: some hundred houses of stone, most on the hill's side, with a dike and a hedge about them, and the Prancing
@@ -309,10 +309,38 @@ export const MODELS = {
   },
 };
 
-// the places that have a model, by the name the map gives them
+// the places that have a model, by the name the map gives them: its model, the way its front faces (degrees clockwise
+//    from north), from the books and the lie of our map's land about it, its size against others of its kind, and how far
+//    forward it is set from the place's point (in the model's units)
 export const PLACE_MODELS = {
-  "Minas Tirith": "minas-tirith", Isengard: "orthanc", Hobbiton: "bag-end", "West-gate": "durin", "Barad-dûr": "barad-dur",
-  "Minas Morgul": "minas-morgul", Rivendell: "rivendell", Edoras: "edoras", "Helm's Deep": "helms-deep", Bree: "bree",
-  "Grey Havens": "grey-havens", Weathertop: "weathertop", "Caras Galadhon": "caras-galadhon", Argonath: "argonath",
-  "The Black Gate": "black-gate", "Dol Guldur": "dol-guldur",
+  // the city looks east over the Pelennor, the rock and Mindolluin behind it, on our map to the west-north-west (RotK V.1)
+  "Minas Tirith": { model: "minas-tirith", facing: 115 },
+  // its stair to the south, where the ring of Isengard has its gate, the mountains behind it (TT III.8)
+  Isengard: { model: "orthanc", facing: 170 },
+  // looking south from the Hill: ours, as the books don't say; smaller, a hobbit-hole
+  Hobbiton: { model: "bag-end", facing: 180, size: 0.7 },
+  // the doors in the cliff face west, the mountains behind them, on our map to the east-south-east (FotR II.4)
+  "West-gate": { model: "durin", facing: 292 },
+  // away from the Ash Mountains behind it, to the north-east on our map
+  "Barad-dûr": { model: "barad-dur", facing: 230 },
+  // down its vale to the west, from where the road comes up to its bridge (TT IV.8)
+  "Minas Morgul": { model: "minas-morgul", facing: 260 },
+  // over the river below it (FotR II.1), on our map along its south side
+  Rivendell: { model: "rivendell", facing: 180 },
+  // out over the plain, the White Mountains behind it to the south, where Harrowdale comes down (TT III.6); smaller
+  Edoras: { model: "edoras", facing: 20, size: 0.7 },
+  // out of the coomb, which runs into the mountains to the south-west on our map (TT III.7)
+  "Helm's Deep": { model: "helms-deep", facing: 50 },
+  // its houses on the hillside with windows looking west (FotR I.9)
+  Bree: { model: "bree", facing: 270 },
+  // the quay along the gulf's south shore and the ship beside it, its prow to the sea, which is to the west-south-west on
+  //    our map
+  "Grey Havens": { model: "grey-havens", facing: 340, forward: 12 },
+  Weathertop: { model: "weathertop", facing: 180 },
+  "Caras Galadhon": { model: "caras-galadhon", facing: 180 },
+  // the kings face north, up the river, their hands raised against those who come down it (FotR II.9)
+  Argonath: { model: "argonath", facing: 0 },
+  // the wall across the pass, facing out of it to the west-north-west on our map, a range at each side (TT IV.3)
+  "The Black Gate": { model: "black-gate", facing: 300 },
+  "Dol Guldur": { model: "dol-guldur", facing: 180 },
 };

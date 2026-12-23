@@ -1,7 +1,6 @@
 // ours: models on the map. The great places (places3d.js) stand in for their markers, and on each journey that is drawn
-// one of its travellers (characters.js) walks at the head of the line, or stands at its end. The places have a size on
-// the land, so they grow as one comes closer; the travellers keep about the same size on screen, as the names do. Both
-// have a light of their own (the land draws with its own shaders).
+// one of its travellers (characters.js) walks at the head of the line, or stands at its end. Both have a size on the land,
+// so they grow as one comes closer, and a light of their own (the land draws with its own shaders).
 import * as THREE from "three";
 import { MODELS, PLACE_MODELS } from "./places3d.js";
 import { makeTraveller, TRAVELLER } from "./characters.js";
@@ -9,11 +8,10 @@ import { makeTraveller, TRAVELLER } from "./characters.js";
 // a place's model by its size: in miles, its height or for a low, wide one (a hill, a town on its mound) half its width;
 //    and the fewest pixels it keeps when seen from far
 const SIZE = { city: [10, 12], town: [8, 10], site: [7, 9] };
-// a traveller's height in pixels, for a figure of `norm` metres (hobbits count as a little taller than they are)
-const WALKER = 36, NORM = { frodo: 1.4, hobbit: 1.4, bilbo: 1.4, gimli: 1.6 };
+// a traveller's height for a figure of `norm` metres, in miles and the fewest pixels when seen from far (hobbits count as
+//    a little taller than they are)
+const WALKER = [3.5, 16], NORM = { frodo: 1.4, hobbit: 1.4, bilbo: 1.4, gimli: 1.6 };
 const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-// as the names grow and shrink a little with distance (createLabels)
-const near = (d) => Math.min(1.22, Math.max(0.8, Math.pow(700 / d, 0.2)));
 
 export function createModels({ scene, camera, items, sun, journeys, routes, GEO, CX, CY, meshHeight }) {
   // (three's lights give a white face 1/π of their intensity, and the map does no colour management: hence the numbers)
@@ -26,16 +24,18 @@ export function createModels({ scene, camera, items, sun, journeys, routes, GEO,
   // the places: a model where a name with a marker is one of PLACE_MODELS; its name keeps clear of it (item.icon)
   const places = [];
   for (const it of items) {
-    const id = it.dot && PLACE_MODELS[it.text];
-    if (!id) continue;
+    const spec = it.dot && PLACE_MODELS[it.text];
+    if (!spec) continue;
     it.icon = { h: 0, w: 0 };   // its box on screen in pixels, the room its name keeps clear of (set each frame)
     const holder = new THREE.Group(); holder.visible = false; holder.position.set(it.wx, it.baseY, it.wz); group.add(holder);
-    const p = { it, holder, size: SIZE[it.kind] ?? SIZE.site, height: 0, boxH: 0, boxW: 0, model: null };
+    holder.rotation.y = Math.PI - (spec.facing * Math.PI) / 180;   // its front (+z) the way it faces on the map
+    const p = { it, holder, size: (SIZE[it.kind] ?? SIZE.site).map((v) => v * (spec.size ?? 1)), height: 0, boxH: 0, boxW: 0, model: null };
     places.push(p);
-    Promise.resolve(MODELS[id]()).then((m) => {
+    Promise.resolve(MODELS[spec.model]()).then((m) => {
       const b = new THREE.Box3().setFromObject(m);
       p.boxH = b.max.y; p.boxW = Math.max(b.max.x - b.min.x, b.max.z - b.min.z);
       p.height = Math.max(p.boxH, 0.55 * p.boxW) || 1;
+      m.position.z = spec.forward ?? 0;
       holder.add(m); p.model = m;
     });
   }
@@ -68,8 +68,6 @@ export function createModels({ scene, camera, items, sun, journeys, routes, GEO,
       const k = Math.max(p.size[0], p.size[1] * pixelK * d) / p.height, px = k / (pixelK * d) / (L.scale || 1);
       p.holder.scale.setScalar(k * grow);
       L.icon.h = p.boxH * px; L.icon.w = 0.8 * p.boxW * px;
-      // turned to the camera, three-quarters on
-      p.holder.rotation.y = Math.atan2(camera.position.x - p.holder.position.x, camera.position.z - p.holder.position.z) + 0.45;
       if (p.model.userData.turning) p.model.userData.turning.rotation.y = 0.7 * Math.sin(now / 4200);
     }
     for (const w of walkers) {
@@ -91,7 +89,7 @@ export function createModels({ scene, camera, items, sun, journeys, routes, GEO,
       let d = camera.position.distanceTo(f.holder.position);
       f.holder.position.lerp(camera.position, Math.max(SIZE.city[0], SIZE.city[1] * pixelK * d) / d);
       d = camera.position.distanceTo(f.holder.position);
-      const s = (WALKER * near(d) * pixelK * d) / (NORM[who] ?? 1.85);
+      const s = Math.max(WALKER[0], WALKER[1] * pixelK * d) / (NORM[who] ?? 1.85);
       f.holder.scale.setScalar(s);
       f.P.ink.value = (0.9 * pixelK * d) / s;   // an outline about a pixel wide
       f.holder.visible = true;
