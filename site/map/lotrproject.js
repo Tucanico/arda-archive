@@ -1735,6 +1735,11 @@ function createLabels(THREE, canvas, items, env) {
     for (const M of cands) if (M !== self && M.dot && meets(b, M)) return true;
     return false;
   }
+  // ours: whether a name's box covers another place's model
+  function onModel(b, self) {
+    for (const M of cands) if (M !== self && M.icon && meets(b, M)) return true;
+    return false;
+  }
   function underName(L) {
     for (let i = 0; i < placed.length; i++) if (meets(placed[i], L)) return true;
     return false;
@@ -1782,7 +1787,8 @@ function createLabels(THREE, canvas, items, env) {
     cands.sort((p, q) => q.eff - p.eff);
     const rest = [];
     for (const L of cands) {
-      if (!hits(L.box)) { placed.push(L.box); L.target = L.want; if (L.above) L.side = L.prefer || 'above'; }
+      // (ours: a name with a marker that would cover another place's model tries its other sides too)
+      if (!hits(L.box) && !(L.above && onModel(L.box, L))) { placed.push(L.box); L.target = L.want; if (L.above) L.side = L.prefer || 'above'; }
       else if (L.above) rest.push(L);
     }
     // ours: then a name with no room above its marker (or on the side it prefers, L.prefer) tries the marker's other

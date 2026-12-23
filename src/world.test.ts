@@ -177,8 +177,8 @@ test("the earlier ages' map adds the lands of its age to ours, and keeps only th
   // No places, roads, borders or journeys of the Third Age, and only the names of ranges, rivers, seas, lakes and peaks.
   assert.deepEqual([first.PLACES, first.ROADS, first.BORDERS, first.JOURNEYS, first.NAMES], [[], [], [], [], []]);
   assert.deepEqual(first.PATH_NAMES, [["Misty Mountains", "range", "misty", 0.36, 1]]);
-  // A name known only from the Third Age is left out of the First Age.
-  assert.deepEqual(second.NAMES, [["Ice Bay of Forochel", -42.4, 291.1, "sea", 2]]);
+  // A name known only from the Third Age is left out of both ages.
+  assert.deepEqual(second.NAMES, []);
   // Beleriand's north is green: the cold is read further south there, and only on this map.
   assert.equal(first.CLIMATE.milder?.by, 340);
   assert.equal(buildWorld(data, basemap, ta(3018)).CLIMATE.milder, undefined);

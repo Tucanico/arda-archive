@@ -32,7 +32,9 @@ export function createModels({ scene, camera, items, sun, journeys, routes, GEO,
     const f = (spec.facing * Math.PI) / 180, fx = it.wx + Math.sin(f) * (spec.forward ?? 0), fz = it.wz - Math.cos(f) * (spec.forward ?? 0);
     holder.position.set(fx, spec.forward ? meshHeight(fx, fz) : it.baseY, fz);
     holder.rotation.y = Math.PI - f;   // its front (+z) the way it faces on the map
-    const p = { it, holder, size: (SIZE[it.kind] ?? SIZE.site).map((v) => v * (spec.size ?? 1)), height: 0, boxH: 0, boxW: 0, model: null };
+    // (spec.size scales its size on the land, not the fewest pixels it keeps, so that a small one still shows from far)
+    const [miles, px] = SIZE[it.kind] ?? SIZE.site;
+    const p = { it, holder, size: [miles * (spec.size ?? 1), px], height: 0, boxH: 0, boxW: 0, model: null };
     places.push(p);
     Promise.resolve(MODELS[spec.model]()).then((m) => {
       const b = new THREE.Box3().setFromObject(m);

@@ -116,8 +116,8 @@ const FIRST_AGE_GONE = new Set(["lune", "lune-w", "lune-e", "forlond", "forest-1
 // and hills that the Third Age named, and in the First Age none west of the Blue Mountains (Lindon's, the Gulf of
 // Lhûn's and the sea's off them).
 const AGES_NAMES = new Set(["sea", "water", "range", "river", "peak"]);
-// and in the First Age none of those known only from the Third Age (Forochel: Appendix A, I iii)
-const FIRST_AGE_UNNAMED = new Set(["Ice Bay of Forochel"]);
+// and none of those known only from the Third Age (Forochel: Appendix A, I iii)
+const AGES_UNNAMED = new Set(["Ice Bay of Forochel"]);
 const FIRST_AGE_WEST = -260;
 
 // How their view draws the features and places that became entries, from their data: a river's width
@@ -333,7 +333,7 @@ export function buildWorld(data: Dataset, basemap: BaseMap, date: ArdaDate, extr
   };
   if (age) {
     Object.assign(world, { PLACES: [], ROADS: [], BORDERS: [], HEDGES: [], WALLS: [] });
-    world.NAMES = NAMES.filter(([name, x, , kind]) => AGES_NAMES.has(kind) && !(age === "first" && (x < FIRST_AGE_WEST || FIRST_AGE_UNNAMED.has(name))));
+    world.NAMES = NAMES.filter(([name, x, , kind]) => AGES_NAMES.has(kind) && !AGES_UNNAMED.has(name) && !(age === "first" && x < FIRST_AGE_WEST));
     world.PATH_NAMES = PATH_NAMES.filter(([, kind, path]) => AGES_NAMES.has(kind) && !gone(path));
     // a narrow screen opens on the age's own land: Beleriand, or Númenor and Tol Eressëa
     world.OPEN_NARROW = age === "first" ? [[-1020, 320], [-280, -270]] : [[-1470, -200], [-640, -700]];

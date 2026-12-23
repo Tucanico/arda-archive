@@ -801,8 +801,8 @@ export const MODELS = {
 };
 
 // the places that have a model, by the name the map gives them: its model, the way its front faces (degrees clockwise
-//    from north), from the books and the lie of our map's land about it, its size against others of its kind, and how far
-//    forward it is set from the place's point (in miles)
+//    from north), from the books and the lie of our map's land about it, its size on the land against others of its kind
+//    (from far, all of a kind keep the same fewest pixels), and how far forward it is set from the place's point (in miles)
 export const PLACE_MODELS = {
   // the city looks east over the Pelennor, the rock and Mindolluin behind it, on our map to the west-north-west (RotK V.1)
   "Minas Tirith": { model: "minas-tirith", facing: 115 },

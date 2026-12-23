@@ -278,8 +278,8 @@ A feature with `age` (`first` or `second`) stands only in that age; one without 
 Middle-earth east of the Blue Mountains as the entries have it at the start of the Second Age, in both ages, since no
 entry has a First Age shape yet; in the First Age the Lhûn, its two streams, the Forlond's river and two of Lindon's
 woods are left out, as they lie under Beleriand. Only names of seas, lakes, ranges, rivers and peaks are kept from
-LotR Project's map (in the First Age none west of the Blue Mountains, nor the Ice Bay of Forochel's, a name known only
-from the Third Age), and no places, roads, borders or journeys yet. Beleriand's north is green, not pale with LotR
+LotR Project's map (in the First Age none west of the Blue Mountains, and in neither age the Ice Bay of Forochel's, a
+name known only from the Third Age), and no places, roads, borders or journeys yet. Beleriand's north is green, not pale with LotR
 Project's far-north cold: between Aman's coast and the Blue Mountains the map reads its cold 340 miles further south
 (`CLIMATE.milder` in [src/world.ts](../../src/world.ts)), while Araman and Middle-earth's north keep it.
 
