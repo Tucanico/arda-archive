@@ -10,7 +10,7 @@ import { makeTraveller, TRAVELLER } from "./characters.js";
 const SIZE = { city: [10, 12], town: [8, 10], site: [7, 9] };
 // a traveller's height for a figure of `norm` metres, in miles and the fewest pixels when seen from far (hobbits count as
 //    a little taller than they are)
-const WALKER = [3.5, 16], NORM = { frodo: 1.4, hobbit: 1.4, bilbo: 1.4, gimli: 1.6 };
+const WALKER = [3.5, 16], NORM = { frodo: 1.4, "frodo-lorien": 1.4, pippin: 1.4, bilbo: 1.4, "bilbo-sting": 1.4, "bilbo-late": 1.4, gimli: 1.6 };
 const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 export function createModels({ scene, camera, items, sun, journeys, routes, GEO, CX, CY, meshHeight }) {

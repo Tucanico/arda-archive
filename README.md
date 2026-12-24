@@ -18,7 +18,8 @@ The great places have small 3D models of ours in place of their markers ([site/m
 and a traveller walks at the head of each journey that is drawn ([site/map/characters.js](site/map/characters.js)). The
 travellers are built on [Quaternius](https://quaternius.com)'s CC0 kits (Universal Base Characters, Modular Character
 Outfits - Fantasy, Universal Animation Library), in [public/models/people/](public/models/people/), with their record
-in its [LICENSE.txt](public/models/people/LICENSE.txt).
+in its [LICENSE.txt](public/models/people/LICENSE.txt). Each traveller has a build, face, outfit and gear of its own made
+there, some changing along the way (Frodo after Lórien, Bilbo after the trolls and the goblins, Aragorn after Lórien).
 
 ## Setup
 

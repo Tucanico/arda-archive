@@ -1,7 +1,9 @@
-// ours: the travellers on the journeys: Frodo, Gandalf, Strider, Gimli and other hobbits, on Quaternius's CC0 bodies
+// ours: the travellers on the journeys: Frodo, Pippin, Bilbo, Gandalf, Strider and Gimli, on Quaternius's CC0 bodies
 // (public/models/people, its LICENSE.txt), put together on one skeleton, the outfits' (the base body gives only the
-// head and neck, and a hobbit's bare shins). Their outfits are repainted and their own cloaks, robes, mail, hats,
-// beards and gear made here, from the books' descriptions. Bind space: metres, y up, +z forward, +x the figure's left.
+// head and neck, and a hobbit's bare shins). Each has a build of its own (bones scaled, the face reshaped and painted),
+// its outfit repainted, and its own cloaks, coats, mail, hats, beards and gear made here. What each wears comes from the
+// books where they say; some shapes are after the films, as the project allows (CLAUDE.md), and each figure's comment
+// says which. Bind space: metres, y up, +z forward, +x the figure's left.
 // The map draws without colour management, so colours and textures are taken as they are.
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -48,19 +50,21 @@ export async function person(spec) {
   return { root, skeleton, bones, meshes: skinned(root) };
 }
 
-
 const INK = 0x2a1f15;
+const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const bump = (a, b, x) => { const t = (x - a) / (b - a); return t <= 0 || t >= 1 ? 0 : Math.sin(Math.PI * t); };
 
 // --- paint -------------------------------------------------------------------------------------------------------
-// a copy of a material whose texture has its colours changed pixel by pixel: rule(h 0-360, s, v) -> [h, s, v]
+// a copy of a material whose texture has its colours changed pixel by pixel: rule(h 0-360, s, v) -> [h, s, v]; then
+// post(context, size) may paint on it
 const painted = new Map();
 function hsv(r, g, b) { const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; let h = 0; if (d) h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return [(h * 60 + 360) % 360, mx ? d / mx : 0, mx]; }
 function rgb(h, s, v) { const c = v * s, x = c * (1 - Math.abs(((h / 60) % 2) - 1)), m = v - c; const [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x]; return [r + m, g + m, b + m]; }
-function repaint(material, key, rule, size = 1024) {
+function repaint(material, key, rule, post, size = 1024) {
   const id = material.map.uuid + key;
   if (!painted.has(id)) {
     const c = document.createElement("canvas"); c.width = c.height = size;
-    const x = c.getContext("2d"); x.drawImage(material.map.image, 0, 0, size, size);
+    const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(material.map.image, 0, 0, size, size);
     const im = x.getImageData(0, 0, size, size), d = im.data;
     for (let i = 0; i < d.length; i += 4) {
       const [h, s, v] = rule(...hsv(d[i] / 255, d[i + 1] / 255, d[i + 2] / 255));
@@ -68,6 +72,7 @@ function repaint(material, key, rule, size = 1024) {
       d[i] = r * 255; d[i + 1] = g * 255; d[i + 2] = b * 255;
     }
     x.putImageData(im, 0, 0);
+    post?.(x, size);
     const t = new THREE.CanvasTexture(c); t.flipY = material.map.flipY; t.colorSpace = THREE.NoColorSpace; t.channel = material.map.channel;
     painted.set(id, t);
   }
@@ -75,16 +80,48 @@ function repaint(material, key, rule, size = 1024) {
 }
 const near = (h, c, w) => Math.abs((((h - c) % 360) + 540) % 360 - 180) < w;
 const RULES = {
-  // Strider: "a stained cloak of heavy dark-green cloth", boots "caked with mud" (FotR I.9)
+  // Strider's tunic and leggings: "a stained cloak of heavy dark-green cloth", boots "caked with mud" (FotR I.9)
   strider: (h, s, v) => near(h, 115, 50) ? [100, s * 0.42, v * 0.62] : near(h, 25, 25) && s > 0.25 ? [h + 4, s * 0.8, v * 0.8] : [h, s * 0.85, v * 0.95],
-  // Gimli: the green cloth becomes mail grey, the leather darker
-  gimli: (h, s, v) => near(h, 115, 50) ? [215, 0.06, v * 0.95 + 0.12] : [h, s * 0.85, v * 0.85],
-  // Frodo: dark green breeches, a cream shirt, a brown waistcoat
+  // Gimli: the green cloth a dark red-brown, the leather darker
+  gimli: (h, s, v) => near(h, 115, 50) ? [8, s * 0.55, v * 0.62] : [h, s * 0.85, v * 0.8],
+  // the hobbits: a cream shirt, and breeches dark green (Frodo), brown (Pippin) or olive (Bilbo)
   frodo: (h, s, v) => v < 0.3 && s > 0.15 ? [95, s * 0.7, v * 1.1] : [h, s, v],
+  pippin: (h, s, v) => v < 0.3 && s > 0.15 ? [28, s * 0.85, v * 1.2] : [h, s, v],
+  bilbo: (h, s, v) => v < 0.3 && s > 0.15 ? [70, s * 0.6, v * 1.05] : [h, s, v],
   // Gandalf: all grey
   gandalf: (h, s, v) => [h, s * 0.12, v * 0.85 + 0.06],
   // Gandalf's "immense black boots" (The Hobbit, ch. 1)
   black: (h, s, v) => [h, s * 0.3, v * 0.32],
+};
+// the face on the skin texture (its first 400 pixels of 1024 each way): where the cheeks, the nose and the mouth are
+const FACE = { cheeks: [[105, 242], [275, 242]], nose: [190, 236], mouth: [190, 273], chin: [190, 318] };
+// o: { shave, stubble (strength 0-1), cheeks, nose (redder), lines (an old face's) }
+const face = (o) => (x, size) => {
+  const k = size / 1024;
+  const blob = (cx, cy, rx, ry, col, a) => {
+    x.save(); x.translate(cx * k, cy * k); x.scale(1, ry / rx);
+    const g = x.createRadialGradient(0, 0, 0, 0, 0, rx * k); g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(0.55, `rgba(${col},${a * 0.75})`); g.addColorStop(1, `rgba(${col},0)`);
+    x.fillStyle = g; x.fillRect(-rx * k, -rx * k, 2 * rx * k, 2 * rx * k); x.restore();
+  };
+  // the lips are kept as they are under what is painted round them
+  const keep = document.createElement("canvas"); keep.width = keep.height = size; keep.getContext("2d").drawImage(x.canvas, 0, 0);
+  const t = x.getImageData(190 * k, 150 * k, 1, 1).data, tone = `${t[0]},${t[1]},${t[2]}`;
+  if (o.shave) blob(...FACE.chin, 150, 82, tone, o.shave);
+  if (o.stubble) blob(...FACE.chin, 145, 78, "48,34,26", o.stubble);
+  x.save(); x.beginPath(); x.ellipse(FACE.mouth[0] * k, FACE.mouth[1] * k, 36 * k, 11 * k, 0, 0, Math.PI * 2); x.clip(); x.drawImage(keep, 0, 0); x.restore();
+  if (o.cheeks) for (const c of FACE.cheeks) blob(...c, 46, 38, "214,92,76", o.cheeks);
+  if (o.nose) blob(...FACE.nose, 26, 22, "205,86,70", o.nose);
+  if (o.lines) {
+    x.strokeStyle = `rgba(78,50,38,${o.lines})`; x.lineWidth = 2.4 * k; x.lineCap = "round";
+    const line = (pts) => { x.beginPath(); x.moveTo(pts[0] * k, pts[1] * k); x.quadraticCurveTo(pts[2] * k, pts[3] * k, pts[4] * k, pts[5] * k); x.stroke(); };
+    for (const y of [112, 126, 140]) line([128, y + 4, 190, y - 6, 252, y + 4]);   // the brow
+    for (const s of [-1, 1]) {
+      const ex = 190 + s * 82;
+      for (const d of [-9, 0, 9]) line([ex, 184 + d * 0.4, ex + s * 9, 184 + d, ex + s * 18, 184 + d * 1.8]);   // the eyes' corners
+      line([190 + s * 62, 200, 190 + s * 50, 207, 190 + s * 34, 202]);   // under the eyes
+      line([190 + s * 24, 246, 190 + s * 40, 266, 190 + s * 44, 292]);   // nose to mouth
+    }
+  }
 };
 
 // --- ink -----------------------------------------------------------------------------------------------------------
@@ -119,17 +156,26 @@ function rod(a, b, r, material, rb = r) {
   const A = V(a), B = V(b), m = mesh(new THREE.CylinderGeometry(rb, r, A.distanceTo(B), 10), material);
   m.position.copy(A).add(B).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.clone().sub(A).normalize()); return m;
 }
+const tube = (pts, r, material, seg = 20) => mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(V)), seg, r, 8), material);
+const noInk = (o) => { o.traverse((c) => (c.userData.noInk = true)); return o; };
 // a lathe of [radius, height] in bind space, oval (sx, sz), with folds that grow toward the hem, and an opening of
-// `gap` radians centred on `face` (0: the front, PI: the back)
-function lathe(profile, { sx = 1, sz = 0.85, gap = 0, face = 0, folds = 0, amp = 0, z = 0, back = 0, bend, seg = 56 } = {}) {
+// `gap` radians centred on `face` (0: the front, PI: the back), narrowing to `gapTop` at the top; `close` draws the
+// front in toward the neck at the top (a cloak fastened at the throat)
+function lathe(profile, { sx = 1, sz = 0.85, gap = 0, gapTop, close = 0, face = 0, folds = 0, amp = 0, z = 0, back = 0, bend, seg = 56 } = {}) {
   // listed from the bottom up, so that the faces look outward
   const pts = (profile[0][1] > profile[profile.length - 1][1] ? [...profile].reverse() : profile).map(([r, y]) => new THREE.Vector2(r, y));
   const geo = new THREE.LatheGeometry(pts, seg, face + gap / 2, Math.PI * 2 - gap);
   const p = geo.attributes.position, ys = profile.map((q) => q[1]), y0 = Math.min(...ys), y1 = Math.max(...ys);
   for (let i = 0; i < p.count; i++) {
     let x = p.getX(i), y = p.getY(i), zz = p.getZ(i);
-    const t = (y1 - y) / (y1 - y0 || 1), f = 1 + amp * t * Math.sin(folds * Math.atan2(x, zz));
+    const t = Math.min(1, Math.max(0, (y1 - y) / (y1 - y0 || 1)));   // (the stored heights are 32-bit)
+    if (gapTop !== undefined) {
+      const r = Math.hypot(x, zz), g = gapTop + (gap - gapTop) * t ** 0.7, a = face + g / 2 + (Math.floor(i / pts.length) / seg) * (Math.PI * 2 - g);
+      x = r * Math.sin(a); zz = r * Math.cos(a);
+    }
+    const f = 1 + amp * t * Math.sin(folds * Math.atan2(x, zz));
     x *= sx * f; zz = zz * sz * f + z; if (zz < 0) zz -= back * t * t * Math.min(1, -zz / 0.15);
+    if (close && zz > 0) zz *= 1 - close * (1 - Math.min(1, t * 2.2)) ** 2;
     if (bend) [x, y, zz] = bend(x, y, zz, t);
     p.setXYZ(i, x, y, zz);
   }
@@ -139,7 +185,6 @@ function lathe(profile, { sx = 1, sz = 0.85, gap = 0, face = 0, folds = 0, amp =
 function cloth(P, geo, material, { leg = 0.55, legFrom = 0.95, legTo = 0.25, calf = 0 } = {}) {
   const bones = P.skeleton.bones, ix = (n) => bones.indexOf(P.bones.get(n));
   const p = geo.attributes.position, si = [], sw = [];
-  const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), y = p.getY(i), w = new Map();
     const add = (n, v) => v > 1e-4 && w.set(n, (w.get(n) ?? 0) + v);
@@ -163,204 +208,101 @@ function fix(P, bone, obj) {
 }
 // a piece that follows a bone's place but keeps its own upright angle (a staff, an axe in the hand)
 function carry(P, bone, obj, grip) { P.carried.push({ bone: P.bones.get(bone), obj, grip: V(grip) }); P.root.add(obj); return obj; }
+// the head's own shape: fn(x, y, z) -> [x, y, z] on the head, its hair and brows (not the neck below y 1.52); the normals
+// are kept, the changes being small
+function reshape(P, fn) {
+  for (const m of P.meshes) {
+    const s = m.userData.src;
+    if (!s?.url || s.url === URL.ranger || s.url === URL.peasant) continue;
+    m.geometry = m.geometry.clone();
+    const p = m.geometry.attributes.position;
+    for (let i = 0; i < p.count; i++) { const y = p.getY(i); if (y < 1.52) continue; const [a, b, c] = fn(p.getX(i), y, p.getZ(i), ss(1.52, 1.6, y)); p.setXYZ(i, a, b, c); }
+  }
+}
+// noses: grown (k > 0) or made smaller, and dropped at the tip
+const nose = (x, y, z, k, drop = 0) => {
+  const w = ss(0.034, 0.012, Math.abs(x)) * bump(1.625, 1.72, y) * ss(0.072, 0.095, z);
+  return [x * (1 + 0.6 * k * w), y - drop * w * ss(0.09, 0.12, z), z + (z - 0.072) * k * w];
+};
 
 // a beard hanging from the chin (top), first coming forward over the chest by fwd
-function beard(top, len, width, color, { sz = 0.45, fwd = 0.1, folds = 13 } = {}) {
+function beard(top, len, width, color, { sz = 0.45, fwd = 0.1, folds = 13, fork = 0 } = {}) {
   const prof = [[0, 0], [0.25, 0.04], [0.6, 0.16], [0.85, 0.36], [1, 0.58], [0.92, 0.78], [0.6, 0.93], [0, 1]].map(([r, y]) => [r * width, -y * len]);
   const geo = new THREE.LatheGeometry(prof.map(([r, y]) => new THREE.Vector2(r, y)).reverse(), 72);
   const p = geo.attributes.position;
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), y = p.getY(i), z = p.getZ(i), t = -y / len, a = Math.atan2(x, z), f = 1 + (0.13 * Math.sin(folds * a) + 0.06 * Math.sin(folds * 2.3 * a + 1)) * Math.min(1, t * 3);
-    p.setXYZ(i, x * f + top[0], y + top[1], z * sz * f + top[2] + fwd * (1 - (1 - Math.min(1, t / 0.32)) ** 2));
+    // a fork: the lower part parted in two
+    const parted = fork * ss(0.55, 1, t) * (1 - Math.min(1, Math.abs(x) / (width * 0.45)));
+    p.setXYZ(i, x * f + top[0], y + top[1] + parted * len * 0.25, z * sz * f + top[2] + fwd * (1 - (1 - Math.min(1, t / 0.32)) ** 2));
   }
   geo.computeVertexNormals();
   return mesh(geo, std(color, { rough: 1 }));
 }
-
-// --- the four -------------------------------------------------------------------------------------------------------
-const HEAD = { url: URL.base, cut: (p, i) => p.getY(i) > 1.47 && Math.abs(p.getX(i)) < 0.17 };
-const HANDS = () => ({ url: URL.ranger, only: (m) => m.name === "Male_Ranger_Arms", hands: true });
-const hair = (n, color) => ({ url: URL.hair(n), color });
-
-async function build(spec, extra) {
-  const P = await person(spec);
-  P.carried = [];
-  P.armature = P.meshes[0].parent; P.bindMatrix = P.meshes[0].bindMatrix;
-  for (const m of P.meshes) {
-    const src = m.userData.src ?? (m.name === "Male_Ranger_Arms" ? { hands: true } : undefined);
-    const [L, S, H] = spec.skin ?? [1.25, 0.8, 0];
-    const skinRule = (h, s, v) => [h + H, s * S, v * L], skinlike = (h, s, v) => near(h, 22, 18) && s > 0.22 && s < 0.8 && v > 0.25;
-    if (m.material.name === "MI_Superhero_Male") m.material = repaint(m.material, "skin" + spec.ruleName, skinRule);
-    else if (src?.color !== undefined) { m.material = m.material.clone(); m.material.color.set(src.color); }
-    else if (src?.hands) m.material = repaint(m.material, "hands" + spec.ruleName, (h, s, v) => skinlike(h, s, v) ? skinRule(h, s, v) : spec.rule(h, s, v));
-    else if (src?.rule) m.material = repaint(m.material, src.ruleName, src.rule);
-    else if (!src || src.url !== URL.base) m.material = repaint(m.material, spec.ruleName, spec.rule);
+// a moustache from under the nose, drooping to either side of the mouth
+function moustache(color, { len = 0.05, droop = 0.04, r = 0.011, strands = 1 } = {}) {
+  const g = new THREE.Group(), m = std(color, { rough: 1 });
+  for (const s of [-1, 1]) for (let k = 0; k < strands; k++) {
+    const o = strands > 1 ? (k / (strands - 1) - 0.5) : 0, dy = o * 0.008, dz = -Math.abs(o) * 0.006;
+    g.add(tube([[s * 0.004, 1.652 + dy, 0.113 + dz], [s * 0.022, 1.645 + dy, 0.11 + dz], [s * (0.016 + len * 0.6), 1.632 - droop * 0.3 + dy, 0.1 + dz], [s * (0.02 + len * (0.7 + 0.2 * o)), 1.625 - droop * (1 + 0.3 * o), 0.09 + dz]], r, m, 12));
   }
-  await extra(P);
-  P.ink = { value: 0.0055 };
-  inkAll(P.root, P.ink);
-  P.clips = await clips();
-  for (const [n, s] of Object.entries(spec.boneScale ?? {})) P.bones.get(n).scale.setScalar(s);
-  // the person stands in a group that carries its size and proportions
-  const g = new THREE.Group(); g.add(P.root); g.scale.set(...(spec.scale ?? [1, 1, 1]));
-  for (const [n, s] of Object.entries(spec.counter ?? {})) P.bones.get(n).scale.set(...s);
-  g.userData.person = P;
-  g.userData.update = () => {
-    for (const c of P.carried) { P.root.updateMatrixWorld(true); const w = c.bone.getWorldPosition(new THREE.Vector3()); P.root.worldToLocal(w); c.obj.position.copy(w).sub(c.grip); }
-  };
   return g;
 }
-
-export const CHARACTERS = {
-  async strider() {
-    const r = { rule: RULES.strider, ruleName: "strider" };
-    return build({ outfit: URL.ranger, ...r, skin: [1.12, 0.85, 0], hide: ["Pauldron"],
-      extra: [HEAD, hair("Eyebrows_Regular", 0x2a2018)] }, async (P) => {
-      // the heavy cloak, hanging from the shoulders behind, open in front
-      const cloak = lathe([[0.1, 1.56], [0.2, 1.52], [0.27, 1.45], [0.28, 1.32], [0.29, 1.1], [0.31, 0.85], [0.34, 0.62], [0.37, 0.48], [0.38, 0.42]],
-        { sz: 0.9, gap: 2.5, folds: 9, amp: 0.07, z: -0.02 });
-      cloth(P, cloak, std(0x313b2c, { double: true }), { leg: 0.75, legTo: 0.45 });
-      // the sword in its sheath at the left hip, hanging back
-      const sw = new THREE.Group();
-      sw.add(rod([0.2, 0.98, 0.08], [0.27, 0.32, -0.26], 0.018, std(0x2e241c)));
-      sw.add(rod([0.19, 1.0, 0.09], [0.175, 1.14, 0.16], 0.011, std(0x3a2c22)));
-      sw.add(mesh(new THREE.BoxGeometry(0.11, 0.016, 0.022), std(0x9a9ca2, { metal: 0.7, rough: 0.35 }), { pos: [0.19, 1.0, 0.09], rot: [0.5, 0, 0.2] }));
-      sw.add(mesh(new THREE.SphereGeometry(0.018, 10, 8), std(0x9a9ca2, { metal: 0.7, rough: 0.35 }), { pos: [0.173, 1.15, 0.165] }));
-      fix(P, "pelvis", sw);
-    });
-  },
-
-  // a hobbit: Frodo by default; Bilbo in the dark-green hood and cloak he borrowed from Dwalin (The Hobbit, ch. 2), with
-  // no pack; Merry or Pippin with no Sting
-  async frodo({ cloakColor = 0x6b7563, hood = false, pack: withPack = true, sting: withSting = true, hairColor = 0x3b2616 } = {}) {
-    const r = { rule: RULES.frodo, ruleName: "frodo" }, darkGreen = (h, s, v) => [100, s * 0.45, v * 0.55];
-    return build({ outfit: URL.peasant, ...r, skin: [1.32, 0.78, 2], hide: ["Feet"], scale: [0.6, 0.6, 0.6], boneScale: { Head: 1.1, foot_l: 1.18, foot_r: 1.18 },
-      extra: [HEAD, { url: URL.base, cut: (p, i) => p.getY(i) < 0.46 }, HANDS(), hair("Hair_Buzzed", hairColor), hair("Eyebrows_Regular", hairColor),
-        ...(hood ? [{ url: URL.ranger, only: (m) => m.name === "Male_Ranger_Head_Hood", rule: darkGreen, ruleName: "dark-green" }] : [])] }, async (P) => {
-      // dark curls over the top and back of the head
-      const hairM = std(hairColor, { rough: 1 }), curls = new THREE.Group();
-      for (let k = 0; k < 70; k++) {
-        const u = (k * 0.618034) % 1, ph = Math.acos(1 - 1.3 * (k / 70)), th = u * Math.PI * 2;
-        const x = Math.sin(ph) * Math.sin(th), y = Math.cos(ph), z = Math.sin(ph) * Math.cos(th);
-        if (z > 0.35 && y < 0.6) continue;
-        curls.add(mesh(new THREE.SphereGeometry(0.019, 8, 6), hairM, { pos: [x * 0.088, 1.715 + y * 0.095, -0.01 + z * 0.1] }));
-      }
-      curls.traverse((o) => (o.userData.noInk = true));
-      if (!hood) fix(P, "Head", curls);
-      // hair on the feet
-      for (const [side, x] of [["foot_l", 0.082], ["foot_r", -0.082]]) {
-        const tuft = new THREE.Group();
-        for (let k = 0; k < 9; k++) tuft.add(mesh(new THREE.SphereGeometry(0.021, 6, 5), hairM, { pos: [x + ((k % 3) - 1) * 0.026, 0.075 - Math.floor(k / 3) * 0.012, -0.0 + Math.floor(k / 3) * 0.04] }));
-        tuft.traverse((o) => (o.userData.noInk = true)); fix(P, side, tuft);
-      }
-      // the elven cloak, grey-green, to the knee, its hood down at the back
-      const cloak = lathe([[0.1, 1.55], [0.2, 1.51], [0.26, 1.44], [0.27, 1.3], [0.28, 1.1], [0.3, 0.85], [0.32, 0.62], [0.33, 0.55]], { sz: 0.9, gap: 2.3, folds: 8, amp: 0.06, z: -0.02 });
-      cloth(P, cloak, std(cloakColor, { double: true }));
-      if (!hood) fix(P, "spine_03", mesh(new THREE.TorusGeometry(0.1, 0.035, 8, 20, Math.PI * 1.3), std(cloakColor), { pos: [0, 1.52, -0.08], rot: [Math.PI / 2 + 0.3, 0, Math.PI * 0.85 - Math.PI / 2] }));
-      if (!withPack) { if (withSting) fixSting(P); return; }
-      // the pack and its bedroll
-      const pack = new THREE.Group(), leather = std(0x6a4b2d);
-      pack.add(mesh(new THREE.BoxGeometry(0.3, 0.36, 0.14, 2, 2, 2), leather, { pos: [0, 1.25, -0.22] }));
-      pack.add(mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.36, 14), std(0x8a7a58), { pos: [0, 1.47, -0.2], rot: [0, 0, Math.PI / 2] }));
-      for (const x of [-0.12, 0.12]) pack.add(rod([x, 1.42, -0.14], [x * 0.95, 1.42, 0.16], 0.012, std(0x4a3420)));
-      fix(P, "spine_03", pack);
-      if (withSting) fixSting(P);
-    });
-  },
-
-  async gandalf() {
-    const r = { rule: RULES.gandalf, ruleName: "gandalf" };
-    return build({ outfit: URL.peasant, ...r, skin: [1.36, 0.62, 0], hide: ["Feet"],
-      extra: [HEAD, HANDS(), { url: URL.ranger, only: (m) => m.name === "Male_Ranger_Feet_Boots", rule: RULES.black, ruleName: "black" },
-        hair("Hair_Long", 0xe8e6e0), hair("Hair_Beard", 0xeceae4), hair("Eyebrows_Regular", 0xf0efea)] }, async (P) => {
-      const grey = std(0x8c8d90, { double: true });
-      // the long robe from the waist to the ground, and the grey cloak behind
-      cloth(P, lathe([[0.19, 1.1], [0.2, 0.98], [0.22, 0.8], [0.25, 0.55], [0.29, 0.3], [0.32, 0.1], [0.33, 0.04]], { sz: 0.86, folds: 10, amp: 0.06, back: 0.14 }), grey, { leg: 0.9, legTo: 0.35, calf: 0.55 });
-      cloth(P, lathe([[0.1, 1.56], [0.2, 1.52], [0.27, 1.45], [0.28, 1.3], [0.3, 1.0], [0.34, 0.6], [0.37, 0.3], [0.38, 0.16]], { sz: 0.92, gap: 2.2, folds: 10, amp: 0.07, z: -0.025, back: 0.16 }), std(0x7d7e82, { double: true }), { leg: 0.85, legTo: 0.3, calf: 0.45 });
-      // the long white beard, down below the waist (The Hobbit, ch. 1), lying on the chest
-      const b = beard([0, 1.645, 0.085], 0.6, 0.08, 0xcfccc4, { sz: 0.42, fwd: 0.115, folds: 19 });
-      fix(P, "Head", b);
-      // a silver scarf
-      const silver = std(0xa9aeb6, { metal: 0.5, rough: 0.5 });
-      const scarf = new THREE.Group();
-      scarf.add(mesh(new THREE.TorusGeometry(0.085, 0.028, 10, 28), silver, { pos: [0, 1.535, 0.0], rot: [Math.PI / 2 + 0.25, 0, 0], scale: [1.15, 1, 1] }));
-      scarf.add(rod([0.06, 1.52, 0.1], [0.075, 1.32, 0.17], 0.022, silver, 0.026));
-      fix(P, "spine_03", scarf);
-      // the tall pointed blue hat, its brim drooping, its tip bent back
-      const hatG = lathe([[0.0, 1.765], [0.23, 1.758], [0.235, 1.765], [0.105, 1.79], [0.1, 1.81], [0.08, 1.92], [0.055, 2.03], [0.03, 2.13], [0.01, 2.2], [0, 2.215]], { sz: 1, bend: (x, y, z) => {
-        const rr = Math.hypot(x, z); if (y < 1.775 && rr > 0.11) y -= 0.02 * ((rr - 0.11) / 0.125) ** 2 * (0.4 + 0.6 * Math.abs(z / rr));
-        if (y > 1.85) { z -= 2.4 * (y - 1.85) ** 2; x += 0.5 * (y - 1.85) ** 2; } return [x, y, z]; } });
-      const hat = mesh(hatG, std(0x4d5b78)); hat.position.set(0, 0, 0.012);
-      const band = mesh(new THREE.TorusGeometry(0.103, 0.01, 8, 28), std(0x34405a), { pos: [0, 1.795, 0.012], rot: [Math.PI / 2, 0, 0] });
-      fix(P, "Head", hat); fix(P, "Head", band);
-      // a gnarled staff in the right hand, kept upright
-      const staff = new THREE.Group(), wood = std(0x6b4a2e, { rough: 0.9 });
-      const pts = [[0, -0.8, 0], [0.008, -0.4, 0.004], [-0.006, 0.1, -0.004], [0.01, 0.6, 0.006], [0, 1.0, 0]].map(V);
-      staff.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.016, 8), wood));
-      for (const [dx, dy, dz] of [[0, 1.02, 0], [0.018, 1.05, -0.01], [-0.016, 1.04, 0.012]]) staff.add(mesh(new THREE.SphereGeometry(0.026, 10, 8), wood, { pos: [dx, dy, dz] }));
-      carry(P, "middle_01_r", staff, [0, 0, 0]);
-    });
-  },
-
-  async gimli() {
-    const r = { rule: RULES.gimli, ruleName: "gimli" };
-    return build({ outfit: URL.ranger, ...r, skin: [1.24, 0.9, -3], hide: ["Pauldron", "Head_Hood"], scale: [0.98, 0.74, 0.98], counter: { Head: [1, 1.3, 1] },
-      extra: [HEAD, hair("Hair_Beard", 0x3f2a1c), hair("Eyebrows_Regular", 0x3f2a1c)] }, async (P) => {
-      // a mail hauberk to the knee
-      const mail = mailTexture();
-      cloth(P, lathe([[0.07, 1.565], [0.16, 1.54], [0.245, 1.47], [0.25, 1.32], [0.235, 1.12], [0.235, 1.0], [0.25, 0.85], [0.27, 0.62], [0.28, 0.5]], { sz: 0.85, folds: 22, amp: 0.012 }),
-        std(0xa4a7ad, { metal: 0.5, rough: 0.6, map: mail }), { leg: 0.6, legTo: 0.5 });
-      const belt = new THREE.Group();
-      belt.add(mesh(new THREE.TorusGeometry(0.24, 0.022, 8, 36), std(0x4a3020), { pos: [0, 1.0, 0], rot: [Math.PI / 2, 0, 0], scale: [1, 0.87, 1] }));
-      belt.add(mesh(new THREE.BoxGeometry(0.07, 0.06, 0.02), std(0xc9a43c, { metal: 0.7, rough: 0.3 }), { pos: [0, 1.0, 0.21] }));
-      fix(P, "spine_01", belt);
-      // the helm with its nasal, and the great beard over the hauberk to the belt
-      const steel = std(0x9ea0a6, { metal: 0.65, rough: 0.35 }), helm = new THREE.Group();
-      helm.add(mesh(new THREE.SphereGeometry(0.108, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), steel, { pos: [0, 1.735, -0.01], scale: [0.92, 0.95, 1.05] }));
-      helm.add(mesh(new THREE.TorusGeometry(0.1, 0.01, 8, 32), steel, { pos: [0, 1.737, -0.01], rot: [Math.PI / 2, 0, 0], scale: [0.95, 1.08, 1] }));
-      helm.add(mesh(new THREE.BoxGeometry(0.016, 0.07, 0.012), steel, { pos: [0, 1.71, 0.103] }));
-      fix(P, "Head", helm);
-      fix(P, "Head", beard([0, 1.64, 0.09], 0.62, 0.12, 0x3f2a1c, { sz: 0.38, fwd: 0.13, folds: 17 }));
-      // the axe in the right hand, slanting up past the shoulder
-      const axe = new THREE.Group(), wood = std(0x5e4129, { rough: 0.9 });
-      axe.add(rod([0, -0.35, 0.05], [0, 0.62, -0.06], 0.018, wood));
-      const blade = new THREE.Shape();
-      blade.moveTo(0, -0.05); blade.lineTo(0.08, -0.06); blade.quadraticCurveTo(0.17, -0.15, 0.22, -0.18); blade.quadraticCurveTo(0.26, 0, 0.22, 0.17); blade.quadraticCurveTo(0.16, 0.12, 0.08, 0.06); blade.lineTo(0, 0.05); blade.lineTo(0, -0.05);
-      axe.add(mesh(new THREE.ExtrudeGeometry(blade, { depth: 0.02, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.008, bevelSegments: 2 }), steel, { pos: [-0.012, 0.5, -0.06], rot: [0, -Math.PI / 2, 0] }));
-      axe.add(mesh(new THREE.BoxGeometry(0.045, 0.07, 0.05), steel, { pos: [0, 0.5, -0.05] }));
-      axe.rotation.set(-0.15, 0, -0.25);
-      carry(P, "middle_01_r", axe, [0, 0, 0]);
-    });
-  },
-};
-
-// Sting at the left hip
-function fixSting(P) {
-  const sting = new THREE.Group();
-  sting.add(rod([0.2, 0.92, 0.06], [0.25, 0.55, -0.12], 0.014, std(0x3a2c22)));
-  sting.add(mesh(new THREE.BoxGeometry(0.07, 0.012, 0.016), std(0xb9bcc2, { metal: 0.7, rough: 0.35 }), { pos: [0.198, 0.93, 0.065], rot: [0.45, 0, 0] }));
-  sting.add(rod([0.197, 0.935, 0.066], [0.19, 1.0, 0.1], 0.009, std(0x3a2c22)));
-  fix(P, "pelvis", sting);
+// a braid: beads down from a point, ending in a clasp
+function braid(from, n, color, clasp) {
+  const g = new THREE.Group(), m = std(color, { rough: 1 });
+  for (let k = 0; k < n; k++) g.add(mesh(new THREE.SphereGeometry(0.016, 10, 8), m, { pos: [from[0] + (k % 2 ? 0.004 : -0.004), from[1] - k * 0.026, from[2] + k * 0.004], scale: [1, 1.35, 0.9] }));
+  g.add(mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.026, 12), std(clasp, { metal: 0.7, rough: 0.3 }), { pos: [from[0], from[1] - n * 0.026, from[2] + n * 0.004] }));
+  return g;
 }
-
-// who walks a journey: one of its travellers (and after a stop, another, for one who falls or parts there)
-export const TRAVELLER = {
-  "frodo-to-rivendell": [["frodo"]],
-  "frodo-and-sam-to-mount-doom": [["frodo"]],
-  "fellowship-to-parth-galen": [["gandalf"], ["strider", 4]],   // Gandalf falls in Moria; past the East-gate, Aragorn leads
-  "three-hunters": [["gimli"]],
-  "grey-company": [["strider"]],
-  "merry-and-pippin": [["hobbit"]],
-  "bilbo-there-and-back": [["bilbo"]],
+// a cloak from the shoulders, to the hem at y `hem`, open in front by `gap` (or fastened at the throat: gapTop and close)
+const cloakGeo = (hem, { gap = 2.3, gapTop, close = 0, width = 1, folds = 8, amp = 0.06, back = 0 } = {}) => {
+  const prof = [[0.1, 1.56], [0.2, 1.52], [0.26, 1.45], [0.27, 1.3], [0.28, 1.1], [0.3, 0.85], [0.33, 0.6], [0.36, 0.35], [0.38, 0.15]].filter(([, y]) => y > hem);
+  prof.push([prof[prof.length - 1][0] + 0.01, hem]);
+  return lathe(prof.map(([r, y]) => [r * width, y]), { sz: 0.9, gap, gapTop, close, folds, amp, z: -0.02, back });
 };
-const VARIANTS = {
-  hobbit: () => CHARACTERS.frodo({ sting: false, hairColor: 0x6a4524, cloakColor: 0x66705e }),
-  bilbo: () => CHARACTERS.frodo({ hood: true, pack: false, sting: false, cloakColor: 0x3a4a30 }),
-};
-// a new figure of one of them: a group standing on its feet at the origin, facing +z, with userData.person (its clips,
-// its parts) and userData.update (to call after its mixer each frame)
-export const makeTraveller = (who) => (VARIANTS[who] ?? CHARACTERS[who])();
-
+// a hood down on the shoulders behind
+const hoodDown = (color, s = 1) => mesh(new THREE.SphereGeometry(0.1 * s, 18, 10, 0, Math.PI * 2, 0, Math.PI * 0.55), std(color, { double: true }), { pos: [0, 1.47, -0.255], rot: [-2.5, 0, 0], scale: [1.15, 0.8, 0.75] });
+// the Lórien brooch: "a brooch like a green leaf veined with silver" (FotR II.8)
+function leafBrooch(at, s = 1) {
+  const leaf = new THREE.Shape();
+  leaf.moveTo(0, -0.028); leaf.quadraticCurveTo(0.017, -0.006, 0, 0.03); leaf.quadraticCurveTo(-0.017, -0.006, 0, -0.028);
+  const g = new THREE.Group();
+  g.add(mesh(new THREE.ExtrudeGeometry(leaf, { depth: 0.004, bevelEnabled: false }), std(0x3f7d3c, { rough: 0.4, metal: 0.2 })));
+  g.add(mesh(new THREE.BoxGeometry(0.0025, 0.05, 0.002), std(0xd8dde3, { metal: 0.8, rough: 0.25 }), { pos: [0, 0.001, 0.0045] }));
+  g.position.set(...at); g.rotation.set(-0.25, 0, 0.5); g.scale.setScalar(s);
+  return noInk(g);
+}
+// a sword in its sheath at the left hip, hanging down and back from `at`: the sheath `len` long, then the grip, guard and
+// pommel above
+function sword({ at = [0.19, 1.0, 0.09], dir = [0.07, -0.66, -0.34], len = 0.75, r = 0.018, grip = 0.13, guard = 0.11, sheath = 0x2e241c, chape = 0x9a9ca2, metal = 0x9a9ca2, wrap = 0x3a2c22 } = {}) {
+  const g = new THREE.Group(), steel = std(metal, { metal: 0.7, rough: 0.35 });
+  g.add(rod([0, 0, 0], [0, -len, 0], r * 0.75, std(sheath, { rough: 0.6, metal: sheath === 0x2e241c ? 0 : 0.5 }), r));
+  g.add(mesh(new THREE.ConeGeometry(r * 0.8, 0.05, 10), std(chape, { metal: 0.7, rough: 0.35 }), { pos: [0, -len - 0.02, 0], rot: [Math.PI, 0, 0] }));
+  g.add(mesh(new THREE.BoxGeometry(guard, 0.016, 0.024), steel, { pos: [0, 0.01, 0] }));
+  g.add(rod([0, 0.018, 0], [0, 0.018 + grip, 0], 0.011, std(wrap)));
+  g.add(mesh(new THREE.SphereGeometry(0.019, 10, 8), steel, { pos: [0, 0.03 + grip, 0] }));
+  g.position.set(...at); g.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), V(dir).normalize());
+  return g;
+}
+// a pack with a flap, its straps over the shoulders, and a rolled blanket on top
+function rucksack({ y = 1.26, z = -0.25, w = 0.3, h = 0.36, d = 0.15, color = 0x6a4b2d, roll = 0x8a7a58 } = {}) {
+  const g = new THREE.Group(), leather = std(color), strap = std(0x4a3420);
+  // a rounded box: a sphere pushed out toward its corners
+  const box = (bw, bh, bd, mat, pos) => {
+    const geo = new THREE.SphereGeometry(1, 24, 16), p = geo.attributes.position, e = (v) => Math.sign(v) * Math.abs(v) ** 0.4;
+    for (let i = 0; i < p.count; i++) p.setXYZ(i, e(p.getX(i)) * bw / 2, e(p.getY(i)) * bh / 2, e(p.getZ(i)) * bd / 2);
+    geo.computeVertexNormals(); return mesh(geo, mat, { pos });
+  };
+  g.add(box(w, h, d, leather, [0, y, z]));
+  g.add(box(w * 0.96, h * 0.3, d * 1.08, std(0x5a3f26), [0, y + h * 0.33, z + 0.006]));
+  g.add(mesh(new THREE.CylinderGeometry(0.055, 0.055, w + 0.06, 16), std(roll), { pos: [0, y + h / 2 + 0.05, z + 0.01], rot: [0, 0, Math.PI / 2] }));
+  for (const s of [-1, 1]) {
+    g.add(tube([[s * 0.09, y + h / 2 - 0.02, z + d / 2], [s * 0.1, 1.53, -0.07], [s * 0.11, 1.5, 0.07], [s * 0.13, 1.36, 0.115], [s * 0.17, 1.24, 0.03], [s * 0.11, y - h / 2 + 0.04, z + d / 2]], 0.009, strap, 24));
+    g.add(rod([s * 0.13, y + 0.1, z], [s * 0.13, y - h / 2 + 0.04, z], 0.008, strap));
+  }
+  return g;
+}
 // small rings in rows, for the mail
 let mailTex;
 function mailTexture() {
@@ -375,3 +317,277 @@ function mailTexture() {
   mailTex = new THREE.CanvasTexture(c); mailTex.wrapS = mailTex.wrapT = THREE.RepeatWrapping; mailTex.repeat.set(5, 2.5); mailTex.colorSpace = THREE.NoColorSpace;
   return mailTex;
 }
+
+// --- building one ---------------------------------------------------------------------------------------------------
+const HEAD = { url: URL.base, cut: (p, i) => p.getY(i) > 1.47 && Math.abs(p.getX(i)) < 0.17 };
+const HANDS = () => ({ url: URL.ranger, only: (m) => m.name === "Male_Ranger_Arms", hands: true });
+const hair = (n, color, plain = false) => ({ url: URL.hair(n), color, plain: plain || n === "Eyebrows_Regular" });
+
+// spec: outfit, hide, extra (as person's), rule and ruleName (the outfit's paint), skin [lightness, saturation, hue turn],
+// face (face()'s paint), head (reshape's fn), bones { name: scale or [x, y, z] } (a child keeps its parent's scale unless
+// given back its own), scale [x, y, z] (the whole figure)
+async function build(spec, extra) {
+  const P = await person(spec);
+  P.carried = [];
+  P.armature = P.meshes[0].parent; P.bindMatrix = P.meshes[0].bindMatrix;
+  for (const m of P.meshes) {
+    const src = m.userData.src ?? (m.name === "Male_Ranger_Arms" ? { hands: true } : undefined);
+    const [L, S, H] = spec.skin ?? [1.25, 0.8, 0];
+    const skinRule = (h, s, v) => [h + H, s * S, v * L], skinlike = (h, s, v) => near(h, 22, 18) && s > 0.22 && s < 0.8 && v > 0.25;
+    // the base body's own brows are hidden, and the added ones are plain colour (their texture, baked to JPEG, lost its
+    //    transparency)
+    if (src?.url === URL.base && m.name === "Eyebrows") m.visible = false;
+    if (m.material.name === "MI_Superhero_Male") m.material = repaint(m.material, "skin" + spec.ruleName, skinRule, spec.face);
+    else if (src?.color !== undefined) { m.material = m.material.clone(); m.material.color.set(src.color); if (src.plain) m.material.map = null; }
+    else if (src?.hands) m.material = repaint(m.material, "hands" + spec.ruleName, (h, s, v) => skinlike(h, s, v) ? skinRule(h, s, v) : spec.rule(h, s, v));
+    else if (src?.rule) m.material = repaint(m.material, src.ruleName, src.rule);
+    else if (!src || src.url !== URL.base) m.material = repaint(m.material, spec.ruleName, spec.rule);
+  }
+  if (spec.head) reshape(P, spec.head);
+  await extra(P);
+  P.ink = { value: 0.0055 };
+  inkAll(P.root, P.ink);
+  P.clips = await clips();
+  // the build; where the legs are made shorter the figure is let down to stand on its feet again
+  P.root.updateMatrixWorld(true);
+  const sole = () => P.bones.get("ball_l").getWorldPosition(new THREE.Vector3()).y, y0 = sole();
+  for (const [n, s] of Object.entries(spec.bones ?? {})) P.bones.get(n).scale.set(...(Array.isArray(s) ? s : [s, s, s]));
+  P.root.updateMatrixWorld(true);
+  P.root.position.y -= sole() - y0;
+  // the person stands in a group that carries its size and proportions
+  const g = new THREE.Group(); g.add(P.root); g.scale.set(...(spec.scale ?? [1, 1, 1]));
+  g.userData.person = P;
+  g.userData.update = () => {
+    for (const c of P.carried) { P.root.updateMatrixWorld(true); const w = c.bone.getWorldPosition(new THREE.Vector3()); P.root.worldToLocal(w); c.obj.position.copy(w).sub(c.grip); }
+  };
+  return g;
+}
+
+// a hobbit's face: broad, round and red-cheeked (the Prologue: "broad, bright-eyed, red-cheeked"), a small nose, a short
+// chin, and ears "only slightly pointed" (Letters, no. 27)
+const hobbitHead = (x, y, z, k) => {
+  const front = ss(-0.02, 0.06, z), side = ss(0.02, 0.06, Math.abs(x));
+  // brows raised inside and the mouth's corners (at x ±0.028, y 1.625, z 0.079) turned up ("mouths apt to laughter")
+  const brow = ss(0.036, 0.008, Math.abs(x)) * bump(1.685, 1.74, y) * ss(0.05, 0.08, z);
+  const smile = bump(0.006, 0.046, Math.abs(x)) * bump(1.605, 1.645, y) * ss(0.058, 0.074, z);
+  y += 0.007 * brow + 0.006 * smile; x += Math.sign(x) * 0.002 * smile;
+  // broader, and fuller in the cheeks and jaw
+  x *= 1 + 0.14 * bump(1.54, 1.78, y) * k + 0.03 * bump(1.6, 1.7, y) * front * k;
+  z += 0.01 * bump(1.62, 1.71, y) * side * front * k;
+  // a shorter, rounder chin and a lower brow
+  if (y < 1.66) y += (1.66 - y) * 0.32 * front * k;
+  y -= 0.006 * bump(1.7, 1.78, y) * front * k;
+  [x, y, z] = nose(x, y, z, -0.38);
+  const w = ss(1.685, 1.74, y) * ss(0.074, 0.092, Math.abs(x)) * (1 - front);
+  return [x + Math.sign(x) * 0.007 * w, y + 0.026 * w, z - 0.014 * w];
+};
+
+// --- the travellers -------------------------------------------------------------------------------------------------
+// A hobbit (the Prologue: brown curling hair on their heads and feet, no shoes, "inclined to be fat in the stomach" (The
+// Hobbit, ch. 1)), short in the leg with a big head (ours, after Tolkien's drawings and the films). o: hair, rule,
+// waistcoat (colour), buttons (colour), belly (0-1), cloak { color, hem, elven (fastened with the leaf brooch), brooch },
+// hood (up: the ranger's hood repainted), pack, sting, sheath (Sting's)
+async function hobbit(o) {
+  const r = { rule: RULES[o.rule], ruleName: o.rule }, darkGreen = (h, s, v) => [100, s * 0.45, v * 0.55];
+  const belly = o.belly ?? 0.5, bx = 1 + 0.12 * belly, bz = 1 + 0.26 * belly;
+  return build({ outfit: URL.peasant, ...r, skin: [1.32, 0.78, 2], hide: ["Feet"], scale: [0.6, 0.6, 0.6],
+    face: face({ shave: 1, cheeks: 0.36 }), head: hobbitHead,
+    bones: { Head: 1.12, spine_01: [bx, 1, bz], spine_02: [1 / bx, 1, 1 / bz], thigh_l: 0.9, thigh_r: 0.9, foot_l: 1.3, foot_r: 1.3 },
+    extra: [HEAD, { url: URL.base, cut: (p, i) => p.getY(i) < 0.46 }, HANDS(), hair("Hair_Buzzed", o.hair), hair("Eyebrows_Regular", o.hair),
+      ...(o.hood ? [{ url: URL.ranger, only: (m) => m.name === "Male_Ranger_Head_Hood", rule: darkGreen, ruleName: "dark-green" }] : [])] }, async (P) => {
+    const hairM = std(o.hair, { rough: 1 });
+    // curls over the top, back and sides of the head
+    if (!o.hood) {
+      const curls = new THREE.Group();
+      for (let k = 0; k < 230; k++) {
+        const u = (k * 0.618034) % 1, ph = Math.acos(1 - 1.5 * (k / 230)), th = u * Math.PI * 2;
+        const x = Math.sin(ph) * Math.sin(th), y = Math.cos(ph), z = Math.sin(ph) * Math.cos(th);
+        if (z > 0.3 && y < 0.6) continue;
+        curls.add(mesh(new THREE.SphereGeometry(0.0155, 8, 6), hairM, { pos: [x * 0.104, 1.708 + y * 0.104, -0.012 + z * 0.108], scale: [1, 0.8, 1] }));
+      }
+      fix(P, "Head", noInk(curls));
+    }
+    // hair on the feet
+    for (const [side, x] of [["foot_l", 0.082], ["foot_r", -0.082]]) {
+      const tuft = new THREE.Group();
+      for (let k = 0; k < 12; k++) tuft.add(mesh(new THREE.SphereGeometry(0.017, 6, 5), hairM, { pos: [x + ((k % 3) - 1) * 0.022, 0.068 - Math.floor(k / 3) * 0.01, -0.01 + Math.floor(k / 3) * 0.03], scale: [1, 0.45, 1.3] }));
+      fix(P, side, noInk(tuft));
+    }
+    // a waistcoat over the shirt, open at the neck, with its buttons down the front
+    const wcoat = lathe([[0.12, 1.52], [0.165, 1.48], [0.185, 1.42], [0.19, 1.34], [0.18, 1.26], [0.18, 1.18], [0.185, 1.1], [0.19, 1.04]], { sz: 0.84, gap: 0.9, gapTop: 1.5, folds: 6, amp: 0.01, z: -0.01 });
+    cloth(P, wcoat, std(o.waistcoat, { double: true }), { leg: 0 });
+    if (o.buttons !== undefined) {
+      const bm = std(o.buttons, { metal: 0.75, rough: 0.3 }), bt = new THREE.Group();
+      for (const y of [1.12, 1.18, 1.24, 1.3]) bt.add(mesh(new THREE.SphereGeometry(0.011, 10, 8), bm, { pos: [0.055 + (y - 1.12) * 0.12, y, 0.152 + (y > 1.2 ? -0.01 : 0)] }));
+      fix(P, "spine_01", noInk(bt));
+    }
+    // the cloak: a plain one, the elven one fastened at the throat with the leaf brooch, or Dwalin's, too long
+    const c = o.cloak, fastened = !!c.elven;
+    cloth(P, cloakGeo(c.hem, fastened ? { gap: 1.9, gapTop: 0.3, close: 0.5 } : { gap: 2.3 }), std(c.color, { double: true }), c.hem < 0.4 ? { leg: 0.85, legTo: 0.3, calf: 0.5 } : {});
+    if (!o.hood) fix(P, "spine_03", hoodDown(c.color));
+    if (fastened && c.brooch !== false) fix(P, "spine_03", leafBrooch([0, 1.515, 0.13]));
+    if (o.pack) fix(P, "spine_03", rucksack());
+    // Sting at the left hip
+    if (o.sting) fix(P, "pelvis", sword({ at: [0.2, 0.96, 0.07], len: 0.5, r: 0.016, grip: 0.1, guard: 0.08, sheath: o.sheath ?? 0x4a3322, chape: 0x8a6a40, metal: 0xc4c8ce }));
+  });
+}
+
+export const CHARACTERS = {
+  // Frodo to Rivendell: no Sting yet (Bilbo gives it to him at Rivendell, FotR II.3); a plain cloak and the pack (ours,
+  // the waistcoat's shape after the films)
+  frodo: () => hobbit({ rule: "frodo", hair: 0x3b2616, waistcoat: 0x5e4a30, buttons: 0x8a7a5a, belly: 0.35, cloak: { color: 0x5f5b48, hem: 0.55 }, pack: true }),
+  // Frodo from Parth Galen: the elven cloak and its brooch (FotR II.8) and Sting in "an old shabby leather scabbard" (FotR II.3)
+  "frodo-lorien": () => hobbit({ rule: "frodo", hair: 0x3b2616, waistcoat: 0x5e4a30, buttons: 0x8a7a5a, belly: 0.35, cloak: { color: 0x6c7766, hem: 0.5, elven: true }, pack: true, sting: true }),
+  // Pippin with the orcs and the Ents: his elven cloak but no brooch, which he let fall as a sign (TT III.3), and no pack
+  //    or blade (the orcs take them); the yellow waistcoat is ours (hobbits are "fond of yellow and green", the Prologue)
+  pippin: () => hobbit({ rule: "pippin", hair: 0x7a5430, waistcoat: 0xa07f2e, buttons: 0x6a4a2a, belly: 0.3, cloak: { color: 0x6c7766, hem: 0.5, elven: true, brooch: false } }),
+  // Bilbo: Dwalin's dark-green hood and cloak (The Hobbit, ch. 2), too long for him, and no hat, stick or pack; brass
+  //    buttons on his waistcoat until he loses them at the goblins' back door (ch. 5); from the trolls' cave on, the knife
+  //    "in a leather sheath" (ch. 2) that he later names Sting. The waistcoat's red is ours.
+  bilbo: () => hobbit({ rule: "bilbo", hair: 0x5a3a20, waistcoat: 0x7a3626, buttons: 0xc9a43c, belly: 0.75, hood: true, cloak: { color: 0x3a4a30, hem: 0.16 } }),
+  "bilbo-sting": () => hobbit({ rule: "bilbo", hair: 0x5a3a20, waistcoat: 0x7a3626, buttons: 0xc9a43c, belly: 0.75, hood: true, cloak: { color: 0x3a4a30, hem: 0.16 }, sting: true }),
+  "bilbo-late": () => hobbit({ rule: "bilbo", hair: 0x5a3a20, waistcoat: 0x7a3626, belly: 0.75, hood: true, cloak: { color: 0x3a4a30, hem: 0.16 }, sting: true }),
+
+  // Gandalf (FotR I.1): "a tall pointed blue hat, a long grey cloak, and a silver scarf", a long white beard and bushy
+  //    eyebrows sticking out beyond the hat's brim; "immense black boots" (The Hobbit, ch. 1); Glamdring at his side (FotR
+  //    II.5). After the films: the hat's wide drooping brim and crooked tip, the tall gnarled staff, the long grey hair.
+  //    Ours: the old face's lines and longer nose.
+  async gandalf() {
+    const r = { rule: RULES.gandalf, ruleName: "gandalf" };
+    return build({ outfit: URL.peasant, ...r, skin: [1.36, 0.62, 0], hide: ["Feet"], face: face({ lines: 0.32 }),
+      head: (x, y, z, k) => nose(x * (1 - 0.04 * bump(1.6, 1.7, y) * k), y, z, 0.45, 0.008),
+      extra: [HEAD, HANDS(), { url: URL.ranger, only: (m) => m.name === "Male_Ranger_Feet_Boots", rule: RULES.black, ruleName: "black" },
+        hair("Hair_Long", 0xc9c7c0, true), hair("Hair_Beard", 0xdedcd5, true), hair("Eyebrows_Regular", 0xf0efea)] }, async (P) => {
+      const grey = std(0x8c8d90, { double: true });
+      // the long robe from the waist to the ground, and the grey cloak behind
+      cloth(P, lathe([[0.2, 1.1], [0.225, 0.98], [0.24, 0.8], [0.26, 0.55], [0.29, 0.3], [0.32, 0.1], [0.33, 0.04]], { sz: 0.88, folds: 10, amp: 0.06, back: 0.14 }), grey, { leg: 0.9, legTo: 0.35, calf: 0.55 });
+      cloth(P, cloakGeo(0.12, { gap: 2.2, folds: 10, amp: 0.07, width: 1.05, back: 0.16 }), std(0x7d7e82, { double: true }), { leg: 0.85, legTo: 0.3, calf: 0.45 });
+      // the beard, to below the waist, with its moustache, lying on the chest
+      const white = 0xd6d3cb, head = new THREE.Group();
+      head.add(beard([0, 1.64, 0.088], 0.66, 0.092, white, { sz: 0.42, fwd: 0.115, folds: 21 }));
+      head.add(moustache(white, { len: 0.05, droop: 0.05, r: 0.0065, strands: 4 }));
+      // the bushy eyebrows, out over the eyes
+      const brow = std(0xe0ded8, { rough: 1 });
+      for (const s of [-1, 1]) for (let j = 0; j < 9; j++) {
+        const u = j / 8, l = 0.026 + 0.018 * Math.sin(u * Math.PI), a = 0.15 + 0.75 * u;
+        const c = mesh(new THREE.ConeGeometry(0.0055, l, 5), brow, { pos: [s * (0.008 + 0.042 * u), 1.718 + 0.006 * Math.sin(u * Math.PI), 0.094 - 0.012 * u] });
+        c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), V([s * Math.sin(a), 0.38 + 0.1 * Math.sin(j * 2.1), Math.cos(a)]).normalize()); c.translateY(l / 2); head.add(c);
+      }
+      // the tall pointed blue hat, its wide brim drooping, its tip crooked
+      const hatG = lathe([[0.0, 1.762], [0.27, 1.752], [0.275, 1.76], [0.112, 1.788], [0.106, 1.81], [0.09, 1.93], [0.066, 2.05], [0.04, 2.17], [0.018, 2.27], [0, 2.3]], { sz: 1, seg: 64, bend: (x, y, z) => {
+        const rr = Math.hypot(x, z); if (y < 1.775 && rr > 0.115) y -= 0.034 * ((rr - 0.115) / 0.16) ** 2 * (0.5 + 0.5 * Math.abs(z / rr)) + 0.008 * Math.sin(5 * Math.atan2(x, z)) * ((rr - 0.115) / 0.16);
+        if (y > 1.85) { const u = y - 1.85; z -= 2.2 * u * u; x += 0.7 * u * u; if (y > 2.1) z -= 0.9 * (y - 2.1) ** 1.5; } return [x, y, z]; } });
+      head.add(mesh(hatG, std(0x4a5878, { double: true }), { pos: [0, 0.032, 0.0] }));
+      head.add(mesh(new THREE.TorusGeometry(0.109, 0.011, 8, 28), std(0x33405a), { pos: [0, 1.83, 0.0], rot: [Math.PI / 2, 0, 0] }));
+      fix(P, "Head", head);
+      // the silver scarf
+      const silver = std(0xa9aeb6, { metal: 0.5, rough: 0.5 }), scarf = new THREE.Group();
+      scarf.add(mesh(new THREE.TorusGeometry(0.085, 0.028, 10, 28), silver, { pos: [0, 1.535, 0.0], rot: [Math.PI / 2 + 0.25, 0, 0], scale: [1.15, 1, 1] }));
+      scarf.add(rod([0.06, 1.52, 0.1], [0.075, 1.3, 0.17], 0.022, silver, 0.026));
+      fix(P, "spine_03", scarf);
+      // Glamdring at the left hip
+      fix(P, "pelvis", sword({ at: [0.235, 1.02, 0.06], dir: [0.06, -0.9, -0.2], len: 0.8, r: 0.019, grip: 0.15, guard: 0.13, sheath: 0x3a2a1e, metal: 0xb8bcc4, wrap: 0x2a221c }));
+      // the staff in the right hand, kept upright, taller than he is, with roots knotted at its head
+      const staff = new THREE.Group(), wood = std(0x6b4a2e, { rough: 0.9 });
+      staff.add(tube([[0, -0.86, 0], [0.01, -0.4, 0.005], [-0.008, 0.2, -0.004], [0.012, 0.75, 0.006], [0, 1.2, 0]], 0.017, wood, 32));
+      staff.add(mesh(new THREE.SphereGeometry(0.032, 12, 10), wood, { pos: [0.004, 1.235, 0], scale: [1, 1.5, 0.9] }));
+      for (let k = 0; k < 3; k++) {
+        const a0 = (k / 3) * Math.PI * 2, pts = [];
+        for (let j = 0; j <= 8; j++) { const a = a0 + j * 0.75, rr = 0.03 + 0.012 * Math.sin(j * 0.9 + k); pts.push([Math.sin(a) * rr, 1.17 + j * 0.018, Math.cos(a) * rr]); }
+        staff.add(tube(pts, 0.009, wood, 24));
+      }
+      carry(P, "middle_01_r", staff, [0, 0, 0]);
+    });
+  },
+
+  // Strider (FotR I.9): "shaggy dark hair flecked with grey", a pale stern face, "a stained cloak of heavy dark-green
+  //    cloth", high boots of supple leather; Andúril, reforged at Rivendell (FotR II.3), at his side. After the films: the
+  //    long dark leather coat under the cloak, the hood down, the stubble. o.lorien: from Lórien on, the elven cloak with
+  //    its leaf brooch, the Elfstone, "a great stone of a clear green" in a silver eagle with outspread wings, on his
+  //    breast, and Andúril's sheath overlaid with silver and gold (FotR II.8)
+  async strider(o = {}) {
+    const r = { rule: RULES.strider, ruleName: "strider" };
+    return build({ outfit: URL.ranger, ...r, skin: [1.12, 0.85, 0], hide: ["Pauldron", "Head_Hood"], face: face({ stubble: 0.32 }),
+      head: (x, y, z, k) => nose(x * (1 - 0.035 * bump(1.58, 1.7, y) * k), y, z, 0.12),
+      extra: [HEAD, hair("Hair_Long", 0x2e2721), hair("Eyebrows_Regular", 0x2a2018)] }, async (P) => {
+      // the long coat, open in front, to below the knee, and its standing collar
+      cloth(P, lathe([[0.115, 1.585], [0.125, 1.54], [0.2, 1.52], [0.235, 1.46], [0.24, 1.32], [0.225, 1.15], [0.235, 0.98], [0.26, 0.75], [0.28, 0.55], [0.29, 0.46]],
+        { sz: 0.82, gap: 1.45, gapTop: 1.0, folds: 8, amp: 0.035, z: -0.01 }), std(0x2c241d, { double: true, rough: 0.7 }), { leg: 0.7, legTo: 0.45 });
+      // the cloak, hanging from the shoulders behind
+      const color = o.lorien ? 0x6c7766 : 0x313b2c;
+      cloth(P, cloakGeo(0.38, { gap: 2.5, folds: 9, amp: 0.07, width: 1.07 }), std(color, { double: true }), { leg: 0.75, legTo: 0.45 });
+      fix(P, "spine_03", hoodDown(color, 1.1));
+      if (o.lorien) {
+        fix(P, "spine_03", leafBrooch([0.17, 1.5, 0.1]));
+        // the Elfstone: a silver eagle, its wings spread, round a green stone
+        const eagle = new THREE.Shape(); eagle.moveTo(0, -0.02); eagle.lineTo(0.04, 0.012); eagle.lineTo(0.022, 0.006); eagle.lineTo(0.012, 0.016); eagle.lineTo(0, 0.022); eagle.lineTo(-0.012, 0.016); eagle.lineTo(-0.022, 0.006); eagle.lineTo(-0.04, 0.012); eagle.lineTo(0, -0.02);
+        const stone = new THREE.Group();
+        stone.add(mesh(new THREE.ExtrudeGeometry(eagle, { depth: 0.004, bevelEnabled: false }), std(0xd0d5dc, { metal: 0.8, rough: 0.25 })));
+        stone.add(mesh(new THREE.SphereGeometry(0.011, 12, 10), std(0x2fa35a, { rough: 0.15, metal: 0.1 }), { pos: [0, 0.002, 0.006] }));
+        stone.position.set(0.06, 1.39, 0.128); stone.rotation.x = -0.15;
+        fix(P, "spine_03", noInk(stone));
+      }
+      // Andúril at the left hip, a long hilt for two hands
+      fix(P, "pelvis", sword({ at: [0.2, 0.99, 0.09], len: 0.82, r: 0.019, grip: 0.2, guard: 0.15, sheath: o.lorien ? 0x9a8c62 : 0x2e241c, chape: o.lorien ? 0xc9a43c : 0x9a9ca2 }));
+    });
+  },
+
+  // Gimli (FotR II.3): "a short shirt of steel-rings" worn openly, "a broad-bladed axe"; from Lórien on, the elven cloak
+  //    and its brooch (FotR II.8). After the films: his build, the red-brown braided beard, the helm's crest and cheek-guards.
+  async gimli() {
+    const r = { rule: RULES.gimli, ruleName: "gimli" }, auburn = 0x6e3b22;
+    return build({ outfit: URL.ranger, ...r, skin: [1.22, 0.92, -4], hide: ["Pauldron", "Head_Hood"], scale: [1.1, 0.74, 1.05],
+      face: face({ cheeks: 0.26, nose: 0.14 }), head: (x, y, z, k) => nose(x * (1 + 0.05 * bump(1.56, 1.74, y) * k), y, z, 0.4, 0.004),
+      bones: { Head: [0.93, 1.36, 0.98] },
+      extra: [HEAD, hair("Hair_Long", auburn), hair("Hair_Beard", auburn, true), hair("Eyebrows_Regular", auburn)] }, async (P) => {
+      // the short mail shirt, to the top of the thigh
+      cloth(P, lathe([[0.07, 1.565], [0.16, 1.54], [0.245, 1.47], [0.25, 1.32], [0.235, 1.12], [0.235, 1.0], [0.25, 0.85], [0.26, 0.76]], { sz: 0.85, folds: 22, amp: 0.012 }),
+        std(0xa4a7ad, { metal: 0.5, rough: 0.6, map: mailTexture() }), { leg: 0.4, legTo: 0.6 });
+      const belt = new THREE.Group();
+      belt.add(mesh(new THREE.TorusGeometry(0.24, 0.026, 8, 36), std(0x4a3020), { pos: [0, 1.0, 0], rot: [Math.PI / 2, 0, 0], scale: [1, 0.87, 1] }));
+      belt.add(mesh(new THREE.BoxGeometry(0.08, 0.07, 0.022), std(0xc9a43c, { metal: 0.7, rough: 0.3 }), { pos: [0, 1.0, 0.21] }));
+      fix(P, "spine_01", belt);
+      // the elven cloak, to the knee
+      cloth(P, cloakGeo(0.5, { gap: 1.9, gapTop: 0.3, close: 0.5, width: 1.08 }), std(0x6c7766, { double: true }));
+      fix(P, "spine_03", leafBrooch([0, 1.52, 0.135]));
+      // the helm: its crest from brow to nape, the brim and the cheek-guards
+      const steel = std(0x9ea0a6, { metal: 0.65, rough: 0.35 }), head = new THREE.Group(), helm = new THREE.Group();
+      helm.add(mesh(new THREE.SphereGeometry(0.112, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), steel, { pos: [0, 1.735, -0.01], scale: [0.93, 0.98, 1.06] }));
+      helm.add(mesh(new THREE.TorusGeometry(0.104, 0.012, 8, 32), std(0x6a6c72, { metal: 0.6, rough: 0.4 }), { pos: [0, 1.737, -0.01], rot: [Math.PI / 2, 0, 0], scale: [0.95, 1.08, 1] }));
+      helm.add(mesh(new THREE.TorusGeometry(0.108, 0.009, 6, 24, Math.PI), steel, { pos: [0, 1.737, -0.01], rot: [0, Math.PI / 2, 0], scale: [1.07, 1.02, 1] }));
+      for (const s of [-1, 1]) helm.add(mesh(new THREE.CylinderGeometry(0.104, 0.098, 0.085, 10, 1, true, s > 0 ? 0.55 : Math.PI * 2 - 0.55 - 0.9, 0.9), std(0x9ea0a6, { metal: 0.65, rough: 0.35, double: true }), { pos: [0, 1.7, -0.01] }));
+      helm.position.set(0, 1.72, -0.01); helm.scale.setScalar(1.08); helm.children.forEach((c) => c.position.sub(new THREE.Vector3(0, 1.72, -0.01))); head.add(helm);
+      // the great beard over the mail to the belt, forked into two braids with gold clasps, and its moustache
+      head.add(beard([0, 1.635, 0.09], 0.5, 0.13, auburn, { sz: 0.38, fwd: 0.13, folds: 17, fork: 0.6 }));
+      for (const s of [-1, 1]) head.add(braid([s * 0.045, 1.2, 0.245], 6, auburn, 0xc9a43c));
+      head.add(moustache(auburn, { len: 0.06, droop: 0.03, r: 0.014 }));
+      fix(P, "Head", head);
+      // the broad-bladed axe in the right hand, slanting up past the shoulder
+      const axe = new THREE.Group(), wood = std(0x5e4129, { rough: 0.9 });
+      axe.add(rod([0, -0.4, 0.05], [0, 0.66, -0.06], 0.02, wood));
+      const blade = new THREE.Shape();
+      blade.moveTo(0, -0.06); blade.lineTo(0.08, -0.07); blade.quadraticCurveTo(0.19, -0.17, 0.27, -0.24); blade.quadraticCurveTo(0.33, 0, 0.27, 0.22); blade.quadraticCurveTo(0.19, 0.15, 0.08, 0.07); blade.lineTo(0, 0.06); blade.lineTo(0, -0.06);
+      axe.add(mesh(new THREE.ExtrudeGeometry(blade, { depth: 0.022, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.008, bevelSegments: 2 }), steel, { pos: [-0.013, 0.52, -0.06], rot: [0, -Math.PI / 2, 0] }));
+      axe.add(mesh(new THREE.BoxGeometry(0.05, 0.09, 0.06), steel, { pos: [0, 0.52, -0.05] }));
+      axe.add(mesh(new THREE.ConeGeometry(0.022, 0.08, 8), steel, { pos: [0, 0.52, 0.0], rot: [-Math.PI / 2, 0, 0] }));
+      axe.rotation.set(-0.15, 0, -0.25);
+      carry(P, "middle_01_r", axe, [0, 0, 0]);
+    });
+  },
+};
+CHARACTERS.aragorn = () => CHARACTERS.strider({ lorien: true });
+
+// who walks a journey: one of its travellers (and after a stop, another: one who falls or parts there, or the same
+// changed, as Bilbo with the trolls' knife and then without his buttons, or Aragorn from Lórien on)
+export const TRAVELLER = {
+  "frodo-to-rivendell": [["frodo"]],
+  "frodo-and-sam-to-mount-doom": [["frodo-lorien"]],
+  "fellowship-to-parth-galen": [["gandalf"], ["strider", 4], ["aragorn", 8]],   // Gandalf falls in Moria; past the East-gate, Aragorn leads
+  "three-hunters": [["gimli"]],
+  "grey-company": [["aragorn"]],
+  "merry-and-pippin": [["pippin"]],
+  "bilbo-there-and-back": [["bilbo"], ["bilbo-sting", 1], ["bilbo-late", 5]],
+};
+// a new figure of one of them: a group standing on its feet at the origin, facing +z, with userData.person (its clips,
+// its parts) and userData.update (to call after its mixer each frame)
+export const makeTraveller = (who) => CHARACTERS[who]();
