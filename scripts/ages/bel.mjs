@@ -19,16 +19,16 @@ for (let i = 0; i < m.length; i++) if (m[i] && land.sizes[land.lab[i]].n < 20000
 const [sx0, sTop] = toMiles(0, 0), [sx1, sBot] = toMiles(W - 1, H - 1);
 let bay = 0; while (bay < W && !m[(H - 1) * W + bay]) bay++;
 const [xb] = toMiles(bay, H - 1);
-const EAST = -62, NORTH = 860;
+const EAST = -62, NORTH = 1200;
 const south = [
   [xb, sBot + 1], [xb - 6, -250], [xb + 4, -310], [-590, -380], [-545, -440], [-490, -490], [-430, -515], [-360, -505],
   [-290, -475], [-220, -440], [-160, -405], [-110, -375], [-75, -352], [EAST, -347], [EAST, sBot + 1],
 ];
 // east of the scan: over the Blue Mountains onto Eriador, and in the north curving onto the peninsula west of the
-// Ice Bay of Forochel, which stays sea
+// Ice Bay of Forochel, which stays sea (over the main map's land there, so that no strip of sea is left between them)
 const ext = [
   [sx1 - 1, sBot + 0.5], [EAST, sBot + 0.5], [EAST, 250], [-80, 300], [-75, 330], [-62, 352], [-50, 372], [-45, 392],
-  [-40, 404], [-60, 425], [-85, 450], [-85, NORTH], [sx1 - 1, NORTH],
+  [-40, 404], [-60, 425], [-70, 450], [-70, NORTH], [sx1 - 1, NORTH],
 ];
 const X0 = Math.floor(sx0) - 2, Y0 = NORTH, RW = EAST - X0 + 1, RH = NORTH + 530;
 const r = new Uint8Array(RW * RH);

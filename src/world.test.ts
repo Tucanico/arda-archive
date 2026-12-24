@@ -165,21 +165,29 @@ test("the earlier ages' map adds the lands of its age to ours, and keeps only th
     [ring([-1200, -500], [-900, -500], [-900, -300]), { id: "numenor", kind: "land", age: "second" }],
     [ring([-2600, -1640], [-1600, -1640], [-1500, 860]), { id: "aman", kind: "land" }],
     [line([-300, 0], [-250, 10]), { id: "lune", kind: "river", w: 1, into: "sea" }],
-    [at(-42.4, 291.1), { kind: "name", name: "Ice Bay of Forochel", class: "sea", tier: 2 }],
     [at(-500, 100), { kind: "place", name: "Gondolin", size: "city", age: "first" }],
     [at(-1000, -400), { kind: "place", name: "Armenelos", size: "city", age: "second" }],
     [at(-1800, -470), { kind: "place", name: "Tirion", size: "city" }],
     [at(-1720, -20), { kind: "place", name: "Formenos", size: "site", confidence: "guess" }],
+    [at(-500, 150), { kind: "name", name: "Doriath", class: "realm", tier: 1, age: "first" }],
+    [at(-280, 40), { kind: "name", name: "Lindon", class: "realm", tier: 1, age: "second" }],
+    [at(-275, 20), { kind: "name", name: "Lhûn", class: "river", tier: 2, path: "lune", t: 0.5, age: "second" }],
   );
-  const first = buildWorld(data, basemap, ta(3018), ages, "first"), second = buildWorld(data, basemap, ta(3018), ages, "second");
-  assert.deepEqual(first.BOUNDS, { x0: -2200, x1: 1354.4, y0: -1226.2, y1: 446.2 });
+  // ours with a name known only from the Third Age
+  const ours = { ...basemap, features: [...basemap.features, { type: "Feature" as const, properties: { kind: "name", name: "Ice Bay of Forochel", class: "sea", tier: 2 }, geometry: at(-42.4, 291.1) }] };
+  const first = buildWorld(data, ours, ta(3018), ages, "first"), second = buildWorld(data, ours, ta(3018), ages, "second");
+  assert.deepEqual(first.BOUNDS, { x0: -2200, x1: 1354.4, y0: -1226.2, y1: 800 });
   // Each age has its own land, and land with no age stands in both; in the First Age Lindon's rivers lie under Beleriand.
   assert.deepEqual(first.ISLANDS.map((r) => r[0]), [[-400, 0], [-1000, 0], [-2600, -1640]]);
   assert.deepEqual(second.ISLANDS.map((r) => r[0]), [[-400, 0], [-1200, -500], [-2600, -1640]]);
   assert.equal(first.RIVERS.some((r) => r.id === "lune"), false);
   assert.equal(second.RIVERS.some((r) => r.id === "lune"), true);
   // No places, roads, borders or journeys of the Third Age, and only the names of ranges, rivers, seas, lakes and peaks.
-  assert.deepEqual([first.ROADS, first.BORDERS, first.JOURNEYS, first.NAMES], [[], [], [], []]);
+  assert.deepEqual([first.ROADS, first.BORDERS, first.JOURNEYS], [[], [], []]);
+  // Its own names it keeps whole, each in its age.
+  assert.deepEqual(first.NAMES, [["Doriath", -500, 150, "realm", 1]]);
+  assert.deepEqual(second.NAMES, [["Lindon", -280, 40, "realm", 1]]);
+  assert.deepEqual(second.PATH_NAMES.at(-1), ["Lhûn", "river", "lune", 0.5, 2]);
   // Each age has its own places, and places with no age stand in both.
   assert.deepEqual(first.PLACES.map((p) => p.name), ["Gondolin", "Tirion", "Formenos"]);
   assert.deepEqual([first.AGE, second.AGE, buildWorld(data, basemap, ta(3018)).AGE], ["first", "second", undefined]);
@@ -189,8 +197,8 @@ test("the earlier ages' map adds the lands of its age to ours, and keeps only th
     { name: "Formenos", x: -1720, y: -20, size: "site", guess: true },
   ]);
   assert.deepEqual(first.PATH_NAMES, [["Misty Mountains", "range", "misty", 0.36, 1]]);
-  // A name known only from the Third Age is left out of both ages.
-  assert.deepEqual(second.NAMES, []);
+  // A name of ours known only from the Third Age is left out of both ages.
+  assert.equal([...first.NAMES, ...second.NAMES].some(([name]) => name === "Ice Bay of Forochel"), false);
   // Beleriand's north is green: the cold is read further south there, and only on this map.
   assert.equal(first.CLIMATE.milder?.by, 340);
   assert.equal(buildWorld(data, basemap, ta(3018)).CLIMATE.milder, undefined);

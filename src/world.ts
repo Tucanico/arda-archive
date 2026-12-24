@@ -100,9 +100,10 @@ const EXTENDED_FRAME = {
 // darkness over Mirkwood came only in the Third Age, so the pall is put far off the map. Beleriand's north is green
 // (Ard-galen, "the Green Region", was a plain of grass until the Dagor Bragollach burned it: The Silmarillion, ch. 18
 // and its index), so between Aman's coast and the Blue Mountains the cold is read 340 miles further south; Aman's north
-// (Araman, on the way to the cold of the Helcaraxë, ch. 9) and Middle-earth's keep it.
+// (Araman, on the way to the cold of the Helcaraxë, ch. 9) and Middle-earth's keep it. Its north edge is carried 350
+// miles past LotR Project's, so that Angband stands at its distance from Menegroth, 150 leagues (ch. 14).
 const AGES_FRAME = {
-  BOUNDS: { ...FRAME.BOUNDS, x0: -2200 },
+  BOUNDS: { ...FRAME.BOUNDS, x0: -2200, y1: 800 },
   CENTER: { x: -422.8, y: -390.0 },
   SIZE: 3700,
   CLIMATE: { ...FRAME.CLIMATE, milder: { x: [-1200, -1080, -260, -180], by: 340 } },
@@ -114,9 +115,9 @@ const AGES_FRAME = {
 // In the First Age, Lindon's rivers and woods lie under Beleriand: the Lhûn and its two streams, the Forlond's river
 // and two woods (entries and base map ids).
 const FIRST_AGE_GONE = new Set(["lune", "lune-w", "lune-e", "forlond", "forest-1", "forest-3"]);
-// The earlier ages' map keeps only the names of seas, lakes, ranges, rivers and peaks, none of the realms, lands, roads
-// and hills that the Third Age named, and in the First Age none west of the Blue Mountains (Lindon's, the Gulf of
-// Lhûn's and the sea's off them).
+// The earlier ages' map keeps only the names of seas, lakes, ranges, rivers and peaks of ours, none of the realms, lands,
+// roads and hills that the Third Age named, and in the First Age none west of the Blue Mountains (Lindon's, the Gulf of
+// Lhûn's and the sea's off them); its own names it keeps whole.
 const AGES_NAMES = new Set(["sea", "water", "range", "river", "peak"]);
 // and none of those known only from the Third Age (Forochel: Appendix A, I iii)
 const AGES_UNNAMED = new Set(["Ice Bay of Forochel"]);
@@ -183,10 +184,12 @@ export function buildWorld(data: Dataset, basemap: BaseMap, date: ArdaDate, extr
   // ---- land ----
   const land = entries("land").flatMap(({ geometry }) => polygons(geometry).map((p) => open(p[0] ?? [])));
   land.sort((a, b) => area(b) - area(a));
-  const B = frame.BOUNDS;
+  // (our land is cut at LotR Project's frame, so on the earlier ages' map, whose frame runs further north, its north
+  //    edge is pushed out past that frame's)
+  const B = age ? { ...frame.BOUNDS, y1: FRAME.BOUNDS.y1 } : frame.BOUNDS, north = BEYOND + frame.BOUNDS.y1 - B.y1;
   const COAST = (land[0] ?? []).map(([x, y]): XY => [
     x <= B.x0 + 0.05 ? x - BEYOND : x >= B.x1 - 0.05 ? x + BEYOND : x,
-    y <= B.y0 + 0.05 ? y - BEYOND : y >= B.y1 - 0.05 ? y + BEYOND : y,
+    y <= B.y0 + 0.05 ? y - BEYOND : y >= B.y1 - 0.05 ? y + north : y,
   ]);
 
   // ---- relief ----
@@ -285,12 +288,17 @@ export function buildWorld(data: Dataset, basemap: BaseMap, date: ArdaDate, extr
   const NAMES: World["NAMES"] = [];
   const PATH_NAMES: World["PATH_NAMES"] = [];
   // The extended map's own names may stand in for one of the base map's (`replaces`: its name), drawn elsewhere.
+  // On the earlier ages' map, extra's names are the age's own (OWN_NAMES, OWN_PATH_NAMES), kept whole.
+  const OWN_NAMES: World["NAMES"] = [];
+  const OWN_PATH_NAMES: World["PATH_NAMES"] = [];
+  const fromExtra = new Set(age ? extra?.features : []);
   const replaced = new Set(base("name").map((f) => str(f, "replaces")));
   for (const f of base("name")) {
     const name = str(f, "name") ?? "", kind = str(f, "class") ?? "land", tier = num(f, "tier") ?? 4, path = str(f, "path"), alt = str(f, "alt");
     if (replaced.has(name) && !str(f, "replaces")) continue;
-    if (path) PATH_NAMES.push([name, kind, path, num(f, "t") ?? 0.5, tier]);
-    else NAMES.push(alt ? [name, ...point(f), kind, tier, alt] : [name, ...point(f), kind, tier]);
+    const own = fromExtra.has(f);
+    if (path) (own ? OWN_PATH_NAMES : PATH_NAMES).push([name, kind, path, num(f, "t") ?? 0.5, tier]);
+    else (own ? OWN_NAMES : NAMES).push(alt ? [name, ...point(f), kind, tier, alt] : [name, ...point(f), kind, tier]);
   }
   for (const e of [...data.regions, ...data.features]) {
     const look = ENTRY_NAMES[e.id], geometry = look && inForce(e.versions), at = geometry && labelPoint(geometry);
@@ -338,8 +346,8 @@ export function buildWorld(data: Dataset, basemap: BaseMap, date: ArdaDate, extr
     // of the places, only the age's own (extra's), none of the Third Age's
     const own = (extra?.features ?? []).filter((f) => f.properties.kind === "place" && kept(f)).map(fromBase);
     Object.assign(world, { PLACES: own, ROADS: [], BORDERS: [], HEDGES: [], WALLS: [] });
-    world.NAMES = NAMES.filter(([name, x, , kind]) => AGES_NAMES.has(kind) && !AGES_UNNAMED.has(name) && !(age === "first" && x < FIRST_AGE_WEST));
-    world.PATH_NAMES = PATH_NAMES.filter(([, kind, path]) => AGES_NAMES.has(kind) && !gone(path));
+    world.NAMES = [...NAMES.filter(([name, x, , kind]) => AGES_NAMES.has(kind) && !AGES_UNNAMED.has(name) && !(age === "first" && x < FIRST_AGE_WEST)), ...OWN_NAMES];
+    world.PATH_NAMES = [...PATH_NAMES.filter(([, kind, path]) => AGES_NAMES.has(kind) && !gone(path)), ...OWN_PATH_NAMES];
     // a narrow screen opens on the age's own land: Beleriand, or Númenor and Tol Eressëa
     world.OPEN_NARROW = age === "first" ? [[-1020, 320], [-280, -270]] : [[-1470, -200], [-640, -700]];
     world.AGE = age;

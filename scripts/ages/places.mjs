@@ -12,7 +12,7 @@ const CTN = "placed from Christopher Tolkien's map of Númenor in Unfinished Tal
 const MAIN = "where the main map has it";
 const list = [
   // ---- the First Age: Beleriand and the lands about it ----
-  ["first", "Angband", bel([1400, 0]).map((v, i) => (i ? 425 : v)), "city", `ours, from ${SIL}, ch. 9 (Thangorodrim raised over its gates) and ch. 14 (some 150 leagues north of the bridge of Menegroth); set by eye north of Anfauglith at our map's northern edge, nearer than the books have it, as the frame ends there`, { alt: "Thangorodrim" }],
+  ["first", "Angband", [-600, 612], "city", `ours, from ${SIL}, ch. 9 (Thangorodrim raised over its gates) and ch. 14 (150 leagues from the bridge of Menegroth); set by eye north of Anfauglith, at that distance from Menegroth`, { alt: "Thangorodrim" }],
   ["first", "Eithel Sirion", bel([1200, 198]), "town", `ours, from ${SIL}, ch. 13 (Fingolfin's chief fortress, at the Sirion's spring on the east of Ered Wethrin); ${CT}`, { alt: "Barad Eithel" }],
   ["first", "Tol Sirion", bel([1190, 470]), "site", `ours, from ${SIL}, ch. 13 (Finrod's watch-tower on the isle in the Pass of Sirion) and ch. 19; ${CT}`, { alt: "Minas Tirith" }],
   ["first", "Himring", bel([2145, 480]), "town", `ours, from ${SIL}, ch. 14 (Maedhros's fortress on the bare hill of Himring); ${CT}`],

@@ -1,13 +1,16 @@
 // The earlier ages' lands as a base map (GeoJSON in miles): Beleriand (bel.json), Númenor from its scan, and Aman and
-// Tol Eressëa placed by hand, with their relief and water (relief.mjs) and their places (places.mjs).
+// Tol Eressëa placed by hand, with their relief and water (relief.mjs), their places (places.mjs) and
+// names (names.mjs).
 // Usage: node ages.mjs <bel.json> <num-mask.png> <belrivers.json> <out.json> <check.png>
 import fs from "node:fs";
 import { readMask, components, outlines, simplify, chaikin, round, sharp } from "./vec.mjs";
 import { relief } from "./relief.mjs";
 import { places } from "./places.mjs";
+import { names } from "./names.mjs";
 
 const [belFile, numMask, belRivers, out, check] = process.argv.slice(2);
 const bel = JSON.parse(fs.readFileSync(belFile, "utf8")).rings;
+const rel = relief(belRivers);
 
 // ---- Númenor: the island around Meneltarma, at 0.515 miles a pixel by its scale bar, made 2.5% larger so that the
 // Mittalmar is 250 miles across, as the text says; Meneltarma placed at (-978, -480).
@@ -26,7 +29,8 @@ const amanEast = [
   [-1582, -660], [-1580, -740], [-1588, -830], [-1600, -930], [-1612, -1030], [-1626, -1130], [-1642, -1226],
   [-1660, -1400], [-1680, -1640],
 ];
-const aman = [...amanEast, [-2600, -1640], [-2600, 860]];
+// (in the north carried on past the frame's edge, toward the Helcaraxë, so that it does not end in sight)
+const aman = [...amanEast, [-2600, -1640], [-2600, 1200], [-1135, 1200]];
 // Tol Eressëa in the bay, its eastern horn broken off (that horn became Balar).
 const eressea = [
   [-1705, -472], [-1696, -450], [-1672, -439], [-1640, -436], [-1606, -440], [-1576, -444], [-1552, -449], [-1541, -458],
@@ -66,8 +70,9 @@ const fc = {
     feature(numenor[0], { kind: "land", id: "numenor", age: "second" }),
     feature(amanRing, { kind: "land", id: "aman" }),
     feature(eresseaRing, { kind: "land", id: "tol-eressea" }),
-    ...relief(belRivers),
+    ...rel,
     ...places(),
+    ...names(rel.filter((f) => f.properties.kind === "river")),
   ],
 };
 fs.writeFileSync(out, JSON.stringify(fc));

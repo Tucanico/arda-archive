@@ -17,5 +17,5 @@ Open work only. When something is done, delete it here; [CHANGELOG.md](CHANGELOG
   beside the one shown.
 - Make the place models better ([site/map/places3d.js](site/map/places3d.js)): more of what the books describe in each,
   textures, and models for more places.
-- Earlier ages' map: names and places. Before places: decide whether entries may take positions from Christopher
-  Tolkien's maps (for now nothing from them goes into the entries).
+- Earlier ages' map: decide whether entries may take positions from Christopher Tolkien's maps (for now nothing from
+  them goes into the entries; the map's own places and names are in [scripts/ages/](scripts/ages/)).

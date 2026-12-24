@@ -336,14 +336,23 @@ How it was made (2026-12-23):
   Princes of the Eldalië"); Taniquetil is set just south of the pass, a side the texts do not give.
 - **Places** (2026-12-24), in [scripts/ages/places.mjs](../../scripts/ages/places.mjs), each with its source: Beleriand's
   are read off Christopher Tolkien's map (Gondolin in Tumladen, Nargothrond, Menegroth, the havens of the Falas and
-  others), and the Isle of Balar's haven is set in its middle. Angband is the exception: the texts put it some 150
-  leagues north of Menegroth ("Of Beleriand and its Realms"), beyond our frame's north edge, so it is drawn at that
-  edge, nearer than it was, until the frame is carried further north. Númenor's are read off its map, Rómenna at the
+  others), and the Isle of Balar's haven is set in its middle. Angband is the exception, beyond the scan's top: it is
+  set by eye north of Anfauglith, 150 leagues (450 miles) from the bridge of Menegroth, as "Of Beleriand and its
+  Realms" gives it, which is why the frame runs further north than LotR Project's (below). Númenor's are read off its
+  map, Rómenna at the
   head of its firth as our map draws it. Aman's are set by eye after the texts: Tirion on Túna, Alqualondë on the
   shore north of the Calacirya, Valmar west of the pass beyond the Pelóri, Avallónë at Tol Eressëa's east end, and
   Formenos, which the texts put only in the north of Valinor, as a guess. The Second Age's places in Middle-earth
   (Mithlond, Ost-in-Edhil, Imladris, Annúminas, Minas Anor, Minas Ithil, Umbar and others) stand where the main map
   has them.
+- **Names** (same day), in [scripts/ages/names.mjs](../../scripts/ages/names.mjs): Beleriand's and Númenor's realms,
+  lands, forests and bays are set where Christopher Tolkien's maps write them, and every river drawn is named along
+  its course. Aman's lands, Beleriand's own name and the Great Sea's are set by eye, and the Second Age's realms in
+  Middle-earth (Lindon, Eregion, Arnor, Gondor, Mordor) about where the main map writes its own. Of the main map's
+  names the ages keep only those of seas, lakes, ranges, rivers and peaks.
 
-The frame runs from x -2200 to LotR Project's east edge, between their north and south edges. The darkness over
-Mirkwood, which came in the Third Age, is not drawn. Still to come: names.
+The frame runs from x -2200 to LotR Project's east edge, and from their south edge to y 800, about 350 miles past
+their north edge, so that Angband stands inside it. Beleriand, Aman and Middle-earth run on 400 miles past that edge,
+as the main map's lands run past theirs, so that the coasts fade out before they end; past the scan's east edge
+Beleriand is laid over Middle-earth's land, so that no strip of sea is left between them. The darkness over
+Mirkwood, which came in the Third Age, is not drawn.
