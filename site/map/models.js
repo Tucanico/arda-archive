@@ -27,7 +27,9 @@ export function createModels({ scene, camera, items, sun, journeys, routes, GEO,
   for (const it of items) {
     const spec = it.dot && specs[it.text];
     if (!spec) continue;
-    it.icon = { h: 0, w: 0 };   // its box on screen in pixels, the room its name keeps clear of (set each frame)
+    // its box on screen in pixels, the room its name keeps clear of (set each frame); iconBox keeps it while the place
+    //    icons are switched off (the labels' setIcons), when icon is null and the place is a dot
+    it.icon = it.iconBox = { h: 0, w: 0 };
     const holder = new THREE.Group(); holder.visible = false; group.add(holder);
     // on its point, or set forward of it on the land by `forward` miles, the way it faces
     const f = (spec.facing * Math.PI) / 180, fx = it.wx + Math.sin(f) * (spec.forward ?? 0), fz = it.wz - Math.cos(f) * (spec.forward ?? 0);
@@ -67,6 +69,7 @@ export function createModels({ scene, camera, items, sun, journeys, routes, GEO,
     for (const p of places) {
       const L = p.it;
       if (!p.model) continue;
+      if (!L.icon) { p.holder.visible = false; continue; }   // the place icons switched off (Map options)
       const d = camera.position.distanceTo(p.holder.position), grow = sstep(0.04, 0.45, L.vis ?? 0);
       p.holder.visible = grow > 0.02;
       if (!p.holder.visible) continue;

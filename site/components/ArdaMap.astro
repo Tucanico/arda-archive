@@ -94,6 +94,16 @@ const disclaimer = "Unofficial fan project, not affiliated with the Tolkien Esta
         <span class="card-day"></span><span class="card-month"></span><span class="card-sep">, </span><span class="card-year">{when}</span>
         <span class="card-bar"><i></i></span>
       </button>
+      <div class="options">
+        <button type="button" class="options-card" aria-controls="options-pop" aria-expanded="false" aria-label="Map options">
+          <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M11 3.5l8 4-8 4-8-4z"></path><path d="M3 11.5l8 4 8-4M3 15l8 4 8-4"></path></svg>
+          <span>Map options</span>
+        </button>
+        <div class="options-pop" id="options-pop" hidden>
+          <label class="check"><input type="checkbox" class="icons" checked /> Place icons</label>
+          <p class="off-hint">Off, each place is a dot.</p>
+        </div>
+      </div>
       <div class="buttons">
         <button type="button" class="zoom-in" aria-label="Zoom in">+</button>
         <button type="button" class="zoom-out" aria-label="Zoom out">−</button>
@@ -163,17 +173,27 @@ const disclaimer = "Unofficial fan project, not affiliated with the Tolkien Esta
     };
     for (const t of tabs) t.addEventListener("click", () => open(current === t ? undefined : t));
     sheet.querySelector(".sheet-close")?.addEventListener("click", close);
-    const setPop = (on: boolean) => {
-      if (!pop || !card) return;
-      pop.hidden = !on;
-      card.setAttribute("aria-expanded", String(on));
+    // the date control and the map options: one open at a time
+    const opts = atlas.querySelector<HTMLElement>(".options-pop"), optsCard = atlas.querySelector<HTMLButtonElement>(".options-card");
+    const pops: [HTMLElement | null, HTMLButtonElement | null][] = [
+      [pop, card],
+      [opts, optsCard],
+    ];
+    const setPop = (which?: HTMLElement | null) => {
+      for (const [p, c] of pops) {
+        if (!p || !c) continue;
+        p.hidden = p !== which;
+        c.setAttribute("aria-expanded", String(p === which));
+      }
     };
-    card?.addEventListener("click", () => setPop(!!pop?.hidden));
+    card?.addEventListener("click", () => setPop(pop?.hidden ? pop : undefined));
+    optsCard?.addEventListener("click", () => setPop(opts?.hidden ? opts : undefined));
     atlas.addEventListener("keydown", (e) => {
       if (e.key !== "Escape") return;
-      if (pop && !pop.hidden) {
-        setPop(false);
-        card?.focus();
+      const open = pops.find(([p]) => p && !p.hidden);
+      if (open) {
+        setPop();
+        open[1]?.focus();
       } else if (current) close();
     });
   }
@@ -565,6 +585,60 @@ const disclaimer = "Unofficial fan project, not affiliated with the Tolkien Esta
     height: 100%;
     background: var(--accent);
   }
+  /* the map options, under the date card, and their panel beside them */
+  .map .options {
+    position: relative;
+  }
+  .options-card {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    justify-content: center;
+    width: 112px;
+    height: 29px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 6px;
+    background: var(--ctl);
+    color: var(--ui-ink);
+    box-shadow: 0 0 0 2px var(--edge);
+    font: 12px/1 system-ui, sans-serif;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .options-card:hover,
+  .options-card[aria-expanded="true"] {
+    background: #362e27;
+  }
+  .options-card svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+  }
+  .options-pop {
+    position: absolute;
+    top: 0;
+    z-index: 1;   /* over the turned compass on a phone */
+    right: calc(100% + 10px);
+    width: 220px;
+    padding: 8px 12px 10px;
+    border-radius: 6px;
+    background: var(--ctl);
+    color: var(--ui-ink);
+    box-shadow: 0 0 0 2px var(--edge), 0 4px 14px rgb(0 0 0 / 0.3);
+  }
+  .options-pop .check {
+    margin: 0;
+  }
+  .options-pop .off-hint {
+    margin: 4px 0 0;
+    color: var(--ctl-muted);
+    font-size: 12px;
+  }
   /* the date control, beside the card */
   .date-pop {
     position: absolute;
@@ -735,6 +809,22 @@ const disclaimer = "Unofficial fan project, not affiliated with the Tolkien Esta
       top: 47px;
       right: 10px;
       max-width: calc(100% - 20px);
+    }
+    /* the map options as a square button beside the date, their panel under the row, from the right edge */
+    .map .options {
+      position: static;
+    }
+    .options-card {
+      width: 29px;
+      padding: 0;
+    }
+    .options-card span {
+      display: none;
+    }
+    .options-pop {
+      top: 37px;
+      right: 0;
+      max-width: calc(100vw - 20px);
     }
   }
 </style>

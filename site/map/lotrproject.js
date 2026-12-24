@@ -1851,7 +1851,9 @@ function createLabels(THREE, canvas, items, env) {
       if (x >= b[0] - 3 && x <= b[2] + 3 && y >= b[1] - 3 && y <= b[3] + 3) { hovered = L; break; }
     }
   }
-  return { update, rebuild, resize, pick, hover, setEnabled: (b) => { enabled = b; }, setGuesses: (b) => { guesses = b; }, setDate: (n) => { when = n; }, items };
+  // ours: setIcons, the places' models on or off; off, a place with a model is a dot like the others (L.iconBox: models.js)
+  const setIcons = (b) => { for (const L of items) if (L.iconBox) L.icon = b ? L.iconBox : null; };
+  return { update, rebuild, resize, pick, hover, setEnabled: (b) => { enabled = b; }, setGuesses: (b) => { guesses = b; }, setDate: (n) => { when = n; }, setIcons, items };
 }
 
 // ───────────────────────── Journeys ─────────────────────────
@@ -2502,6 +2504,9 @@ export async function startMap(element) {
   const tabbed = () => matchMedia('(max-width: 720px)').matches;   // the menu as a tab bar, as ArdaMap.astro's styles have it
   const guessSwitch = ui.querySelector('.guesses');
   if (guessSwitch) { labels.setGuesses(guessSwitch.checked); guessSwitch.addEventListener('change', () => labels.setGuesses(guessSwitch.checked)); }
+  // ours: the place icons switch, in the map options under the date card
+  const iconSwitch = ui.querySelector('.icons');
+  if (iconSwitch) { labels.setIcons(iconSwitch.checked); iconSwitch.addEventListener('change', () => labels.setIcons(iconSwitch.checked)); }
   // ours: a dayNumber (src/dates.ts) as the Tale of Years gives a date, and its year with its age
   const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   const AGES = ['YL', 'YT', 'FA', 'SA', 'TA', 'FoA'];   // src/dates.ts
