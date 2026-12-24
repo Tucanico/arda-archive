@@ -7,8 +7,12 @@ import { autocomplete } from "./search.js";
 // (the Bridge, Bucklebury Ferry, Sarn Ford: The Fellowship of the Ring, Prologue and Book I ch. 5), the Hoarwell (the
 // Last Bridge) and the Loudwater (the Ford of Bruinen, Book I ch. 12), the Greyflood (Tharbad, Book II ch. 3), the Isen
 // (the Fords of Isen, The Two Towers, Book III ch. 8), and the Anduin (Osgiliath and Cair Andros, The Return of the King,
-// Book V ch. 4; the Old Ford and the Ford of Carrock, The Fellowship of the Ring, Book II ch. 1). The others are waded.
-const BARRIERS = new Set(["anduin", "brandywine", "greyflood", "hoarwell", "loudwater", "isen"]);
+// Book V ch. 4; the Old Ford and the Ford of Carrock, The Fellowship of the Ring, Book II ch. 1). The others are waded,
+// and so are these on a map that hasn't all their crossings (the earlier ages', from before most of them were made).
+const BARRIERS = {
+  anduin: ["Osgiliath", "Cair Andros", "Old Ford", "The Carrock"], brandywine: ["Brandywine Bridge", "Bucklebury Ferry", "Sarn Ford"],
+  greyflood: ["Tharbad"], hoarwell: ["Last Bridge"], loudwater: ["Ford of Bruinen"], isen: ["Fords of Isen"],
+};
 // The crossings, as the stages name them.
 const CROSSINGS = {
   "Brandywine Bridge": "the Brandywine Bridge", "Bucklebury Ferry": "Bucklebury Ferry", "Sarn Ford": "Sarn Ford", "Last Bridge": "the Last Bridge",
@@ -59,14 +63,18 @@ export function routeWorld(GEO, W, smooth = (pts) => pts) {
       const k = Math.ceil(nearestOn(pts, until).at);
       return [{ id: r.id, name, pts: pts.slice(0, k + 1), minor }, { id: r.id, name: "", pts: pts.slice(k), minor }];
     }),
-    ...PATHS.filter((p) => p.by.every((n) => Array.isArray(n) || at[n]))
-      .map((p) => ({ name: p.name, say: p.say, pts: p.by.map((n) => (Array.isArray(n) ? n : at[n])), path: !p.mines, foot: !!p.foot })),
+    ...PATHS.filter((p) => p.by.every((n) => Array.isArray(n) || at[n])).map((p) => {
+      const pts = p.by.map((n) => (Array.isArray(n) ? n : at[n])), named = p.by.find((n) => typeof n === "string" && p.name.endsWith(n));
+      // its pass: the place it is named for, or (the Mines) its middle
+      const pass = named ? at[named] : pts.reduce((a, q) => [a[0] + q[0] / pts.length, a[1] + q[1] / pts.length], [0, 0]);
+      return { name: p.name, say: p.say, pts, pass, path: !p.mines, foot: !!p.foot };
+    }),
   ];
-  const rivers = Object.values(W.rivers).map((r) => ({ id: r.id, name: riverNames[r.id] || "", pts: r.pts, w: r.w, barrier: BARRIERS.has(r.id) }));
+  const rivers = Object.values(W.rivers).map((r) => ({ id: r.id, name: riverNames[r.id] || "", pts: r.pts, w: r.w, barrier: !!BARRIERS[r.id]?.every((n) => at[n]) }));
   const crossings = Object.keys(CROSSINGS).filter((n) => at[n]).map((name) => ({ name, x: at[name][0], y: at[name][1] }));
   const land = { n: W.N, cell: W.cell, x0: W.X0, y1: W.Y1, height: W.H, coast: W.SDF, forest: woods(GEO, W), marsh: W.MARSH, lake: W.LAKE };
-  // cells about 4 miles wide
-  const step = Math.max(1, Math.round(4 / W.cell));
+  // cells about 4 miles wide, or wider on a bigger map, no more than about 520 to a side (as many as the main map has)
+  const step = Math.max(1, Math.round(4 / W.cell), Math.ceil(W.N / 520));
   const forests = GEO.NAMES.filter((n) => n[3] === "forest").map(([name, x, y]) => ({ name, x, y }));
   return { grid: buildGrid(land, ways, rivers, crossings, step), ways, rivers, crossings, forests, W };
 }
@@ -218,11 +226,24 @@ const and = (xs) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")
 const COMPASS = ["east", "north-east", "north", "north-west", "west", "south-west", "south", "south-east"];
 const compass = ([x0, y0], [x1, y1]) => COMPASS[(Math.round(Math.atan2(y1 - y0, x1 - x0) / (Math.PI / 4)) + 8) % 8];
 
+// The paths a route takes over their passes (a route that only runs a little way along one, where it ends by the path's
+// end, doesn't take it): their indices in the ways.
+const PASSED = new WeakMap();
+function passed(r, rw) {
+  if (!PASSED.has(r)) {
+    const near = Math.max(6, 1.5 * rw.grid.cell), on = new Set(r.runs.map((run) => run.way).filter((i) => rw.ways[i]?.say));
+    PASSED.set(r, new Set([...on].filter((i) => nearestOn(r.pts, rw.ways[i].pass).d <= near)));
+  }
+  return PASSED.get(r);
+}
+// a way the route really takes there: a road, or a path over its pass
+const taken = (r, rw, i) => { const w = rw.ways[i]; return w && (!w.say || passed(r, rw).has(i)) ? w : null; };
+
 // The way the route goes, in a line: the roads that carry most of it, then its passes and crossings.
 function viaOf(r, rw) {
   const roads = new Map(), over = [];
   for (const run of r.runs) {
-    const w = rw.ways[run.way];
+    const w = taken(r, rw, run.way);
     if (!w) continue;
     if (w.say) { if (!over.includes(w.say)) over.push(w.say); } else roads.set(w.name, (roads.get(w.name) ?? 0) + run.to - run.from);
   }
@@ -247,7 +268,7 @@ function stagesOf(r, rw, marks, fromName, toName) {
   for (const c of r.rivers) if (!c.waded) out.push({ name: rw.crossings[c.crossing]?.name ?? cap(the(rw.rivers[c.river].name || "river")), miles: c.miles, rank: 8, over: rw.rivers[c.river].name });
   // where it takes a road or path by a place, that place
   for (const run of r.runs) {
-    const w = rw.ways[run.way];
+    const w = taken(r, rw, run.way);
     if (!w || (!w.name && !w.say) || run.to - run.from < 3) continue;
     const near = marks.map((m) => ({ m, d: Math.hypot(m.pt[0] - run.pts[0][0], m.pt[1] - run.pts[0][1]) })).sort((p, q) => p.d - q.d)[0];
     if (near && near.d < 6) out.push({ name: near.m.name, miles: run.from, rank: 5 });
@@ -284,7 +305,7 @@ function stagesOf(r, rw, marks, fromName, toName) {
 function legOf(r, rw, a, b) {
   const parts = [], len = b.miles - a.miles;
   for (const run of r.runs) {
-    const lo = Math.max(run.from, a.miles), hi = Math.min(run.to, b.miles), w = rw.ways[run.way];
+    const lo = Math.max(run.from, a.miles), hi = Math.min(run.to, b.miles), w = taken(r, rw, run.way);
     if (hi - lo <= 0.01) continue;
     const key = w ? w.say ?? (w.name || (w.minor ? "lane" : "road")) : "land", last = parts[parts.length - 1];
     if (last && last.key === key) last.hi = hi;

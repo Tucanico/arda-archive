@@ -10,7 +10,6 @@ const ageName = age === "first" ? "First Age" : "Second Age";
 const when = age ? ageName : formatDate(MAP_DATE);
 const world = age ? `/world-${age}-age.json` : extended ? "/world-extended.json" : "/world.json";
 // directions (site/map/directions.js): on the main map for now
-const routes = !age && !extended;
 // who may walk a route of the directions: a traveller of characters.js and the name the card gives
 const WALKERS = [["frodo", "Frodo"], ["pippin", "Pippin"], ["bilbo", "Bilbo"], ["gandalf", "Gandalf"], ["aragorn", "Aragorn"], ["gimli", "Gimli"]];
 const disclaimer = "Unofficial fan project, not affiliated with the Tolkien Estate, Middle-earth Enterprises, Warner Bros. or Amazon.";
@@ -88,83 +87,75 @@ const disclaimer = "Unofficial fan project, not affiliated with the Tolkien Esta
         enterkeyhint="search"
       />
       <button type="button" class="search-clear" aria-label="Clear the search" hidden>×</button>
-      {
-        routes && (
-          <button type="button" class="search-route" aria-label="Directions" title="Directions">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5v19M12 4.5h6.5l2.5 2.5-2.5 2.5H12M12 11.5H5.5L3 14l2.5 2.5H12" /></svg>
-          </button>
-        )
-      }
+      <button type="button" class="search-route" aria-label="Directions" title="Directions">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5v19M12 4.5h6.5l2.5 2.5-2.5 2.5H12M12 11.5H5.5L3 14l2.5 2.5H12" /></svg>
+      </button>
       <ul class="search-list" id="search-list" role="listbox" aria-label="Places" hidden></ul>
     </div>
-    {
-      routes && (
-        <div class="directions" role="dialog" aria-label="Directions" hidden>
-          <div class="dir-top">
-            <div class="dir-head">
-              <h2>Directions</h2>
-              <button type="button" class="dir-close" aria-label="Close the directions">×</button>
-            </div>
-            <div class="dir-ends">
-              <div class="dir-fields">
-                {["From", "To"].map((label, i) => (
-                  <div class="dir-field">
-                    <span class={i ? "dir-to" : "dir-from"} aria-hidden="true" />
-                    <input
-                      type="text"
-                      placeholder={label}
-                      aria-label={label}
-                      role="combobox"
-                      aria-autocomplete="list"
-                      aria-expanded="false"
-                      aria-controls={`dir-list-${i}`}
-                      autocomplete="off"
-                      spellcheck="false"
-                    />
-                    <ul class="search-list dir-list" id={`dir-list-${i}`} role="listbox" aria-label="Places" hidden />
-                  </div>
-                ))}
-              </div>
-              <button type="button" class="dir-swap" aria-label="Swap from and to" title="Swap from and to">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v15M4.5 7.5 8 4l3.5 3.5M16 20V5M12.5 16.5 16 20l3.5-3.5" /></svg>
-              </button>
-            </div>
-            <div class="dir-by" role="radiogroup" aria-label="How">
-              <button type="button" role="radio" aria-checked="true" data-by="foot"><b>On foot</b><span /></button>
-              <button type="button" role="radio" aria-checked="false" data-by="horse"><b>By horse</b><span /></button>
-            </div>
-            <p class="dir-none" hidden>No way across the land joins these two places.</p>
-          </div>
-          <div class="dir-result" hidden>
-            <p class="dir-sum"><span class="dir-miles" /> <span class="dir-days" /></p>
-            <p class="dir-via" />
-            <div class="dir-walk">
-              <p class="dir-lbl" id="dir-who-lbl">Who walks it</p>
-              <div class="dir-who" role="radiogroup" aria-labelledby="dir-who-lbl">
-                {WALKERS.map(([id, name], i) => (
-                  <button
-                    type="button"
-                    role="radio"
-                    aria-checked={i ? "false" : "true"}
-                    data-who={id}
-                    data-name={name}
-                    aria-label={name}
-                    title={name}
-                    style={`background-image: url(/models/people/faces/${id}.jpg)`}
-                  />
-                ))}
-              </div>
-              <button type="button" class="dir-go">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" /></svg>
-                <span>Frodo walks it</span>
-              </button>
-            </div>
-            <button type="button" class="dir-more" aria-expanded="false" />
-            <ol class="dir-steps" />
-          </div>
+    <div class="directions" role="dialog" aria-label="Directions" hidden>
+      <div class="dir-top">
+        <div class="dir-head">
+          <h2>Directions</h2>
+          <button type="button" class="dir-close" aria-label="Close the directions">×</button>
         </div>
-      )
-    }
+        <div class="dir-ends">
+          <div class="dir-fields">
+            {["From", "To"].map((label, i) => (
+              <div class="dir-field">
+                <span class={i ? "dir-to" : "dir-from"} aria-hidden="true" />
+                <input
+                  type="text"
+                  placeholder={label}
+                  aria-label={label}
+                  role="combobox"
+                  aria-autocomplete="list"
+                  aria-expanded="false"
+                  aria-controls={`dir-list-${i}`}
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+                <ul class="search-list dir-list" id={`dir-list-${i}`} role="listbox" aria-label="Places" hidden />
+              </div>
+            ))}
+          </div>
+          <button type="button" class="dir-swap" aria-label="Swap from and to" title="Swap from and to">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v15M4.5 7.5 8 4l3.5 3.5M16 20V5M12.5 16.5 16 20l3.5-3.5" /></svg>
+          </button>
+        </div>
+        <div class="dir-by" role="radiogroup" aria-label="How">
+          <button type="button" role="radio" aria-checked="true" data-by="foot"><b>On foot</b><span /></button>
+          <button type="button" role="radio" aria-checked="false" data-by="horse"><b>By horse</b><span /></button>
+        </div>
+        <p class="dir-none" hidden>No way across the land joins these two places.</p>
+      </div>
+      <div class="dir-result" hidden>
+        <p class="dir-sum"><span class="dir-miles" /> <span class="dir-days" /></p>
+        <p class="dir-via" />
+        <div class="dir-walk">
+          <p class="dir-lbl" id="dir-who-lbl">Who walks it</p>
+          <div class="dir-who" role="radiogroup" aria-labelledby="dir-who-lbl">
+            {WALKERS.map(([id, name], i) => (
+              <button
+                type="button"
+                role="radio"
+                aria-checked={i ? "false" : "true"}
+                data-who={id}
+                data-name={name}
+                aria-label={name}
+                title={name}
+                style={`background-image: url(/models/people/faces/${id}.jpg)`}
+              />
+            ))}
+          </div>
+          <button type="button" class="dir-go">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" /></svg>
+            <span>Frodo walks it</span>
+          </button>
+        </div>
+        <button type="button" class="dir-more" aria-expanded="false" />
+        <ol class="dir-steps" />
+      </div>
+    </div>
     <div class="corner">
       <button
         type="button"

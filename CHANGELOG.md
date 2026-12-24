@@ -17,6 +17,18 @@ If the time is unknown, omit it: `## YYYY-MM-DD — type(scope): summary`.
 
 ---
 
+## 2026-12-24 18:01 — feat(map): directions on the extended map and the earlier ages' maps
+
+The search bar's signpost and the directions card are now on every map ([site/components/ArdaMap.astro](site/components/ArdaMap.astro)). On each map the route finder works on that map's own land, roads, rivers and places ([site/map/directions.js](site/map/directions.js)):
+
+- A river is a barrier, crossed only at its crossings and where a road crosses it, only on a map that has all its crossings. On the earlier ages' maps, made before most of them, every river is waded.
+- A path over the mountains counts only where the route reaches its pass. On the extended map the way from Hobbiton to Rivendell no longer went "over the High Pass" because it ran a little way along that path's start.
+- The grid is coarser on the bigger maps (about 10 miles a cell on the extended map), so that a route there takes about as long to find as on the main map: under 140 ms in our tests.
+
+[src/route.ts](src/route.ts) keeps a river's opening at a crossing about 6 miles wide on such coarse grids, and names a crossing made across country within two cells of its place. Minas Tirith to Bozisha-Dar now crosses "over Osgiliath", where it said "the Anduin". A crossing place now names only the crossing of a route nearest to it: on the extended map, Bree to Erebor crosses the Loudwater twice, at the Ford and below Rivendell, and both were called the Ford of Bruinen.
+
+Not reached yet: the extended map's far south (Mûmakan, Mirëdor), walled off by a range of ICE's that has no pass; a route there says that there is no way across the land.
+
 ## 2026-12-24 17:40 — fix(map): Imladris moved with Rivendell, and travellers face the way they came at a line's end
 
 On the Second Age map Imladris stands where the main map now has Rivendell, on the Loudwater's south bank ([scripts/ages/places.mjs](scripts/ages/places.mjs), [data/basemap/ages.json](data/basemap/ages.json) rebuilt, nothing else in it changed). A traveller on a journey or a route of the directions now faces along the line over 4 miles either side of them, in place of a fraction of the line about a mile long ([site/map/models.js](site/map/models.js)): the last short turn of a line, where it meets its place, no longer turns them round at the end (Gandalf riding to Rivendell faced west, back the way he came).

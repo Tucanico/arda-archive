@@ -9,7 +9,9 @@ Open work only. When something is done, delete it here; [CHANGELOG.md](CHANGELOG
 - Extended map: it draws about 8.8 million tree vertices, twice the main map; check it on a slower computer and a phone.
 - Check the name "Arda Archive" in the EU (EUIPO) and US (USPTO) trademark databases and find a free domain.
 - Add a `people` collection and link journey travellers to it.
-- Directions ([site/map/directions.js](site/map/directions.js)), next: directions on the other maps.
+- Directions ([site/map/directions.js](site/map/directions.js)): the extended map's far south (Mûmakan, Mirëdor) has no way in,
+  behind a range of ICE's with no pass; Beleriand's rivers have no crossings of their own (all are waded), and the earlier
+  ages' maps have no passes over the mountains.
 - Dates can't express the Shire calendar's special days yet (Yule, Lithe, Midyear's Day).
 - Add later versions of the Shire's border, with Buckland and the Westmarch.
 - Make the travellers better ([site/map/characters.js](site/map/characters.js)): faces of their own rather than
