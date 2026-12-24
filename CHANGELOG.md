@@ -17,6 +17,10 @@ If the time is unknown, omit it: `## YYYY-MM-DD — type(scope): summary`.
 
 ---
 
+## 2026-12-24 13:07 — feat(map): the map panels close on a press outside them, and no credit on the earlier ages' maps
+
+The date control and the map options close on a press anywhere outside them and their buttons, a drag on the map included ([site/components/ArdaMap.astro](site/components/ArdaMap.astro)). The earlier ages' maps no longer show the credit for their lands, in the corner or on the About page, at the user's choice; the record of where they come from stays in [data/basemap/README.md](data/basemap/README.md), and [CLAUDE.md](CLAUDE.md) says so.
+
 ## 2026-12-24 12:59 — feat(map): the travellers remade, with builds, faces and gear of their own
 
 The travellers ([site/map/characters.js](site/map/characters.js)) are remade, with ideas from the films and Tolkien's drawings now allowed for them as for the place models (CLAUDE.md, the user's choice). Each has a build of its own (bones scaled; hobbits short in the leg, with a belly and a big head; Gimli broad), a face reshaped and painted (hobbits broad, red-cheeked and smiling a little, ears slightly pointed; Gandalf old; Strider with stubble), and new gear: Gandalf's wide-brimmed hat sitting on his head, bushy brows, moustache, tall knotted staff and Glamdring; Strider's long open coat, hair and Andúril; Gimli's crested helm, braided beard, short mail shirt and broad-bladed axe; the hobbits' waistcoats, packs and cloaks. Some change along the way: Frodo has no Sting until Rivendell and wears the elven cloak and brooch from Parth Galen; Pippin has his elven cloak but no brooch, pack or blade; Bilbo gets the trolls' knife at the trolls and loses his brass buttons at the goblins' back door; Strider becomes Aragorn on leaving Lórien (elven cloak, the Elfstone, Andúril's Lórien sheath). The new names have their sizes on the map ([site/map/models.js](site/map/models.js)). Two fixes on the way: an opening shape whose top point, stored in 32 bits, came out just above its profile gave NaN, and the base body's own brows, whose texture lost its transparency when baked to JPEG, are hidden.

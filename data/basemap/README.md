@@ -270,7 +270,8 @@ Tol Eressëa west of LotR Project's frame. Beleriand is traced from Christopher 
 Lands to the North* in *The Silmarillion*, Númenor from his map in *Unfinished Tales*, and Aman is placed after
 J.R.R. Tolkien's Map V of the Ambarkanta (*The Shaping of Middle-earth*). These are the Tolkien Estate's maps, used
 without permission: the user chose on 2026-12-23 to trace them, changed a little to follow the texts, with a credit on
-the page, knowing that a credit does not give permission. For now nothing from them goes into the main map or the
+the page, knowing that a credit does not give permission. The credit on the page was removed at the user's choice on
+2026-12-24; this record stays. For now nothing from them goes into the main map or the
 entries. The scans used are kept, not published, in the gitignored `ages-maps/` folder, and the scripts that trace
 them into `ages.json` in [scripts/ages/](../../scripts/ages/README.md).
 

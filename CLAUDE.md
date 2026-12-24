@@ -28,8 +28,9 @@ It is a data set in `data/` with a validator, and an Astro site in `site/` (one 
 - A second exception, the earlier ages' map (`/ages/first`, `/ages/second`): Beleriand traced from Christopher
   Tolkien's map in *The Silmarillion*, Númenor from his map in *Unfinished Tales*, and Aman placed after J.R.R.
   Tolkien's Map V of the Ambarkanta (`data/basemap/ages.json`, record in [data/basemap/README.md](data/basemap/README.md)),
-  each changed a little to follow the texts, and credited on those pages. The user chose this on 2026-12-23, knowing
-  that a credit does not give permission. For now nothing from them goes into the main map or the entries.
+  each changed a little to follow the texts. The user chose this on 2026-12-23, knowing that a credit does not give
+  permission; the credit on those pages was removed at the user's choice on 2026-12-24, the record staying in
+  data/basemap/README.md. For now nothing from them goes into the main map or the entries.
 - No images from the films, games or illustrated editions.
 - The 3D place models ([site/map/places3d.js](site/map/places3d.js)) may take ideas from the films and from Tolkien's
   own drawings, as the user chose on 2026-12-23: they are modelled by us and copy nothing, and each model's comment
