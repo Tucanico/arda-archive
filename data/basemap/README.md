@@ -358,10 +358,15 @@ How it was made (2026-12-23):
   Lammoth, closing Hithlum's north, dipping behind Angband and rising north-east past the frame; Ered Lómin and Ered
   Wethrin are run north to meet them. Thangorodrim, raised over Angband's doors ("Of the Flight of the Noldor"), is
   drawn as three peaks standing out from the wall's foot, a little lower than Taniquetil. Around them lies the ash of
-  Dor Daedeloth, Morgoth's land ("Of the Return of the Noldor"), named there, and south of it Ard-galen is drawn as the
-  Dagor Bragollach left it, Anfauglith, the Gasping Dust ("Of the Ruin of Beleriand"): dust, hatched like Dagorlad's,
-  from Ered Wethrin to the west of Himring, its extent ours. Mordor's burnt plain and the ash of Gorgoroth, which are
-  Sauron's work from about the year 1000 of the Second Age (Appendix B), are left off the First Age's map.
+  Dor Daedeloth, Morgoth's land ("Of the Return of the Noldor"), named there, and south of it Ard-galen is drawn and
+  named as the Dagor Bragollach left it, Anfauglith, the Gasping Dust ("Of the Ruin of Beleriand"): dust, hatched like
+  Dagorlad's, from Ered Wethrin to the west of Himring, its extent ours.
+- **Later wastes** (same day). The main map's burnt and wasted lands are left off where they had not yet been made, in
+  [src/world.ts](../../src/world.ts): off the First Age's map Mordor's burnt plain and the ash of Gorgoroth, Sauron's
+  work from about the year 1000 of the Second Age (Appendix B), and the wastes of that age's last war, the Brown Lands,
+  where war passed over the Entwives' gardens (*The Two Towers*, "Treebeard"), and the west of Dagorlad and the
+  deadness of the Dead Marshes after the battle of 3434; off both ages' maps the Third Age's, Dol Guldur's and Angmar's
+  (Appendix B), and the Withered Heath's, known only from *The Hobbit*. The marshes themselves stay.
 
 The frame runs from x -2200 to LotR Project's east edge, and from their south edge to y 800, about 350 miles past
 their north edge, so that Angband stands inside it. Beleriand, Aman and Middle-earth run on 400 miles past that edge,

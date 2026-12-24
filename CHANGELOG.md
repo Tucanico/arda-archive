@@ -17,6 +17,12 @@ If the time is unknown, omit it: `## YYYY-MM-DD — type(scope): summary`.
 
 ---
 
+## 2026-12-24 10:27 — feat(map): the earlier ages' maps without the wastes made after their time, and Anfauglith named so
+
+The main map's burnt and wasted lands are now left off the earlier ages' maps where they had not yet been made ([src/world.ts](src/world.ts), with tests). Off the First Age's map, besides Mordor's plain and Gorgoroth, go the wastes of the Second Age's last war: the Brown Lands' dust (ash and dry ground), the west of Dagorlad and the deadness over the Dead Marshes; the marshes themselves stay. Off both ages' maps go the Third Age's: the ash about Dol Guldur and in Angmar, and the Withered Heath's. A new `AGES_GONE` set holds those, beside `FIRST_AGE_GONE`.
+
+The burned plain is now named Anfauglith first, as Christopher Tolkien's map writes it, with Ard-galen as its other name ([scripts/ages/names.mjs](scripts/ages/names.mjs)).
+
 ## 2026-12-24 10:20 — feat(map): Anfauglith's dust and the name Dor Daedeloth on the First Age map, and no Mordor yet
 
 Ard-galen is now drawn as the Dagor Bragollach left it, Anfauglith, the Gasping Dust: ash with dry ground over it, which the map hatches as dust like Dagorlad's, from Ered Wethrin to the west of Himring ([scripts/ages/relief.mjs](scripts/ages/relief.mjs)). It takes five ellipses, as one big enough to fill the plain spilled far past it before its fading edge reached the corners. Dor Daedeloth is named over the ash around Thangorodrim ([scripts/ages/names.mjs](scripts/ages/names.mjs)).

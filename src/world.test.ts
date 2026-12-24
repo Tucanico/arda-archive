@@ -173,13 +173,17 @@ test("the earlier ages' map adds the lands of its age to ours, and keeps only th
     [at(-280, 40), { kind: "name", name: "Lindon", class: "realm", tier: 1, age: "second" }],
     [at(-275, 20), { kind: "name", name: "Lhûn", class: "river", tier: 2, path: "lune", t: 0.5, age: "second" }],
   );
-  // ours with a name known only from the Third Age, and Mordor's plain and the ash of Gorgoroth
-  const mordor = base(
+  // ours with a name known only from the Third Age, Mordor's plain, the ash of Gorgoroth, the Brown Lands' ash and dry
+  // ground, and Dol Guldur's ash
+  const later = base(
     [at(-42.4, 291.1), { kind: "name", name: "Ice Bay of Forochel", class: "sea", tier: 2 }],
     [ring([750, -790], [1170, -790], [1170, -490]), { id: "plain-of-mordor", kind: "terrain", terrain: "plain", strength: 1 }],
     [ring([765, -628], [942, -628], [942, -497], [765, -497]), { id: "ash-1", kind: "terrain", terrain: "ash", strength: 1 }],
+    [ring([546, -347], [680, -347], [680, -232], [546, -232]), { id: "ash-2", kind: "terrain", terrain: "ash", strength: 0.4 }],
+    [ring([546, -347], [680, -347], [680, -232], [546, -232]), { id: "arid-6", kind: "terrain", terrain: "arid", strength: 0.7 }],
+    [ring([556, -205], [598, -205], [598, -162], [556, -162]), { id: "ash-5", kind: "terrain", terrain: "ash", strength: 0.4 }],
   );
-  const ours = { ...basemap, features: [...basemap.features, ...mordor.features] };
+  const ours = { ...basemap, features: [...basemap.features, ...later.features] };
   const first = buildWorld(data, ours, ta(3018), ages, "first"), second = buildWorld(data, ours, ta(3018), ages, "second");
   assert.deepEqual(first.BOUNDS, { x0: -2200, x1: 1354.4, y0: -1226.2, y1: 800 });
   // Each age has its own land, and land with no age stands in both; in the First Age Lindon's rivers lie under Beleriand.
@@ -202,9 +206,10 @@ test("the earlier ages' map adds the lands of its age to ours, and keeps only th
     { name: "Formenos", x: -1720, y: -20, size: "site", guess: true },
   ]);
   assert.deepEqual(first.PATH_NAMES, [["Misty Mountains", "range", "misty", 0.36, 1]]);
-  // Mordor is not yet Sauron's in the First Age.
-  assert.deepEqual([first.MORDOR, first.ASH], [undefined, []]);
-  assert.deepEqual([second.MORDOR?.length, second.ASH], [3, [[853.5, -562.5, 88.5, 65.5, 1]]]);
+  // Mordor is not yet Sauron's in the First Age, nor are the Brown Lands laid waste; neither age has Dol Guldur's ash.
+  assert.deepEqual([first.MORDOR, first.ASH, first.ARID], [undefined, [], []]);
+  assert.deepEqual([second.MORDOR?.length, second.ASH, second.ARID], [3, [[853.5, -562.5, 88.5, 65.5, 1], [613, -289.5, 67, 57.5, 0.4]], [[613, -289.5, 67, 57.5, 0.7]]]);
+  assert.equal(buildWorld(data, ours, ta(3018)).ASH.length, 3);
   // A name of ours known only from the Third Age is left out of both ages.
   assert.equal([...first.NAMES, ...second.NAMES].some(([name]) => name === "Ice Bay of Forochel"), false);
   // Beleriand's north is green: the cold is read further south there, and only on this map.

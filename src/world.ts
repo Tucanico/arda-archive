@@ -113,9 +113,18 @@ const AGES_FRAME = {
   QUALITY: EXTENDED_FRAME.QUALITY,
 } satisfies Pick<World, "BOUNDS" | "CENTER" | "SIZE" | "CLIMATE" | "PALL" | "WARP" | "OPEN" | "QUALITY">;
 // In the First Age, Lindon's rivers and woods lie under Beleriand: the Lhûn and its two streams, the Forlond's river
-// and two woods; and Mordor is not yet Sauron's (he chose it about the year 1000 of the Second Age: Appendix B), so
-// neither its burnt and broken plain nor the ash of Gorgoroth is drawn (entries and base map ids).
-const FIRST_AGE_GONE = new Set(["lune", "lune-w", "lune-e", "forlond", "forest-1", "forest-3", "plain-of-mordor", "ash-1"]);
+// and two woods; Mordor is not yet Sauron's (he chose it about the year 1000 of the Second Age: Appendix B), so
+// neither its burnt and broken plain nor the ash of Gorgoroth is drawn; nor are the wastes of the Second Age's last war:
+// the Brown Lands, where war passed over the Entwives' gardens (The Two Towers, "Treebeard"), and the west of
+// Dagorlad and the deadness of the Dead Marshes, after the battle of 3434 (Appendix B; "The Passage of the Marshes").
+// (Entries and base map ids.)
+const FIRST_AGE_GONE = new Set([
+  ...["lune", "lune-w", "lune-e", "forlond", "forest-1", "forest-3"],
+  ...["plain-of-mordor", "ash-1", "ash-2", "arid-6", "ash-3", "arid-7", "ash-4"],
+]);
+// In both earlier ages, none of the Third Age's wastes: Dol Guldur's (Sauron there from about 1050 of the Third Age)
+// and Angmar's (the Witch-king's from about 1300: Appendix B), and the Withered Heath's, known only from The Hobbit.
+const AGES_GONE = new Set(["ash-5", "ash-7", "ash-6"]);
 // The earlier ages' map keeps only the names of seas, lakes, ranges, rivers and peaks of ours, none of the realms, lands,
 // roads and hills that the Third Age named, and in the First Age none west of the Blue Mountains (Lindon's, the Gulf of
 // Lhûn's and the sea's off them); its own names it keeps whole.
@@ -167,7 +176,7 @@ const BEYOND = 400;
 // in both), and of ours only the lie of the land, with no roads, borders or journeys yet, and only extra's places.
 export function buildWorld(data: Dataset, basemap: BaseMap, date: ArdaDate, extra?: BaseMap, age?: "first" | "second"): World {
   const frame = age ? AGES_FRAME : extra ? EXTENDED_FRAME : FRAME;
-  const gone = (id: unknown) => age === "first" && FIRST_AGE_GONE.has(String(id));
+  const gone = (id: unknown) => (age === "first" && FIRST_AGE_GONE.has(String(id))) || (!!age && AGES_GONE.has(String(id)));
   const kept = (f: BaseMapFeature) => (!age || !f.properties["age"] || f.properties["age"] === age) && !gone(f.properties["id"]);
   const features = (extra ? [...basemap.features, ...extra.features] : basemap.features).filter(kept);
   const inForce = (versions: Version[]) => versions.find((v) => isWithin(date, v.period))?.geometry;
