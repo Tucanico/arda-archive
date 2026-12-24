@@ -190,18 +190,22 @@ const disclaimer = "Unofficial fan project, not affiliated with the Tolkien Esta
       } else if (current) close();
     });
   }
-  // The place icons switch is kept between visits (before the map reads it).
-  const icons = atlas?.querySelector<HTMLInputElement>(".icons");
-  if (icons) {
-    const key = "arda-archive:place-icons";
+  // The map options' switches are kept between visits (before the map reads them).
+  for (const [selector, key] of [
+    [".icons", "arda-archive:place-icons"],
+    [".guesses", "arda-archive:guessed-places"],
+  ] as const) {
+    const box = atlas?.querySelector<HTMLInputElement>(selector);
+    if (!box) continue;
     try {
-      if (localStorage.getItem(key) === "off") icons.checked = false;
+      const kept = localStorage.getItem(key);
+      if (kept) box.checked = kept === "on";
     } catch {
-      // no storage (blocked or private): the switch starts on
+      // no storage (blocked or private): the switch starts as the page has it
     }
-    icons.addEventListener("change", () => {
+    box.addEventListener("change", () => {
       try {
-        localStorage.setItem(key, icons.checked ? "on" : "off");
+        localStorage.setItem(key, box.checked ? "on" : "off");
       } catch {
         // as above
       }

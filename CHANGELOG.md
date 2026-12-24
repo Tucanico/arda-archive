@@ -17,6 +17,10 @@ If the time is unknown, omit it: `## YYYY-MM-DD — type(scope): summary`.
 
 ---
 
+## 2026-12-24 10:59 — feat(map): the guessed places switch kept between visits
+
+The "Guessed places" switch in the map options is now kept between visits too (`arda-archive:guessed-places`), like "Place icons": both are read before the map starts, and with no storage each starts as the page has it (icons on, guessed places off), in [site/components/ArdaMap.astro](site/components/ArdaMap.astro).
+
 ## 2026-12-24 10:44 — feat(map): the place icons switch kept between visits, and guessed places in the map options
 
 The "Place icons" switch is kept between visits in the browser's storage (`arda-archive:place-icons`, read before the map starts; with no storage it starts on), in [site/components/ArdaMap.astro](site/components/ArdaMap.astro). The "Guessed places" switch moves from the Places page into the map options, under it; the Places page held nothing else, so its tab is gone from the rail.
