@@ -15,7 +15,8 @@ code reads (served as `/world.json`). The browser builds the land from it when t
 journeys) is our own, as their permission asks.
 
 The great places have small 3D models of ours in place of their markers ([site/map/places3d.js](site/map/places3d.js)),
-and a traveller walks at the head of each journey that is drawn ([site/map/characters.js](site/map/characters.js)). The
+a search bar finds the places on each map by their names and other names ([site/map/search.js](site/map/search.js),
+[src/search.ts](src/search.ts)), and a traveller walks at the head of each journey that is drawn ([site/map/characters.js](site/map/characters.js)). The
 travellers are built on [Quaternius](https://quaternius.com)'s CC0 kits (Universal Base Characters, Modular Character
 Outfits - Fantasy, Universal Animation Library), in [public/models/people/](public/models/people/), with their record
 in its [LICENSE.txt](public/models/people/LICENSE.txt). Each traveller has a build, face, outfit and gear of its own made

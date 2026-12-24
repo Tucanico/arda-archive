@@ -14,6 +14,7 @@
 // It stays their plain JavaScript, so it isn't type-checked.
 import * as THREE from "three";
 import { createModels } from "./models.js";
+import { createSearch } from "./search.js";   // ours
 
 // Their data, which their code reads as a global. startMap sets it before anything reads it.
 let GEO;
@@ -1759,9 +1760,7 @@ function createLabels(THREE, canvas, items, env) {
       const ay = (L.baseY + L.lift) * relief + 0.2;
       const dx = L.wx - cam.position.x, dy = ay - cam.position.y, dz = L.wz - cam.position.z;
       const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
-      // ours: guessed places only on request, and with a date set, only the places that stood then
-      const then = when === null || ((L.from === undefined || when >= L.from) && (L.to === undefined || when <= L.to));
-      const on = enabled && then && (guesses || !L.guess);
+      const on = enabled && shows(L);
       let a = on ? L.st.a * (1 - sstep(L.far * 0.8, L.far, d)) : 0;
       if (L.st.near > 0) a *= sstep(L.st.near * 0.65, L.st.near, d);
       // ours: a place's model (L.icon) shows from as far as a city's name, whatever its own name's range
@@ -1782,12 +1781,12 @@ function createLabels(THREE, canvas, items, env) {
         if (!layoutPath(L, relief, pixelK)) continue;
         if (L.bend > 1.5) a = 0;
       } else {
-        if (L.bmpSub) { const v = L === hovered ? L.bmpSub : L.bmpPlain; L.bmp = v.bmp; L.w = v.w; L.h = v.h; }   // ours
+        if (L.bmpSub) { const v = L === hovered || L === chosen ? L.bmpSub : L.bmpPlain; L.bmp = v.bmp; L.w = v.w; L.h = v.h; }   // ours
         L.hw = L.w * L.scale * 0.5 - L.st.size * 0.5; L.hh = L.h * L.scale * 0.5 - L.st.size * 0.45;
         if (L.above) toSide(L, L.prefer || 'above');
         else { L.cx = sx; L.cy = sy; L.box[0] = sx - L.hw; L.box[1] = sy - L.hh; L.box[2] = sx + L.hw; L.box[3] = sy + L.hh; }
       }
-      L.live = true; L.want = a; L.eff = L.prio + (L.alpha > 0.25 ? 7 : 0);
+      L.live = true; L.want = a; L.eff = L.prio + (L.alpha > 0.25 ? 7 : 0) + (L === chosen ? 1000 : 0);   // ours: chosen first
       if (a > 0.01) cands.push(L);
     }
     cands.sort((p, q) => q.eff - p.eff);
@@ -1829,6 +1828,20 @@ function createLabels(THREE, canvas, items, env) {
       }
     }
     ctx.globalAlpha = 1;
+    if (chosen?.live && chosen.alpha > 0.05) ring(chosen);
+  }
+  // ours: the place chosen in the search bar: a gold ring round its marker, with a wave going out from it at first
+  function ring(L) {
+    const t = (performance.now() - chosenAt) / 1000;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (t < 2.4) {
+      const u = (t % 1.2) / 1.2;
+      ctx.globalAlpha = 0.8 * (1 - u); ctx.strokeStyle = '#d6a94e'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(L.sx, L.sy, 10 + 26 * u, 0, 6.283); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = 'rgba(42,31,21,0.85)'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(L.sx, L.sy, 9, 0, 6.283); ctx.stroke();
+    ctx.strokeStyle = '#d6a94e'; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.arc(L.sx, L.sy, 9, 0, 6.283); ctx.stroke();
   }
 
   // the lettered name under a screen point, if one is showing there
@@ -1841,6 +1854,13 @@ function createLabels(THREE, canvas, items, env) {
     }
     return best ? best.ref : null;
   }
+  // ours: whether a name is shown at all: guessed places only on request, and with a date set, only the places that
+  //    stood then
+  function shows(L) {
+    const then = when === null || ((L.from === undefined || when >= L.from) && (L.to === undefined || when <= L.to));
+    return then && (guesses || !L.guess);
+  }
+  let chosen = null, chosenAt = 0;   // ours: the place chosen in the search bar, and when
   // ours: the label with a second line under a screen point, if any, shows that line
   let hovered = null;
   function hover(x, y) {
@@ -1853,7 +1873,9 @@ function createLabels(THREE, canvas, items, env) {
   }
   // ours: setIcons, the places' models on or off; off, a place with a model is a dot like the others (L.iconBox: models.js)
   const setIcons = (b) => { for (const L of items) if (L.iconBox) L.icon = b ? L.iconBox : null; };
-  return { update, rebuild, resize, pick, hover, setEnabled: (b) => { enabled = b; }, setGuesses: (b) => { guesses = b; }, setDate: (n) => { when = n; }, setIcons, items };
+  // ours: setChosen, the place chosen in the search bar (or null)
+  const setChosen = (L) => { chosen = L; chosenAt = performance.now(); };
+  return { update, rebuild, resize, pick, hover, setEnabled: (b) => { enabled = b; }, setGuesses: (b) => { guesses = b; }, setDate: (n) => { when = n; }, setIcons, setChosen, shows, items };
 }
 
 // ───────────────────────── Journeys ─────────────────────────
@@ -2525,6 +2547,15 @@ export async function startMap(element) {
   // take it in, beside the page where the page stays open (on a narrow screen the page closes to show it). Choosing it
   // again takes it away.
   const list = ui.querySelector('.journey-list'), sheet = ui.querySelector('.sheet');
+  // ours: the search bar (site/map/search.js): a place chosen there is ringed, and the view flies to it, closer if it is
+  //    far, north up; beside the menu's page where it stays open (on a narrow screen the page closes)
+  createSearch({ root: ui, items: labels.items, shows: labels.shows, clear: () => labels.setChosen(null), go: (L) => {
+    const open = sheet && !sheet.hidden;
+    if (open && tabbed()) ui.querySelector('.sheet-close')?.click();
+    const left = open && !tabbed() ? sheet.offsetWidth : 0, dist = Math.min(controls.goal.dist, 220), k = (2 * dist * Math.tan(rad(camera.fov) / 2)) / vh;
+    labels.setChosen(L);
+    fly({ x: L.wx - (left / 2) * k, z: L.wz, dist, az: 0, pol: HOME.pol });
+  } });
   // ours: the travellers start loading when the Journeys page first opens, so the first is there when a journey starts
   ui.querySelector('.tab[data-page="journeys"]')?.addEventListener('click', () => models.preload(), { once: true });
   if (list) {

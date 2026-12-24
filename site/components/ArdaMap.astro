@@ -69,7 +69,23 @@ const disclaimer = "Unofficial fan project, not affiliated with the Tolkien Esta
     <canvas class="ground" tabindex="0" aria-label="3D map of Middle-earth. Drag to move, scroll to zoom, right-drag to turn."></canvas>
     <canvas class="names" aria-hidden="true"></canvas>
     <p class="loading">Drawing the map…</p>
-    <a class="name-tag" href="/">Arda Archive</a>
+    <div class="search" role="search">
+      <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg>
+      <input
+        type="text"
+        placeholder="Search places"
+        aria-label="Search places"
+        role="combobox"
+        aria-autocomplete="list"
+        aria-expanded="false"
+        aria-controls="search-list"
+        autocomplete="off"
+        spellcheck="false"
+        enterkeyhint="search"
+      />
+      <button type="button" class="search-clear" aria-label="Clear the search" hidden>×</button>
+      <ul class="search-list" id="search-list" role="listbox" aria-label="Places" hidden></ul>
+    </div>
     <div class="corner">
       <button
         type="button"
@@ -191,6 +207,21 @@ const disclaimer = "Unofficial fan project, not affiliated with the Tolkien Esta
         open[1]?.focus();
       } else if (current) close();
     });
+  }
+  // The search bar keeps clear of the buttons at the top right, whose width changes with the date card's: with little
+  // room it says only "Search", and with less it is a button that opens over them.
+  const corner = element?.querySelector<HTMLElement>(".corner"), bar = element?.querySelector<HTMLElement>(".search");
+  const field = bar?.querySelector("input");
+  if (element && corner && bar && field) {
+    const fit = () => {
+      element.style.setProperty("--corner", `${corner.offsetWidth}px`);
+      const room = element.clientWidth - corner.offsetWidth - 38;
+      bar.classList.toggle("narrow", room < 120);
+      field.placeholder = room < 175 ? "Search" : "Search places";
+    };
+    const watch = new ResizeObserver(fit);
+    watch.observe(corner);
+    watch.observe(element);
   }
   // The map options' switches are kept between visits (before the map reads them).
   for (const [selector, key] of [
@@ -490,21 +521,138 @@ const disclaimer = "Unofficial fan project, not affiliated with the Tolkien Esta
   .map.ready .loading {
     display: none;
   }
-  /* the site's name on the map, where the rail is a tab bar */
-  .map .name-tag {
+  /* top left: the search bar, and the places it finds in a list under it (site/map/search.js); it keeps clear of the
+     buttons at the top right (--corner: their width, set by the script) */
+  .map .search {
     position: absolute;
     top: 10px;
     left: 10px;
-    z-index: 3;
-    display: none;
-    padding: 2px 10px;
-    border-radius: 12px;
+    z-index: 4;
+    width: 340px;
+    max-width: calc(100% - var(--corner, 120px) - 30px);
+    border-radius: 6px;
     background: var(--ctl);
     color: var(--ui-ink);
     box-shadow: 0 0 0 2px var(--edge);
-    font: 13px/20px "Alegreya SC", serif;
-    letter-spacing: 0.03em;
-    text-decoration: none;
+  }
+  .map .search:focus-within {
+    box-shadow:
+      0 0 0 2px var(--accent),
+      0 6px 18px rgb(0 0 0 / 0.3);
+  }
+  .search-icon {
+    position: absolute;
+    top: 11px;
+    left: 11px;
+    width: 17px;
+    height: 17px;
+    fill: none;
+    stroke: var(--ui-muted);
+    stroke-width: 2;
+    pointer-events: none;
+  }
+  .map .search input {
+    display: block;
+    width: 100%;
+    height: 39px;
+    padding: 0 38px 0 36px;
+    border: 0;
+    background: none;
+    color: var(--ui-ink);
+    font: 15px/1 system-ui, sans-serif;
+  }
+  .map .search input:focus-visible {
+    outline: none;
+  }
+  .map .search input::placeholder {
+    color: var(--ui-muted);
+  }
+  .search-clear {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 31px;
+    height: 31px;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: var(--ui-muted);
+    font: 20px/1 system-ui, sans-serif;
+    cursor: pointer;
+  }
+  .search-clear:hover {
+    background: var(--hover);
+    color: var(--ui-ink);
+  }
+  .search-list {
+    max-height: min(360px, 60vh);
+    margin: 0;
+    padding: 4px 0;
+    overflow-y: auto;
+    border-top: 1px solid var(--ctl-rule);
+    list-style: none;
+  }
+  .search-list li {
+    display: flex;
+    gap: 11px;
+    align-items: center;
+    padding: 6px 12px;
+    cursor: pointer;
+  }
+  .search-list li[aria-selected="true"] {
+    background: var(--hover);
+  }
+  .search-list li.none {
+    color: var(--ui-muted);
+    cursor: default;
+  }
+  .search-list .n {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    font: 16px/1.3 "Alegreya", serif;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .search-list .n i {
+    color: var(--ui-muted);
+    font-size: 14px;
+  }
+  .search-list mark {
+    background: none;
+    color: var(--accent);
+  }
+  .search-list .k {
+    color: var(--ui-muted);
+    font-size: 12px;
+  }
+  /* the markers as the map draws them: a dot, larger for a town, ringed for a city */
+  .search-list .mk {
+    flex: none;
+    width: 7px;
+    height: 7px;
+    margin: 0 1px;
+    border-radius: 50%;
+    background: var(--ui-ink);
+  }
+  .search-list .mk.town,
+  .search-list .mk.city {
+    width: 9px;
+    height: 9px;
+    margin: 0;
+  }
+  .search-list .mk.city {
+    box-shadow:
+      0 0 0 2px var(--ctl),
+      0 0 0 3.3px var(--ui-ink);
+  }
+  /* with a menu page open beside the rail, the bar moves to its right */
+  @media (min-width: 721px) {
+    .atlas:has(.sheet:not([hidden])) .map .search {
+      left: 310px;
+      max-width: calc(100% - var(--corner, 120px) - 330px);
+    }
   }
 
   /* top right: the date card, and the zoom and north buttons under it */
@@ -788,8 +936,32 @@ const disclaimer = "Unofficial fan project, not affiliated with the Tolkien Esta
       border-radius: 12px 12px 0 0;
       box-shadow: 0 -3px 14px rgb(0 0 0 / 0.3);
     }
-    .map .name-tag {
-      display: block;
+    /* beside the buttons; while in use, over them */
+    .map .search {
+      right: calc(var(--corner, 150px) + 18px);
+      width: auto;
+      max-width: none;
+    }
+    .map .search:focus-within {
+      right: 10px;
+      z-index: 6;
+    }
+    .search-list {
+      max-height: 46vh;
+    }
+    .map .search.narrow:not(:focus-within) {
+      right: auto;
+      width: 39px;
+    }
+    .map .search.narrow:not(:focus-within) input {
+      color: transparent;
+      cursor: pointer;
+    }
+    .map .search.narrow:not(:focus-within) input::placeholder {
+      color: transparent;
+    }
+    .map .search.narrow:not(:focus-within) .search-clear {
+      display: none;
     }
     .map .disclaimer {
       display: none;

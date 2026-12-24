@@ -17,6 +17,10 @@ If the time is unknown, omit it: `## YYYY-MM-DD — type(scope): summary`.
 
 ---
 
+## 2026-12-24 13:38 — feat(map): a search bar for the places on each map
+
+A search bar at the top left of every map ([site/map/search.js](site/map/search.js), markup and styles in [site/components/ArdaMap.astro](site/components/ArdaMap.astro)) finds the places with a marker on that map as it shows them (guessed places only with that switch on, and with a date set only those that stood then) by their names and other names as one types, ignoring case and accents: a name's start first, then a word's start, then anywhere, cities before towns ([src/search.ts](src/search.ts), with tests). Up and down move through the list, Enter chooses, Escape closes it and then empties the bar. Choosing a place flies to it, closer if the view is far, centred in the part of the map beside an open menu page, and rings its marker in gold, its name first among the names and showing its other name ([site/map/lotrproject.js](site/map/lotrproject.js)). On a phone the bar takes the place of the site's name tag (removed), beside the buttons and over them while in use; with little room it says only "Search", and with less it is a button. The first stage of directions (layout A of the options page, the user's choice).
+
 ## 2026-12-24 13:07 — feat(map): the map panels close on a press outside them, and no credit on the earlier ages' maps
 
 The date control and the map options close on a press anywhere outside them and their buttons, a drag on the map included ([site/components/ArdaMap.astro](site/components/ArdaMap.astro)). The earlier ages' maps no longer show the credit for their lands, in the corner or on the About page, at the user's choice; the record of where they come from stays in [data/basemap/README.md](data/basemap/README.md), and [CLAUDE.md](CLAUDE.md) says so.
