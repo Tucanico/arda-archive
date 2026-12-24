@@ -135,7 +135,7 @@ const inked = (after, ink) => {
   m.customProgramCacheKey = () => "ink" + after;
   return m;
 };
-function inkAll(root, ink) {
+export function inkAll(root, ink) {
   const list = []; root.traverse((o) => o.isMesh && o.visible && !o.userData.ink && list.push(o));
   for (const o of list) {
     if (o.userData.noInk) continue;
@@ -147,7 +147,7 @@ function inkAll(root, ink) {
 }
 
 // --- pieces ---------------------------------------------------------------------------------------------------------
-const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: o.rough ?? 0.85, metalness: o.metal ?? 0, side: o.double ? THREE.DoubleSide : THREE.FrontSide, map: o.map ?? null });
+export const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: o.rough ?? 0.85, metalness: o.metal ?? 0, side: o.double ? THREE.DoubleSide : THREE.FrontSide, map: o.map ?? null });
 const V = (a) => new THREE.Vector3(...a);
 function mesh(geo, material, { pos = [0, 0, 0], rot = [0, 0, 0], scale = [1, 1, 1] } = {}) {
   const m = new THREE.Mesh(geo, material); m.position.set(...pos); m.rotation.set(...rot); m.scale.set(...scale); m.castShadow = m.receiveShadow = true; return m;

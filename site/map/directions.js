@@ -99,8 +99,8 @@ function woods(GEO, W) {
 // asked for when the first route is; at(L): a label's map position; chosen(): the place last chosen in the search bar,
 // which opening the card puts in its To; opened(): the card opened; show(route, from, to): draw the route (null for
 // none) and its ends.
-//    walk(who) sends the traveller chosen (an id of characters.js) along the route shown, and prepare(who) makes that
-//    traveller ahead of the walk
+//    walk(who, ride) sends the traveller chosen (an id of characters.js) along the route shown, on foot or riding, and
+//    prepare(who, ride) makes that traveller ahead of it
 export function createDirections({ root, items, shows, world, at, chosen, opened, show, walk, prepare }) {
   const card = root.querySelector(".directions"), bar = root.querySelector(".search"), opener = bar?.querySelector(".search-route");
   if (!card || !bar || !opener) return;
@@ -108,7 +108,7 @@ export function createDirections({ root, items, shows, world, at, chosen, opened
   const result = card.querySelector(".dir-result"), none = card.querySelector(".dir-none"), seg = [...card.querySelectorAll(".dir-by button")];
   const big = card.querySelector(".dir-miles"), small = card.querySelector(".dir-days"), via = card.querySelector(".dir-via");
   const steps = card.querySelector(".dir-steps"), more = card.querySelector(".dir-more");
-  const faces = [...card.querySelectorAll(".dir-who button")], go = card.querySelector(".dir-go");
+  const faces = [...card.querySelectorAll(".dir-who button")], go = card.querySelector(".dir-go"), lbl = card.querySelector(".dir-lbl");
   const ends = [null, null];
   let by = "foot", found = { foot: null, horse: null }, rw = null, who = faces[0].dataset.who;
 
@@ -126,13 +126,19 @@ export function createDirections({ root, items, shows, world, at, chosen, opened
     [inputs[0].value, inputs[1].value] = [inputs[1].value, inputs[0].value];
     update();
   });
-  seg.forEach((b) => b.addEventListener("click", () => { by = b.dataset.by; render(); show(found[by], ends[0], ends[1]); }));
+  seg.forEach((b) => b.addEventListener("click", () => { by = b.dataset.by; render(); show(found[by], ends[0], ends[1]); named(); }));
+  // who goes: walks it on foot, rides it by horse
+  const named = () => {
+    const f = faces.find((g) => g.dataset.who === who), verb = by === "horse" ? "rides" : "walks";
+    go.querySelector("span").textContent = `${f.dataset.name} ${verb} it`;
+    lbl.textContent = `Who ${by === "horse" ? "rides" : "walks"} it`;
+    prepare(who, by === "horse");
+  };
   // who walks it: one face chosen, its name on the button
   faces.forEach((f) => f.addEventListener("click", () => {
     who = f.dataset.who;
     for (const g of faces) { g.setAttribute("aria-checked", String(g === f)); g.tabIndex = g === f ? 0 : -1; }
-    go.querySelector("span").textContent = `${f.dataset.name} walks it`;
-    prepare(who);
+    named();
   }));
   card.querySelector(".dir-who").addEventListener("keydown", (e) => {
     const k = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
@@ -142,7 +148,7 @@ export function createDirections({ root, items, shows, world, at, chosen, opened
     next.click(); next.focus();
   });
   faces.forEach((f) => { f.tabIndex = f.dataset.who === who ? 0 : -1; });
-  go.addEventListener("click", () => { if (found[by]) walk(who); });
+  go.addEventListener("click", () => { if (found[by]) walk(who, by === "horse"); });
   more.addEventListener("click", () => { const open = result.dataset.open !== "1"; result.dataset.open = open ? "1" : ""; more.setAttribute("aria-expanded", String(open)); });
   opener.addEventListener("click", () => {
     opened?.();
@@ -152,7 +158,7 @@ export function createDirections({ root, items, shows, world, at, chosen, opened
     if (L && !ends[1]) { ends[1] = L; inputs[1].value = L.text; }
     inputs[0].focus();
     update();
-    prepare(who);
+    prepare(who, by === "horse");
   });
   const close = () => {
     card.hidden = true;

@@ -1,10 +1,11 @@
 // ours: models on the map. The great places (places3d.js) stand in for their markers, and on each journey that is drawn
 // one of its travellers (characters.js) walks at the head of the line, or stands at its end; so does the traveller chosen
-// to walk a route of the directions (directions.js). Both have a size on the land,
+// to walk a route of the directions (directions.js), or rides it on a horse of horses.js. Both have a size on the land,
 // so they grow as one comes closer, and a light of their own (the land draws with its own shaders).
 import * as THREE from "three";
 import { MODELS, PLACE_MODELS, AGES_MODELS } from "./places3d.js";
 import { makeTraveller, TRAVELLER } from "./characters.js";
+import { makeHorse, seat, MOUNT } from "./horses.js";
 
 // a place's model by its size: in miles, its height or for a low, wide one (a hill, a town on its mound) half its width;
 //    and the fewest pixels it keeps when seen from far
@@ -52,20 +53,24 @@ export function createModels({ scene, camera, items, sun, journeys, routes, GEO,
   //    each walks a line of a JourneyKit (kit), the journeys' or a route's, changing at the stops of its plan (share: where
   //    the stops are along the line)
   const walkers = GEO.JOURNEYS.map((j, i) => ({ kit: journeys, id: j.id, share: routes[i].share, plan: TRAVELLER[j.id] ?? [["frodo"]], figs: new Map() }));
-  // the route of the directions: its line (null for none) and who walks it (setRoute); prepare(who) makes a traveller
-  //    as soon as chosen, so that it is there when the walk starts
-  const route = { kit: null, id: "route", share: [], plan: [["frodo"]], figs: new Map() };
+  // the route of the directions: its line (null for none), who goes along it and whether riding (setRoute);
+  //    prepare(who, ride) makes that traveller as soon as chosen, so that it is there when the walk or ride starts
+  const route = { kit: null, id: "route", share: [], plan: [["frodo"]], ride: false, figs: new Map() };
   walkers.push(route);
-  const prepare = (who) => figure(route, who);
-  const setRoute = (kit, who) => { route.kit = kit; if (who) { route.plan = [[who]]; prepare(who); } };
-  function figure(w, who) {
-    let f = w.figs.get(who);
+  const prepare = (who, ride) => figure(route, who, ride);
+  const setRoute = (kit, who, ride = false) => { route.kit = kit; if (who) { route.plan = [[who]]; route.ride = ride; prepare(who, ride); } };
+  // a traveller as it goes on a walker's line, on foot or (ride) seated on its horse
+  function figure(w, who, ride = !!w.ride) {
+    const key = ride ? `${who} riding` : who;
+    let f = w.figs.get(key);
     if (!f) {
-      f = { who, ready: false, holder: new THREE.Group() };
-      f.holder.visible = false; group.add(f.holder); w.figs.set(who, f);
+      f = { who, key, ready: false, holder: new THREE.Group() };
+      f.holder.visible = false; group.add(f.holder); w.figs.set(key, f);
       makeTraveller(who).then((g) => {
         const P = g.userData.person;
-        f.g = g; f.P = P; f.holder.add(g);
+        f.g = g; f.P = P;
+        if (ride) { f.mount = seat(makeHorse(MOUNT[who] ?? MOUNT.aragorn), g); f.holder.add(f.mount); }
+        else f.holder.add(g);
         f.mixer = new THREE.AnimationMixer(P.root);
         f.walk = f.mixer.clipAction(P.clips.Walk_Loop); f.idle = f.mixer.clipAction(P.clips.Idle_Loop);
         f.idle.play(); f.moving = false; f.ready = true;
@@ -92,8 +97,9 @@ export function createModels({ scene, camera, items, sun, journeys, routes, GEO,
       // who walks now: the last of the plan whose stop the line has passed
       let who = w.plan[0][0];
       for (const [name, stop] of w.plan) if (stop === undefined || reveal >= w.share[stop] - 1e-6) who = name;
-      for (const f of w.figs.values()) if (f.who !== who) f.holder.visible = false;
-      if (!on) { const f = w.figs.get(who); if (f) f.holder.visible = false; continue; }
+      const key = w.ride ? `${who} riding` : who;
+      for (const f of w.figs.values()) if (f.key !== key) f.holder.visible = false;
+      if (!on) { const f = w.figs.get(key); if (f) f.holder.visible = false; continue; }
       const f = figure(w, who);
       if (!f.ready) continue;
       const [x, y] = w.kit.pointAt(w.id, Math.min(1, reveal));
@@ -110,14 +116,22 @@ export function createModels({ scene, camera, items, sun, journeys, routes, GEO,
       f.holder.scale.setScalar(s);
       f.P.ink.value = (0.9 * pixelK * d) / s;   // an outline about a pixel wide
       f.holder.visible = true;
-      // walking while the line is being drawn, standing when it stops
+      // walking while the line is being drawn, standing when it stops; a rider sits (the figure's own idle, its seat put
+      //    back on the legs and arms) while the horse trots or stands
       const moving = it.playing;
-      if (moving !== f.moving) {
-        f.moving = moving;
-        const [from, to] = moving ? [f.idle, f.walk] : [f.walk, f.idle];
-        to.reset().play(); from.crossFadeTo(to, 0.25, false);
+      if (f.mount) {
+        f.mount.userData.update(dt, moving);
+        f.mixer.update(dt);
+        f.mount.userData.sit();
+        f.mount.userData.ink(f.P.ink.value);
+      } else {
+        if (moving !== f.moving) {
+          f.moving = moving;
+          const [from, to] = moving ? [f.idle, f.walk] : [f.walk, f.idle];
+          to.reset().play(); from.crossFadeTo(to, 0.25, false);
+        }
+        f.mixer.update(dt);
       }
-      f.mixer.update(dt);
       f.g.userData.update();
     }
   }

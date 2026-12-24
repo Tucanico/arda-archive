@@ -1388,7 +1388,8 @@ export const PLACE_MODELS = {
   "Barad-dûr": { model: "barad-dur", facing: 230 },
   // down its vale to the west, from where the road comes up to its bridge (TT IV.8)
   "Minas Morgul": { model: "minas-morgul", facing: 260 },
-  // over the river below it (FotR II.1), on our map along its south side
+  // toward the Ford and the Road it is reached by, to the south-west and south: the river below it (FotR II.1) runs, on our
+  //    map, behind it to the north, but facing the river the house would be hidden from the map's usual view
   Rivendell: { model: "rivendell", facing: 180 },
   // out over the plain, the White Mountains behind it to the south, where Harrowdale comes down (TT III.6); smaller
   Edoras: { model: "edoras", facing: 20, size: 0.7 },

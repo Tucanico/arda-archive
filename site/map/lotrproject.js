@@ -2592,14 +2592,14 @@ export async function startMap(element) {
   // ours: the directions (site/map/directions.js), opened from the search bar with the place last chosen there as their
   //    end: the route drawn on the land in gold, its ends marked, and the view moved to take it in beside the card (on a
   //    narrow screen, between the card and the result's sheet, the menu's page closing); the traveller chosen there walks
-  //    it as a journey's does (models.js), the line drawn behind them
+  //    it as a journey's does, or rides it (models.js), the line drawn behind them
   let routeLine = null, routeEnds = [null, null];
   createDirections({
     root: ui, items: labels.items, shows: labels.shows, chosen: () => lastChosen, at: (L) => [L.wx + CX, CY - L.wz],
     world: () => routeWorld(GEO, W, (pts) => WorldGen.spline(pts, 1.0)),
     opened: () => { if (sheet && !sheet.hidden && tabbed()) ui.querySelector('.sheet-close')?.click(); },
-    walk: (who) => { if (routeLine) { labels.setEnds(...routeEnds); models.setRoute(routeLine, who); routeLine.play('route'); } },
-    prepare: (who) => models.prepare(who),
+    walk: (who, ride) => { if (routeLine) { labels.setEnds(...routeEnds); models.setRoute(routeLine, who, ride); routeLine.play('route'); } },
+    prepare: (who, ride) => models.prepare(who, ride),
     show: (route, a, b) => {
       models.setRoute(null);
       if (routeLine) {

@@ -3,7 +3,7 @@
   "name": "Rivendell",
   "names": [{ "name": "Imladris", "lang": "sindarin", "meaning": "deep dale of the cleft" }],
   "type": "settlement",
-  "position": { "x": 398.1, "y": 11.2, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "position": { "x": 402.0, "y": 5.3, "confidence": "conjecture", "note": "Position from LotR Project's map (lotrproject.com/map), with their permission, moved by us across the Loudwater as drawn to its south bank, east-north-east of the Ford of Bruinen, so that the Road crosses the river at the Ford before Rivendell is reached, as in The Fellowship of the Ring, Book I ch. 12." },
   "existed": { "from": { "age": "second", "year": 1697 } },
   "summary": "Elrond's refuge in a hidden valley at the western feet of the Misty Mountains, founded after the fall of Eregion. The Council that decides the fate of the Ring meets there.",
   "sources": [
