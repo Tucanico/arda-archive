@@ -2,7 +2,7 @@
 // one of its travellers (characters.js) walks at the head of the line, or stands at its end. Both have a size on the land,
 // so they grow as one comes closer, and a light of their own (the land draws with its own shaders).
 import * as THREE from "three";
-import { MODELS, PLACE_MODELS } from "./places3d.js";
+import { MODELS, PLACE_MODELS, AGES_MODELS } from "./places3d.js";
 import { makeTraveller, TRAVELLER } from "./characters.js";
 
 // a place's model by its size: in miles, its height or for a low, wide one (a hill, a town on its mound) half its width;
@@ -21,10 +21,11 @@ export function createModels({ scene, camera, items, sun, journeys, routes, GEO,
   const group = new THREE.Group(); scene.add(group);
   const v = new THREE.Vector3();
 
-  // the places: a model where a name with a marker is one of PLACE_MODELS; its name keeps clear of it (item.icon)
-  const places = [];
+  // the places: a model where a name with a marker is one of PLACE_MODELS (AGES_MODELS on the earlier ages' map); its name
+  //    keeps clear of it (item.icon)
+  const places = [], specs = GEO.AGE ? AGES_MODELS : PLACE_MODELS;
   for (const it of items) {
-    const spec = it.dot && PLACE_MODELS[it.text];
+    const spec = it.dot && specs[it.text];
     if (!spec) continue;
     it.icon = { h: 0, w: 0 };   // its box on screen in pixels, the room its name keeps clear of (set each frame)
     const holder = new THREE.Group(); holder.visible = false; group.add(holder);

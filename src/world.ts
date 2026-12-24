@@ -55,6 +55,8 @@ export type World = {
   // The earlier ages' map only: the box (north-west and south-east corners) a narrow screen first shows, the Misty
   // Mountains to Mordor otherwise.
   OPEN_NARROW?: [XY, XY];
+  // The earlier ages' map only: the age it shows, which picks its places' models.
+  AGE?: "first" | "second";
   // the terrain grid (N), the mesh (seg), the trees' spacing and size, and the coast's grid (coastN, 385 if left out)
   QUALITY?: {
     N: number; seg: number; treeGrid: number; treeScale: number; coastN: number;
@@ -160,7 +162,7 @@ const BEYOND = 400;
 
 // With `extra`, the extended map: the base map's features and extra's together, in the larger frame, extra's land
 // joined to ours. With `age` as well, the earlier ages' map: extra's features of that age (those with no `age` stand
-// in both), and of ours only the lie of the land, with no places, roads, borders or journeys yet.
+// in both), and of ours only the lie of the land, with no roads, borders or journeys yet, and only extra's places.
 export function buildWorld(data: Dataset, basemap: BaseMap, date: ArdaDate, extra?: BaseMap, age?: "first" | "second"): World {
   const frame = age ? AGES_FRAME : extra ? EXTENDED_FRAME : FRAME;
   const gone = (id: unknown) => age === "first" && FIRST_AGE_GONE.has(String(id));
@@ -266,17 +268,18 @@ export function buildWorld(data: Dataset, basemap: BaseMap, date: ArdaDate, extr
       if (p.existed?.to) place.to = dayNumber(p.existed.to);
       return place;
     });
+  const fromBase = (f: BaseMapFeature): World["PLACES"][number] => {
+    const [x, y] = point(f), place: World["PLACES"][number] = { name: str(f, "name") ?? "", x, y, size: str(f, "size") ?? "site" };
+    const alt = str(f, "alt"), river = str(f, "river"), label = str(f, "label");
+    if (alt) place.alt = alt;
+    if (river) place.river = river;
+    if (label) place.label = label;
+    if (str(f, "confidence") === "guess") place.guess = true;
+    return place;
+  };
   const PLACES: World["PLACES"] = [
     ...fromEntries(first),
-    ...base("place").map((f): World["PLACES"][number] => {
-      const [x, y] = point(f), place: World["PLACES"][number] = { name: str(f, "name") ?? "", x, y, size: str(f, "size") ?? "site" };
-      const alt = str(f, "alt"), river = str(f, "river"), label = str(f, "label");
-      if (alt) place.alt = alt;
-      if (river) place.river = river;
-      if (label) place.label = label;
-      if (str(f, "confidence") === "guess") place.guess = true;
-      return place;
-    }),
+    ...base("place").map(fromBase),
     ...fromEntries(added).sort((a, b) => rank(a) - rank(b)),
   ];
   const NAMES: World["NAMES"] = [];
@@ -332,11 +335,14 @@ export function buildWorld(data: Dataset, basemap: BaseMap, date: ArdaDate, extr
     JOURNEYS,
   };
   if (age) {
-    Object.assign(world, { PLACES: [], ROADS: [], BORDERS: [], HEDGES: [], WALLS: [] });
+    // of the places, only the age's own (extra's), none of the Third Age's
+    const own = (extra?.features ?? []).filter((f) => f.properties.kind === "place" && kept(f)).map(fromBase);
+    Object.assign(world, { PLACES: own, ROADS: [], BORDERS: [], HEDGES: [], WALLS: [] });
     world.NAMES = NAMES.filter(([name, x, , kind]) => AGES_NAMES.has(kind) && !AGES_UNNAMED.has(name) && !(age === "first" && x < FIRST_AGE_WEST));
     world.PATH_NAMES = PATH_NAMES.filter(([, kind, path]) => AGES_NAMES.has(kind) && !gone(path));
     // a narrow screen opens on the age's own land: Beleriand, or Númenor and Tol Eressëa
     world.OPEN_NARROW = age === "first" ? [[-1020, 320], [-280, -270]] : [[-1470, -200], [-640, -700]];
+    world.AGE = age;
   }
   if (EREBOR) world.EREBOR = EREBOR;
   if (DOOM) world.DOOM = DOOM;

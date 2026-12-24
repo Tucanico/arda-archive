@@ -202,6 +202,27 @@ function hillGeo(rTop, rFoot, h, seed) {
 const deadTree = (x, z, h, material, y = 0) => many([[new THREE.CylinderGeometry(0.4, 0.8, h, 6), [x, y + h / 2, z]],
   ...[[1, 0.6], [-1, 0.75], [0.3, 0.9]].map(([s, f]) => [new THREE.CylinderGeometry(0.15, 0.35, h * 0.45, 5), [x + s * h * 0.12, y + h * f, z + s * h * 0.04], [0.2 * s, 0, -0.7 * s]])], material);
 
+// a door or gateway's shape: w either side of its middle, straight up to h, then round over the top
+function archShape(w, h) {
+  const s = new THREE.Shape(); s.moveTo(-w, 0); s.lineTo(-w, h); s.absarc(0, h, w, Math.PI, 0, true); s.lineTo(w, 0); s.lineTo(-w, 0); return s;
+}
+// a sailing ship, its bow to +x: a hull, a stem post or a swan's neck and head with a golden beak, a mast and a full sail
+function ship(material, { sail, wood, at = [0, 0, 0], scale = 1, turn = 0, swan = false }) {
+  const s = new THREE.Group();
+  s.add(hull(58, 13, 9, material));
+  if (swan) {
+    s.add(tube([[27, 6, 0], [31.5, 10, 0], [32.5, 17, 0], [30, 22.5, 0], [27.4, 23.5, 0]], 2.6, 1.2, material));
+    s.add(mesh(new THREE.SphereGeometry(1.9, 12, 10), material, { pos: [27.6, 24.2, 0], scale: [1.3, 1, 1], edges: false }));
+    s.add(mesh(new THREE.ConeGeometry(0.9, 4.4, 10), mat(GOLD, { metal: 0.6, rough: 0.35 }), { pos: [25, 23.6, 0], rot: [0, 0, Math.PI / 2 + 0.25], edges: false }));
+  } else s.add(tube([[27, 6, 0], [30, 9.5, 0], [30.6, 14, 0]], 1.8, 1, material));
+  s.add(rod([2, 5, 0], [2, 52, 0], 0.75, wood), rod([2, 48, -13], [2, 48, 13], 0.45, wood));
+  const sg = new THREE.PlaneGeometry(26, 32, 8, 8), sp = sg.attributes.position;
+  for (let i = 0; i < sp.count; i++) { const u = sp.getX(i) / 26 + 0.5, v = sp.getY(i) / 32 + 0.5; sp.setZ(i, 4 * Math.sin(Math.PI * u) * Math.sin(Math.PI * (0.15 + 0.85 * v))); }
+  sg.computeVertexNormals();
+  s.add(mesh(sg, sail, { pos: [3.2, 31, 0], rot: [0, Math.PI / 2, 0] }));
+  s.position.set(...at); s.scale.setScalar(scale); s.rotation.y = turn; return s;
+}
+
 export const MODELS = {
   // Minas Tirith: seven walled circles cut into the Hill of Guard, one above another, and the great prow of rock between
   // them pointing east, its edge like a ship's keel, its top the Citadel's court with the White Tree withered in it and
@@ -1104,6 +1125,251 @@ export const MODELS = {
     }
     return g;
   },
+  // ---- the earlier ages' places ----
+  // Angband: Morgoth's fortress under the Iron Mountains, and over its gates the three peaks of Thangorodrim that he
+  // piled up, wreathed in dark smoke (The Silmarillion, ch. 9 and ch. 18). The wall and towers about its gate are ours,
+  // after the Black Gate of the films.
+  angband: () => {
+    const g = new THREE.Group(), rock = mat(0x34302d, { flat: true }), ash = mat(0x4a443e, { flat: true }), iron = mat(0x25242a, { metal: 0.5, rough: 0.45, flat: true });
+    const smoke = mat(0x57524e, { flat: true }), fire = mat(0x5a1a06, { glow: 0xe0601c });
+    g.add(lump(150, 34, 44, 4, ash, [0, 0, -44]));
+    for (const [x, z, r, h, s] of [[0, -16, 30, 96, 1], [-31, -8, 22, 68, 2], [31, -10, 21, 62, 3]]) g.add(mesh(hillGeo(1.6, r, h, s), rock, { edges: false, pos: [x, 0, z] }));
+    g.add(many([[0, 100, -16, 7], [5, 106, -18, 9], [-3, 112, -15, 10], [-31, 71, -8, 5], [-28, 77, -10, 6], [31, 65, -10, 5], [34, 70, -12, 6]].map(([x, y, z, r]) => [new THREE.SphereGeometry(r, 8, 6), [x, y, z]]), smoke));
+    g.add(mesh(new THREE.BoxGeometry(52, 22, 10), iron, { pos: [0, 11, 12] }));
+    g.add(mesh(new THREE.ExtrudeGeometry(archShape(6, 11), { depth: 0.6, bevelEnabled: false }), fire, { pos: [0, 0, 16.9], edges: false }));
+    for (const s of [-1, 1]) g.add(tower(5, 36, iron, { pos: [s * 22, 0, 13], sides: 6, cone: 9 }));
+    const spikes = []; for (let x = -24; x <= 24; x += 3) spikes.push([new THREE.ConeGeometry(0.8, 4, 4), [x, 24, 15], [0.3, 0, 0]]);
+    g.add(many(spikes, iron));
+    return g;
+  },
+  // Gondolin: the hidden city on Amon Gwareth, a hill of hard stone in the plain of Tumladen ringed by the Encircling
+  // Mountains, its walls and houses white, the King's tower high above, and in his court the images of the Two Trees
+  // (The Silmarillion, ch. 15 and ch. 23). The towers on its wall and the stair up to its gate are ours.
+  gondolin: () => {
+    const g = new THREE.Group(), white = mat(0xf1eee6), wall = mat(0xe4e0d4), roof = mat(0x9aa4ae, { flat: true }), rock = mat(0x8f8c86, { flat: true });
+    g.add(cliff([[-62, 8], [-46, 4], [-40, -26], [-24, -40], [24, -40], [40, -26], [46, 4], [62, 8], [74, -50], [-74, -50]], 58, 31, rock));
+    g.add(mesh(hillGeo(30, 40, 24, 5), rock, { edges: false }));
+    g.add(arcWall(29, 0.12, Math.PI * 2 - 0.24, 24, 7, 2.2, wall, 3));
+    for (let i = 0; i < 8; i++) { const a = ((i + 0.5) / 8) * Math.PI * 2; g.add(tower(2.4, 12, wall, { pos: [Math.sin(a) * 29, 24, Math.cos(a) * 29], sides: 10, merlons: 6 })); }
+    const hs = []; let n = 0;
+    for (const [r, k] of [[23, 20], [16, 14], [9, 8]]) for (let i = 0; i < k; i++) { const a = (i / k) * Math.PI * 2 + 0.2; if (a < 0.3 || a > Math.PI * 2 - 0.3) continue; hs.push([Math.sin(a) * r, 24, Math.cos(a) * r, 4.4, 3.6, 3.4 + (n++ % 3) * 1.4, 2.4, a]); }
+    g.add(town(hs, white, roof));
+    g.add(mesh(new THREE.CylinderGeometry(3.6, 4.4, 56, 12), white, { pos: [0, 52, -2] }), mesh(new THREE.CylinderGeometry(5, 5, 1.2, 12), wall, { pos: [0, 74, -2], edges: false }), mesh(spire(4.2, 18, 12), roof, { pos: [0, 80, -2] }));
+    g.add(tree(9, mat(0xc9c4b8), mat(0xe8c050, { glow: 0x3a2a00 }), { pos: [-6, 24, 6] }), tree(9, mat(0xc9c4b8), mat(0xe4e8ee, { glow: 0x202428 }), { pos: [6, 24, 6] }));
+    g.add(beam([0, 0.6, 48], [0, 24.4, 30], 5, 1.4, white));
+    for (const s of [-1, 1]) g.add(tower(2.6, 15, wall, { pos: [s * 4.6, 24, 29.6], sides: 10, merlons: 6 }));
+    return g;
+  },
+  // Nargothrond: Finrod's halls delved under the High Faroth, their doors on the Narog's bank, and before them the great
+  // bridge that Túrin had built, which let in its ruin (The Silmarillion, ch. 13 and ch. 21). The carved front with its
+  // pillars is ours, after the Elvenking's doors of the films. Its front (+z) is the river's side.
+  nargothrond: () => {
+    const g = new THREE.Group(), rock = mat(0x8a8477, { flat: true }), stone = mat(0xd6cfbd), dark = mat(0x26221e), water = mat(0x7d98a6, { rough: 0.4 });
+    g.add(cliff([[-64, 4], [-30, 0], [30, 0], [64, 4], [70, -40], [-70, -40]], 54, 13, rock));
+    g.add(mesh(new THREE.BoxGeometry(40, 30, 3), stone, { pos: [0, 15, 1.6] }));
+    const ped = new THREE.ExtrudeGeometry(new THREE.Shape([new THREE.Vector2(-20, 0), new THREE.Vector2(20, 0), new THREE.Vector2(0, 7)]), { depth: 3.4, bevelEnabled: false });
+    g.add(many([...[-15, -9, 9, 15].map((x) => [new THREE.CylinderGeometry(1.4, 1.6, 24, 10), [x, 14, 5]]), [BOX, [0, 27.5, 5], [0, 0, 0], [38, 3, 3.4]], [ped, [0, 29, 3.3]]], stone, true));
+    g.add(mesh(new THREE.ExtrudeGeometry(archShape(4.5, 9), { depth: 0.6, bevelEnabled: false }), dark, { pos: [0, 2, 3.2], edges: false }));
+    g.add(mesh(new THREE.BoxGeometry(44, 2, 14), stone, { pos: [0, 1, 10] }));
+    g.add(beam([-72, 0.3, 26], [72, 0.3, 24], 12, 0.6, water, { edges: false }), beam([0, 2.2, 16], [0, 2.2, 38], 6, 1.6, stone));
+    const fir = mat(0x3f5a3a, { flat: true }), bark = mat(0x5a4632);
+    for (const [x, z, h] of [[-40, -14, 18], [-20, -24, 22], [12, -20, 20], [36, -12, 18], [52, -26, 20]]) g.add(tree(h, bark, fir, { pos: [x, 50, z], fir: true }));
+    return g;
+  },
+  // Menegroth: the Thousand Caves of Thingol and Melian, hewn in a hill on the Esgalduin in the forest of Neldoreth, its
+  // gates reached only by a bridge of stone over the river, its pillars carved in the likeness of the beeches of Oromë
+  // (The Silmarillion, ch. 10). The gate's front is ours.
+  menegroth: () => {
+    const g = new THREE.Group(), grass = mat(0x6f8a48), stone = mat(0xcfc8b4), dark = mat(0x26221e), water = mat(0x7d98a6, { rough: 0.4 });
+    const bark = mat(0x8e8a80), leaf = mat(0x6f8f3e, { flat: true }), leaf2 = mat(0x88a048, { flat: true });
+    g.add(mesh(new THREE.SphereGeometry(46, 36, 16, 0, Math.PI * 2, 0, Math.PI / 2), grass, { pos: [0, 0, -14], scale: [1, 0.62, 0.8], edges: false }));
+    g.add(mesh(new THREE.BoxGeometry(34, 22, 6), stone, { pos: [0, 11, 18] }), mesh(new THREE.ExtrudeGeometry(archShape(5, 10), { depth: 0.6, bevelEnabled: false }), dark, { pos: [0, 0, 21], edges: false }));
+    const cols = [];
+    for (const x of [-14, -9, 9, 14]) cols.push([new THREE.CylinderGeometry(1.1, 1.6, 20, 9), [x, 10, 21.6]], [new THREE.SphereGeometry(2.6, 8, 6), [x, 21, 21.6], [0, 0, 0], [1, 0.55, 1]]);
+    g.add(many(cols, bark, true), mesh(new THREE.BoxGeometry(36, 2, 3), stone, { pos: [0, 23, 20] }));
+    g.add(beam([-72, 0.3, 36], [72, 0.3, 40], 12, 0.6, water, { edges: false }), beam([0, 2.4, 22], [0, 2.4, 52], 6, 1.6, stone));
+    for (const [x, z, h, l] of [[-30, 6, 26, leaf], [30, 4, 28, leaf2], [-14, -16, 24, leaf2], [16, -20, 26, leaf], [-44, -12, 22, leaf], [44, -14, 24, leaf2], [0, -30, 22, leaf]]) g.add(tree(h, bark, l, { pos: [x, Math.max(0, 28.5 * Math.sqrt(Math.max(0, 1 - (x / 46) ** 2 - ((z + 14) / 36.8) ** 2))) - 1, z] }));
+    return g;
+  },
+  // Tol Sirion: the isle in the river in the Pass of Sirion, and on it Finrod's watch-tower Minas Tirith, later Sauron's
+  // Tol-in-Gaurhoth, the Isle of Werewolves (The Silmarillion, ch. 13 and ch. 19). The tower's form is ours. The river
+  // runs along the model from front to back, its front (+z) north.
+  "tol-sirion": () => {
+    const g = new THREE.Group(), stone = mat(0xbfb8a6, { flat: true }), rock = mat(0x8a857a, { flat: true }), roof = mat(0x5e6670, { flat: true });
+    g.add(beam([0, 0.3, -62], [0, 0.3, 62], 46, 0.6, mat(0x7d98a6, { rough: 0.4 }), { edges: false }));
+    for (const s of [-1, 1]) g.add(lump(26, 16, 120, 5 + s, rock, [s * 38, 0, 0]));
+    g.add(lump(30, 10, 62, 7, rock, [0, 0, 0]), mesh(hillGeo(10, 14, 9, 3), mat(0x7f9050, { flat: true }), { scale: [1, 1, 2.2], edges: false }));
+    g.add(arcWall(11, 0, Math.PI * 2, 9, 5, 1.6, stone, 3));
+    g.add(tower(5.6, 66, stone, { pos: [0, 9, -2], sides: 12, cone: 14, coneMat: roof }));
+    g.add(mesh(new THREE.CylinderGeometry(7, 6, 3, 12), stone, { pos: [0, 70, -2], edges: false }));
+    const fir = mat(0x3f5a3a, { flat: true }), bark = mat(0x5a4632);
+    for (const [x, z] of [[-6, 22], [5, 26], [-4, -24], [6, -20]]) g.add(tree(12, bark, fir, { pos: [x, 7, z], fir: true }));
+    return g;
+  },
+  // a fortress on a bare hill: a ring wall with towers about a tall keep, for Maedhros's Himring (The Silmarillion,
+  // ch. 14), Fingolfin's Eithel Sirion (ch. 13), the tower of Barad Nimras (ch. 20) and Elendil's watch-tower on Amon Sûl
+  // (The Lord of the Rings, Book I, ch. 11). Its form is ours.
+  "hill-tower": () => {
+    const g = new THREE.Group(), stone = mat(0xb4ad9c, { flat: true });
+    g.add(mesh(hillGeo(24, 46, 34, 4), mat(0x8a8660, { flat: true }), { edges: false }));
+    g.add(arcWall(22, 0.14, Math.PI * 2 - 0.28, 34, 8, 2.4, stone, 3));
+    for (let i = 0; i < 6; i++) { const a = 0.52 + (i / 6) * Math.PI * 2; g.add(tower(3, 13, stone, { pos: [Math.sin(a) * 22, 34, Math.cos(a) * 22], sides: 10, merlons: 6 })); }
+    for (const s of [-1, 1]) g.add(tower(3.2, 15, stone, { pos: [Math.sin(s * 0.16) * 22, 34, Math.cos(s * 0.16) * 22], sides: 10, merlons: 6 }));
+    g.add(tower(7, 46, stone, { pos: [0, 34, -3], sides: 12 }));
+    for (let i = 0; i < 12; i++) {
+      const p = (k) => { const t = k / 12, r = 46 - 22 * t + 0.6, a = 0.2 + 1.6 * Math.PI * t; return [Math.sin(a) * r, 34 * t + 0.3, Math.cos(a) * r]; };
+      g.add(beam(p(i), p(i + 1), 2.6, 0.6, mat(0xa39a7c), { edges: false }));
+    }
+    return g;
+  },
+  // Armenelos: the city of the Kings of Númenor in Arandor, the King's house and its tower in the midst, and in the King's
+  // court Nimloth the White Tree; in the last years Sauron's round temple on a hill in the city, its silver dome
+  // blackened by smoke (The Silmarillion, Akallabêth; Unfinished Tales, 'A Description of Númenor'). The walls and the
+  // houses are ours.
+  armenelos: () => {
+    const g = new THREE.Group(), stone = mat(0xe6e1d4), wall = mat(0xd8d2c2), roof = mat(0x5d6f86, { flat: true });
+    g.add(arcWall(44, 0.12, Math.PI * 2 - 0.24, 0, 8, 2.6, wall, 3.4));
+    for (let i = 0; i < 8; i++) { const a = ((i + 0.5) / 8) * Math.PI * 2; g.add(tower(3, 12, wall, { pos: [Math.sin(a) * 44, 0, Math.cos(a) * 44], sides: 10, merlons: 6 })); }
+    const hs = []; let n = 0;
+    for (const [r, k] of [[37, 30], [29, 22]]) for (let i = 0; i < k; i++) { const a = (i / k) * Math.PI * 2 + 0.1; if (a < 0.25 || a > Math.PI * 2 - 0.25) continue; const x = Math.sin(a) * r, z = Math.cos(a) * r; if (x > 4 && z > -6 && z < 22) continue; hs.push([x, 0, z, 5, 4, 4 + (n++ % 3) * 1.6, 2.8, a]); }
+    g.add(town(hs, stone, roof));
+    g.add(mesh(new THREE.BoxGeometry(20, 12, 12), stone, { pos: [-10, 6, -10] }), mesh(roofGeo(21, 13.4, 6), roof, { pos: [-10, 12, -10] }));
+    g.add(mesh(new THREE.CylinderGeometry(3.4, 4.2, 66, 12), stone, { pos: [-10, 33, -18] }), mesh(new THREE.CylinderGeometry(4.8, 4.8, 1.2, 12), wall, { pos: [-10, 60, -18], edges: false }), mesh(spire(4, 16, 12), roof, { pos: [-10, 66, -18] }));
+    g.add(tree(16, mat(0xe6e3da), mat(0xf2f4f0, { glow: 0x1a1c1c }), { pos: [-10, 0, 6] }));
+    g.add(lump(30, 6, 26, 8, mat(0x9e9888, { flat: true }), [15, 0, 8]));
+    const metal = mat(0x6e7178, { metal: 0.6, rough: 0.4 });
+    g.add(mesh(new THREE.CylinderGeometry(12, 12.6, 14, 24), mat(0x8a857c, { flat: true }), { pos: [15, 11, 8] }), mesh(new THREE.SphereGeometry(12.6, 24, 10, 0, Math.PI * 2, 0, Math.PI / 2), metal, { pos: [15, 18, 8] }));
+    g.add(mesh(new THREE.CylinderGeometry(1.6, 1.6, 4, 10), mat(0x2a2624), { pos: [15, 31, 8] }), many([[15, 35, 8, 3], [16, 39, 7, 3.6], [14, 44, 8, 4.2]].map(([x, y, z, r]) => [new THREE.SphereGeometry(r, 8, 6), [x, y, z]]), mat(0x3b3836, { flat: true })));
+    return g;
+  },
+  // Meneltarma, the Pillar of Heaven, in the midst of Númenor: grassy below, steep and bare above, a road winding up it
+  // to the Hallow on its flat top, where no building stood, open to the sky (The Silmarillion, Akallabêth; Unfinished
+  // Tales, 'A Description of Númenor'). Its look is ours.
+  meneltarma: () => {
+    const g = new THREE.Group(), path = mat(0xb8ad8c);
+    g.add(mesh(hillGeo(18, 46, 40, 2), mat(0x7f9a52, { flat: true }), { edges: false }), mesh(hillGeo(7, 19, 52, 6), mat(0x8e897d, { flat: true }), { pos: [0, 40, 0], edges: false }));
+    g.add(mesh(new THREE.CylinderGeometry(7.6, 7.6, 0.6, 16), mat(0x8aa25a), { pos: [0, 92.2, 0], edges: false }));
+    const ring = []; for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; ring.push([BOX, [Math.sin(a) * 6.4, 93.2, Math.cos(a) * 6.4], [0, a, 0], [1.2, 1.6, 0.9]]); }
+    g.add(many(ring, mat(0xc9c2ae)));
+    const r = (y) => (y < 40 ? 46 - (28 * y) / 40 : 19 - (12 * (y - 40)) / 52) + 1.6;
+    for (let i = 0; i < 30; i++) {
+      const p = (k) => { const t = k / 30, y = 92 * t, a = 3.6 + 3 * Math.PI * 2 * t; return [Math.sin(a) * r(y), y + 0.4, Math.cos(a) * r(y)]; };
+      g.add(beam(p(i), p(i + 1), 2.4, 0.6, path, { edges: false }));
+    }
+    return g;
+  },
+  // a Númenórean haven: a quay of stone and a mole with a light-tower at its end, the tall ships of the Men of the Sea, the
+  // town on the slope above and a great hall, for Andúnië, Rómenna, Eldalondë, Lond Daer and Umbar (Unfinished Tales,
+  // 'A Description of Númenor' and 'Aldarion and Erendis'; Appendix B). Its form is ours. The sea is at +z.
+  "numenor-haven": () => {
+    const g = new THREE.Group(), stone = mat(0xd8d2c2), roof = mat(0x5d6f86, { flat: true }), dark = mat(0x9a968a, { flat: true });
+    const hy = (x, z) => 25 * Math.sqrt(Math.max(0, 1 - (x / 50) ** 2 - ((z + 34) / 30) ** 2));
+    g.add(mesh(new THREE.SphereGeometry(50, 36, 14, 0, Math.PI * 2, 0, Math.PI / 2), mat(0x7f9a52), { pos: [0, 0, -34], scale: [1, 0.5, 0.6], edges: false }));
+    g.add(mesh(new THREE.BoxGeometry(84, 4, 12), dark, { pos: [0, 2, 4] }), beam([34, 2, 8], [46, 2, 42], 7, 4, dark));
+    g.add(tower(3.4, 26, stone, { pos: [46, 0, 42], sides: 10, merlons: 6 }), mesh(new THREE.SphereGeometry(1.8, 10, 8), mat(0xfff0c8, { glow: 0xffd890 }), { pos: [46, 28, 42], edges: false }));
+    const hs = [];
+    for (const [x, z] of [[-30, -6], [-16, -8], [-2, -7], [12, -8], [26, -6], [-24, -18], [-8, -20], [8, -19], [22, -17], [-14, -30], [2, -31], [16, -29], [-36, -16], [34, -18]]) hs.push([x, hy(x, z) - 0.6, z, 7, 5, 5, 3.6, 0]);
+    g.add(town(hs, stone, roof));
+    g.add(mesh(new THREE.BoxGeometry(22, 12, 11), stone, { pos: [0, hy(0, -40) + 5, -40] }), mesh(roofGeo(23, 12.4, 6), roof, { pos: [0, hy(0, -40) + 11, -40] }));
+    g.add(ship(mat(0xe6e0d0), { sail: mat(0xe9e4d6, { double: true, rough: 0.9 }), wood: mat(0x6a4a30), at: [-8, -1.5, 20] }));
+    g.add(ship(mat(0x6a4a30), { sail: mat(0xd8d2c2, { double: true, rough: 0.9 }), wood: mat(0x5a3e28), at: [-40, -1.5, 22], scale: 0.7, turn: 0.4 }));
+    return g;
+  },
+  // Tirion: the city of the Elves on the green hill of Túna in the Calacirya, its walls and terraces white, the tower of
+  // Ingwë, Mindon Eldaliéva, rising highest with its silver lamp shining far out over the sea, and the stair up from the
+  // shore (The Silmarillion, ch. 5). The terraces' form is ours. Its front (+z) looks east, down to the bay.
+  tirion: () => {
+    const g = new THREE.Group(), white = mat(0xf4f1ea), wall = mat(0xe6e2d6), roof = mat(0xc4c9d2, { flat: true });
+    const R = 40, H = 24, hy = (r) => H * Math.sqrt(Math.max(0, 1 - (r / R) ** 2));
+    g.add(mesh(new THREE.SphereGeometry(R, 36, 14, 0, Math.PI * 2, 0, Math.PI / 2), mat(0x82a454), { scale: [1, H / R, 1], edges: false }));
+    for (const r of [33, 23, 13]) g.add(arcWall(r, 0.16, Math.PI * 2 - 0.32, hy(r) - 3, 4, 1.4, wall, 3));
+    const hs = []; let n = 0;
+    for (const [r, k] of [[29, 22], [19, 14]]) for (let i = 0; i < k; i++) { const a = (i / k) * Math.PI * 2 + 0.15; if (a < 0.3 || a > Math.PI * 2 - 0.3) continue; hs.push([Math.sin(a) * r, hy(r + 2) - 0.6, Math.cos(a) * r, 4.4, 3.4, 3.6 + (n++ % 3), 2.4, a]); }
+    g.add(town(hs, white, roof));
+    g.add(mesh(new THREE.CylinderGeometry(2.4, 3.6, 66, 12), white, { pos: [0, H + 33 - 1, 0] }), mesh(new THREE.CylinderGeometry(3.6, 3.6, 1, 12), wall, { pos: [0, H + 64, 0], edges: false }));
+    g.add(mesh(new THREE.SphereGeometry(2.2, 12, 10), mat(0xe8f2ff, { glow: 0xd8e8ff }), { pos: [0, H + 67, 0], edges: false }), mesh(spire(1.8, 8, 12), wall, { pos: [0, H + 69, 0] }));
+    g.add(beam([0, 0.6, 50], [0, H + 0.4, 4], 6, 1.4, white));
+    return g;
+  },
+  // Alqualondë, the Haven of the Swans: its gateway an arch of living rock carved by the sea, the Teleri's ships made like
+  // swans with golden beaks, and their mansions of pearl on the shore (The Silmarillion, ch. 5). The mansions' domes and
+  // towers are ours. The sea is at +z.
+  alqualonde: () => {
+    const g = new THREE.Group(), pearl = mat(0xf5f0e6, { rough: 0.25, metal: 0.1 }), rock = mat(0x9a948a, { flat: true }), roof = mat(0xdfe4ea, { rough: 0.3, metal: 0.2 });
+    g.add(mesh(new THREE.SphereGeometry(50, 36, 14, 0, Math.PI * 2, 0, Math.PI / 2), mat(0xd8cca8), { pos: [0, 0, -26], scale: [1, 0.3, 0.6], edges: false }));
+    g.add(mesh(new THREE.TorusGeometry(20, 5, 8, 24, Math.PI), rock, { pos: [6, 0, 38], scale: [1, 1.3, 1], edges: false }));
+    for (const s of [-1, 1]) g.add(lump(14, 10, 12, 4 + s, rock, [6 + s * 20, 0, 38]));
+    g.add(mesh(new THREE.BoxGeometry(70, 3.4, 8), pearl, { pos: [0, 1.7, 4] }));
+    for (const [x, z, r] of [[-22, -14, 7], [0, -20, 9], [22, -14, 7], [-34, -4, 5], [34, -4, 5]]) g.add(mesh(new THREE.CylinderGeometry(r, r, 8, 20), pearl, { pos: [x, 4 + 8 * 0.3, z] }), mesh(new THREE.SphereGeometry(r, 20, 8, 0, Math.PI * 2, 0, Math.PI / 2), roof, { pos: [x, 10.4, z], edges: false }));
+    for (const [x, z] of [[-11, -18], [11, -18]]) g.add(mesh(new THREE.CylinderGeometry(1.8, 2.2, 30, 10), pearl, { pos: [x, 15, z] }), mesh(spire(2.6, 10, 10), roof, { pos: [x, 30, z] }));
+    const white = mat(0xf6f3ec, { rough: 0.5 }), sail = mat(0xf1ede2, { double: true, rough: 0.9 }), wood = mat(0x8a6a48);
+    g.add(ship(white, { sail, wood, at: [-6, -1.5, 18], swan: true }), ship(white, { sail, wood, at: [-30, -1.5, 30], swan: true, scale: 0.7, turn: -0.5 }));
+    return g;
+  },
+  // Valmar of many bells, the city of the Valar in the midst of Valinor, and before its western gate the green mound of
+  // Ezellohar where the Two Trees stood, dead after Ungoliant's poison (The Silmarillion, ch. 1 and ch. 8). Its golden
+  // domes and bell-towers are ours. Its front (+z) looks east toward the Calacirya, the mound behind it.
+  valmar: () => {
+    const g = new THREE.Group(), stone = mat(0xeae2c6), gold = mat(GOLD, { metal: 0.7, rough: 0.3 }), roof = mat(0xd9b65a, { metal: 0.5, rough: 0.35 });
+    g.add(arcWall(38, 0.14, Math.PI * 2 - 0.28, 0, 9, 2.6, stone, 3.4));
+    for (let i = 0; i < 8; i++) { const a = ((i + 0.5) / 8) * Math.PI * 2; g.add(tower(3.2, 14, stone, { pos: [Math.sin(a) * 38, 0, Math.cos(a) * 38], sides: 10, cone: 6, coneMat: roof })); }
+    for (const [x, z, r, h] of [[0, -4, 13, 14], [-22, 10, 7, 9], [22, 10, 7, 9], [-20, -20, 7, 9], [20, -20, 7, 9]]) g.add(mesh(new THREE.CylinderGeometry(r, r, h, 24), stone, { pos: [x, h / 2, z] }), mesh(new THREE.SphereGeometry(r, 24, 10, 0, Math.PI * 2, 0, Math.PI / 2), roof, { pos: [x, h, z], edges: false }));
+    g.add(mesh(spire(2, 10, 10), gold, { pos: [0, 27, -4] }));
+    const bells = [], posts = [];
+    for (const [x, z] of [[-10, 18], [10, 18], [-30, -2], [30, -2], [0, -28]]) {
+      posts.push([new THREE.CylinderGeometry(1.6, 1.8, 26, 8), [x, 13, z]]);
+      for (const s of [-1, 1]) posts.push([BOX, [x + s * 1.6, 30, z], [0, 0, 0], [0.6, 8, 3.4]]);
+      posts.push([BOX, [x, 34.3, z], [0, 0, 0], [4.4, 0.8, 4.4]]); bells.push([new THREE.ConeGeometry(1.3, 2.6, 10), [x, 29.8, z]]);
+    }
+    g.add(many(posts, stone, true), many(bells, gold));
+    g.add(mesh(new THREE.SphereGeometry(12, 20, 8, 0, Math.PI * 2, 0, Math.PI / 2), mat(0x6f9048), { pos: [0, 0, -56], scale: [1, 0.55, 1], edges: false }));
+    g.add(deadTree(-4, -56, 22, mat(0xc8ccd0), 5), deadTree(4, -56, 22, mat(0x9a7c3c), 5));
+    return g;
+  },
+  // Ost-in-Edhil: the city of the Elven-smiths of Eregion, the Gwaith-i-Mírdain, near the west of Moria in Hollin, the land
+  // of holly (The Silmarillion, 'Of the Rings of Power and the Third Age'; The Lord of the Rings, Book II, ch. 3). Its
+  // walls, curved roofs, tower and forges are ours.
+  "ost-in-edhil": () => {
+    const g = new THREE.Group(), stone = mat(0xe2dccb), roof = mat(0x7b6450, { flat: true }), dark = mat(0x3a3430);
+    g.add(arcWall(38, 0.14, Math.PI * 2 - 0.28, 0, 8, 2.4, stone, 3.2));
+    for (const s of [-1, 1]) g.add(tower(3, 14, stone, { pos: [Math.sin(s * 0.14) * 38, 0, Math.cos(s * 0.14) * 38], sides: 10, cone: 6, coneMat: roof }));
+    for (const [x, z, w, d, h, t] of [[-14, -8, 22, 10, 10, 0], [16, -4, 16, 9, 9, 0.5], [-18, 16, 14, 8, 8, -0.4], [14, 18, 14, 8, 7, 0.6], [0, -24, 18, 9, 9, 0]]) {
+      const q = new THREE.Group(); q.add(mesh(new THREE.BoxGeometry(w, h, d), stone, { pos: [0, h / 2, 0] }), mesh(elfRoof(w + 2, d, 6), roof, { pos: [0, h, 0] }));
+      q.position.set(x, 0, z); q.rotation.y = t; g.add(q);
+    }
+    g.add(mesh(new THREE.CylinderGeometry(3, 3.6, 46, 12), stone, { pos: [4, 23, 4] }), mesh(new THREE.CylinderGeometry(4.2, 4.2, 1, 12), stone, { pos: [4, 46, 4], edges: false }), mesh(spire(4.4, 14, 12), roof, { pos: [4, 46.5, 4] }));
+    const fire = mat(0x5a1e08, { glow: 0xd06020 });
+    for (const [x, z] of [[-24, -2], [26, 6], [-6, 28]]) g.add(mesh(new THREE.BoxGeometry(3, 16, 3), dark, { pos: [x, 8, z] }), mesh(new THREE.BoxGeometry(2, 0.6, 2), fire, { pos: [x, 16.2, z], edges: false }), many([[x, 19, z, 1.6], [x + 1, 22, z, 2]].map(([a, b, c, r]) => [new THREE.SphereGeometry(r, 8, 6), [a, b, c]]), mat(0x8a8580, { flat: true })));
+    const holly = mat(0x2f4a2c, { flat: true }), bark = mat(0x5a4632);
+    for (const [x, z, h] of [[-46, 14, 16], [46, 10, 15], [-42, -24, 14], [44, -22, 16], [-20, 46, 14], [22, 46, 15]]) g.add(tree(h, bark, holly, { pos: [x, 0, z], crown: 0.5 }));
+    return g;
+  },
+  // a walled haven of the Elves: a harbour within a wall of stone, a tower at each side of its mouth, halls and a ship,
+  // for Círdan's havens of Brithombar and Eglarest, the havens of Sirion and of Balar (The Silmarillion, ch. 10, 20 and
+  // 24) and Avallónë on Tol Eressëa (Akallabêth). Its form is ours. The sea is at +z.
+  falas: () => {
+    const g = new THREE.Group(), stone = mat(0xd2ccbc), roof = mat(0x6d7178, { flat: true });
+    g.add(arcWall(32, 0.42, Math.PI * 2 - 0.84, 0, 8, 3, stone, 3.4));
+    for (const s of [-1, 1]) g.add(tower(3.6, 18, stone, { pos: [Math.sin(s * 0.42) * 32, 0, Math.cos(s * 0.42) * 32], sides: 10, cone: 8, coneMat: roof }));
+    g.add(mesh(new THREE.CylinderGeometry(31, 31, 3, 32, 1, false, Math.PI / 2, Math.PI), stone, { pos: [0, 1.5, -4] }));
+    for (const [x, z, w] of [[6, -20, 20], [20, -8, 10]]) g.add(mesh(new THREE.BoxGeometry(w, 9, 9), stone, { pos: [x, 7.5, z] }), mesh(elfRoof(w + 2, 9, 6), roof, { pos: [x, 12, z] }));
+    g.add(mesh(new THREE.CylinderGeometry(3, 3.6, 40, 12), stone, { pos: [-18, 23, -18] }), mesh(spire(4, 12, 12), roof, { pos: [-18, 43, -18] }));
+    g.add(ship(mat(0xf1ede2, { rough: 0.6 }), { sail: mat(0xf1ede2, { double: true, rough: 0.9 }), wood: mat(0x8a6a48), at: [2, -1.5, 8], scale: 0.6, swan: true }));
+    return g;
+  },
+  // a tower-city of the Exiles: a white walled town about a tall tower, for Anárion's Minas Anor, Isildur's Minas Ithil
+  // and Elendil's Annúminas (The Silmarillion, 'Of the Rings of Power and the Third Age'). Its form is ours.
+  "tower-city": () => {
+    const g = new THREE.Group(), white = mat(0xeeeadf), wall = mat(0xe0dbcd), roof = mat(0x6f7884, { flat: true });
+    g.add(mesh(hillGeo(30, 38, 8, 1), mat(0x8f8b78, { flat: true }), { edges: false }));
+    g.add(arcWall(30, 0.14, Math.PI * 2 - 0.28, 8, 8, 2.4, wall, 3.2));
+    for (let i = 0; i < 6; i++) { const a = ((i + 0.5) / 6) * Math.PI * 2; g.add(tower(2.8, 13, wall, { pos: [Math.sin(a) * 30, 8, Math.cos(a) * 30], sides: 10, merlons: 6 })); }
+    const hs = []; let n = 0;
+    for (const [r, k] of [[24, 18], [15, 11]]) for (let i = 0; i < k; i++) { const a = (i / k) * Math.PI * 2 + 0.2; if (a < 0.3 || a > Math.PI * 2 - 0.3) continue; hs.push([Math.sin(a) * r, 8, Math.cos(a) * r, 4.6, 3.6, 3.6 + (n++ % 3) * 1.2, 2.4, a]); }
+    g.add(town(hs, white, roof));
+    g.add(mesh(new THREE.CylinderGeometry(4, 5, 62, 12), white, { pos: [0, 39, -2] }), mesh(new THREE.CylinderGeometry(6, 6, 1.4, 12), wall, { pos: [0, 70, -2], edges: false }), mesh(spire(4.6, 16, 12), roof, { pos: [0, 70.7, -2] }));
+    return g;
+  },
 };
 
 // the places that have a model, by the name the map gives them: its model, the way its front faces (degrees clockwise
@@ -1171,4 +1437,60 @@ export const PLACE_MODELS = {
   "Brandy Hall": { model: "brandy-hall", facing: 250, size: 0.4 },
   // the quays on the Anduin to the south-east, set onto its bank
   Pelargir: { model: "pelargir", facing: 143, size: 0.8, forward: -0.9 },
+};
+
+// The same for the earlier ages' maps (GEO.AGE), whose places are their own (data/basemap/ages.json): some share a model.
+export const AGES_MODELS = {
+  // its gates south, out over Anfauglith (The Silmarillion, ch. 18)
+  Angband: { model: "angband", facing: 180 },
+  // its stair and gate to the south-west: ours
+  Gondolin: { model: "gondolin", facing: 200 },
+  // its doors east onto the Narog, which flows past on that side on Christopher Tolkien's map
+  Nargothrond: { model: "nargothrond", facing: 90 },
+  // its gate and bridge to the north over the Esgalduin: ours
+  Menegroth: { model: "menegroth", facing: 0, size: 0.9 },
+  // the river running through the pass from north to south
+  "Tol Sirion": { model: "tol-sirion", facing: 0, size: 0.8 },
+  // looking north over Lothlann (ch. 14)
+  Himring: { model: "hill-tower", facing: 0 },
+  // looking east over Ard-galen (ch. 13)
+  "Eithel Sirion": { model: "hill-tower", facing: 90, size: 0.8 },
+  // over the sea to the west
+  "Barad Nimras": { model: "hill-tower", facing: 270, size: 0.7 },
+  "Amon Sûl": { model: "hill-tower", facing: 180, size: 0.8 },
+  // the havens' mouths toward their seas
+  Brithombar: { model: "falas", facing: 270, size: 0.8 },
+  Eglarest: { model: "falas", facing: 225, size: 0.8 },
+  "Havens of Sirion": { model: "falas", facing: 180, size: 0.8 },
+  Balar: { model: "falas", facing: 0, size: 0.8 },
+  Avallónë: { model: "falas", facing: 90, size: 0.8 },
+  // the Dwarves' gates: Belegost's and Nogrod's west, the way their road went into Beleriand; Khazad-dûm's east, as
+  //    on the main map
+  Belegost: { model: "great-gates", facing: 270, size: 0.8 },
+  Nogrod: { model: "great-gates", facing: 270, size: 0.8 },
+  "Khazad-dûm": { model: "great-gates", facing: 120, size: 0.9 },
+  // looking east down the Calacirya to the bay
+  Tirion: { model: "tirion", facing: 90 },
+  // its haven out to the bay, the shore running north-east to south-west there
+  Alqualondë: { model: "alqualonde", facing: 148 },
+  Valmar: { model: "valmar", facing: 90 },
+  // looking west to Meneltarma
+  Armenelos: { model: "armenelos", facing: 270 },
+  Meneltarma: { model: "meneltarma", facing: 200, size: 0.5 },
+  Andúnië: { model: "numenor-haven", facing: 270, size: 0.8 },
+  Rómenna: { model: "numenor-haven", facing: 90, size: 0.8 },
+  Eldalondë: { model: "numenor-haven", facing: 250, size: 0.7 },
+  "Lond Daer": { model: "numenor-haven", facing: 225, size: 0.7 },
+  Umbar: { model: "numenor-haven", facing: 270 },
+  // as the main map's
+  Mithlond: { model: "grey-havens", facing: 340, forward: 2 },
+  Imladris: { model: "rivendell", facing: 180 },
+  "West-gate": { model: "durin", facing: 292 },
+  "Barad-dûr": { model: "barad-dur", facing: 230 },
+  Orodruin: { model: "mount-doom", facing: 75, size: 0.45 },
+  Pelargir: { model: "pelargir", facing: 143, size: 0.8, forward: -0.9 },
+  "Ost-in-Edhil": { model: "ost-in-edhil", facing: 90 },
+  "Minas Anor": { model: "tower-city", facing: 115, size: 0.8 },
+  "Minas Ithil": { model: "tower-city", facing: 260, size: 0.8 },
+  Annúminas: { model: "tower-city", facing: 180, size: 0.9 },
 };

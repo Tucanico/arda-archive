@@ -10,6 +10,7 @@ They need only Node and `sharp`, which comes with Astro.
 | `bel.mjs` | Turns Beleriand's mask into rings in miles, fitted to our map and carried past the scan's edges. |
 | `belrivers.mjs` | Traces Beleriand's rivers along the scan's lines. |
 | `relief.mjs` | Ranges, hills, peaks, rivers and lakes, set by hand on the scans (imported by `ages.mjs`). |
+| `places.mjs` | The ages' places: read off the scans in Beleriand and Númenor, set by eye in Aman, and where the main map has them in Middle-earth (imported by `ages.mjs`). |
 | `ages.mjs` | Puts it all together: Beleriand, Númenor from its mask, Aman, Tol Eressëa and the relief. |
 | `vec.mjs` | Shared helpers: masks, outlines, simplifying. |
 

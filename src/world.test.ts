@@ -166,6 +166,10 @@ test("the earlier ages' map adds the lands of its age to ours, and keeps only th
     [ring([-2600, -1640], [-1600, -1640], [-1500, 860]), { id: "aman", kind: "land" }],
     [line([-300, 0], [-250, 10]), { id: "lune", kind: "river", w: 1, into: "sea" }],
     [at(-42.4, 291.1), { kind: "name", name: "Ice Bay of Forochel", class: "sea", tier: 2 }],
+    [at(-500, 100), { kind: "place", name: "Gondolin", size: "city", age: "first" }],
+    [at(-1000, -400), { kind: "place", name: "Armenelos", size: "city", age: "second" }],
+    [at(-1800, -470), { kind: "place", name: "Tirion", size: "city" }],
+    [at(-1720, -20), { kind: "place", name: "Formenos", size: "site", confidence: "guess" }],
   );
   const first = buildWorld(data, basemap, ta(3018), ages, "first"), second = buildWorld(data, basemap, ta(3018), ages, "second");
   assert.deepEqual(first.BOUNDS, { x0: -2200, x1: 1354.4, y0: -1226.2, y1: 446.2 });
@@ -175,7 +179,15 @@ test("the earlier ages' map adds the lands of its age to ours, and keeps only th
   assert.equal(first.RIVERS.some((r) => r.id === "lune"), false);
   assert.equal(second.RIVERS.some((r) => r.id === "lune"), true);
   // No places, roads, borders or journeys of the Third Age, and only the names of ranges, rivers, seas, lakes and peaks.
-  assert.deepEqual([first.PLACES, first.ROADS, first.BORDERS, first.JOURNEYS, first.NAMES], [[], [], [], [], []]);
+  assert.deepEqual([first.ROADS, first.BORDERS, first.JOURNEYS, first.NAMES], [[], [], [], []]);
+  // Each age has its own places, and places with no age stand in both.
+  assert.deepEqual(first.PLACES.map((p) => p.name), ["Gondolin", "Tirion", "Formenos"]);
+  assert.deepEqual([first.AGE, second.AGE, buildWorld(data, basemap, ta(3018)).AGE], ["first", "second", undefined]);
+  assert.deepEqual(second.PLACES, [
+    { name: "Armenelos", x: -1000, y: -400, size: "city" },
+    { name: "Tirion", x: -1800, y: -470, size: "city" },
+    { name: "Formenos", x: -1720, y: -20, size: "site", guess: true },
+  ]);
   assert.deepEqual(first.PATH_NAMES, [["Misty Mountains", "range", "misty", 0.36, 1]]);
   // A name known only from the Third Age is left out of both ages.
   assert.deepEqual(second.NAMES, []);

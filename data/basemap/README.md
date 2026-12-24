@@ -279,7 +279,8 @@ Middle-earth east of the Blue Mountains as the entries have it at the start of t
 entry has a First Age shape yet; in the First Age the Lhûn, its two streams, the Forlond's river and two of Lindon's
 woods are left out, as they lie under Beleriand. Only names of seas, lakes, ranges, rivers and peaks are kept from
 LotR Project's map (in the First Age none west of the Blue Mountains, and in neither age the Ice Bay of Forochel's, a
-name known only from the Third Age), and no places, roads, borders or journeys yet. Beleriand's north is green, not pale with LotR
+name known only from the Third Age), and none of its places, roads, borders or journeys: the ages have places of their
+own (below). Beleriand's north is green, not pale with LotR
 Project's far-north cold: between Aman's coast and the Blue Mountains the map reads its cold 340 miles further south
 (`CLIMATE.milder` in [src/world.ts](../../src/world.ts)), while Araman and Middle-earth's north keep it.
 
@@ -333,6 +334,16 @@ How it was made (2026-12-23):
   Days"): far inland in the north, leaving Araman wide, and close to the sea in the south, leaving Avathar narrow. They
   break at the Calacirya behind the Bay of Eldamar, with the green hill of Túna in the pass ("Of Eldamar and the
   Princes of the Eldalië"); Taniquetil is set just south of the pass, a side the texts do not give.
+- **Places** (2026-12-24), in [scripts/ages/places.mjs](../../scripts/ages/places.mjs), each with its source: Beleriand's
+  are read off Christopher Tolkien's map (Gondolin in Tumladen, Nargothrond, Menegroth, the havens of the Falas and
+  others), and the Isle of Balar's haven is set in its middle. Angband is the exception: the texts put it some 150
+  leagues north of Menegroth ("Of Beleriand and its Realms"), beyond our frame's north edge, so it is drawn at that
+  edge, nearer than it was, until the frame is carried further north. Númenor's are read off its map, Rómenna at the
+  head of its firth as our map draws it. Aman's are set by eye after the texts: Tirion on Túna, Alqualondë on the
+  shore north of the Calacirya, Valmar west of the pass beyond the Pelóri, Avallónë at Tol Eressëa's east end, and
+  Formenos, which the texts put only in the north of Valinor, as a guess. The Second Age's places in Middle-earth
+  (Mithlond, Ost-in-Edhil, Imladris, Annúminas, Minas Anor, Minas Ithil, Umbar and others) stand where the main map
+  has them.
 
 The frame runs from x -2200 to LotR Project's east edge, between their north and south edges. The darkness over
-Mirkwood, which came in the Third Age, is not drawn. Still to come: names and places.
+Mirkwood, which came in the Third Age, is not drawn. Still to come: names.

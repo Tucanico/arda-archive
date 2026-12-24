@@ -1,9 +1,10 @@
 // The earlier ages' lands as a base map (GeoJSON in miles): Beleriand (bel.json), Númenor from its scan, and Aman and
-// Tol Eressëa placed by hand, with their relief and water (relief.mjs).
+// Tol Eressëa placed by hand, with their relief and water (relief.mjs) and their places (places.mjs).
 // Usage: node ages.mjs <bel.json> <num-mask.png> <belrivers.json> <out.json> <check.png>
 import fs from "node:fs";
 import { readMask, components, outlines, simplify, chaikin, round, sharp } from "./vec.mjs";
 import { relief } from "./relief.mjs";
+import { places } from "./places.mjs";
 
 const [belFile, numMask, belRivers, out, check] = process.argv.slice(2);
 const bel = JSON.parse(fs.readFileSync(belFile, "utf8")).rings;
@@ -66,6 +67,7 @@ const fc = {
     feature(amanRing, { kind: "land", id: "aman" }),
     feature(eresseaRing, { kind: "land", id: "tol-eressea" }),
     ...relief(belRivers),
+    ...places(),
   ],
 };
 fs.writeFileSync(out, JSON.stringify(fc));
