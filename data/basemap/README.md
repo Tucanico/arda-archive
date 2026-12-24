@@ -347,9 +347,19 @@ How it was made (2026-12-23):
   has them.
 - **Names** (same day), in [scripts/ages/names.mjs](../../scripts/ages/names.mjs): Beleriand's and Númenor's realms,
   lands, forests and bays are set where Christopher Tolkien's maps write them, and every river drawn is named along
-  its course. Aman's lands, Beleriand's own name and the Great Sea's are set by eye, and the Second Age's realms in
+  its course. So are the ranges his map names (Ered Wethrin, Ered Lómin, the Mountains of Mithrim, Ered Gorgoroth,
+  the Andram), and from the texts the Echoriath, the Iron Mountains (Ered Engrin) and the Pelóri (the Mountains of
+  Aman). Aman's lands, Beleriand's own name and the Great Sea's are set by eye, and the Second Age's realms in
   Middle-earth (Lindon, Eregion, Arnor, Gondor, Mordor) about where the main map writes its own. Of the main map's
   names the ages keep only those of seas, lakes, ranges, rivers and peaks.
+- **The north** (same day), in [scripts/ages/relief.mjs](../../scripts/ages/relief.mjs), none of it on Christopher
+  Tolkien's map, whose top edge runs through Ard-galen. The Iron Mountains, which Morgoth reared on the borders of the
+  northern cold (*The Silmarillion*, "Of Beleriand and its Realms"), are a line of ours from the coast north of
+  Lammoth, closing Hithlum's north, dipping behind Angband and rising north-east past the frame; Ered Lómin and Ered
+  Wethrin are run north to meet them. Thangorodrim, raised over Angband's doors ("Of the Flight of the Noldor"), is
+  drawn as three peaks standing out from the wall's foot, a little lower than Taniquetil. Around them lies the ash of
+  Dor Daedeloth, Morgoth's land ("Of the Return of the Noldor"), fading out short of Ard-galen, which stays green as it
+  was until the Dagor Bragollach ("Of the Ruin of Beleriand").
 
 The frame runs from x -2200 to LotR Project's east edge, and from their south edge to y 800, about 350 miles past
 their north edge, so that Angband stands inside it. Beleriand, Aman and Middle-earth run on 400 miles past that edge,

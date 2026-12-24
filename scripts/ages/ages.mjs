@@ -72,7 +72,7 @@ const fc = {
     feature(eresseaRing, { kind: "land", id: "tol-eressea" }),
     ...rel,
     ...places(),
-    ...names(rel.filter((f) => f.properties.kind === "river")),
+    ...names(rel),
   ],
 };
 fs.writeFileSync(out, JSON.stringify(fc));

@@ -17,6 +17,14 @@ If the time is unknown, omit it: `## YYYY-MM-DD — type(scope): summary`.
 
 ---
 
+## 2026-12-24 10:04 — feat(map): the Iron Mountains, Thangorodrim and the ash of Dor Daedeloth on the First Age map, and names along the ranges
+
+The First Age map's north, which Christopher Tolkien's map leaves out, is drawn from the texts in [scripts/ages/relief.mjs](scripts/ages/relief.mjs): the Iron Mountains in a long line from the coast north of Lammoth, closing Hithlum's north and dipping behind Angband; Ered Lómin and Ered Wethrin run north to meet them (they used to stop at the old frame's edge, in the middle of the land once the frame was carried north); Thangorodrim as three peaks over Angband's gate; and the ash of Dor Daedeloth around them, fading out short of Ard-galen, which stays green. Range heights come out at about half their `h` after the noise, while peaks add theirs in full, so Thangorodrim's peaks stand forward of the wall to read as three, a little lower than Taniquetil.
+
+The cold north's ground snow in [site/map/lotrproject.js](site/map/lotrproject.js) now gives way to ash, as summit snow already did, so Thangorodrim is dark and not snow-white; on the main map this touches only the middle of the Withered Heath, slightly.
+
+Ten ranges are named along their lines ([scripts/ages/names.mjs](scripts/ages/names.mjs)): Ered Wethrin, Ered Lómin, the Mountains of Mithrim, Ered Gorgoroth and the Andram where Christopher Tolkien's map writes them, and the Echoriath, the Iron Mountains, Ered Engrin, the Pelóri and the Mountains of Aman from the texts.
+
 ## 2026-12-24 09:38 — feat(map): names on the First and Second Age maps, a frame further north, and guessed places there
 
 The earlier ages' maps get names of their own ([scripts/ages/names.mjs](scripts/ages/names.mjs)): Beleriand's and Númenor's realms, lands, forests and bays where Christopher Tolkien's maps write them (each checked against the scan), names along every river drawn, Aman's lands by eye, and the Second Age's realms in Middle-earth. [src/world.ts](src/world.ts) keeps these whole and still filters the main map's names as before. Doriath's name stands east of Menegroth so that the city keeps its own.

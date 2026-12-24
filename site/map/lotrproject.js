@@ -1040,7 +1040,7 @@ const SHADERS = (() => {
       col = mix(col, rock, rockAmt);
       float snowLine = mix(26.5, 13.0, cold) + (nM.r - 0.5) * 4.0;   // ours: snow on the high summits, lower in the north
       float snow = smoothstep(snowLine, snowLine + 4.0, h - slope * 1.5 + (b0 - 0.5) * 3.0) * (1.0 - smoothstep(0.5, 0.9, ash));
-      snow = max(snow, cold * cold * smoothstep(0.45, 0.75, nL.a * 0.6 + nM.g * 0.4 + cold * 0.1) * 0.5);
+      snow = max(snow, cold * cold * smoothstep(0.45, 0.75, nL.a * 0.6 + nM.g * 0.4 + cold * 0.1) * 0.5 * (1.0 - smoothstep(0.5, 0.9, ash)));   // ours: none on ash (Thangorodrim, in the cold north)
       col = mix(col, vec3(0.95, 0.94, 0.90), snow);
       col = mix(vec3(0.86, 0.80, 0.66), col, smoothstep(0.3, 2.6, sdf + (nS.g - 0.5) * 1.5));
 

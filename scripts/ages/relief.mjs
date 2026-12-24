@@ -1,5 +1,5 @@
 // The earlier ages' relief and water, as base-map features in miles: ranges (a line of height points each), hills,
-// peaks, rivers and lakes. Beleriand's are read off Christopher Tolkien's map (scan pixels), Númenor's off his map of
+// peaks, rivers and lakes, and the ash of Morgoth's land. Beleriand's are read off Christopher Tolkien's map (scan pixels), Númenor's off his map of
 // Númenor, Aman's placed by hand after the texts. Rivers of Beleriand come traced from belrivers.mjs.
 import fs from "node:fs";
 
@@ -24,16 +24,23 @@ const lake = (id, age, [x, y], rx, ry, turn) => {
   for (let k = 0; k < 36; k++) { const a = (k / 36) * 2 * Math.PI, ax = Math.cos(a) * rx, ay = Math.sin(a) * ry; ring.push(xy([x + ax * c - ay * s, y + ax * s + ay * c])); }
   out.push({ type: "Feature", properties: { id, kind: "lake", rx, ry, turn, ...(age ? { age } : {}) }, geometry: { type: "Polygon", coordinates: [[...ring, ring[0]]] } });
 };
+// ash ground: an ellipse, which the map reads by its box (strength 1 the darkest, as on Gorgoroth)
+const ash = (age, id, [x, y], rx, ry, strength) => {
+  const ring = [];
+  for (let k = 0; k < 48; k++) { const a = (k / 48) * 2 * Math.PI; ring.push(xy([x + rx * Math.cos(a), y + ry * Math.sin(a)])); }
+  out.push({ type: "Feature", properties: { id, kind: "terrain", terrain: "ash", strength, ...(age ? { age } : {}) }, geometry: { type: "Polygon", coordinates: [[...ring, ring[0]]] } });
+};
 const B = (pts) => pts.map(bel), Nm = (pts) => pts.map(num);
-const north = (p) => [bel(p)[0], 470]; // on past the frame's north edge
+const north = (p, y) => [bel(p)[0], y]; // north of the scan's top, up to the Iron Mountains
 
 // ---- Beleriand (First Age) ----
-// Ered Lómin, the west wall of Hithlum, down to the Firth of Drengist and along its north shore
-range("bel-lomin", "first", [north([517, 0]), ...B([[517, 0], [514, 67], [517, 144], [526, 222], [538, 280], [570, 300], [620, 305], [675, 315]])],
-  [14, 14, 14, 14, 13, 12, 9, 8, 7], [20, 20, 21, 21, 20, 18, 15, 13, 11]);
-// Ered Wethrin: from Drengist's south shore round the south of Dor-lómin, then north up the east of Hithlum
-range("bel-wethrin", "first", [...B([[578, 367], [600, 406], [622, 444], [650, 472], [694, 489], [750, 505], [806, 520], [861, 525], [917, 517], [972, 494], [1028, 444], [1083, 411], [1150, 394], [1192, 385], [1192, 330], [1188, 220], [1190, 110], [1188, 0]]), north([1188, 0])],
-  [9, 10, 11, 13, 14, 15, 16, 16, 15, 14, 13, 12, 12, 12, 12, 12, 12, 12, 12], [16, 18, 20, 22, 23, 24, 25, 25, 25, 24, 24, 24, 25, 26, 26, 26, 26, 26, 26]);
+// Ered Lómin, the west wall of Hithlum, from the Iron Mountains down to the Firth of Drengist and along its north shore
+range("bel-lomin", "first", [north([517, 0], 640), north([517, 0], 520), ...B([[517, 0], [514, 67], [517, 144], [526, 222], [538, 280], [570, 300], [620, 305], [675, 315]])],
+  [14, 14, 14, 14, 14, 13, 12, 9, 8, 7], [22, 20, 20, 21, 21, 20, 18, 15, 13, 11]);
+// Ered Wethrin: from Drengist's south shore round the south of Dor-lómin, then north up the east of Hithlum to the Iron
+// Mountains
+range("bel-wethrin", "first", [...B([[578, 367], [600, 406], [622, 444], [650, 472], [694, 489], [750, 505], [806, 520], [861, 525], [917, 517], [972, 494], [1028, 444], [1083, 411], [1150, 394], [1192, 385], [1192, 330], [1188, 220], [1190, 110], [1188, 0]]), north([1188, 0], 520), north([1188, 0], 632)],
+  [9, 10, 11, 13, 14, 15, 16, 16, 15, 14, 13, 12, 12, 12, 12, 12, 12, 12, 12, 13], [16, 18, 20, 22, 23, 24, 25, 25, 25, 24, 24, 24, 25, 26, 26, 26, 26, 26, 26, 27]);
 // its western tail along the south of Nevrast to Mount Taras, and the lower ridge on Nevrast's coast back to Drengist
 range("bel-wethrin-w", "first", B([[806, 530], [750, 575], [683, 612], [626, 621], [567, 627], [508, 633], [449, 633], [379, 645], [300, 650], [255, 648]]), [10, 6], [18, 11]);
 range("bel-nevrast", "first", B([[255, 640], [308, 592], [355, 556], [402, 515], [449, 486], [508, 445], [567, 410], [578, 375]]), 5, [10, 8, 8, 8, 8, 9, 10, 12], 0.9);
@@ -58,6 +65,21 @@ hill("first", bel([945, 1070]), 20, 8, 6, 0.6);
 hill("first", bel([2150, 495]), 9, 9, 7, 0.3);
 // Ered Luin unbroken in the First Age: across the gap where the Gulf of Lhûn later broke through
 range("bel-luin", "first", [[-216.4, 32], [-212, 5], [-200, -20], [-178, -38], [-152.8, -48.1]], [18, 20, 20, 16, 13], [17, 17, 16, 14, 13]);
+// The Iron Mountains, Ered Engrin, which Morgoth reared in a long curve on the borders of the northern cold (The
+// Silmarillion, ch. 14), with Angband beneath them and the smoking towers of Thangorodrim raised over its doors (ch. 9),
+// drawn here as three peaks. None of this is on Christopher Tolkien's map, whose top edge runs through Ard-galen: the
+// line is ours, from the coast north of Lammoth, closing Hithlum's north, dipping behind Angband, and rising north-east
+// past the frame; Ered Lómin and Ered Wethrin are run north to meet it.
+range("engrin", "first", [[-955, 652], [-864, 640], [-770, 632], [-673, 632], [-600, 650], [-520, 664], [-420, 680], [-320, 698], [-220, 722], [-120, 755], [-30, 795], [60, 845], [150, 900]],
+  [16, 22, 22, 22, 24, 22, 22, 22, 22, 22, 22, 22, 22], [24, 30, 30, 30, 32, 30, 30, 29, 29, 28, 28, 28, 28]);
+// (standing out from the wall's foot, a little lower than Taniquetil)
+peak("first", [-624, 624], 11, 36);
+peak("first", [-600, 630], 11, 40);
+peak("first", [-576, 634], 11, 36);
+// Dor Daedeloth, Morgoth's land in the north (ch. 13): ash, darkest under Thangorodrim, fading out south short of
+// Ard-galen, which was green until the Dagor Bragollach burned it (ch. 18)
+ash("first", "ages-ash-1", [-598, 628], 95, 58, 0.9);
+ash("first", "ages-ash-2", [-560, 605], 220, 95, 0.45);
 // lone heights: Mount Taras, the Crissaegrim, Amon Rûdh, Amon Obel, Amon Ereb, Mount Rerir, Mount Dolmed
 peak("first", bel([255, 648]), 9, 9);
 peak("first", bel([1300, 530]), 8, 7);

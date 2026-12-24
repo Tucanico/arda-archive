@@ -1,5 +1,5 @@
-// The earlier ages' names, as base-map features in miles: lands and realms, seas, and the names along the rivers that
-// relief.mjs and belrivers.mjs trace (by their ids). Beleriand's are set where Christopher Tolkien's map writes them
+// The earlier ages' names, as base-map features in miles: lands and realms, seas, and the names along the rivers and
+// ranges that relief.mjs and belrivers.mjs trace (by their ids). Beleriand's are set where Christopher Tolkien's map writes them
 // (scan pixels), Númenor's where his map of Númenor does; Aman's are set by eye after the texts, and the Second Age's
 // realms in Middle-earth about where the main map writes its own. A name's `age` says in which age's map it stands
 // (none: both). class and tier are the main map's: realm 1 the largest, land 2 to 4, and so on.
@@ -76,8 +76,35 @@ const rivers = [
   ["thalos", 4], ["legolin", 4], ["brilthor", 4], ["duilwen", 4], ["siril", 3], ["nunduine", 4],
 ];
 
-export const names = (riverFeatures) => {
-  const byId = new Map(riverFeatures.map((f) => [f.properties.id, f]));
+// names along the ranges: [id, name, tier, t (how far along it), source]
+const CTR = "ours, written where Christopher Tolkien's map of Beleriand has it, along our line of the range";
+const ranges = [
+  ["bel-wethrin", "Ered Wethrin", 1, 0.72, CTR],
+  ["bel-lomin", "Ered Lómin", 2, 0.5, CTR],
+  ["bel-mithrim", "Mountains of Mithrim", 3, 0.5, CTR],
+  ["bel-gorgoroth", "Ered Gorgoroth", 2, 0.72, CTR],
+  ["bel-andram", "Andram", 3, 0.55, CTR],
+  ["bel-echoriath", "Echoriath", 3, 0.7, `ours, from ${SIL}, ch. 15 (the Encircling Mountains about Tumladen), which Christopher Tolkien's map leaves unnamed`],
+  ["engrin", "Iron Mountains", 1, 0.5, `ours, from ${SIL}, ch. 14; along our line of the range`],
+  ["engrin", "Ered Engrin", 2, 0.17, `ours, from ${SIL}, ch. 14; along our line of the range`],
+  ["aman-pelori-n", "Pelóri", 1, 0.6, `ours, from ${SIL}, ch. 1 (the Pelóri, the Mountains of Aman); along our line of the range`],
+  ["aman-pelori-s", "Mountains of Aman", 2, 0.3, `ours, from ${SIL}, ch. 1; along our line of the range`],
+];
+// the point a fraction t along a line
+const at = (pts, t) => {
+  const cum = [0];
+  for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  const s = cum.at(-1) * t;
+  let i = 0;
+  while (i < pts.length - 2 && cum[i + 1] < s) i++;
+  const u = (s - cum[i]) / (cum[i + 1] - cum[i] || 1);
+  return [r1(pts[i][0] + (pts[i + 1][0] - pts[i][0]) * u), r1(pts[i][1] + (pts[i + 1][1] - pts[i][1]) * u)];
+};
+
+// relief: relief.mjs's features (rivers and the ranges' height points)
+export const names = (relief) => {
+  const byId = new Map(relief.filter((f) => f.properties.kind === "river").map((f) => [f.properties.id, f]));
+  const range = (id) => relief.filter((f) => f.properties.kind === "height" && f.properties.range === id);
   return [
     ...list.map(([age, name, [x, y], cls, tier, source, alt]) => ({
       type: "Feature",
@@ -90,6 +117,14 @@ export const names = (riverFeatures) => {
         type: "Feature",
         properties: { kind: "name", name: r.properties.name, class: "river", tier, path: id, t, source: "ours, along our tracing of the river", ...(r.properties.age ? { age: r.properties.age } : {}) },
         geometry: { type: "Point", coordinates: pts[Math.floor((pts.length - 1) * t)] },
+      };
+    }),
+    ...ranges.map(([id, name, tier, t, source]) => {
+      const hs = range(id), age = hs[0].properties.age;
+      return {
+        type: "Feature",
+        properties: { kind: "name", name, class: "range", tier, path: id, t, source, ...(age ? { age } : {}) },
+        geometry: { type: "Point", coordinates: at(hs.map((f) => f.geometry.coordinates), t) },
       };
     }),
   ];
