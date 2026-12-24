@@ -366,7 +366,8 @@ How it was made (2026-12-23):
   work from about the year 1000 of the Second Age (Appendix B), and the wastes of that age's last war, the Brown Lands,
   where war passed over the Entwives' gardens (*The Two Towers*, "Treebeard"), and the west of Dagorlad and the
   deadness of the Dead Marshes after the battle of 3434; off both ages' maps the Third Age's, Dol Guldur's and Angmar's
-  (Appendix B), and the Withered Heath's, known only from *The Hobbit*. The marshes themselves stay.
+  (Appendix B), and the Withered Heath's, known only from *The Hobbit*. The marshes themselves stay. Mount Doom stands
+  in the First Age without its fire and smoke, which are told of only from Sauron's time in Mordor.
 
 The frame runs from x -2200 to LotR Project's east edge, and from their south edge to y 800, about 350 miles past
 their north edge, so that Angband stands inside it. Beleriand, Aman and Middle-earth run on 400 miles past that edge,

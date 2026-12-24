@@ -17,6 +17,10 @@ If the time is unknown, omit it: `## YYYY-MM-DD — type(scope): summary`.
 
 ---
 
+## 2026-12-24 10:32 — feat(map): Mount Doom without its fire on the First Age map
+
+Mount Doom's fires are told of only from Sauron's time in Mordor, from about the year 1000 of the Second Age, so on the First Age map it stands as a bare mountain: a new `DOOM_QUIET` flag in [src/world.ts](src/world.ts) (with a test) keeps the mountain's shape and leaves out its ember and plume in [site/map/lotrproject.js](site/map/lotrproject.js). The Second Age's map and the main map keep them.
+
 ## 2026-12-24 10:27 — feat(map): the earlier ages' maps without the wastes made after their time, and Anfauglith named so
 
 The main map's burnt and wasted lands are now left off the earlier ages' maps where they had not yet been made ([src/world.ts](src/world.ts), with tests). Off the First Age's map, besides Mordor's plain and Gorgoroth, go the wastes of the Second Age's last war: the Brown Lands' dust (ash and dry ground), the west of Dagorlad and the deadness over the Dead Marshes; the marshes themselves stay. Off both ages' maps go the Third Age's: the ash about Dol Guldur and in Angmar, and the Withered Heath's. A new `AGES_GONE` set holds those, beside `FIRST_AGE_GONE`.

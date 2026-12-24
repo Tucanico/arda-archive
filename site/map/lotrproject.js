@@ -2298,7 +2298,7 @@ export async function startMap(element) {
     o.wx = o.x - CX; o.wz = CY - o.y;
     return o;
   });
-  if (GEO.DOOM) {
+  if (GEO.DOOM && !GEO.DOOM_QUIET) {   // ours: GEO.DOOM_QUIET, the mountain without its fire (the First Age)
     // the volcano's ember and its plume
     const dx = GEO.DOOM[0] - CX, dz = CY - GEO.DOOM[1], dy = meshHeight(dx, dz);
     const ember = new THREE.CylinderGeometry(1.7, 1.7, 0.2, 12).toNonIndexed().translate(dx, dy + 0.35, dz), cnt = ember.attributes.position.count;

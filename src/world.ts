@@ -23,6 +23,9 @@ export type World = {
   VALES: [number, number, number][][];
   EREBOR?: [number, number, number, number];
   DOOM?: [number, number, number, number];
+  // ours: Mount Doom stands without its fire and smoke (the First Age: its fires are told of only from Sauron's time in
+  // Mordor, from about the year 1000 of the Second Age, Appendix B)
+  DOOM_QUIET?: true;
   RIVERS: River[];
   ROADS: Line[];
   BORDERS: Line[];
@@ -364,6 +367,7 @@ export function buildWorld(data: Dataset, basemap: BaseMap, date: ArdaDate, extr
   }
   if (EREBOR) world.EREBOR = EREBOR;
   if (DOOM) world.DOOM = DOOM;
+  if (DOOM && age === "first") world.DOOM_QUIET = true;
   if (plain) world.MORDOR = open(polygons(plain.geometry)[0]?.[0] ?? []);
   return world;
 }

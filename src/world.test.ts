@@ -210,6 +210,10 @@ test("the earlier ages' map adds the lands of its age to ours, and keeps only th
   assert.deepEqual([first.MORDOR, first.ASH, first.ARID], [undefined, [], []]);
   assert.deepEqual([second.MORDOR?.length, second.ASH, second.ARID], [3, [[853.5, -562.5, 88.5, 65.5, 1], [613, -289.5, 67, 57.5, 0.4]], [[613, -289.5, 67, 57.5, 0.7]]]);
   assert.equal(buildWorld(data, ours, ta(3018)).ASH.length, 3);
+  // Mount Doom stands in both ages, without its fire in the First.
+  const doom = { ...ours, features: [...ours.features, ...base([at(817.4, -550.2), { kind: "height", h: 20, lone: "doom", r: 12 }]).features] };
+  const [d1, d2, d3] = [buildWorld(data, doom, ta(3018), ages, "first"), buildWorld(data, doom, ta(3018), ages, "second"), buildWorld(data, doom, ta(3018))];
+  assert.deepEqual([d1.DOOM, d1.DOOM_QUIET, d2.DOOM_QUIET, d3.DOOM_QUIET], [[817.4, -550.2, 12, 20], true, undefined, undefined]);
   // A name of ours known only from the Third Age is left out of both ages.
   assert.equal([...first.NAMES, ...second.NAMES].some(([name]) => name === "Ice Bay of Forochel"), false);
   // Beleriand's north is green: the cold is read further south there, and only on this map.
