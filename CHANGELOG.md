@@ -17,6 +17,10 @@ If the time is unknown, omit it: `## YYYY-MM-DD — type(scope): summary`.
 
 ---
 
+## 2026-12-24 10:44 — feat(map): the place icons switch kept between visits, and guessed places in the map options
+
+The "Place icons" switch is kept between visits in the browser's storage (`arda-archive:place-icons`, read before the map starts; with no storage it starts on), in [site/components/ArdaMap.astro](site/components/ArdaMap.astro). The "Guessed places" switch moves from the Places page into the map options, under it; the Places page held nothing else, so its tab is gone from the rail.
+
 ## 2026-12-24 10:38 — feat(map): map options under the date card, with a switch for the place icons
 
 A "Map options" button under the date card ([site/components/ArdaMap.astro](site/components/ArdaMap.astro)) opens a small panel beside it, as the date card opens the date control (one of the two open at a time; Escape closes it). Its first option, "Place icons", takes the places' models off the map: each of those places is then a dot like the others, and its name is placed as theirs are, so names the models covered (Sarn Gebir, Grey Wood) show again. The labels' new `setIcons` in [site/map/lotrproject.js](site/map/lotrproject.js) sets a place's model box (`icon`) to null and back, from `iconBox`, which [site/map/models.js](site/map/models.js) keeps, and the models hide while it is null. On a phone the button is a square beside the date pill, and the panel opens under the row.

@@ -25,10 +25,6 @@ const disclaimer = "Unofficial fan project, not affiliated with the Tolkien Esta
         </button>
       )
     }
-    <button type="button" class="tab" data-page="places" aria-controls="map-sheet" aria-expanded="false">
-      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M11 19.5s-5.5-5.6-5.5-9.8a5.5 5.5 0 0 1 11 0c0 4.2-5.5 9.8-5.5 9.8z"></path><circle cx="11" cy="9.6" r="2"></circle></svg>
-      <span>Places</span>
-    </button>
     <button type="button" class="tab" data-page="maps" aria-controls="map-sheet" aria-expanded="false">
       <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M3 5.5l5-1.8 6 1.8 5-1.8v13l-5 1.8-6-1.8-5 1.8z"></path><path d="M8 3.7v13M14 5.5v13"></path></svg>
       <span>Maps</span>
@@ -51,11 +47,6 @@ const disclaimer = "Unofficial fan project, not affiliated with the Tolkien Esta
         </section>
       )
     }
-    <section data-page="places" hidden>
-      <h2>Places</h2>
-      <label class="check"><input type="checkbox" class="guesses" /> Guessed places</label>
-      <p class="hint">Places the sources only put in a land or area, shown at a point of ours.</p>
-    </section>
     <section data-page="maps" hidden>
       <h2>Maps</h2>
       <a class="map-choice" href="/" aria-current={extended || age ? undefined : "page"}><b>Tolkien's lands</b><span>The lands of Tolkien's maps</span></a>
@@ -102,6 +93,8 @@ const disclaimer = "Unofficial fan project, not affiliated with the Tolkien Esta
         <div class="options-pop" id="options-pop" hidden>
           <label class="check"><input type="checkbox" class="icons" checked /> Place icons</label>
           <p class="off-hint">Off, each place is a dot.</p>
+          <label class="check"><input type="checkbox" class="guesses" /> Guessed places</label>
+          <p class="off-hint">Places the sources only put in a land or area, shown at a point of ours.</p>
         </div>
       </div>
       <div class="buttons">
@@ -195,6 +188,23 @@ const disclaimer = "Unofficial fan project, not affiliated with the Tolkien Esta
         setPop();
         open[1]?.focus();
       } else if (current) close();
+    });
+  }
+  // The place icons switch is kept between visits (before the map reads it).
+  const icons = atlas?.querySelector<HTMLInputElement>(".icons");
+  if (icons) {
+    const key = "arda-archive:place-icons";
+    try {
+      if (localStorage.getItem(key) === "off") icons.checked = false;
+    } catch {
+      // no storage (blocked or private): the switch starts on
+    }
+    icons.addEventListener("change", () => {
+      try {
+        localStorage.setItem(key, icons.checked ? "on" : "off");
+      } catch {
+        // as above
+      }
     });
   }
   if (element) {
@@ -624,7 +634,7 @@ const disclaimer = "Unofficial fan project, not affiliated with the Tolkien Esta
     top: 0;
     z-index: 1;   /* over the turned compass on a phone */
     right: calc(100% + 10px);
-    width: 220px;
+    width: 240px;
     padding: 8px 12px 10px;
     border-radius: 6px;
     background: var(--ctl);
@@ -633,6 +643,9 @@ const disclaimer = "Unofficial fan project, not affiliated with the Tolkien Esta
   }
   .options-pop .check {
     margin: 0;
+  }
+  .options-pop .off-hint + .check {
+    margin-top: 10px;
   }
   .options-pop .off-hint {
     margin: 4px 0 0;
