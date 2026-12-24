@@ -1,0 +1,56 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { buildGrid, COST, findRoute, type Land, type XY } from "./route.ts";
+
+// open, flat land 40 miles square: x = i, y = 40 - j
+function land(height?: (x: number, y: number) => number): Land {
+  const n = 41, f = (fn: (x: number, y: number) => number) => Float32Array.from({ length: n * n }, (_, k) => fn(k % n, 40 - Math.floor(k / n)));
+  return { n, cell: 1, x0: 0, y1: 40, height: f(height ?? (() => 0)), coast: f(() => 10), forest: f(() => 0), marsh: f(() => 0), lake: f(() => 0) };
+}
+const line = (...pts: XY[]) => pts;
+
+test("a road is taken where it saves time", () => {
+  const g = buildGrid(land(), [{ name: "Road", pts: line([0, 20], [40, 20]) }], [], []);
+  const r = findRoute(g, [2, 17], [38, 17]);
+  assert.ok(r);
+  const onRoad = r.runs.filter((x) => x.way === 0).reduce((s, x) => s + x.to - x.from, 0);
+  assert.ok(onRoad > 28, `${onRoad} miles on the road`);
+  assert.ok(r.time < 36 * COST.open, "quicker than across country");
+});
+
+test("a barrier river is crossed only at its crossing", () => {
+  const river = { name: "Brandywine", pts: line([20.3, -5], [20.3, 45]), w: 2, barrier: true };
+  const g = buildGrid(land(), [], [river], [{ name: "Sarn Ford", x: 20.3, y: 5 }]);
+  const r = findRoute(g, [10, 30], [30, 30], false, [{ name: "Sarn Ford", x: 20.3, y: 5 }]);
+  assert.ok(r);
+  assert.equal(r.rivers.length, 1);
+  assert.equal(r.rivers[0]!.crossing, 0);
+  assert.ok(r.miles > 2 * Math.hypot(10, 25) - 2, `${r.miles} miles`);
+});
+
+test("a road over a barrier river crosses it where the road does", () => {
+  const river = { name: "Hoarwell", pts: line([20.3, -5], [20.3, 45]), w: 2, barrier: true };
+  const g = buildGrid(land(), [{ name: "Road", pts: line([0, 30], [40, 30]) }], [river], []);
+  const r = findRoute(g, [5, 30], [35, 30]);
+  assert.ok(r);
+  assert.ok(r.miles < 31, `${r.miles} miles`);
+  assert.equal(r.rivers[0]!.waded, false);
+});
+
+test("mountains are crossed only by a path, and a path on foot only is not for horses", () => {
+  const ridge = (x: number) => (x >= 18 && x <= 22 ? 20 : 0);
+  const pass = { name: "Pass", pts: line([15, 20], [25, 20]), path: true };
+  const r = findRoute(buildGrid(land(ridge), [pass], [], []), [10, 35], [30, 35]);
+  assert.ok(r);
+  assert.ok(r.runs.some((x) => x.way === 0), "over the pass");
+  assert.equal(findRoute(buildGrid(land(ridge), [{ ...pass, foot: true }], [], []), [10, 35], [30, 35], true), null);
+});
+
+test("other rivers are waded, at a delay", () => {
+  const river = { name: "Entwash", pts: line([20.3, -5], [20.3, 45]), w: 2 };
+  const r = findRoute(buildGrid(land(), [], [river], []), [10, 20], [30, 20]);
+  assert.ok(r);
+  assert.equal(r.rivers.length, 1);
+  assert.equal(r.rivers[0]!.waded, true);
+  assert.ok(Math.abs(r.time - (20 * COST.open + COST.wade * 2)) < 1.5, `${r.time}`);
+});

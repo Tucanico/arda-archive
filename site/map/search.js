@@ -1,15 +1,21 @@
 // ours: the search bar on the map (site/components/ArdaMap.astro). It finds the places with a marker on this map as
 // the map shows them (guessed places only with that switch on, and with a date set only those that stood then), by
 // their names and other names, as one types (src/search.ts); choosing one sends it to go(), which flies there and rings
-// its marker. Up and down move through the list, Enter chooses, Escape closes the list and then empties the bar.
+// its marker. Up and down move through the list, Enter chooses, Escape closes the list and then empties the bar. The
+// directions' From and To fields (site/map/directions.js) find places the same way (autocomplete).
 import { find } from "../../src/search.ts";
 
 const KIND = { city: "City", town: "Town" };
 
-export function createSearch({ root, items, shows, go, clear: cleared }) {
+export function createSearch({ root, items, shows, go, clear }) {
   const box = root.querySelector(".search");
   if (!box) return;
-  const input = box.querySelector("input"), list = box.querySelector(".search-list"), clearBtn = box.querySelector(".search-clear");
+  autocomplete({ box, input: box.querySelector("input"), list: box.querySelector(".search-list"), clearBtn: box.querySelector(".search-clear"), items, shows, id: "search-opt", choose: go, cleared: clear });
+}
+
+// A field that lists the places matching what is typed in it, under it in `list`; a press outside `box` closes the
+// list. choose(L): a place's label was chosen; cleared(): the field was emptied. id: the start of its options' ids.
+export function autocomplete({ box, input, list, clearBtn, items, shows, id, choose: chosen, cleared }) {
   const places = items.filter((L) => L.dot).map((L) => ({ name: L.text, alt: L.sub, kind: L.kind, L }));
   let found = [], active = -1;
 
@@ -42,7 +48,7 @@ export function createSearch({ root, items, shows, go, clear: cleared }) {
     }
     found.forEach((f, i) => {
       const li = document.createElement("li"), name = document.createElement("span"), kind = document.createElement("span"), dot = document.createElement("span");
-      li.id = `search-opt-${i}`;
+      li.id = `${id}-${i}`;
       li.setAttribute("role", "option");
       li.setAttribute("aria-selected", String(i === active));
       dot.className = `mk ${f.entry.kind}`;
@@ -68,29 +74,29 @@ export function createSearch({ root, items, shows, go, clear: cleared }) {
   function mark() {
     [...list.children].forEach((li, i) => li.setAttribute("aria-selected", String(i === active)));
     if (active >= 0) {
-      input.setAttribute("aria-activedescendant", `search-opt-${active}`);
+      input.setAttribute("aria-activedescendant", `${id}-${active}`);
       list.children[active]?.scrollIntoView({ block: "nearest" });
     } else input.removeAttribute("aria-activedescendant");
   }
   function update() {
     found = find(input.value, places.filter((p) => shows(p.L)));
     active = found.length ? 0 : -1;
-    clearBtn.hidden = !input.value;
+    if (clearBtn) clearBtn.hidden = !input.value;
     render();
   }
   function choose(i) {
     const f = found[i];
     if (!f) return;
     input.value = f.entry.name;
-    clearBtn.hidden = false;
+    if (clearBtn) clearBtn.hidden = false;
     open(false);
     input.blur();
-    go(f.entry.L);
+    chosen(f.entry.L);
   }
   function empty() {
     input.value = "";
     found = [];
-    clearBtn.hidden = true;
+    if (clearBtn) clearBtn.hidden = true;
     open(false);
     cleared?.();
   }
@@ -115,7 +121,7 @@ export function createSearch({ root, items, shows, go, clear: cleared }) {
       else input.blur();
     }
   });
-  clearBtn.addEventListener("click", () => { empty(); input.focus(); });
+  clearBtn?.addEventListener("click", () => { empty(); input.focus(); });
   // a press anywhere else closes the list
   document.addEventListener("pointerdown", (e) => { if (!box.contains(e.target)) open(false); });
   input.addEventListener("blur", () => open(false));

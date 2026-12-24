@@ -15,6 +15,7 @@
 import * as THREE from "three";
 import { createModels } from "./models.js";
 import { createSearch } from "./search.js";   // ours
+import { createDirections, routeWorld } from "./directions.js";   // ours
 
 // Their data, which their code reads as a global. startMap sets it before anything reads it.
 let GEO;
@@ -1352,7 +1353,21 @@ const SHADERS = (() => {
     }
   `;
 
-  return { common, journeyVert, journeyFrag, terrainVert, terrainFrag, groundVert, groundFrag, skyVert, skyFrag, treeVert, treeFrag, waterVert, waterFrag, roadVert, roadFrag, solidVert, solidFrag, smokeVert, smokeFrag };
+  // ours: the route of the directions, solid gold with a dark edge
+  const routeFrag = /* glsl */ `
+    ${common}
+    uniform vec3 uColor;
+    uniform float uReveal, uOpacity, uHighlight;
+    varying float vT, vEdge, vDash; varying vec3 vWorld;
+    void main() {
+      if (vT > uReveal) discard;
+      float e = abs(vEdge), aa = fwidth(vEdge);
+      float alpha = 1.0 - smoothstep(1.0 - aa * 1.5, 1.0, e);
+      vec3 col = mix(uColor, vec3(0.16, 0.12, 0.08), smoothstep(0.56 - aa, 0.56 + aa, e));
+      gl_FragColor = vec4(atmosphere(col, vWorld), alpha * uOpacity);
+    }
+  `;
+  return { common, journeyVert, journeyFrag, routeFrag, terrainVert, terrainFrag, groundVert, groundFrag, skyVert, skyFrag, treeVert, treeFrag, waterVert, waterFrag, roadVert, roadFrag, solidVert, solidFrag, smokeVert, smokeFrag };
 })();
 
 // ───────────────────────── Camera controls ─────────────────────────
@@ -1786,7 +1801,7 @@ function createLabels(THREE, canvas, items, env) {
         if (L.above) toSide(L, L.prefer || 'above');
         else { L.cx = sx; L.cy = sy; L.box[0] = sx - L.hw; L.box[1] = sy - L.hh; L.box[2] = sx + L.hw; L.box[3] = sy + L.hh; }
       }
-      L.live = true; L.want = a; L.eff = L.prio + (L.alpha > 0.25 ? 7 : 0) + (L === chosen ? 1000 : 0);   // ours: chosen first
+      L.live = true; L.want = a; L.eff = L.prio + (L.alpha > 0.25 ? 7 : 0) + (L === chosen || ends.includes(L) ? 1000 : 0);   // ours: chosen and a route's ends first
       if (a > 0.01) cands.push(L);
     }
     cands.sort((p, q) => q.eff - p.eff);
@@ -1829,6 +1844,17 @@ function createLabels(THREE, canvas, items, env) {
     }
     ctx.globalAlpha = 1;
     if (chosen?.live && chosen.alpha > 0.05) ring(chosen);
+    ends.forEach((L, i) => { if (L && project(L.wx, (L.baseY + L.lift) * relief + 0.2, L.wz)) end(i, out[0], out[1]); });
+  }
+  // ours: a route's ends: a ring at its start, a pin at its end
+  function end(i, x, y) {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.globalAlpha = 1; ctx.strokeStyle = '#2a1f15';
+    if (i === 0) { ctx.fillStyle = '#efe6d2'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, 6, 0, 6.283); ctx.fill(); ctx.stroke(); return; }
+    ctx.translate(x, y); ctx.scale(0.85, 0.85);
+    ctx.fillStyle = '#d9705a'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.bezierCurveTo(-7, -9, -11, -13, -11, -19); ctx.arc(0, -19, 11, Math.PI, 0); ctx.bezierCurveTo(11, -13, 7, -9, 0, 0); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#2a1f15'; ctx.beginPath(); ctx.arc(0, -19, 4, 0, 6.283); ctx.fill();
   }
   // ours: the place chosen in the search bar: a gold ring round its marker, with a wave going out from it at first
   function ring(L) {
@@ -1861,6 +1887,7 @@ function createLabels(THREE, canvas, items, env) {
     return then && (guesses || !L.guess);
   }
   let chosen = null, chosenAt = 0;   // ours: the place chosen in the search bar, and when
+  const ends = [null, null];   // ours: the start and end of a route of the directions
   // ours: the label with a second line under a screen point, if any, shows that line
   let hovered = null;
   function hover(x, y) {
@@ -1875,7 +1902,9 @@ function createLabels(THREE, canvas, items, env) {
   const setIcons = (b) => { for (const L of items) if (L.iconBox) L.icon = b ? L.iconBox : null; };
   // ours: setChosen, the place chosen in the search bar (or null)
   const setChosen = (L) => { chosen = L; chosenAt = performance.now(); };
-  return { update, rebuild, resize, pick, hover, setEnabled: (b) => { enabled = b; }, setGuesses: (b) => { guesses = b; }, setDate: (n) => { when = n; }, setIcons, setChosen, shows, items };
+  // ours: setEnds, a route's start and end (or nulls)
+  const setEnds = (a, b) => { ends[0] = a; ends[1] = b; };
+  return { update, rebuild, resize, pick, hover, setEnabled: (b) => { enabled = b; }, setGuesses: (b) => { guesses = b; }, setDate: (n) => { when = n; }, setIcons, setChosen, setEnds, shows, items };
 }
 
 // ───────────────────────── Journeys ─────────────────────────
@@ -2549,13 +2578,43 @@ export async function startMap(element) {
   const list = ui.querySelector('.journey-list'), sheet = ui.querySelector('.sheet');
   // ours: the search bar (site/map/search.js): a place chosen there is ringed, and the view flies to it, closer if it is
   //    far, north up; beside the menu's page where it stays open (on a narrow screen the page closes)
-  createSearch({ root: ui, items: labels.items, shows: labels.shows, clear: () => labels.setChosen(null), go: (L) => {
+  let lastChosen = null;
+  createSearch({ root: ui, items: labels.items, shows: labels.shows, clear: () => { lastChosen = null; labels.setChosen(null); }, go: (L) => {
     const open = sheet && !sheet.hidden;
     if (open && tabbed()) ui.querySelector('.sheet-close')?.click();
     const left = open && !tabbed() ? sheet.offsetWidth : 0, dist = Math.min(controls.goal.dist, 220), k = (2 * dist * Math.tan(rad(camera.fov) / 2)) / vh;
+    lastChosen = L;
     labels.setChosen(L);
     fly({ x: L.wx - (left / 2) * k, z: L.wz, dist, az: 0, pol: HOME.pol });
   } });
+  // ours: the directions (site/map/directions.js), opened from the search bar with the place last chosen there as their
+  //    end: the route drawn on the land in gold, its ends marked, and the view moved to take it in beside the card (on a
+  //    narrow screen, between the card and the result's sheet, the menu's page closing)
+  let routeLine = null;
+  createDirections({
+    root: ui, items: labels.items, shows: labels.shows, chosen: () => lastChosen, at: (L) => [L.wx + CX, CY - L.wz],
+    world: () => routeWorld(GEO, W, (pts) => WorldGen.spline(pts, 1.0)),
+    opened: () => { if (sheet && !sheet.hidden && tabbed()) ui.querySelector('.sheet-close')?.click(); },
+    show: (route, a, b) => {
+      if (routeLine) {
+        scene.remove(routeLine.group);
+        for (const it of routeLine.items.values()) { it.mesh.geometry.dispose(); it.mesh.material.dispose(); }
+        routeLine = null;
+      }
+      labels.setChosen(null);
+      labels.setEnds(a, b);
+      if (!route) return;
+      routeLine = JourneyKit.create(THREE, [{ id: 'route', pts: JourneyKit.resample(route.pts, 1.5), color: '#e0b75a' }], { heightAt: meshHeight, U, CX, CY, width: 2.8, vert: SHADERS.journeyVert, frag: SHADERS.routeFrag, order: 8 });
+      scene.add(routeLine.group);
+      const box = element.getBoundingClientRect(), rect = (sel) => ui.querySelector(sel)?.getBoundingClientRect();
+      const res = ui.querySelector('.dir-result'), card = rect('.directions'), top = rect('.dir-top');
+      const left = tabbed() || !card ? 0 : card.right - box.left, above = tabbed() && top ? top.bottom - box.top : 0;
+      const below = tabbed() && res && !res.hidden ? box.bottom - res.getBoundingClientRect().top : 0;
+      // (fitView takes the points at sea level: a margin wider than the journeys' keeps the ends of a route in the
+      // mountains, which stand nearer the eye, and their names in view)
+      fly(fitView(route.pts, left, HOME.pol, false, below, above, tabbed() ? 28 : 90));
+    },
+  });
   // ours: the travellers start loading when the Journeys page first opens, so the first is there when a journey starts
   ui.querySelector('.tab[data-page="journeys"]')?.addEventListener('click', () => models.preload(), { once: true });
   if (list) {

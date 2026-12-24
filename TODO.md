@@ -9,9 +9,10 @@ Open work only. When something is done, delete it here; [CHANGELOG.md](CHANGELOG
 - Extended map: it draws about 8.8 million tree vertices, twice the main map; check it on a slower computer and a phone.
 - Check the name "Arda Archive" in the EU (EUIPO) and US (USPTO) trademark databases and find a free domain.
 - Add a `people` collection and link journey travellers to it.
-- Directions on the map, in the search bar's card (layout A, the user's choice): from and to across the land (roads
-  faster, mountains only at passes, rivers only at fords, bridges and ferries), miles and days from the books' speeds,
-  a traveller chosen to walk it (Frodo by default), and by horse (a pony for a hobbit). Main map first, then the others.
+- Directions ([site/map/directions.js](site/map/directions.js)), next: a traveller chosen to walk the route (Frodo by
+  default), then by horse, the rider on a horse of ours (a pony for a hobbit); then directions on the other maps.
+- On the map, Rivendell stands on the Shire's side of the Loudwater as drawn, so a route there doesn't cross the Ford of
+  Bruinen as in the book (The Fellowship of the Ring, Book I ch. 12): move the river or Rivendell, on the user's go.
 - Dates can't express the Shire calendar's special days yet (Yule, Lithe, Midyear's Day).
 - Add later versions of the Shire's border, with Buckland and the Westmarch.
 - Make the travellers better ([site/map/characters.js](site/map/characters.js)): faces of their own rather than
