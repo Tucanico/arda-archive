@@ -48,7 +48,8 @@ range("bel-wethrin-w", "first", B([[806, 530], [750, 575], [683, 612], [626, 621
 range("bel-nevrast", "first", B([[255, 640], [308, 592], [355, 556], [402, 515], [449, 486], [508, 445], [567, 410], [578, 375]]), 5, [10, 8, 8, 8, 8, 9, 10, 12], 0.9);
 range("bel-mithrim", "first", B([[883, 256], [906, 311], [939, 367], [972, 422], [1010, 462]]), 8, [12, 14, 15, 16, 18]);
 // the Echoriath, the Encircling Mountains about the plain of Tumladen (The Silmarillion, ch. 15): a closed ring, Gondolin
-// within it, entered only by the Hidden Way (Unfinished Tales, 'Of Tuor and his Coming to Gondolin'; site/map/directions.js).
+// within it, entered by the Hidden Way (Unfinished Tales, 'Of Tuor and his Coming to Gondolin') and left at its fall by
+// Cirith Thoronath (The Silmarillion, ch. 23), both run in site/map/directions.js.
 // It stands where Christopher Tolkien's map draws the mountains, the plain where it leaves a white gap about Gondolin
 // (the plain's size ours). Higher than the ranges about it, so that no saddle of it falls below a mountain's height
 {

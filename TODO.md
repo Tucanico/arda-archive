@@ -9,9 +9,6 @@ Open work only. When something is done, delete it here; [CHANGELOG.md](CHANGELOG
 - Extended map: it draws about 8.8 million tree vertices, twice the main map; check it on a slower computer and a phone.
 - Check the name "Arda Archive" in the EU (EUIPO) and US (USPTO) trademark databases and find a free domain.
 - Add a `people` collection and link journey travellers to it.
-- Directions ([site/map/directions.js](site/map/directions.js)): on the First Age's map the Hidden Way is the only path;
-  Cirith Thoronath, the Eagles' Cleft out of Tumladen over the Echoriath, isn't run, nor the Pass of Anach that
-  Christopher Tolkien's map names.
 - Dates can't express the Shire calendar's special days yet (Yule, Lithe, Midyear's Day).
 - Add later versions of the Shire's border, with Buckland and the Westmarch.
 - Make the travellers better ([site/map/characters.js](site/map/characters.js)): faces of their own rather than

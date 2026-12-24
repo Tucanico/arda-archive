@@ -40,13 +40,20 @@ const HOLLIN = [360, -120], CLIMB = [405, -126], WEST_GATE = [355.4, -152.8];
 // and, where it has none, through the main map's (the Old Ford). The Mines' West-gate was made in that age (Book II
 // ch. 4).
 const OLD_FORD = [536.5, 23.4];
-// On the First Age's map, the one way into Gondolin, the Hidden Way: out of the mists of Dimbar along the bed of the Dry
-// River to the mountains' wall, and up the ravine of Orfalch Echor, past its seven gates, to the plain of Tumladen
-// (Unfinished Tales, 'Of Tuor and his Coming to Gondolin'); the Encircling Mountains about it are closed
-// (scripts/ages/relief.mjs). Christopher Tolkien's map writes the Dry River at the mountains' south-west foot, where
-// the land between them and the Sirion is narrower than the route's cells: the way starts on the nearest open ground,
-// in Dimbar just south of it.
-const DRY_RIVER = [-638, 227.5];
+// On the First Age's map, the ways through the Encircling Mountains, closed about Gondolin (scripts/ages/relief.mjs),
+// and down from Dorthonion beside them:
+//    the Hidden Way: out of the mists of Dimbar along the bed of the Dry River to the mountains' wall, and up the ravine
+//    of Orfalch Echor, past its seven gates, to the plain of Tumladen (Unfinished Tales, 'Of Tuor and his Coming to
+//    Gondolin'). Christopher Tolkien's map writes the Dry River at the mountains' south-west foot, where the land
+//    between them and the Sirion is narrower than the route's cells: the way starts on the nearest open ground, in
+//    Dimbar just south of it.
+//    Cirith Thoronath, the Eagles' Cleft: the perilous path high in the northern mountains by which Tuor and Idril led
+//    the survivors of Gondolin out at its fall, down into the vale of Sirion (The Silmarillion, ch. 23). No map draws
+//    its course: ours runs north from the city between two of the ring's peaks, to the vale under Dorthonion.
+//    the Pass of Anach, down from Dorthonion at the western end of the Ered Gorgoroth into Dimbar ("Through Anach they
+//    came, and Dimbar was taken", ch. 21), where Christopher Tolkien's map writes it, between the Ered Gorgoroth and
+//    the Encircling Mountains, opening by the springs of the Mindeb (its end kept off the mountains' wall).
+const DRY_RIVER = [-638, 227.5], THORONATH = [-620.7, 298], ANACH = [[-590, 265], [-612, 236.5]];
 // The Greenway is the map's name for the road in Eriador; beyond the Fords of Isen the map names it nothing, and so do
 // the stages.
 const NAMED_UNTIL = { greenway: "Fords of Isen" };
@@ -61,6 +68,8 @@ const PATHS = [
   { name: "the Redhorn Gate", say: "over the Redhorn Gate", by: [HOLLIN, CLIMB, "Redhorn Gate", ["Great Gates", "Khazad-dûm"]], ages: ["second"] },
   { name: "the Mines of Moria", say: "through the Mines of Moria", by: [WEST_GATE, ["Great Gates", "Khazad-dûm"]], foot: true, mines: true, ages: ["second"] },
   { name: "the Hidden Way", say: "by the Hidden Way", by: [DRY_RIVER, "Gondolin"], ages: ["first"] },
+  { name: "Cirith Thoronath", say: "over Cirith Thoronath", by: ["Gondolin", THORONATH], ages: ["first"] },
+  { name: "the Pass of Anach", say: "over the Pass of Anach", by: ANACH, ages: ["first"] },
   { name: "the Paths of the Dead", say: "under the mountains by the Paths of the Dead", by: ["Dunharrow", "Paths of the Dead", "Erech"] },
   { name: "Tarlang's Neck", say: "over Tarlang's Neck", by: ["Erech", "Tarlang's Neck", "Calembel"] },
 ];

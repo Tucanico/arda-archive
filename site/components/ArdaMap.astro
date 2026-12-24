@@ -10,8 +10,8 @@ const ageName = age === "first" ? "First Age" : "Second Age";
 const when = age ? ageName : formatDate(MAP_DATE);
 const world = age ? `/world-${age}-age.json` : extended ? "/world-extended.json" : "/world.json";
 // directions (site/map/directions.js): on the main map for now
-// who may walk a route of the directions: a traveller of characters.js and the name the card gives
-// who may walk a route of the directions (site/map/characters.js): on the earlier ages' maps, travellers of that age
+// who may walk a route of the directions: a traveller of site/map/characters.js and the name the card gives (on the
+// earlier ages' maps, travellers of that age)
 const WALKERS = {
   first: [["beren", "Beren"], ["luthien", "Lúthien"], ["turin", "Túrin"], ["fingolfin", "Fingolfin"]],
   second: [["elendil", "Elendil"], ["isildur", "Isildur"], ["gil-galad", "Gil-galad"]],
