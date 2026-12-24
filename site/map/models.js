@@ -10,6 +10,7 @@ import { makeHorse, seat, MOUNT } from "./horses.js";
 // a place's model by its size: in miles, its height or for a low, wide one (a hill, a town on its mound) half its width;
 //    and the fewest pixels it keeps when seen from far
 const SIZE = { city: [10, 12], town: [8, 10], site: [7, 9] };
+const FACE = 4;   // miles of the line either side of a traveller that set the way it faces
 // a traveller's height for a figure of `norm` metres, in miles and the fewest pixels when seen from far (hobbits count as
 //    a little taller than they are)
 const WALKER = [3.5, 16], NORM = { frodo: 1.4, "frodo-lorien": 1.4, pippin: 1.4, bilbo: 1.4, "bilbo-sting": 1.4, "bilbo-late": 1.4, gimli: 1.6 };
@@ -103,7 +104,9 @@ export function createModels({ scene, camera, items, sun, journeys, routes, GEO,
       const f = figure(w, who);
       if (!f.ready) continue;
       const [x, y] = w.kit.pointAt(w.id, Math.min(1, reveal));
-      const [x0, y0] = w.kit.pointAt(w.id, Math.max(0, reveal - 0.004)), [x1, y1] = w.kit.pointAt(w.id, Math.min(1, reveal + 0.004));
+      // facing along the line over a few miles either side, so that a short last turn at its end doesn't turn it round
+      const span = Math.min(0.1, FACE / (it.total || 1));
+      const [x0, y0] = w.kit.pointAt(w.id, Math.max(0, reveal - span)), [x1, y1] = w.kit.pointAt(w.id, Math.min(1, reveal + span));
       const wx = x - CX, wz = CY - y;
       f.holder.position.set(wx, meshHeight(wx, wz), wz);
       if (Math.hypot(x1 - x0, y1 - y0) > 1e-6) f.holder.rotation.y = Math.atan2(x1 - x0, -(y1 - y0));

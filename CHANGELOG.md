@@ -17,6 +17,10 @@ If the time is unknown, omit it: `## YYYY-MM-DD — type(scope): summary`.
 
 ---
 
+## 2026-12-24 17:40 — fix(map): Imladris moved with Rivendell, and travellers face the way they came at a line's end
+
+On the Second Age map Imladris stands where the main map now has Rivendell, on the Loudwater's south bank ([scripts/ages/places.mjs](scripts/ages/places.mjs), [data/basemap/ages.json](data/basemap/ages.json) rebuilt, nothing else in it changed). A traveller on a journey or a route of the directions now faces along the line over 4 miles either side of them, in place of a fraction of the line about a mile long ([site/map/models.js](site/map/models.js)): the last short turn of a line, where it meets its place, no longer turns them round at the end (Gandalf riding to Rivendell faced west, back the way he came).
+
 ## 2026-12-24 17:30 — feat(map): routes of the directions ridden by horse, and Rivendell moved across the Loudwater
 
 With "By horse" chosen, the traveller now rides the route ("Gandalf rides it"): the hobbits on ponies, as they ride out of Buckland (The Fellowship of the Ring, Book I ch. 6), Gimli on a pony, as Thorin's company rides (The Hobbit, ch. 2), Aragorn on a horse, and Gandalf on Shadowfax, silver-grey and without saddle or bridle as the books have him. The horses are modelled by us in [site/map/horses.js](site/map/horses.js), from shapes lofted along curves: barrel, neck and head, mane, tail, legs hinged at the knee and hock, a saddle on its cloth, girth, bridle, reins and stirrups, each rider's coat ours; a pony is smaller and stockier, with a thicker mane. They trot while the route is drawn and stand at its end. The rider sits by the figure's own bones bent into a seat, worked out from the horse's barrel: thighs round it, calves down its sides, hands forward on the reins; the figure's idle animation goes on above. [site/map/models.js](site/map/models.js) makes the mounted figure as its own ([site/map/characters.js](site/map/characters.js) now shares its outline and material helpers).

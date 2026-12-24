@@ -52,7 +52,7 @@ const list = [
   ["second", "Mithlond", [-168.6, -10.4], "city", `ours, from ${SIL}, 'Of the Rings of Power and the Third Age' (Círdan's havens in the Gulf of Lhûn); ${MAIN}`, { alt: "the Grey Havens" }],
   ["second", "Ost-in-Edhil", [263.3, -176.3], "city", `ours, from ${SIL}, 'Of the Rings of Power and the Third Age', and Appendix B, SA c. 750 (the city of the Elven-smiths of Eregion); ${MAIN}`],
   ["second", "West-gate", [355.4, -152.8], "site", `ours, from The Lord of the Rings, Book II, ch. 4 (the doors that Narvi made, Celebrimbor drawing their signs); ${MAIN}`],
-  ["second", "Imladris", [398.1, 11.2], "town", `ours, from Appendix B, SA 1697 (founded by Elrond); ${MAIN}`, { alt: "Rivendell" }],
+  ["second", "Imladris", [402, 5.3], "town", `ours, from Appendix B, SA 1697 (founded by Elrond); ${MAIN}`, { alt: "Rivendell" }],
   ["second", "Amon Sûl", [209.1, 6.5], "site", `ours, from The Lord of the Rings, Book I, ch. 11 (Elendil's watch-tower on Weathertop); ${MAIN}`],
   ["second", "Annúminas", [-27.7, 76.2], "city", `ours, from ${SIL}, 'Of the Rings of Power and the Third Age' (Elendil's city by Lake Nenuial); ${MAIN}`],
   ["second", "Lond Daer", [52.0, -328.8], "town", `ours, from Unfinished Tales, 'Aldarion and Erendis' (Aldarion's haven at the mouth of the Gwathló); ${MAIN}`, { alt: "Vinyalondë" }],
