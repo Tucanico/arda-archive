@@ -1360,11 +1360,12 @@ const SHADERS = (() => {
     uniform float uReveal, uOpacity, uHighlight;
     varying float vT, vEdge, vDash; varying vec3 vWorld;
     void main() {
-      if (vT > uReveal) discard;
+      // (while a traveller walks it, the way still ahead stays drawn, faint)
+      float ahead = step(uReveal, vT);
       float e = abs(vEdge), aa = fwidth(vEdge);
       float alpha = 1.0 - smoothstep(1.0 - aa * 1.5, 1.0, e);
       vec3 col = mix(uColor, vec3(0.16, 0.12, 0.08), smoothstep(0.56 - aa, 0.56 + aa, e));
-      gl_FragColor = vec4(atmosphere(col, vWorld), alpha * uOpacity);
+      gl_FragColor = vec4(atmosphere(col, vWorld), alpha * uOpacity * (1.0 - 0.6 * ahead));
     }
   `;
   return { common, journeyVert, journeyFrag, routeFrag, terrainVert, terrainFrag, groundVert, groundFrag, skyVert, skyFrag, treeVert, treeFrag, waterVert, waterFrag, roadVert, roadFrag, solidVert, solidFrag, smokeVert, smokeFrag };
@@ -1844,7 +1845,7 @@ function createLabels(THREE, canvas, items, env) {
     }
     ctx.globalAlpha = 1;
     if (chosen?.live && chosen.alpha > 0.05) ring(chosen);
-    ends.forEach((L, i) => { if (L && project(L.wx, (L.baseY + L.lift) * relief + 0.2, L.wz)) end(i, out[0], out[1]); });
+    ends.forEach((L, i) => { if (L && (i === 0 || pin) && project(L.wx, (L.baseY + L.lift) * relief + 0.2, L.wz)) end(i, out[0], out[1]); });
   }
   // ours: a route's ends: a ring at its start, a pin at its end
   function end(i, x, y) {
@@ -1902,8 +1903,9 @@ function createLabels(THREE, canvas, items, env) {
   const setIcons = (b) => { for (const L of items) if (L.iconBox) L.icon = b ? L.iconBox : null; };
   // ours: setChosen, the place chosen in the search bar (or null)
   const setChosen = (L) => { chosen = L; chosenAt = performance.now(); };
-  // ours: setEnds, a route's start and end (or nulls)
-  const setEnds = (a, b) => { ends[0] = a; ends[1] = b; };
+  // ours: setEnds, a route's start and end (or nulls), and whether the end has its pin (not once a traveller stands there)
+  let pin = true;
+  const setEnds = (a, b, withPin = true) => { ends[0] = a; ends[1] = b; pin = withPin; };
   return { update, rebuild, resize, pick, hover, setEnabled: (b) => { enabled = b; }, setGuesses: (b) => { guesses = b; }, setDate: (n) => { when = n; }, setIcons, setChosen, setEnds, shows, items };
 }
 
@@ -2589,19 +2591,24 @@ export async function startMap(element) {
   } });
   // ours: the directions (site/map/directions.js), opened from the search bar with the place last chosen there as their
   //    end: the route drawn on the land in gold, its ends marked, and the view moved to take it in beside the card (on a
-  //    narrow screen, between the card and the result's sheet, the menu's page closing)
-  let routeLine = null;
+  //    narrow screen, between the card and the result's sheet, the menu's page closing); the traveller chosen there walks
+  //    it as a journey's does (models.js), the line drawn behind them
+  let routeLine = null, routeEnds = [null, null];
   createDirections({
     root: ui, items: labels.items, shows: labels.shows, chosen: () => lastChosen, at: (L) => [L.wx + CX, CY - L.wz],
     world: () => routeWorld(GEO, W, (pts) => WorldGen.spline(pts, 1.0)),
     opened: () => { if (sheet && !sheet.hidden && tabbed()) ui.querySelector('.sheet-close')?.click(); },
+    walk: (who) => { if (routeLine) { labels.setEnds(...routeEnds); models.setRoute(routeLine, who); routeLine.play('route'); } },
+    prepare: (who) => models.prepare(who),
     show: (route, a, b) => {
+      models.setRoute(null);
       if (routeLine) {
         scene.remove(routeLine.group);
         for (const it of routeLine.items.values()) { it.mesh.geometry.dispose(); it.mesh.material.dispose(); }
         routeLine = null;
       }
       labels.setChosen(null);
+      routeEnds = [a, b];
       labels.setEnds(a, b);
       if (!route) return;
       routeLine = JourneyKit.create(THREE, [{ id: 'route', pts: JourneyKit.resample(route.pts, 1.5), color: '#e0b75a' }], { heightAt: meshHeight, U, CX, CY, width: 2.8, vert: SHADERS.journeyVert, frag: SHADERS.routeFrag, order: 8 });
@@ -2723,6 +2730,7 @@ export async function startMap(element) {
     const pixelK = (2 * Math.tan(rad(camera.fov) / 2)) / vh;
     U.uPixelK.value = pixelK;
     if (journeys.anyPlaying()) journeys.update(now);
+    if (routeLine?.anyPlaying()) { routeLine.update(now); if (!routeLine.anyPlaying()) labels.setEnds(...routeEnds, false); }
     models.update(now, dt, pixelK);
     drawCard();
     renderer.render(scene, camera);

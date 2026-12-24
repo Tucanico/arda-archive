@@ -1,5 +1,6 @@
 // ours: models on the map. The great places (places3d.js) stand in for their markers, and on each journey that is drawn
-// one of its travellers (characters.js) walks at the head of the line, or stands at its end. Both have a size on the land,
+// one of its travellers (characters.js) walks at the head of the line, or stands at its end; so does the traveller chosen
+// to walk a route of the directions (directions.js). Both have a size on the land,
 // so they grow as one comes closer, and a light of their own (the land draws with its own shaders).
 import * as THREE from "three";
 import { MODELS, PLACE_MODELS, AGES_MODELS } from "./places3d.js";
@@ -47,8 +48,16 @@ export function createModels({ scene, camera, items, sun, journeys, routes, GEO,
     });
   }
 
-  // the travellers, made when their journey is first drawn, or all at once when the Journeys page first opens (preload)
-  const walkers = GEO.JOURNEYS.map((j, i) => ({ id: j.id, i, plan: TRAVELLER[j.id] ?? [["frodo"]], figs: new Map() }));
+  // the travellers, made when their journey is first drawn, or all at once when the Journeys page first opens (preload);
+  //    each walks a line of a JourneyKit (kit), the journeys' or a route's, changing at the stops of its plan (share: where
+  //    the stops are along the line)
+  const walkers = GEO.JOURNEYS.map((j, i) => ({ kit: journeys, id: j.id, share: routes[i].share, plan: TRAVELLER[j.id] ?? [["frodo"]], figs: new Map() }));
+  // the route of the directions: its line (null for none) and who walks it (setRoute); prepare(who) makes a traveller
+  //    as soon as chosen, so that it is there when the walk starts
+  const route = { kit: null, id: "route", share: [], plan: [["frodo"]], figs: new Map() };
+  walkers.push(route);
+  const prepare = (who) => figure(route, who);
+  const setRoute = (kit, who) => { route.kit = kit; if (who) { route.plan = [[who]]; prepare(who); } };
   function figure(w, who) {
     let f = w.figs.get(who);
     if (!f) {
@@ -79,16 +88,16 @@ export function createModels({ scene, camera, items, sun, journeys, routes, GEO,
       if (p.model.userData.turning) p.model.userData.turning.rotation.y = 0.7 * Math.sin(now / 4200);
     }
     for (const w of walkers) {
-      const it = journeys.items.get(w.id), reveal = it.uniforms.uReveal.value, on = it.mesh.visible && reveal > 0;
+      const it = w.kit?.items.get(w.id), reveal = it ? it.uniforms.uReveal.value : 0, on = !!it && it.mesh.visible && reveal > 0;
       // who walks now: the last of the plan whose stop the line has passed
       let who = w.plan[0][0];
-      for (const [name, stop] of w.plan) if (stop === undefined || reveal >= routes[w.i].share[stop] - 1e-6) who = name;
+      for (const [name, stop] of w.plan) if (stop === undefined || reveal >= w.share[stop] - 1e-6) who = name;
       for (const f of w.figs.values()) if (f.who !== who) f.holder.visible = false;
       if (!on) { const f = w.figs.get(who); if (f) f.holder.visible = false; continue; }
       const f = figure(w, who);
       if (!f.ready) continue;
-      const [x, y] = journeys.pointAt(w.id, Math.min(1, reveal));
-      const [x0, y0] = journeys.pointAt(w.id, Math.max(0, reveal - 0.004)), [x1, y1] = journeys.pointAt(w.id, Math.min(1, reveal + 0.004));
+      const [x, y] = w.kit.pointAt(w.id, Math.min(1, reveal));
+      const [x0, y0] = w.kit.pointAt(w.id, Math.max(0, reveal - 0.004)), [x1, y1] = w.kit.pointAt(w.id, Math.min(1, reveal + 0.004));
       const wx = x - CX, wz = CY - y;
       f.holder.position.set(wx, meshHeight(wx, wz), wz);
       if (Math.hypot(x1 - x0, y1 - y0) > 1e-6) f.holder.rotation.y = Math.atan2(x1 - x0, -(y1 - y0));
@@ -113,5 +122,5 @@ export function createModels({ scene, camera, items, sun, journeys, routes, GEO,
     }
   }
   const preload = () => { for (const w of walkers) for (const [who] of w.plan) figure(w, who); };
-  return { update, preload };
+  return { update, preload, setRoute, prepare };
 }

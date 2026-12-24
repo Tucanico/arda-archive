@@ -17,8 +17,8 @@ journeys) is our own, as their permission asks.
 The great places have small 3D models of ours in place of their markers ([site/map/places3d.js](site/map/places3d.js)),
 a search bar finds the places on each map by their names and other names ([site/map/search.js](site/map/search.js),
 [src/search.ts](src/search.ts)), directions on the main map find the way between two places across the land, on foot or by
-horse, with the miles, the days and the stages ([site/map/directions.js](site/map/directions.js), [src/route.ts](src/route.ts)),
-and a traveller walks at the head of each journey that is drawn ([site/map/characters.js](site/map/characters.js)). The
+horse, with the miles, the days and the stages, and a traveller chosen there walks the route
+([site/map/directions.js](site/map/directions.js), [src/route.ts](src/route.ts)), and a traveller walks at the head of each journey that is drawn ([site/map/characters.js](site/map/characters.js)). The
 travellers are built on [Quaternius](https://quaternius.com)'s CC0 kits (Universal Base Characters, Modular Character
 Outfits - Fantasy, Universal Animation Library), in [public/models/people/](public/models/people/), with their record
 in its [LICENSE.txt](public/models/people/LICENSE.txt). Each traveller has a build, face, outfit and gear of its own made
