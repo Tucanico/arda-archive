@@ -17,6 +17,12 @@ If the time is unknown, omit it: `## YYYY-MM-DD — type(scope): summary`.
 
 ---
 
+## 2026-12-24 10:20 — feat(map): Anfauglith's dust and the name Dor Daedeloth on the First Age map, and no Mordor yet
+
+Ard-galen is now drawn as the Dagor Bragollach left it, Anfauglith, the Gasping Dust: ash with dry ground over it, which the map hatches as dust like Dagorlad's, from Ered Wethrin to the west of Himring ([scripts/ages/relief.mjs](scripts/ages/relief.mjs)). It takes five ellipses, as one big enough to fill the plain spilled far past it before its fading edge reached the corners. Dor Daedeloth is named over the ash around Thangorodrim ([scripts/ages/names.mjs](scripts/ages/names.mjs)).
+
+Mordor's burnt and broken plain and the ash of Gorgoroth, Sauron's work from about the year 1000 of the Second Age, are left off the First Age's map (`FIRST_AGE_GONE` in [src/world.ts](src/world.ts), with a test); the Second Age keeps them.
+
 ## 2026-12-24 10:04 — feat(map): the Iron Mountains, Thangorodrim and the ash of Dor Daedeloth on the First Age map, and names along the ranges
 
 The First Age map's north, which Christopher Tolkien's map leaves out, is drawn from the texts in [scripts/ages/relief.mjs](scripts/ages/relief.mjs): the Iron Mountains in a long line from the coast north of Lammoth, closing Hithlum's north and dipping behind Angband; Ered Lómin and Ered Wethrin run north to meet them (they used to stop at the old frame's edge, in the middle of the land once the frame was carried north); Thangorodrim as three peaks over Angband's gate; and the ash of Dor Daedeloth around them, fading out short of Ard-galen, which stays green. Range heights come out at about half their `h` after the noise, while peaks add theirs in full, so Thangorodrim's peaks stand forward of the wall to read as three, a little lower than Taniquetil.

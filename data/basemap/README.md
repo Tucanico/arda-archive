@@ -358,8 +358,10 @@ How it was made (2026-12-23):
   Lammoth, closing Hithlum's north, dipping behind Angband and rising north-east past the frame; Ered Lómin and Ered
   Wethrin are run north to meet them. Thangorodrim, raised over Angband's doors ("Of the Flight of the Noldor"), is
   drawn as three peaks standing out from the wall's foot, a little lower than Taniquetil. Around them lies the ash of
-  Dor Daedeloth, Morgoth's land ("Of the Return of the Noldor"), fading out short of Ard-galen, which stays green as it
-  was until the Dagor Bragollach ("Of the Ruin of Beleriand").
+  Dor Daedeloth, Morgoth's land ("Of the Return of the Noldor"), named there, and south of it Ard-galen is drawn as the
+  Dagor Bragollach left it, Anfauglith, the Gasping Dust ("Of the Ruin of Beleriand"): dust, hatched like Dagorlad's,
+  from Ered Wethrin to the west of Himring, its extent ours. Mordor's burnt plain and the ash of Gorgoroth, which are
+  Sauron's work from about the year 1000 of the Second Age (Appendix B), are left off the First Age's map.
 
 The frame runs from x -2200 to LotR Project's east edge, and from their south edge to y 800, about 350 miles past
 their north edge, so that Angband stands inside it. Beleriand, Aman and Middle-earth run on 400 miles past that edge,

@@ -99,7 +99,7 @@ const EXTENDED_FRAME = {
 // (data/basemap/ages.json), so that Middle-earth's coast is still pushed out past its north, south and east edges. The
 // darkness over Mirkwood came only in the Third Age, so the pall is put far off the map. Beleriand's north is green
 // (Ard-galen, "the Green Region", was a plain of grass until the Dagor Bragollach burned it: The Silmarillion, ch. 18
-// and its index), so between Aman's coast and the Blue Mountains the cold is read 340 miles further south; Aman's north
+// and its index; the map draws it burned, as Anfauglith, but Hithlum and Dorthonion keep the milder north), so between Aman's coast and the Blue Mountains the cold is read 340 miles further south; Aman's north
 // (Araman, on the way to the cold of the Helcaraxë, ch. 9) and Middle-earth's keep it. Its north edge is carried 350
 // miles past LotR Project's, so that Angband stands at its distance from Menegroth, 150 leagues (ch. 14).
 const AGES_FRAME = {
@@ -113,8 +113,9 @@ const AGES_FRAME = {
   QUALITY: EXTENDED_FRAME.QUALITY,
 } satisfies Pick<World, "BOUNDS" | "CENTER" | "SIZE" | "CLIMATE" | "PALL" | "WARP" | "OPEN" | "QUALITY">;
 // In the First Age, Lindon's rivers and woods lie under Beleriand: the Lhûn and its two streams, the Forlond's river
-// and two woods (entries and base map ids).
-const FIRST_AGE_GONE = new Set(["lune", "lune-w", "lune-e", "forlond", "forest-1", "forest-3"]);
+// and two woods; and Mordor is not yet Sauron's (he chose it about the year 1000 of the Second Age: Appendix B), so
+// neither its burnt and broken plain nor the ash of Gorgoroth is drawn (entries and base map ids).
+const FIRST_AGE_GONE = new Set(["lune", "lune-w", "lune-e", "forlond", "forest-1", "forest-3", "plain-of-mordor", "ash-1"]);
 // The earlier ages' map keeps only the names of seas, lakes, ranges, rivers and peaks of ours, none of the realms, lands,
 // roads and hills that the Third Age named, and in the First Age none west of the Blue Mountains (Lindon's, the Gulf of
 // Lhûn's and the sea's off them); its own names it keeps whole.

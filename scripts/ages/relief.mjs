@@ -24,12 +24,14 @@ const lake = (id, age, [x, y], rx, ry, turn) => {
   for (let k = 0; k < 36; k++) { const a = (k / 36) * 2 * Math.PI, ax = Math.cos(a) * rx, ay = Math.sin(a) * ry; ring.push(xy([x + ax * c - ay * s, y + ax * s + ay * c])); }
   out.push({ type: "Feature", properties: { id, kind: "lake", rx, ry, turn, ...(age ? { age } : {}) }, geometry: { type: "Polygon", coordinates: [[...ring, ring[0]]] } });
 };
-// ash ground: an ellipse, which the map reads by its box (strength 1 the darkest, as on Gorgoroth)
-const ash = (age, id, [x, y], rx, ry, strength) => {
+// ash or dry ground: an ellipse, which the map reads by its box (ash of strength 1 the darkest, as on Gorgoroth; ash
+// with dry ground over it is dust, hatched, as on Dagorlad)
+const ground = (terrain) => (age, id, [x, y], rx, ry, strength) => {
   const ring = [];
   for (let k = 0; k < 48; k++) { const a = (k / 48) * 2 * Math.PI; ring.push(xy([x + rx * Math.cos(a), y + ry * Math.sin(a)])); }
-  out.push({ type: "Feature", properties: { id, kind: "terrain", terrain: "ash", strength, ...(age ? { age } : {}) }, geometry: { type: "Polygon", coordinates: [[...ring, ring[0]]] } });
+  out.push({ type: "Feature", properties: { id, kind: "terrain", terrain, strength, ...(age ? { age } : {}) }, geometry: { type: "Polygon", coordinates: [[...ring, ring[0]]] } });
 };
+const ash = ground("ash"), arid = ground("arid");
 const B = (pts) => pts.map(bel), Nm = (pts) => pts.map(num);
 const north = (p, y) => [bel(p)[0], y]; // north of the scan's top, up to the Iron Mountains
 
@@ -76,10 +78,16 @@ range("engrin", "first", [[-955, 652], [-864, 640], [-770, 632], [-673, 632], [-
 peak("first", [-624, 624], 11, 36);
 peak("first", [-600, 630], 11, 40);
 peak("first", [-576, 634], 11, 36);
-// Dor Daedeloth, Morgoth's land in the north (ch. 13): ash, darkest under Thangorodrim, fading out south short of
-// Ard-galen, which was green until the Dagor Bragollach burned it (ch. 18)
+// Dor Daedeloth, Morgoth's land in the north (ch. 13): ash, darkest under Thangorodrim; and south of it Ard-galen as it
+// was after the Dagor Bragollach burned it, Anfauglith, the Gasping Dust (ch. 18): dust from Ered Wethrin's east face
+// to the west of Himring, thinning out on Dorthonion's northern slopes (its extent is ours; five ellipses, as one that
+// covered the plain would spill far past it before its fading edge reached the corners)
 ash("first", "ages-ash-1", [-598, 628], 95, 58, 0.9);
 ash("first", "ages-ash-2", [-560, 605], 220, 95, 0.45);
+for (const [k, [c, rx]] of [[[-600, 365], 95], [[-490, 365], 110], [[-600, 485], 95], [[-490, 485], 110], [[-548, 425], 100]].entries()) {
+  ash("first", `ages-ash-${k + 3}`, c, rx, 100, 0.5);
+  arid("first", `ages-arid-${k + 1}`, c, rx, 100, 0.7);
+}
 // lone heights: Mount Taras, the Crissaegrim, Amon Rûdh, Amon Obel, Amon Ereb, Mount Rerir, Mount Dolmed
 peak("first", bel([255, 648]), 9, 9);
 peak("first", bel([1300, 530]), 8, 7);

@@ -17,6 +17,7 @@ const list = [
   ["first", "Doriath", bel([1790, 690]), "realm", 1, CT],
   ["first", "Hithlum", bel([780, 180]), "realm", 1, CT],
   ["first", "Dorthonion", bel([1530, 440]), "land", 2, CT, "Taur-nu-Fuin"],
+  ["first", "Dor Daedeloth", [-500, 575], "land", 3, `ours, from ${SIL}, ch. 13 (Morgoth's land in the north); set by eye over its ash`],
   ["first", "Ard-galen", bel([1680, 135]), "land", 2, `${CT}; its name before the Dagor Bragollach burned it (${SIL}, ch. 18)`, "Anfauglith"],
   ["first", "West Beleriand", bel([790, 900]), "land", 2, CT],
   ["first", "East Beleriand", bel([1900, 1130]), "land", 2, CT],
