@@ -13,11 +13,17 @@ const BARRIERS = {
   anduin: ["Osgiliath", "Cair Andros", "Old Ford", "The Carrock"], brandywine: ["Brandywine Bridge", "Bucklebury Ferry", "Sarn Ford"],
   greyflood: ["Tharbad"], hoarwell: ["Last Bridge"], loudwater: ["Ford of Bruinen"], isen: ["Fords of Isen"],
 };
-// The crossings, as the stages name them.
+// The crossings, as the stages name them: the barrier rivers', and on the First Age map Beleriand's fords and bridges.
+// Its rivers are waded elsewhere (the books name no river of Beleriand as crossed only at its crossings), but at these
+// they are crossed dry: the Brithiach on the Sirion (The Silmarillion, ch. 18), the Crossings of Teiglin (ch. 21), Iant
+// Iaur over the Esgalduin (Unfinished Tales, 'Narn i Hîn Húrin'), the Arossiach on the Aros (ch. 16), Sarn Athrad on the
+// Gelion (ch. 22), and the bridges of Menegroth over the Esgalduin (ch. 10) and of Nargothrond over the Narog (ch. 21).
 const CROSSINGS = {
   "Brandywine Bridge": "the Brandywine Bridge", "Bucklebury Ferry": "Bucklebury Ferry", "Sarn Ford": "Sarn Ford", "Last Bridge": "the Last Bridge",
   "Ford of Bruinen": "the Ford of Bruinen", Tharbad: "Tharbad", "Fords of Isen": "the Fords of Isen", Osgiliath: "Osgiliath", "Cair Andros": "Cair Andros",
   "Old Ford": "the Old Ford", "The Carrock": "the Carrock",
+  Brithiach: "the Brithiach", "Crossings of Teiglin": "the Crossings of Teiglin", "Iant Iaur": "Iant Iaur", Arossiach: "the Arossiach",
+  "Sarn Athrad": "Sarn Athrad", Menegroth: "the bridge of Menegroth", Nargothrond: "the bridge of Nargothrond",
 };
 
 // The ways over the mountains where no road of the map goes, through the places named (or points where no place is):
@@ -29,6 +35,11 @@ const CROSSINGS = {
 // Lamedon (The Return of the King, Book V ch. 2 and 9). Hollin, the climb toward the Gate and the West-gate are where
 // the Fellowship's journey has its stops (data/journeys/fellowship-to-parth-galen.json).
 const HOLLIN = [360, -120], CLIMB = [405, -126], WEST_GATE = [355.4, -152.8];
+// On the Second Age's map (GEO.AGE), whose Middle-earth is the main map's land with places of its own, the passes of
+// the Misty Mountains run too (`ages`), through its places where they have other names (a list: the first the map has)
+// and, where it has none, through the main map's (the Old Ford). The Mines' West-gate was made in that age (Book II
+// ch. 4), and no pass is run on the First Age's.
+const OLD_FORD = [536.5, 23.4];
 // The Greenway is the map's name for the road in Eriador; beyond the Fords of Isen the map names it nothing, and so do
 // the stages.
 const NAMED_UNTIL = { greenway: "Fords of Isen" };
@@ -39,9 +50,9 @@ const NAMED_UNTIL = { greenway: "Fords of Isen" };
 // in two days from the Great Gates (Book II ch. 6 and Appendix B, 3019, January 15 to 17).
 const WOODS = { dark: 1, old: 0.9, gold: 0.15 }, WOOD = 0.5;
 const PATHS = [
-  { name: "the High Pass", say: "over the High Pass", by: ["Rivendell", "High Pass", "Old Ford"] },
-  { name: "the Redhorn Gate", say: "over the Redhorn Gate", by: [HOLLIN, CLIMB, "Redhorn Gate", "Great Gates"] },
-  { name: "the Mines of Moria", say: "through the Mines of Moria", by: [WEST_GATE, "Great Gates"], foot: true, mines: true },
+  { name: "the High Pass", say: "over the High Pass", by: [["Rivendell", "Imladris"], "High Pass", ["Old Ford", OLD_FORD]], ages: ["second"] },
+  { name: "the Redhorn Gate", say: "over the Redhorn Gate", by: [HOLLIN, CLIMB, "Redhorn Gate", ["Great Gates", "Khazad-dûm"]], ages: ["second"] },
+  { name: "the Mines of Moria", say: "through the Mines of Moria", by: [WEST_GATE, ["Great Gates", "Khazad-dûm"]], foot: true, mines: true, ages: ["second"] },
   { name: "the Paths of the Dead", say: "under the mountains by the Paths of the Dead", by: ["Dunharrow", "Paths of the Dead", "Erech"] },
   { name: "Tarlang's Neck", say: "over Tarlang's Neck", by: ["Erech", "Tarlang's Neck", "Calembel"] },
 ];
@@ -50,6 +61,10 @@ const PATHS = [
 // takes them. smooth: the roads' curve as the map draws them.
 export function routeWorld(GEO, W, smooth = (pts) => pts) {
   const at = Object.fromEntries(GEO.PLACES.map((p) => [p.name, [p.x, p.y]]));
+  // a path's point: a place, a point, or the first of a list the map has (a place, or failing that a point)
+  const isPt = (n) => typeof n[0] === "number";
+  const spot = (n) => (typeof n === "string" ? at[n] : isPt(n) ? n : n.map((m) => (typeof m === "string" ? at[m] : m)).find(Boolean));
+  const named = (p) => p.by.flat().find((n) => typeof n === "string" && at[n] && p.name.endsWith(n));
   const names = (kind) => {
     const out = {};
     for (const [name, k, id, , tier] of GEO.PATH_NAMES) if (k === kind && (!(id in out) || tier < out[id].tier)) out[id] = { name, tier };
@@ -63,10 +78,10 @@ export function routeWorld(GEO, W, smooth = (pts) => pts) {
       const k = Math.ceil(nearestOn(pts, until).at);
       return [{ id: r.id, name, pts: pts.slice(0, k + 1), minor }, { id: r.id, name: "", pts: pts.slice(k), minor }];
     }),
-    ...PATHS.filter((p) => p.by.every((n) => Array.isArray(n) || at[n])).map((p) => {
-      const pts = p.by.map((n) => (Array.isArray(n) ? n : at[n])), named = p.by.find((n) => typeof n === "string" && p.name.endsWith(n));
+    ...PATHS.filter((p) => (!GEO.AGE || p.ages?.includes(GEO.AGE)) && p.by.every(spot)).map((p) => {
+      const pts = p.by.map(spot), name = named(p);
       // its pass: the place it is named for, or (the Mines) its middle
-      const pass = named ? at[named] : pts.reduce((a, q) => [a[0] + q[0] / pts.length, a[1] + q[1] / pts.length], [0, 0]);
+      const pass = name ? at[name] : pts.reduce((a, q) => [a[0] + q[0] / pts.length, a[1] + q[1] / pts.length], [0, 0]);
       return { name: p.name, say: p.say, pts, pass, path: !p.mines, foot: !!p.foot };
     }),
   ];
@@ -226,13 +241,15 @@ const and = (xs) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")
 const COMPASS = ["east", "north-east", "north", "north-west", "west", "south-west", "south", "south-east"];
 const compass = ([x0, y0], [x1, y1]) => COMPASS[(Math.round(Math.atan2(y1 - y0, x1 - x0) / (Math.PI / 4)) + 8) % 8];
 
-// The paths a route takes over their passes (a route that only runs a little way along one, where it ends by the path's
-// end, doesn't take it): their indices in the ways.
+// The paths a route takes over their passes, its own stretches along one running by the pass (a route that only runs a
+// little way along one, where it ends by the path's end, or that runs into another path's cells by their shared end,
+// doesn't take it): their indices in the ways.
 const PASSED = new WeakMap();
 function passed(r, rw) {
   if (!PASSED.has(r)) {
-    const near = Math.max(6, 1.5 * rw.grid.cell), on = new Set(r.runs.map((run) => run.way).filter((i) => rw.ways[i]?.say));
-    PASSED.set(r, new Set([...on].filter((i) => nearestOn(r.pts, rw.ways[i].pass).d <= near)));
+    const near = Math.max(3, 0.75 * rw.grid.cell), out = new Set();
+    for (const run of r.runs) if (rw.ways[run.way]?.say && nearestOn(run.pts, rw.ways[run.way].pass).d <= near) out.add(run.way);
+    PASSED.set(r, out);
   }
   return PASSED.get(r);
 }

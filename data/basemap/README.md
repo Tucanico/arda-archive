@@ -337,15 +337,16 @@ How it was made (2026-12-23):
   Princes of the Eldalië"); Taniquetil is set just south of the pass, a side the texts do not give.
 - **Places** (2026-12-24), in [scripts/ages/places.mjs](../../scripts/ages/places.mjs), each with its source: Beleriand's
   are read off Christopher Tolkien's map (Gondolin in Tumladen, Nargothrond, Menegroth, the havens of the Falas and
-  others), and the Isle of Balar's haven is set in its middle. Angband is the exception, beyond the scan's top: it is
+  others, and the crossings of the rivers, the Brithiach, the Crossings of Teiglin, Iant Iaur and the Arossiach, where
+  his map's roads meet them), and the Isle of Balar's haven is set in its middle. Angband is the exception, beyond the scan's top: it is
   set by eye north of Anfauglith, 150 leagues (450 miles) from the bridge of Menegroth, as "Of Beleriand and its
   Realms" gives it, which is why the frame runs further north than LotR Project's (below). Númenor's are read off its
   map, Rómenna at the
   head of its firth as our map draws it. Aman's are set by eye after the texts: Tirion on Túna, Alqualondë on the
   shore north of the Calacirya, Valmar west of the pass beyond the Pelóri, Avallónë at Tol Eressëa's east end, and
   Formenos, which the texts put only in the north of Valinor, as a guess. The Second Age's places in Middle-earth
-  (Mithlond, Ost-in-Edhil, Imladris, Annúminas, Minas Anor, Minas Ithil, Umbar and others) stand where the main map
-  has them.
+  (Mithlond, Ost-in-Edhil, Imladris, Annúminas, Minas Anor, Minas Ithil, Umbar, the High Pass, the Redhorn Gate and
+  others) stand where the main map has them, and so does Khazad-dûm, in both ages.
 - **Names** (same day), in [scripts/ages/names.mjs](../../scripts/ages/names.mjs): Beleriand's and Númenor's realms,
   lands, forests and bays are set where Christopher Tolkien's maps write them, and every river drawn is named along
   its course. So are the ranges his map names (Ered Wethrin, Ered Lómin, the Mountains of Mithrim, Ered Gorgoroth,

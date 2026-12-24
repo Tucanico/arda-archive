@@ -7,5 +7,5 @@ Changed for Arda Archive: the textures made smaller, only the parts in use kept,
 animations fitted to the outfits' skeleton and saved in clips.json. The characters' own pieces (cloaks,
 robes, mail, hats, beards and gear) and colours are made in site/map/characters.js.
 
-faces/: portraits of six of the travellers, rendered from site/map/characters.js at 96 pixels, for the traveller
-the directions' card lets one choose (site/map/directions.js).
+faces/: portraits of the travellers, rendered from site/map/characters.js at 96 pixels, for the traveller the
+directions' card lets one choose (site/map/directions.js).

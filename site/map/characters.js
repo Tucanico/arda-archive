@@ -1,4 +1,5 @@
-// ours: the travellers on the journeys: Frodo, Pippin, Bilbo, Gandalf, Strider and Gimli, on Quaternius's CC0 bodies
+// ours: the travellers on the journeys: Frodo, Pippin, Bilbo, Gandalf, Strider and Gimli, and for the directions on the
+// earlier ages' maps Beren, Túrin and Fingolfin, Elendil, Isildur and Gil-galad, on Quaternius's CC0 bodies
 // (public/models/people, its LICENSE.txt), put together on one skeleton, the outfits' (the base body gives only the
 // head and neck, and a hobbit's bare shins). Each has a build of its own (bones scaled, the face reshaped and painted),
 // its outfit repainted, and its own cloaks, coats, mail, hats, beards and gear made here. What each wears comes from the
@@ -92,6 +93,14 @@ const RULES = {
   gandalf: (h, s, v) => [h, s * 0.12, v * 0.85 + 0.06],
   // Gandalf's "immense black boots" (The Hobbit, ch. 1)
   black: (h, s, v) => [h, s * 0.3, v * 0.32],
+  // the earlier ages' travellers (ours): Beren's woodland brown, Túrin's black, Fingolfin's and Elendil's blues, Isildur's
+  //    dark red, Gil-galad's pale blue-grey
+  beren: (h, s, v) => near(h, 115, 50) ? [52, s * 0.42, v * 0.55] : near(h, 25, 25) && s > 0.25 ? [h, s * 0.75, v * 0.72] : [h, s * 0.8, v * 0.9],
+  turin: (h, s, v) => near(h, 115, 50) ? [h, s * 0.12, v * 0.3] : [h, s * 0.5, v * 0.5],
+  fingolfin: (h, s, v) => near(h, 115, 50) ? [216, s * 0.62, v * 0.62] : [h, s * 0.7, v * 0.75],
+  elendil: (h, s, v) => near(h, 115, 50) ? [226, s * 0.5, v * 0.45] : [h, s * 0.6, v * 0.6],
+  isildur: (h, s, v) => near(h, 115, 50) ? [356, s * 0.55, v * 0.5] : [h, s * 0.6, v * 0.6],
+  gilgalad: (h, s, v) => near(h, 115, 50) ? [208, s * 0.28, v * 0.95] : [h, s * 0.5, v * 0.85],
 };
 // the face on the skin texture (its first 400 pixels of 1024 each way): where the cheeks, the nose and the mouth are
 const FACE = { cheeks: [[105, 242], [275, 242]], nose: [190, 236], mouth: [190, 273], chin: [190, 318] };
@@ -303,6 +312,80 @@ function rucksack({ y = 1.26, z = -0.25, w = 0.3, h = 0.36, d = 0.15, color = 0x
   }
   return g;
 }
+// --- the earlier ages' pieces ---------------------------------------------------------------------------------------
+// a helm over the head: a steel cap (tall: its height), its rim, cheek-guards, and a crest built on its top
+function helm({ color = 0x9ea0a6, rim = 0x6a6c72, guards = true, tall = 1, crest } = {}) {
+  const steel = std(color, { metal: 0.65, rough: 0.35 }), g = new THREE.Group();
+  g.add(mesh(new THREE.SphereGeometry(0.12, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), steel, { pos: [0, 1.738, -0.012], scale: [0.95, tall, 1.06] }));
+  g.add(mesh(new THREE.TorusGeometry(0.114, 0.011, 8, 32), std(rim, { metal: 0.65, rough: 0.35 }), { pos: [0, 1.74, -0.012], rot: [Math.PI / 2, 0, 0], scale: [0.95, 1.06, 1] }));
+  if (guards) for (const s of [-1, 1]) g.add(mesh(new THREE.CylinderGeometry(0.114, 0.106, 0.09, 10, 1, true, s > 0 ? 0.55 : Math.PI * 2 - 0.55 - 0.9, 0.9), std(color, { metal: 0.65, rough: 0.35, double: true }), { pos: [0, 1.698, -0.012], scale: [0.95, 1, 1.06] }));
+  if (crest) g.add(crest);
+  return g;
+}
+// a dragon's head along a helm's top, its jaws forward, gilded (Túrin's Dragon-helm)
+function dragonCrest() {
+  const s = new THREE.Shape();
+  // its profile (forward, up), from the nape over the horns to the snout and back along the jaw
+  s.moveTo(-0.13, 0); s.quadraticCurveTo(-0.1, 0.07, -0.035, 0.085); s.lineTo(-0.01, 0.135); s.lineTo(0.015, 0.082);
+  s.quadraticCurveTo(0.08, 0.078, 0.13, 0.052); s.lineTo(0.155, 0.03); s.lineTo(0.105, 0.026); s.lineTo(0.13, 0.004); s.quadraticCurveTo(0.03, 0.03, -0.13, 0);
+  return mesh(new THREE.ExtrudeGeometry(s, { depth: 0.026, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.006, bevelSegments: 2 }), std(0xc9a43c, { metal: 0.75, rough: 0.3 }), { pos: [0.013, 1.83, -0.012], rot: [0, -Math.PI / 2, 0] });
+}
+// a crest from brow to nape, as Gimli's
+const ridge = (color) => mesh(new THREE.TorusGeometry(0.12, 0.01, 6, 24, Math.PI), std(color, { metal: 0.65, rough: 0.35 }), { pos: [0, 1.74, -0.012], rot: [0, Math.PI / 2, 0], scale: [1.07, 1.02, 1] });
+// a star of `n` points, flat, for a shield's face
+function starShape(R, n = 8, inner = 0.4) {
+  const s = new THREE.Shape();
+  for (let k = 0; k <= 2 * n; k++) { const a = (k / (2 * n)) * Math.PI * 2, rr = k % 2 ? R * inner : R; k ? s.lineTo(Math.sin(a) * rr, Math.cos(a) * rr) : s.moveTo(0, rr); }
+  return s;
+}
+// a round shield on the left forearm, its face out to the left and a little forward, and on it the stars given ([y, z,
+// size] in its face's plane)
+function shield(P, { r = 0.24, color = 0xb8bcc4, rim = 0x8a8e96, metal = 0.6, stars = [], star = 0xf2f4f6 } = {}) {
+  const g = new THREE.Group(), disc = new THREE.Group(), trim = std(rim, { metal: 0.7, rough: 0.3 });
+  disc.add(mesh(new THREE.CylinderGeometry(r, r, 0.018, 40), std(color, { metal, rough: 0.32 }), { rot: [0, 0, Math.PI / 2] }));
+  disc.add(mesh(new THREE.TorusGeometry(r, 0.012, 8, 44), trim, { rot: [0, Math.PI / 2, 0] }));
+  disc.add(mesh(new THREE.SphereGeometry(0.045, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), trim, { pos: [0.008, 0, 0], rot: [0, 0, -Math.PI / 2] }));
+  const lit = std(star, { metal: 0.4, rough: 0.2 });
+  for (const [y, z, size] of stars) disc.add(noInk(mesh(new THREE.ExtrudeGeometry(starShape(size), { depth: 0.004, bevelEnabled: false }), lit, { pos: [0.009, y, z], rot: [0, Math.PI / 2, 0] })));
+  disc.rotation.y = -0.5;
+  g.add(disc);
+  return carry(P, "hand_l", g, [-0.075, -0.14, 0]);
+}
+// a spear upright in the right hand, its leaf-shaped head high above
+function spear(P, { len = 2.3, r = 0.013, wood = 0x6b5034, head = 0xd2d7de, headLen = 0.24 } = {}) {
+  const g = new THREE.Group(), steel = std(head, { metal: 0.75, rough: 0.28 }), top = len - 0.86;
+  g.add(rod([0, -0.86, 0], [0, top, 0], r, std(wood, { rough: 0.8 })));
+  const leaf = new THREE.Shape();
+  leaf.moveTo(0, 0); leaf.quadraticCurveTo(0.04, headLen * 0.32, 0, headLen); leaf.quadraticCurveTo(-0.04, headLen * 0.32, 0, 0);
+  g.add(mesh(new THREE.ExtrudeGeometry(leaf, { depth: 0.006, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.004, bevelSegments: 1 }), steel, { pos: [0, top - 0.01, -0.003] }));
+  g.add(mesh(new THREE.CylinderGeometry(r * 1.3, r * 1.7, 0.06, 10), steel, { pos: [0, top - 0.02, 0] }));
+  return carry(P, "middle_01_r", g, [0, 0, 0]);
+}
+// the Elendilmir: a white gem bound on the brow by a silver fillet (Unfinished Tales, 'The Disaster of the Gladden Fields')
+function elendilmir() {
+  const g = new THREE.Group(), silver = std(0xd0d5dc, { metal: 0.8, rough: 0.25 });
+  g.add(mesh(new THREE.TorusGeometry(0.106, 0.005, 8, 40), silver, { pos: [0, 1.758, -0.01], rot: [Math.PI / 2 + 0.1, 0, 0], scale: [0.95, 1.08, 1] }));
+  g.add(noInk(mesh(new THREE.OctahedronGeometry(0.013, 0), std(0xf6f8fa, { rough: 0.08, metal: 0.2 }), { pos: [0, 1.752, 0.121], scale: [1.2, 1.5, 0.7] })));
+  return g;
+}
+// armour over the body: a mail shirt to `hem` (from the waist down only, under plate), and plate from the neck to the hips
+const mail = (P, hem = 0.56, under = false) => cloth(P, lathe([[0.07, 1.565], [0.16, 1.54], [0.245, 1.47], [0.25, 1.32], [0.235, 1.12], [0.235, 1.0], [0.255, 0.85], [0.27, 0.7], [0.28, hem]].filter(([, y]) => !under || y < 1.13), { sz: 0.85, folds: 22, amp: 0.012 }),
+  std(0xa4a7ad, { metal: 0.5, rough: 0.6, map: mailTexture() }), { leg: 0.7, legTo: 0.45 });
+const plate = (P, color = 0xb4b8c0) => cloth(P, lathe([[0.075, 1.578], [0.165, 1.552], [0.242, 1.488], [0.254, 1.36], [0.243, 1.2], [0.24, 1.08], [0.246, 1.0]], { sz: 0.84 }), std(color, { metal: 0.55, rough: 0.42 }), { leg: 0 });
+// a surcoat over the mail, to the knee, open at the left side
+const surcoat = (P, color) => cloth(P, lathe([[0.1, 1.56], [0.2, 1.53], [0.255, 1.46], [0.26, 1.3], [0.245, 1.12], [0.255, 0.95], [0.275, 0.75], [0.29, 0.58]], { sz: 0.86, gap: 0.5, gapTop: 0.0, face: Math.PI / 2, folds: 6, amp: 0.02 }), std(color, { double: true }), { leg: 0.7, legTo: 0.45 });
+// a belt at the waist
+const belt = (P, leather = 0x3a2a1c, buckle = 0xc9a43c) => {
+  const g = new THREE.Group();
+  g.add(mesh(new THREE.TorusGeometry(0.236, 0.02, 8, 36), std(leather), { pos: [0, 1.0, 0], rot: [Math.PI / 2, 0, 0], scale: [1, 0.88, 1] }));
+  g.add(mesh(new THREE.BoxGeometry(0.06, 0.05, 0.02), std(buckle, { metal: 0.7, rough: 0.3 }), { pos: [0, 1.0, 0.212] }));
+  fix(P, "spine_01", g);
+};
+// long hair under a helm: what the helm covers is cut away, so that none shows through it
+const helmHair = (color) => ({ ...hair("Hair_Long", color), cut: (p, i) => p.getY(i) < 1.69 || Math.hypot(p.getX(i), p.getZ(i) + 0.012) > 0.128 });
+// a man's or an elf's face, a little longer in the nose (k), and narrower in the cheek
+const lordHead = (k0, narrow = 0.035) => (x, y, z, k) => nose(x * (1 - narrow * bump(1.58, 1.7, y) * k), y, z, k0);
+
 // small rings in rows, for the mail
 let mailTex;
 function mailTexture() {
@@ -576,6 +659,103 @@ export const CHARACTERS = {
   },
 };
 CHARACTERS.aragorn = () => CHARACTERS.strider({ lorien: true });
+
+// The earlier ages' travellers, who walk the directions on their maps. Each is built as the others are, on the ranger's
+// outfit; what the books give is said, and the rest is ours (or after the films, where they show the one).
+Object.assign(CHARACTERS, {
+  // Beren (The Silmarillion, ch. 19): four years an outlaw in Dorthonion, who came into Doriath "grey and bowed as with
+  //    many years of woe"; Angrist, the knife he took from Curufin, at his belt. Ours: the woodland brown, the worn grey
+  //    cloak, the dark hair and beard gone grey.
+  async beren() {
+    const hairC = 0x5d5650;
+    return build({ outfit: URL.ranger, rule: RULES.beren, ruleName: "beren", skin: [1.12, 0.85, 0], hide: ["Pauldron", "Head_Hood"], face: face({ lines: 0.2 }),
+      head: lordHead(0.1, 0.03), extra: [HEAD, hair("Hair_Long", hairC), hair("Hair_Beard", hairC, true), hair("Eyebrows_Regular", 0x413a34)] }, async (P) => {
+      cloth(P, cloakGeo(0.42, { gap: 2.4, folds: 9, amp: 0.08, width: 1.06 }), std(0x67655f, { double: true }), { leg: 0.75, legTo: 0.45 });
+      fix(P, "spine_03", hoodDown(0x67655f, 1.1));
+      fix(P, "pelvis", sword({ at: [0.19, 1.0, 0.1], dir: [0.12, -0.9, -0.2], len: 0.24, r: 0.015, grip: 0.1, guard: 0.05, sheath: 0x3a2a1c, metal: 0xc4c8ce }));
+    });
+  },
+
+  // Túrin (The Silmarillion, ch. 21): the Dragon-helm of Dor-lómin, with the gilded image of Glaurung on its crest
+  //    (Unfinished Tales, 'Narn i Hîn Húrin'), and Gurthang, the black sword reforged in Nargothrond, whence his name
+  //    Mormegil. Ours: the mail and the black cloak, the dark hair, and no beard, as one taken there for an Elf (Adanedhel).
+  async turin() {
+    return build({ outfit: URL.ranger, rule: RULES.turin, ruleName: "turin", skin: [1.1, 0.82, 0], hide: ["Pauldron", "Head_Hood"], face: face({ stubble: 0.22 }),
+      head: lordHead(0.12), scale: [1.03, 1.03, 1.03], extra: [HEAD, helmHair(0x231d19), hair("Eyebrows_Regular", 0x201a16)] }, async (P) => {
+      mail(P);
+      belt(P, 0x231b15, 0x8a8e96);
+      cloth(P, cloakGeo(0.36, { gap: 2.5, folds: 9, amp: 0.07, width: 1.08 }), std(0x24221f, { double: true }), { leg: 0.75, legTo: 0.45 });
+      fix(P, "Head", helm({ color: 0x8e9196, rim: 0xc9a43c, crest: dragonCrest() }));
+      // Gurthang at the left hip: black from the pommel to the sheath's end
+      fix(P, "pelvis", sword({ at: [0.2, 0.99, 0.09], len: 0.84, r: 0.019, grip: 0.19, guard: 0.15, sheath: 0x1c1a18, chape: 0x3a3a3e, metal: 0x2a2a2e, wrap: 0x1a1816 }));
+    });
+  },
+
+  // Fingolfin (The Silmarillion, ch. 18): High King of the Noldor, who rode alone to Angband on Rochallor his horse and
+  //    fought Morgoth at its gates, Ringil his sword glittering like ice. Ours: the silver mail and helm, the blue surcoat
+  //    and cloak, the star on his blue shield, the dark hair.
+  async fingolfin() {
+    return build({ outfit: URL.ranger, rule: RULES.fingolfin, ruleName: "fingolfin", skin: [1.2, 0.72, 0], hide: ["Pauldron", "Head_Hood"], face: face({ shave: 0.6 }),
+      head: lordHead(0.08), scale: [1.04, 1.06, 1.04], extra: [HEAD, helmHair(0x1f1a17), hair("Eyebrows_Regular", 0x1d1814)] }, async (P) => {
+      mail(P, 0.5);
+      surcoat(P, 0x2e4f8a);
+      belt(P, 0x2a2420, 0xd0d5dc);
+      cloth(P, cloakGeo(0.3, { gap: 2.5, folds: 10, amp: 0.07, width: 1.08 }), std(0x223a68, { double: true }), { leg: 0.75, legTo: 0.45 });
+      fix(P, "Head", helm({ color: 0xd8dce2, rim: 0x9aa0aa, tall: 1.12, crest: ridge(0xd8dce2) }));
+      fix(P, "pelvis", sword({ at: [0.2, 0.99, 0.09], len: 0.82, r: 0.019, grip: 0.16, guard: 0.15, sheath: 0x223a68, chape: 0xd0d5dc, metal: 0xe2e8ee }));
+      shield(P, { color: 0x2e4f8a, rim: 0xd0d5dc, metal: 0.3, stars: [[0, 0, 0.13]] });
+    });
+  },
+
+  // Elendil the Tall (The Silmarillion, Akallabêth and 'Of the Rings of Power and the Third Age'): Narsil at his side (The
+  //    Fellowship of the Ring, Book II ch. 2) and the Elendilmir on his brow (Unfinished Tales, 'The Disaster of the Gladden
+  //    Fields'); no beard, as Aragorn his heir (The Nature of Middle-earth, 'Beards'). After the films: the plate and mail,
+  //    the long cloak, the grey in his hair. Ours: the blue.
+  async elendil() {
+    return build({ outfit: URL.ranger, rule: RULES.elendil, ruleName: "elendil", skin: [1.14, 0.8, 0], hide: ["Pauldron", "Head_Hood"], face: face({ stubble: 0.18, lines: 0.16 }),
+      head: lordHead(0.14, 0.04), scale: [1.1, 1.13, 1.1], extra: [HEAD, hair("Hair_Long", 0x8a8580), hair("Eyebrows_Regular", 0x6a6560)] }, async (P) => {
+      mail(P, 0.52, true);
+      plate(P);
+      belt(P, 0x2a2420, 0xd0d5dc);
+      cloth(P, cloakGeo(0.2, { gap: 2.4, folds: 10, amp: 0.08, width: 1.1 }), std(0x1f2a4a, { double: true }), { leg: 0.8, legTo: 0.35, calf: 0.4 });
+      fix(P, "Head", elendilmir());
+      fix(P, "pelvis", sword({ at: [0.2, 0.99, 0.09], len: 0.9, r: 0.02, grip: 0.2, guard: 0.17, sheath: 0x2a2420, chape: 0xd0d5dc, metal: 0xd0d5dc }));
+    });
+  },
+
+  // Isildur, Elendil's elder son, who took the fruit of the White Tree (The Silmarillion, Akallabêth) and founded Minas
+  //    Ithil ('Of the Rings of Power and the Third Age'). After the films: the helm, the mail, the sword, the dark hair;
+  //    beardless as his father. Ours: the dark red surcoat and cloak.
+  async isildur() {
+    return build({ outfit: URL.ranger, rule: RULES.isildur, ruleName: "isildur", skin: [1.12, 0.84, 0], hide: ["Pauldron", "Head_Hood"], face: face({ stubble: 0.24 }),
+      head: lordHead(0.12), scale: [1.06, 1.08, 1.06], extra: [HEAD, helmHair(0x2a221c), hair("Eyebrows_Regular", 0x261e18)] }, async (P) => {
+      mail(P);
+      surcoat(P, 0x6a2428);
+      belt(P, 0x2a1c16, 0xc9a43c);
+      cloth(P, cloakGeo(0.3, { gap: 2.4, folds: 9, amp: 0.07, width: 1.08 }), std(0x5a1f22, { double: true }), { leg: 0.75, legTo: 0.45 });
+      fix(P, "Head", helm({ color: 0xa8adb6, rim: 0x7a7e86, tall: 1.06, crest: ridge(0xa8adb6) }));
+      fix(P, "pelvis", sword({ at: [0.2, 0.99, 0.09], len: 0.84, r: 0.019, grip: 0.18, guard: 0.15, sheath: 0x3a2a20, chape: 0xc9a43c, metal: 0xc4c8ce }));
+    });
+  },
+
+  // Gil-galad (The Fellowship of the Ring, Book I ch. 11, the lay Sam recites): "his sword was long, his lance was keen,
+  //    his shining helm afar was seen", the stars "mirrored in his silver shield"; his spear Aeglos (The Silmarillion, 'Of
+  //    the Rings of Power and the Third Age'). Ours: the helm's shape, the white and pale blue, the dark hair.
+  async "gil-galad"() {
+    return build({ outfit: URL.ranger, rule: RULES.gilgalad, ruleName: "gilgalad", skin: [1.22, 0.7, 0], hide: ["Pauldron", "Head_Hood"], face: face({ shave: 0.6 }),
+      head: lordHead(0.06), scale: [1.04, 1.07, 1.04], extra: [HEAD, helmHair(0x1f1a17), hair("Eyebrows_Regular", 0x1d1814)] }, async (P) => {
+      mail(P, 0.5, true);
+      plate(P, 0xdfe3e8);
+      belt(P, 0x3a4a66, 0xd0d5dc);
+      cloth(P, cloakGeo(0.22, { gap: 2.4, folds: 10, amp: 0.08, width: 1.08 }), std(0xc8d2dc, { double: true }), { leg: 0.8, legTo: 0.35, calf: 0.4 });
+      fix(P, "Head", helm({ color: 0xe4e8ee, rim: 0xc9a43c, tall: 1.25, guards: false }));
+      fix(P, "pelvis", sword({ at: [0.2, 0.99, 0.09], len: 0.9, r: 0.019, grip: 0.17, guard: 0.16, sheath: 0x3a4a66, chape: 0xd0d5dc, metal: 0xe2e8ee }));
+      const stars = [[0, 0, 0.05], ...Array.from({ length: 7 }, (_, k) => { const a = (k / 7) * Math.PI * 2; return [Math.cos(a) * 0.15, Math.sin(a) * 0.15, 0.03]; })];
+      shield(P, { color: 0xd6dbe2, rim: 0xc9a43c, metal: 0.75, stars, star: 0xfafcff });
+      spear(P);
+    });
+  },
+});
 
 // who walks a journey: one of its travellers (and after a stop, another: one who falls or parts there, or the same
 // changed, as Bilbo with the trolls' knife and then without his buttons, or Aragorn from Lórien on)

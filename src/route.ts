@@ -3,7 +3,8 @@
 // The land is a grid of cells, each holding the time a mile of it takes, a road's mile taking 1. Roads are the quickest,
 // then open country, then hills, woods and marshes. Mountains, the sea and lakes can't be crossed except along the
 // paths given (the passes, the mines). A river is a barrier when it is crossed only at its fords, bridges and ferries
-// (the crossings) and where a road or path crosses it. The other rivers are waded, at a delay. The quickest way between
+// (the crossings) and where a road or path crosses it. The other rivers are waded, at a delay, except at a crossing of
+// theirs. The quickest way between
 // two points over the grid is found by A*.
 
 export type XY = [number, number];
@@ -39,7 +40,7 @@ export interface Grid {
   time: Float32Array;   // a mile of the cell's land; Infinity where the land bars the way
   way: Int16Array;      // the way through the cell (its index in ways), -1 for none
   river: Int16Array;    // the river through the cell (its index in rivers), -1 for none
-  open: Uint8Array;     // 1 where a barrier river may be crossed
+  open: Uint8Array;     // 1 where a barrier river may be crossed, or a river waded elsewhere is crossed without wading
   ways: Way[]; rivers: RiverCourse[];
 }
 
@@ -68,20 +69,26 @@ export function buildGrid(land: Land, ways: Way[], rivers: RiverCourse[], crossi
   for (const w of wo) trace(g, ways[w]!.pts, (k) => { if (g.way[k]! < 0) g.way[k] = w; });
 
   // a barrier river is open at its crossings and where a way crosses it, for a cell and a half around, down to a cell
-  // where cells are wider than 4 miles (a bigger map's), so that the opening stays about as wide
-  const openAt = ([x, y]: XY) => {
+  // where cells are wider than 4 miles (a bigger map's), so that the opening stays about as wide; a crossing of a river
+  // waded elsewhere (a ford with no barrier river by it) opens the waded rivers about it alike, to be crossed dry
+  const openAt = ([x, y]: XY, waded = false) => {
     const [u, v] = gridOf(g, [x, y]), r = Math.min(1.5, Math.max(1, 6 / g.cell));
     for (let j = Math.floor(v - r); j <= Math.ceil(v + r); j++) for (let i = Math.floor(u - r); i <= Math.ceil(u + r); i++) {
       if (i < 0 || j < 0 || i >= n || j >= n || Math.hypot(i + 0.5 - u, j + 0.5 - v) > r + 0.5) continue;
       const k = j * n + i, ri = g.river[k]!;
-      if (ri >= 0 && rivers[ri]!.barrier) g.open[k] = 1;
+      if (ri >= 0 && !!rivers[ri]!.barrier !== waded) g.open[k] = 1;
     }
   };
-  const barriers = rivers.filter((r) => r.barrier);
-  for (const c of crossings) {
+  const barriers = rivers.filter((r) => r.barrier), others = order.filter((i) => !rivers[i]!.barrier).map((i) => rivers[i]!);
+  const nearest = (rs: RiverCourse[], c: Crossing) => {
     let best: XY | null = null, bestD = 8;
-    for (const r of barriers) { const p = nearestOn(r.pts, [c.x, c.y]); if (p.d < bestD) [best, bestD] = [p.pt, p.d]; }
-    if (best) openAt(best);
+    for (const r of rs) { const p = nearestOn(r.pts, [c.x, c.y]); if (p.d < bestD) [best, bestD] = [p.pt, p.d]; }
+    return best;
+  };
+  for (const c of crossings) {
+    const bar = nearest(barriers, c), ford = bar ? null : nearest(others, c);
+    if (bar) openAt(bar);
+    else if (ford) openAt(ford, true);
   }
   for (const w of ways) for (const r of barriers) for (const p of crossingsOf(w.pts, r.pts)) openAt(p);
   return g;
@@ -202,7 +209,7 @@ export function findRoute(g: Grid, from: XY, to: XY, horse = false, crossings: C
         c *= Math.SQRT2;
       }
       const r = river[b]!;
-      if (r >= 0 && !along && river[a] !== r && !rivers[r]!.barrier) c += (COST.wade * rivers[r]!.w) / g.cell;
+      if (r >= 0 && !along && river[a] !== r && !rivers[r]!.barrier && !open[b]) c += (COST.wade * rivers[r]!.w) / g.cell;
       const nc = cost[a]! + c;
       if (nc < cost[b]!) {
         cost[b] = nc;
@@ -265,8 +272,9 @@ function shape(g: Grid, cells: number[], from: XY, to: XY, usable: (k: number) =
     pts = pts.concat(line);
     miles += len;
   }
-  // the rivers crossed, where the route's line crosses them; a river crossed and crossed back within a few miles (where
-  // the line was rounded at a bend) is left out, and the waded ones add their delay to their stretch
+  // the rivers crossed, where the route's line crosses them; a river crossed and crossed back within a few miles, or a
+  // cell and a half where cells are wider (where the line was rounded at a bend), is left out, and the waded ones add their delay to their stretch (a river waded
+  // elsewhere is crossed dry, at a crossing of its own, where the grid opens it)
   let crossed: (RiverCrossing & { run: number; d: number })[] = [];
   for (const [ri, R] of rivers.entries()) {
     if (!R.barrier && R.w < COST.stream) continue;
@@ -275,8 +283,9 @@ function shape(g: Grid, cells: number[], from: XY, to: XY, usable: (k: number) =
       for (const c of along(run.pts, R.pts)) {
         // (a crossing named within 12 miles; across country, within the two cells a wide map's opening may take)
         let best = -1, bestD = run.way >= 0 ? 12 : Math.max(12, 2 * g.cell);
-        if (R.barrier) for (const [ci, x] of crossings.entries()) { const d = Math.hypot(x.x - c.pt[0], x.y - c.pt[1]); if (d < bestD) [best, bestD] = [ci, d]; }
-        crossed.push({ river: ri, crossing: best, waded: !R.barrier, miles: run.from + c.at, pt: c.pt, run: ui, d: bestD });
+        const dry = R.barrier || !!g.open[cellOf(g, c.pt)];
+        if (dry) for (const [ci, x] of crossings.entries()) { const d = Math.hypot(x.x - c.pt[0], x.y - c.pt[1]); if (d < bestD) [best, bestD] = [ci, d]; }
+        crossed.push({ river: ri, crossing: best, waded: !R.barrier && best < 0, miles: run.from + c.at, pt: c.pt, run: ui, d: bestD });
       }
     }
   }
@@ -284,7 +293,7 @@ function shape(g: Grid, cells: number[], from: XY, to: XY, usable: (k: number) =
   const kept: typeof crossed = [];
   for (const c of crossed) {
     const last = kept[kept.length - 1];
-    if (last && last.river === c.river && c.miles - last.miles < 4) kept.pop();
+    if (last && last.river === c.river && c.miles - last.miles < Math.max(4, 1.5 * g.cell)) kept.pop();
     else kept.push(c);
   }
   crossed = kept;
@@ -292,7 +301,7 @@ function shape(g: Grid, cells: number[], from: XY, to: XY, usable: (k: number) =
   // crossing near it takes the river's name
   const nearest = new Map<number, number>();
   for (const c of crossed) if (c.crossing >= 0 && !(nearest.get(c.crossing)! <= c.d)) nearest.set(c.crossing, c.d);
-  for (const c of crossed) if (c.crossing >= 0 && c.d > nearest.get(c.crossing)!) c.crossing = -1;
+  for (const c of crossed) if (c.crossing >= 0 && c.d > nearest.get(c.crossing)!) { c.crossing = -1; c.waded = !rivers[c.river]!.barrier; }
   for (const c of crossed) if (c.waded) runs[c.run]!.time += COST.wade * rivers[c.river]!.w;
   const total = runs.reduce((s, r) => s + r.time, 0);
   pts = pts.filter((p, i) => i === 0 || Math.hypot(p[0] - pts[i - 1]![0], p[1] - pts[i - 1]![1]) > 1e-6);

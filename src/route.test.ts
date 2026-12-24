@@ -54,3 +54,14 @@ test("other rivers are waded, at a delay", () => {
   assert.equal(r.rivers[0]!.waded, true);
   assert.ok(Math.abs(r.time - (20 * COST.open + COST.wade * 2)) < 1.5, `${r.time}`);
 });
+
+test("a river waded elsewhere is crossed dry at a ford of its own, where the route goes out of its way for it", () => {
+  const river = { name: "Sirion", pts: line([20.3, -5], [20.3, 45]), w: 2 };
+  const ford = { name: "Brithiach", x: 20.3, y: 23 };
+  const r = findRoute(buildGrid(land(), [], [river], [ford]), [10, 20], [30, 20], false, [ford]);
+  assert.ok(r);
+  assert.equal(r.rivers.length, 1);
+  assert.equal(r.rivers[0]!.waded, false);
+  assert.equal(r.rivers[0]!.crossing, 0);
+  assert.ok(r.time < 20 * COST.open + COST.wade * 2, `${r.time}`);
+});

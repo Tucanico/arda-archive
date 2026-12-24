@@ -9,14 +9,15 @@ Open work only. When something is done, delete it here; [CHANGELOG.md](CHANGELOG
 - Extended map: it draws about 8.8 million tree vertices, twice the main map; check it on a slower computer and a phone.
 - Check the name "Arda Archive" in the EU (EUIPO) and US (USPTO) trademark databases and find a free domain.
 - Add a `people` collection and link journey travellers to it.
-- Directions ([site/map/directions.js](site/map/directions.js)): the extended map's far south (Mûmakan, Mirëdor) has no way in,
-  behind a range of ICE's with no pass; Beleriand's rivers have no crossings of their own (all are waded), and the earlier
-  ages' maps have no passes over the mountains.
+- Directions ([site/map/directions.js](site/map/directions.js)): Gondolin is reached straight over the Echoriath, whose
+  ring the relief doesn't close, where the books have only the Hidden Way and Cirith Thoronath; the First Age's map has
+  no passes; Lúthien as a traveller needs a woman's body, which the Quaternius kit we use doesn't have.
 - Dates can't express the Shire calendar's special days yet (Yule, Lithe, Midyear's Day).
 - Add later versions of the Shire's border, with Buckland and the Westmarch.
 - Make the travellers better ([site/map/characters.js](site/map/characters.js)): faces of their own rather than
   Quaternius's one base head reshaped and repainted, finer hobbit curls, the Fellowship in boats on the Anduin (Strider
-  walks on the water from Lórien to Parth Galen), and the companions who walk beside the one shown.
+  walks on the water from Lórien to Parth Galen), and the companions who walk beside the one shown; for the earlier ages'
+  travellers, a dragon's head on Túrin's helm more like one, and more to tell them apart than their colours and helms.
 - Make the place models better ([site/map/places3d.js](site/map/places3d.js)): more of what the books describe in each,
   textures, and models for more places.
 - Earlier ages' map: decide whether entries may take positions from Christopher Tolkien's maps (for now nothing from

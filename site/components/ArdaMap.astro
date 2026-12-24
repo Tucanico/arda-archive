@@ -11,7 +11,12 @@ const when = age ? ageName : formatDate(MAP_DATE);
 const world = age ? `/world-${age}-age.json` : extended ? "/world-extended.json" : "/world.json";
 // directions (site/map/directions.js): on the main map for now
 // who may walk a route of the directions: a traveller of characters.js and the name the card gives
-const WALKERS = [["frodo", "Frodo"], ["pippin", "Pippin"], ["bilbo", "Bilbo"], ["gandalf", "Gandalf"], ["aragorn", "Aragorn"], ["gimli", "Gimli"]];
+// who may walk a route of the directions (site/map/characters.js): on the earlier ages' maps, travellers of that age
+const WALKERS = {
+  first: [["beren", "Beren"], ["turin", "Túrin"], ["fingolfin", "Fingolfin"]],
+  second: [["elendil", "Elendil"], ["isildur", "Isildur"], ["gil-galad", "Gil-galad"]],
+  third: [["frodo", "Frodo"], ["pippin", "Pippin"], ["bilbo", "Bilbo"], ["gandalf", "Gandalf"], ["aragorn", "Aragorn"], ["gimli", "Gimli"]],
+}[age ?? "third"];
 const disclaimer = "Unofficial fan project, not affiliated with the Tolkien Estate, Middle-earth Enterprises, Warner Bros. or Amazon.";
 ---
 

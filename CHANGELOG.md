@@ -17,6 +17,20 @@ If the time is unknown, omit it: `## YYYY-MM-DD — type(scope): summary`.
 
 ---
 
+## 2026-12-24 18:55 — feat(map): travellers of the earlier ages, Beleriand's crossings and the Second Age's passes for the directions
+
+The directions on the earlier ages' maps have travellers of their own, modelled by us in [site/map/characters.js](site/map/characters.js) as the others are, with horses in [site/map/horses.js](site/map/horses.js) and portraits in [public/models/people/faces/](public/models/people/faces/) ([site/components/ArdaMap.astro](site/components/ArdaMap.astro) offers each map its own):
+
+- On the First Age's map: Beren, grey-haired after his years in Dorthonion, with the knife Angrist (The Silmarillion, ch. 19); Túrin in the Dragon-helm of Dor-lómin, Glaurung's gilded image on its crest, with the black sword Gurthang (ch. 21; Unfinished Tales, 'Narn i Hîn Húrin'); and Fingolfin in silver and blue, with Ringil, who rides Rochallor (ch. 18).
+- On the Second Age's: Elendil the Tall, with the Elendilmir on his brow and Narsil (Unfinished Tales, 'The Disaster of the Gladden Fields'); Isildur; and Gil-galad, with the long sword, the shining helm, the silver shield with its stars (the lay in The Fellowship of the Ring, Book I ch. 11) and the spear Aeglos.
+- Each figure's comment says what is the books' and what is ours or after the films.
+
+Beleriand's rivers get the crossings the books name ([scripts/ages/places.mjs](scripts/ages/places.mjs), [data/basemap/ages.json](data/basemap/ages.json) rebuilt): the Brithiach on the Sirion, the Crossings of Teiglin, Iant Iaur over the Esgalduin and the Arossiach on the Aros, read off Christopher Tolkien's map where his roads meet the rivers. Like Sarn Athrad, and the bridges of Menegroth and Nargothrond, they are crossed dry and named in the stages ([site/map/directions.js](site/map/directions.js)). The rivers are still waded elsewhere: the books name none of Beleriand's rivers as crossed only at its crossings ([src/route.ts](src/route.ts) now lets a river waded elsewhere be crossed dry at a crossing of its own). A route from Nargothrond to Amon Obel now goes "over the Crossings of Teiglin".
+
+On the Second Age's map the passes of the Misty Mountains run too: the High Pass and the Redhorn Gate, new places there, and the Mines of Moria from the West-gate to Khazad-dûm, which now stands in both ages. A path now counts only where the route's own stretch on it runs by its pass, so that a route through the Mines no longer also goes "over the Redhorn Gate" where the two paths meet at the gates. On the coarser grids, a river crossed and crossed back within a cell and a half is left out, as within 4 miles on the main map.
+
+The previous entry was wrong about the extended map's far south: it can be reached, the routes there only having been tried with the guessed places, which Mûmakan's and Mirëdor's towns are, switched off.
+
 ## 2026-12-24 18:01 — feat(map): directions on the extended map and the earlier ages' maps
 
 The search bar's signpost and the directions card are now on every map ([site/components/ArdaMap.astro](site/components/ArdaMap.astro)). On each map the route finder works on that map's own land, roads, rivers and places ([site/map/directions.js](site/map/directions.js)):
