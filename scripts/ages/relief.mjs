@@ -47,11 +47,17 @@ range("bel-wethrin", "first", [...B([[578, 367], [600, 406], [622, 444], [650, 4
 range("bel-wethrin-w", "first", B([[806, 530], [750, 575], [683, 612], [626, 621], [567, 627], [508, 633], [449, 633], [379, 645], [300, 650], [255, 648]]), [10, 6], [18, 11]);
 range("bel-nevrast", "first", B([[255, 640], [308, 592], [355, 556], [402, 515], [449, 486], [508, 445], [567, 410], [578, 375]]), 5, [10, 8, 8, 8, 8, 9, 10, 12], 0.9);
 range("bel-mithrim", "first", B([[883, 256], [906, 311], [939, 367], [972, 422], [1010, 462]]), 8, [12, 14, 15, 16, 18]);
-// the Echoriath, the Encircling Mountains about Tumladen
+// the Echoriath, the Encircling Mountains about the plain of Tumladen (The Silmarillion, ch. 15): a closed ring, Gondolin
+// within it, entered only by the Hidden Way (Unfinished Tales, 'Of Tuor and his Coming to Gondolin'; site/map/directions.js).
+// It stands where Christopher Tolkien's map draws the mountains, the plain where it leaves a white gap about Gondolin
+// (the plain's size ours). Higher than the ranges about it, so that no saddle of it falls below a mountain's height
 {
   const ring = [];
-  for (let k = 0; k <= 14; k++) { const a = (k / 14) * 2 * Math.PI; ring.push([1362 + 72 * Math.cos(a), 438 + 78 * Math.sin(a)]); }
-  range("bel-echoriath", "first", B(ring), 9, 24);
+  for (let k = 0; k <= 28; k++) { const a = (k / 28) * 2 * Math.PI; ring.push([1330 + 76 * Math.cos(a), 480 + 82 * Math.sin(a)]); }
+  range("bel-echoriath", "first", B(ring), 9.5, 40);
+  // and peaks on it, so that it reads as mountains and not as one even rim (ours); none in the south, where the
+  // Crissaegrim stand and the Hidden Way comes in
+  for (const d of [0, 40, 145, 185, 225, 265, 305, 340]) { const a = (d * Math.PI) / 180; peak("first", bel([1330 + 76 * Math.cos(a), 480 + 82 * Math.sin(a)]), 6, 9); }
 }
 // Dorthonion: a highland, the Ered Gorgoroth its southern cliffs, a lower rim to the north, Ladros in the east
 range("bel-gorgoroth", "first", B([[1433, 500], [1522, 472], [1611, 467], [1700, 467], [1789, 461], [1878, 467], [1967, 478], [2044, 489]]), 9, [14, 17, 18, 18, 17, 17, 16, 14]);

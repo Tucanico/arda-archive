@@ -323,7 +323,7 @@ How it was made (2026-12-23):
   six, which rise in Ered Luin ("Of Beleriand and its Realms"), are run a little further east to the feet of our Blue
   Mountains, which stand further east than the scan's. Mithrim, Ivrin and Helevorn are ellipses measured on the scan.
   The ranges are lines set by hand along the scan's mountains (Ered Lómin, Ered Wethrin with its arms about Nevrast
-  to Mount Taras, the Mountains of Mithrim, the ring of the Echoriath, Dorthonion's rims with the Ered Gorgoroth to
+  to Mount Taras, the Mountains of Mithrim, the ring of the Echoriath (closed about Gondolin, with peaks of ours on it), Dorthonion's rims with the Ered Gorgoroth to
   the south, the Andram from Nargothrond to Ramdal, the hills of the Falas), with lone heights for Taras, the
   Crissaegrim, Amon Rûdh, Amon Obel, Amon Ereb, Himring, Rerir and Dolmed; widths and heights are ours, set against
   LotR Project's ranges. Ered Luin are LotR Project's, joined across the gap where the Gulf of Lhûn later broke

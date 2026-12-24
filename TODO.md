@@ -9,15 +9,16 @@ Open work only. When something is done, delete it here; [CHANGELOG.md](CHANGELOG
 - Extended map: it draws about 8.8 million tree vertices, twice the main map; check it on a slower computer and a phone.
 - Check the name "Arda Archive" in the EU (EUIPO) and US (USPTO) trademark databases and find a free domain.
 - Add a `people` collection and link journey travellers to it.
-- Directions ([site/map/directions.js](site/map/directions.js)): Gondolin is reached straight over the Echoriath, whose
-  ring the relief doesn't close, where the books have only the Hidden Way and Cirith Thoronath; the First Age's map has
-  no passes; Lúthien as a traveller needs a woman's body, which the Quaternius kit we use doesn't have.
+- Directions ([site/map/directions.js](site/map/directions.js)): on the First Age's map the Hidden Way is the only path;
+  Cirith Thoronath, the Eagles' Cleft out of Tumladen over the Echoriath, isn't run, nor the Pass of Anach that
+  Christopher Tolkien's map names.
 - Dates can't express the Shire calendar's special days yet (Yule, Lithe, Midyear's Day).
 - Add later versions of the Shire's border, with Buckland and the Westmarch.
 - Make the travellers better ([site/map/characters.js](site/map/characters.js)): faces of their own rather than
   Quaternius's one base head reshaped and repainted, finer hobbit curls, the Fellowship in boats on the Anduin (Strider
   walks on the water from Lórien to Parth Galen), and the companions who walk beside the one shown; for the earlier ages'
-  travellers, a dragon's head on Túrin's helm more like one, and more to tell them apart than their colours and helms.
+  travellers, a dragon's head on Túrin's helm more like one, and more to tell them apart than their colours and helms;
+  Lúthien's hair far longer (in ch. 19 she makes a cloak of it), and her face without the base texture's eye make-up.
 - Make the place models better ([site/map/places3d.js](site/map/places3d.js)): more of what the books describe in each,
   textures, and models for more places.
 - Earlier ages' map: decide whether entries may take positions from Christopher Tolkien's maps (for now nothing from

@@ -38,8 +38,15 @@ const HOLLIN = [360, -120], CLIMB = [405, -126], WEST_GATE = [355.4, -152.8];
 // On the Second Age's map (GEO.AGE), whose Middle-earth is the main map's land with places of its own, the passes of
 // the Misty Mountains run too (`ages`), through its places where they have other names (a list: the first the map has)
 // and, where it has none, through the main map's (the Old Ford). The Mines' West-gate was made in that age (Book II
-// ch. 4), and no pass is run on the First Age's.
+// ch. 4).
 const OLD_FORD = [536.5, 23.4];
+// On the First Age's map, the one way into Gondolin, the Hidden Way: out of the mists of Dimbar along the bed of the Dry
+// River to the mountains' wall, and up the ravine of Orfalch Echor, past its seven gates, to the plain of Tumladen
+// (Unfinished Tales, 'Of Tuor and his Coming to Gondolin'); the Encircling Mountains about it are closed
+// (scripts/ages/relief.mjs). Christopher Tolkien's map writes the Dry River at the mountains' south-west foot, where
+// the land between them and the Sirion is narrower than the route's cells: the way starts on the nearest open ground,
+// in Dimbar just south of it.
+const DRY_RIVER = [-638, 227.5];
 // The Greenway is the map's name for the road in Eriador; beyond the Fords of Isen the map names it nothing, and so do
 // the stages.
 const NAMED_UNTIL = { greenway: "Fords of Isen" };
@@ -53,6 +60,7 @@ const PATHS = [
   { name: "the High Pass", say: "over the High Pass", by: [["Rivendell", "Imladris"], "High Pass", ["Old Ford", OLD_FORD]], ages: ["second"] },
   { name: "the Redhorn Gate", say: "over the Redhorn Gate", by: [HOLLIN, CLIMB, "Redhorn Gate", ["Great Gates", "Khazad-dûm"]], ages: ["second"] },
   { name: "the Mines of Moria", say: "through the Mines of Moria", by: [WEST_GATE, ["Great Gates", "Khazad-dûm"]], foot: true, mines: true, ages: ["second"] },
+  { name: "the Hidden Way", say: "by the Hidden Way", by: [DRY_RIVER, "Gondolin"], ages: ["first"] },
   { name: "the Paths of the Dead", say: "under the mountains by the Paths of the Dead", by: ["Dunharrow", "Paths of the Dead", "Erech"] },
   { name: "Tarlang's Neck", say: "over Tarlang's Neck", by: ["Erech", "Tarlang's Neck", "Calembel"] },
 ];

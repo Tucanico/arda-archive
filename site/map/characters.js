@@ -1,7 +1,7 @@
 // ours: the travellers on the journeys: Frodo, Pippin, Bilbo, Gandalf, Strider and Gimli, and for the directions on the
-// earlier ages' maps Beren, Túrin and Fingolfin, Elendil, Isildur and Gil-galad, on Quaternius's CC0 bodies
+// earlier ages' maps Beren, Lúthien, Túrin and Fingolfin, Elendil, Isildur and Gil-galad, on Quaternius's CC0 bodies
 // (public/models/people, its LICENSE.txt), put together on one skeleton, the outfits' (the base body gives only the
-// head and neck, and a hobbit's bare shins). Each has a build of its own (bones scaled, the face reshaped and painted),
+// head and neck, and a hobbit's bare shins; the woman's base body, Lúthien's head and hands). Each has a build of its own (bones scaled, the face reshaped and painted),
 // its outfit repainted, and its own cloaks, coats, mail, hats, beards and gear made here. What each wears comes from the
 // books where they say; some shapes are after the films, as the project allows (CLAUDE.md), and each figure's comment
 // says which. Bind space: metres, y up, +z forward, +x the figure's left.
@@ -15,7 +15,7 @@ const loader = new GLTFLoader();
 const files = new Map();
 const gltf = (u) => { if (!files.has(u)) files.set(u, loader.loadAsync(DIR + u)); return files.get(u); };
 const HAIR = { Hair_Long: "hair-long", Hair_Beard: "hair-beard", Hair_Buzzed: "hair-buzzed", Eyebrows_Regular: "eyebrows" };
-const URL = { base: "body.gltf", ranger: "ranger.gltf", peasant: "peasant.gltf", hair: (n) => `${HAIR[n]}.gltf` };
+const URL = { base: "body.gltf", woman: "woman.gltf", ranger: "ranger.gltf", peasant: "peasant.gltf", hair: (n) => `${HAIR[n]}.gltf` };
 // the walk and the stand, fitted ahead of time to the outfits' skeleton (each bone turned as the library's is, from its
 // own bind pose)
 let clipsP;
@@ -101,6 +101,8 @@ const RULES = {
   elendil: (h, s, v) => near(h, 115, 50) ? [226, s * 0.5, v * 0.45] : [h, s * 0.6, v * 0.6],
   isildur: (h, s, v) => near(h, 115, 50) ? [356, s * 0.55, v * 0.5] : [h, s * 0.6, v * 0.6],
   gilgalad: (h, s, v) => near(h, 115, 50) ? [208, s * 0.28, v * 0.95] : [h, s * 0.5, v * 0.85],
+  // Lúthien: all of it the gown's sky blue
+  luthien: (h, s, v) => [210, 0.4 + 0.2 * s, Math.min(1, 0.5 + 0.5 * v)],
 };
 // the face on the skin texture (its first 400 pixels of 1024 each way): where the cheeks, the nose and the mouth are
 const FACE = { cheeks: [[105, 242], [275, 242]], nose: [190, 236], mouth: [190, 273], chin: [190, 318] };
@@ -401,8 +403,28 @@ function mailTexture() {
   return mailTex;
 }
 
+// Lúthien's mantle: deep blue, sewn with small golden flowers of five petals (ours)
+let flowersTex;
+function flowers() {
+  if (flowersTex) return flowersTex;
+  const c = document.createElement("canvas"); c.width = c.height = 128;
+  const x = c.getContext("2d");
+  x.fillStyle = "#34508a"; x.fillRect(0, 0, 128, 128);
+  for (const [fx, fy] of [[32, 32], [96, 96]]) {
+    x.fillStyle = "#d9b24a";
+    for (let k = 0; k < 5; k++) { const a = (k / 5) * Math.PI * 2; x.beginPath(); x.ellipse(fx + Math.cos(a) * 7, fy + Math.sin(a) * 7, 6, 3.6, a, 0, Math.PI * 2); x.fill(); }
+    x.fillStyle = "#f4dc8a"; x.beginPath(); x.arc(fx, fy, 3.2, 0, Math.PI * 2); x.fill();
+  }
+  flowersTex = new THREE.CanvasTexture(c); flowersTex.wrapS = flowersTex.wrapT = THREE.RepeatWrapping; flowersTex.repeat.set(9, 10); flowersTex.colorSpace = THREE.NoColorSpace;
+  return flowersTex;
+}
+
 // --- building one ---------------------------------------------------------------------------------------------------
 const HEAD = { url: URL.base, cut: (p, i) => p.getY(i) > 1.47 && Math.abs(p.getX(i)) < 0.17 };
+// the woman's head (her body is shorter: the cut as far below her neck as the man's below his) and her hands from the
+// wrists
+const WOMAN_HEAD = { url: URL.woman, cut: (p, i) => p.getY(i) > 1.435 && Math.abs(p.getX(i)) < 0.17 };
+const WOMAN_HANDS = { url: URL.woman, only: (m) => m.name === "Superhero_Female", cut: (p, i) => Math.abs(p.getX(i)) > 0.56 };
 const HANDS = () => ({ url: URL.ranger, only: (m) => m.name === "Male_Ranger_Arms", hands: true });
 const hair = (n, color, plain = false) => ({ url: URL.hair(n), color, plain: plain || n === "Eyebrows_Regular" });
 
@@ -420,11 +442,11 @@ async function build(spec, extra) {
     // the base body's own brows are hidden, and the added ones are plain colour (their texture, baked to JPEG, lost its
     //    transparency)
     if (src?.url === URL.base && m.name === "Eyebrows") m.visible = false;
-    if (m.material.name === "MI_Superhero_Male") m.material = repaint(m.material, "skin" + spec.ruleName, skinRule, spec.face);
+    if (m.material.name === "MI_Superhero_Male" || m.material.name === "MI_Superhero_Female") m.material = repaint(m.material, "skin" + spec.ruleName, skinRule, spec.face);
     else if (src?.color !== undefined) { m.material = m.material.clone(); m.material.color.set(src.color); if (src.plain) m.material.map = null; }
     else if (src?.hands) m.material = repaint(m.material, "hands" + spec.ruleName, (h, s, v) => skinlike(h, s, v) ? skinRule(h, s, v) : spec.rule(h, s, v));
     else if (src?.rule) m.material = repaint(m.material, src.ruleName, src.rule);
-    else if (!src || src.url !== URL.base) m.material = repaint(m.material, spec.ruleName, spec.rule);
+    else if (!src || (src.url !== URL.base && src.url !== URL.woman)) m.material = repaint(m.material, spec.ruleName, spec.rule);
   }
   if (spec.head) reshape(P, spec.head);
   await extra(P);
@@ -673,6 +695,32 @@ Object.assign(CHARACTERS, {
       cloth(P, cloakGeo(0.42, { gap: 2.4, folds: 9, amp: 0.08, width: 1.06 }), std(0x67655f, { double: true }), { leg: 0.75, legTo: 0.45 });
       fix(P, "spine_03", hoodDown(0x67655f, 1.1));
       fix(P, "pelvis", sword({ at: [0.19, 1.0, 0.1], dir: [0.12, -0.9, -0.2], len: 0.24, r: 0.015, grip: 0.1, guard: 0.05, sheath: 0x3a2a1c, metal: 0xc4c8ce }));
+    });
+  },
+
+  // Lúthien (The Silmarillion, ch. 19), as Beren first saw her, dancing in Neldoreth: her raiment blue "as the unclouded
+  //    heaven", her eyes "grey as the starlit evening", her mantle "sewn with golden flowers", her hair "dark as the
+  //    shadows of twilight". On the woman's head and hands. Ours: the gown's cut, its sleeves and silver girdle, the
+  //    mantle's deeper blue and its flowers' shape.
+  async luthien() {
+    const hairC = 0x1c1a22, browC = 0x2c2832;
+    return build({ outfit: URL.peasant, rule: RULES.luthien, ruleName: "luthien", skin: [1.34, 0.5, 0], hide: ["Feet", "Legs"], scale: [0.9, 1, 0.9],
+      extra: [WOMAN_HEAD, WOMAN_HANDS, hair("Hair_Long", hairC)] }, async (P) => {
+      for (const m of P.meshes) {
+        if (m.userData.src?.url !== URL.woman) continue;
+        // her grey eyes, and the woman's own brows in plain colour (as the others' added ones)
+        if (m.name === "Eyes") m.material = repaint(m.material, "eyes-grey", (h, s, v) => [h, s * 0.1, v * 1.08]);
+        if (m.name === "Eyebrows") { m.material = m.material.clone(); m.material.color.set(browC); m.material.map = null; }
+      }
+      const gown = std(0x7aa6d6, { double: true });
+      // the gown, from the throat to the ground (its seam behind), and the girdle about it under the breast
+      cloth(P, lathe([[0.095, 1.535], [0.13, 1.5], [0.175, 1.45], [0.19, 1.39], [0.18, 1.31], [0.162, 1.23], [0.205, 1.1], [0.222, 0.94], [0.25, 0.7], [0.28, 0.42], [0.305, 0.18], [0.32, 0.03]],
+        { sz: 0.85, z: -0.025, face: Math.PI, folds: 12, amp: 0.05, back: 0.1 }), gown, { leg: 0.9, legTo: 0.35, calf: 0.55 });
+      fix(P, "spine_01", mesh(new THREE.TorusGeometry(0.165, 0.007, 8, 40), std(0xc8ccd4, { metal: 0.7, rough: 0.3 }), { pos: [0, 1.23, -0.025], rot: [Math.PI / 2, 0, 0], scale: [1, 0.86, 1] }));
+      // the sleeves, from the elbows over the forearms, wide at the wrists
+      for (const s of [1, -1]) fix(P, s > 0 ? "lowerarm_l" : "lowerarm_r", mesh(new THREE.CylinderGeometry(0.042, 0.07, 0.25, 18, 1, true), gown, { pos: [s * 0.6, 1.425, -0.045], rot: [0, 0, (s * Math.PI) / 2] }));
+      // the mantle, sewn with golden flowers
+      cloth(P, cloakGeo(0.06, { gap: 2.2, folds: 10, amp: 0.06, width: 1.02, back: 0.14 }), std(0xffffff, { double: true, map: flowers() }), { leg: 0.85, legTo: 0.3, calf: 0.45 });
     });
   },
 
