@@ -53,6 +53,8 @@ const OLD_FORD = [536.5, 23.4];
 //    the Pass of Anach, down from Dorthonion at the western end of the Ered Gorgoroth into Dimbar ("Through Anach they
 //    came, and Dimbar was taken", ch. 21), where Christopher Tolkien's map writes it, between the Ered Gorgoroth and
 //    the Encircling Mountains, opening by the springs of the Mindeb (its end kept off the mountains' wall).
+// The first two are ways only to and from Gondolin (`only`): a route that neither starts nor ends there never passes
+// through the hidden city, in by one and out by the other.
 const DRY_RIVER = [-638, 227.5], THORONATH = [-620.7, 298], ANACH = [[-590, 265], [-612, 236.5]];
 // The Greenway is the map's name for the road in Eriador; beyond the Fords of Isen the map names it nothing, and so do
 // the stages.
@@ -67,8 +69,8 @@ const PATHS = [
   { name: "the High Pass", say: "over the High Pass", by: [["Rivendell", "Imladris"], "High Pass", ["Old Ford", OLD_FORD]], ages: ["second"] },
   { name: "the Redhorn Gate", say: "over the Redhorn Gate", by: [HOLLIN, CLIMB, "Redhorn Gate", ["Great Gates", "Khazad-dûm"]], ages: ["second"] },
   { name: "the Mines of Moria", say: "through the Mines of Moria", by: [WEST_GATE, ["Great Gates", "Khazad-dûm"]], foot: true, mines: true, ages: ["second"] },
-  { name: "the Hidden Way", say: "by the Hidden Way", by: [DRY_RIVER, "Gondolin"], ages: ["first"] },
-  { name: "Cirith Thoronath", say: "over Cirith Thoronath", by: ["Gondolin", THORONATH], ages: ["first"] },
+  { name: "the Hidden Way", say: "by the Hidden Way", by: [DRY_RIVER, "Gondolin"], only: "Gondolin", ages: ["first"] },
+  { name: "Cirith Thoronath", say: "over Cirith Thoronath", by: ["Gondolin", THORONATH], only: "Gondolin", ages: ["first"] },
   { name: "the Pass of Anach", say: "over the Pass of Anach", by: ANACH, ages: ["first"] },
   { name: "the Paths of the Dead", say: "under the mountains by the Paths of the Dead", by: ["Dunharrow", "Paths of the Dead", "Erech"] },
   { name: "Tarlang's Neck", say: "over Tarlang's Neck", by: ["Erech", "Tarlang's Neck", "Calembel"] },
@@ -99,7 +101,7 @@ export function routeWorld(GEO, W, smooth = (pts) => pts) {
       const pts = p.by.map(spot), name = named(p);
       // its pass: the place it is named for, or (the Mines) its middle
       const pass = name ? at[name] : pts.reduce((a, q) => [a[0] + q[0] / pts.length, a[1] + q[1] / pts.length], [0, 0]);
-      return { name: p.name, say: p.say, pts, pass, path: !p.mines, foot: !!p.foot };
+      return { name: p.name, say: p.say, pts, pass, path: !p.mines, foot: !!p.foot, only: p.only && at[p.only] };
     }),
   ];
   const rivers = Object.values(W.rivers).map((r) => ({ id: r.id, name: riverNames[r.id] || "", pts: r.pts, w: r.w, barrier: !!BARRIERS[r.id]?.every((n) => at[n]) }));
@@ -108,7 +110,18 @@ export function routeWorld(GEO, W, smooth = (pts) => pts) {
   // cells about 4 miles wide, or wider on a bigger map, no more than about 520 to a side (as many as the main map has)
   const step = Math.max(1, Math.round(4 / W.cell), Math.ceil(W.N / 520));
   const forests = GEO.NAMES.filter((n) => n[3] === "forest").map(([name, x, y]) => ({ name, x, y }));
-  return { grid: buildGrid(land, ways, rivers, crossings, step), ways, rivers, crossings, forests, W };
+  // shut: the grid without the ways only to and from a place (their cells left out, their indices kept), for the routes
+  // that neither start nor end there
+  const shut = ways.some((w) => w.only) ? buildGrid(land, ways.map((w) => (w.only ? { ...w, pts: [] } : w)), rivers, crossings, step) : null;
+  return { grid: buildGrid(land, ways, rivers, crossings, step), shut, ways, rivers, crossings, forests, W };
+}
+
+// The quickest route between two points (findRoute's). It takes the ways only to and from a place only where it starts
+// or ends there, or where it finds no way without them (to another end shut in with the place).
+function routeOf(rw, p, q, horse) {
+  const by = (pt) => rw.ways.some((w) => w.only && Math.hypot(w.only[0] - pt[0], w.only[1] - pt[1]) < 1);
+  const shut = rw.shut && !by(p) && !by(q) ? findRoute(rw.shut, p, q, horse, rw.crossings) : null;
+  return shut ?? findRoute(rw.grid, p, q, horse, rw.crossings);
 }
 
 // The terrain's woods, each weighed by its kind (WOODS), as one share for each sample.
@@ -217,7 +230,7 @@ export function createDirections({ root, items, shows, world, at, chosen, opened
     if (a && b && a !== b) {
       rw ??= world();
       const p = at(a), q = at(b);
-      found = { foot: findRoute(rw.grid, p, q, false, rw.crossings), horse: findRoute(rw.grid, p, q, true, rw.crossings) };
+      found = { foot: routeOf(rw, p, q, false), horse: routeOf(rw, p, q, true) };
     } else found = { foot: null, horse: null };
     render();
     show(found[by], a, b);

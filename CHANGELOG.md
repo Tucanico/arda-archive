@@ -17,6 +17,10 @@ If the time is unknown, omit it: `## YYYY-MM-DD — type(scope): summary`.
 
 ---
 
+## 2026-12-25 09:05 — fix(map): routes no longer pass through Gondolin on the First Age's map
+
+With Cirith Thoronath beside the Hidden Way, the plain of Tumladen had two ways through the closed Echoriath, and some routes cut across it: Angband to the Brithiach went in over Cirith Thoronath and out by the Hidden Way, through the hidden city. Both are now ways only to and from Gondolin (`only` in [site/map/directions.js](site/map/directions.js)): the directions keep a second grid without their cells, and a route uses the full grid only when it starts or ends at Gondolin, or finds no way on the other. Checked at both terrain sizes: Angband to the Brithiach now goes across country (or over the Pass of Anach on the smaller terrain), and the routes to and from Gondolin are as before. The outdated "on the main map for now" comment in [site/components/ArdaMap.astro](site/components/ArdaMap.astro) is gone.
+
 ## 2026-12-24 22:20 — feat(map): Cirith Thoronath and the Pass of Anach as paths of the First Age's directions
 
 Two more paths run on the First Age's map ([site/map/directions.js](site/map/directions.js)). Cirith Thoronath, the Eagles' Cleft by which the survivors of Gondolin escaped at its fall, down into the vale of Sirion (The Silmarillion, ch. 23): no map draws its course, so ours runs north from the city between two of the ring's peaks, to the vale under Dorthonion. The Pass of Anach, the Orcs' way down from Dorthonion into Dimbar (ch. 21), where Christopher Tolkien's map writes it, between the Ered Gorgoroth and the Echoriath, opening by the Mindeb's springs. Its lower end sits 5 miles east of the springs: drawn to them, its line clipped a part of the Echoriath's wall one cell thick and let routes into Tumladen through it. Checked at both terrain sizes: Eithel Sirion to Gondolin goes over Cirith Thoronath, Angband to Menegroth over the Pass of Anach, and the routes from the south still come in by the Hidden Way. The duplicated comment above `WALKERS` in [site/components/ArdaMap.astro](site/components/ArdaMap.astro) is one line again.
