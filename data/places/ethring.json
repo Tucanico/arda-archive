@@ -1,0 +1,8 @@
+{
+  "id": "ethring",
+  "name": "Ethring",
+  "type": "bridge",
+  "position": { "x": 498.6, "y": -619.5, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "A crossing of the Ringló in the south of Gondor, where the road west from Linhir reaches the river. Only the map of Rohan, Gondor and Mordor names it, and the books never say whether a town stood by the crossing.",
+  "sources": [{ "work": "lotr", "ref": "The Return of the King, the map 'Rohan, Gondor and Mordor'" }]
+}

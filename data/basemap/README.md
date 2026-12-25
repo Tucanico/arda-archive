@@ -153,8 +153,8 @@ A feature that gets an entry in `data/features/` leaves this file. So far: the c
 East Road. Bree, Weathertop, Rivendell, the Grey Havens and the Tower Hills took their positions, and
 their names left the file with them, as did "The Shire" and "Lake Evendim", which the entries name. On
 2026-12-25 the file's 13 cities and 12 towns became entries in `data/places/` and left it the same way, with
-their positions as they stood, moves included, and later that day all its other sites but two, the Entwade and
-Ethring, which only the maps name. Budge Ford became an entry as Budgeford, Tolkien's spelling.
+their positions as they stood, moves included, and later that day all its sites, so that it no longer holds any
+place. Budge Ford became an entry as Budgeford, Tolkien's spelling.
 
 ## The extended map's lands (`merp.json`)
 

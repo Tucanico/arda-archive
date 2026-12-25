@@ -2358,7 +2358,7 @@ export async function startMap(element) {
 
   // ── places (ours: drawn as markers by createLabels; their small buildings are gone) ──
   const places = GEO.PLACES.map((p) => {
-    const o = { name: p.name, id: p.id, x: p.x, y: p.y, kind: p.size, sub: p.alt, guess: p.guess, from: p.from, to: p.to, prefer: p.label };
+    const o = { name: p.name, id: p.id, x: p.x, y: p.y, kind: p.size, sub: p.alt, also: p.also, guess: p.guess, from: p.from, to: p.to, prefer: p.label };
     // a place on a river stands on the river as generated here, meanders and all
     const R = p.river && W.rivers[p.river];
     if (R) {
@@ -2391,7 +2391,7 @@ export async function startMap(element) {
   for (const p of places) {
     if (p.kind === 'none') continue;
     const lake = W.lakeAt(p.x, p.y), baseY = lake ? lake.level : meshHeight(p.wx, p.wz);   // Lake-town stands on its lake
-    items.push({ text: p.name, id: p.id, sub: p.sub, kind: p.kind, tier: 1, wx: p.wx, wz: p.wz, baseY, lift: 1.1, above: true, dot: true, guess: p.guess, from: p.from, to: p.to, prefer: p.prefer });
+    items.push({ text: p.name, id: p.id, sub: p.sub, also: p.also, kind: p.kind, tier: 1, wx: p.wx, wz: p.wz, baseY, lift: 1.1, above: true, dot: true, guess: p.guess, from: p.from, to: p.to, prefer: p.prefer });
   }
   for (const nm of GEO.NAMES) {
     const wx = nm[1] - CX, wz = CY - nm[2];

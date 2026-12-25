@@ -1,0 +1,11 @@
+{
+  "id": "entwade",
+  "name": "Entwade",
+  "type": "ford",
+  "position": { "x": 484.3, "y": -443.3, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "A ford over the Entwash in Rohan, north-east of Edoras. Éomer, lending Hasufel and Arod to Aragorn, Legolas and Gimli in the Eastemnet, asks that the horses be brought back over the Entwade to Meduseld.",
+  "sources": [
+    { "work": "lotr", "ref": "Book III, ch. 2 'The Riders of Rohan'" },
+    { "work": "lotr", "ref": "The Return of the King, the map 'Rohan, Gondor and Mordor'" }
+  ]
+}

@@ -37,11 +37,12 @@ export type World = {
   ASH: [number, number, number, number, number][];
   MORDOR?: XY[];
   MARSH: [number, number, number, number][];
-  // size: city, town or site; alt: another name; river: the river it stands on; guess: only its area is known;
+  // size: city, town or site; alt: another name, written under its name; also: its other names besides, for the
+  // search bar; river: the river it stands on; guess: only its area is known;
   // from and to: the days it stood from and to (dayNumber), for the page's date control; label: the side of its
   // marker its name tries first (right, left or below; above when left out)
   // (ours: `id`, the entry a place is, for its card and page; the base map's places have none)
-  PLACES: { name: string; x: number; y: number; size: string; id?: string; alt?: string; river?: string; guess?: true; from?: number; to?: number; label?: string }[];
+  PLACES: { name: string; x: number; y: number; size: string; id?: string; alt?: string; also?: string[]; river?: string; guess?: true; from?: number; to?: number; label?: string }[];
   // name, x, y, kind, tier (1 shows furthest out), another name
   NAMES: [string, number, number, string, number, string?][];
   // name, kind, the river, road or range it follows, where along it (0 to 1), tier
@@ -204,6 +205,7 @@ const ENTRY_PLACES: Record<string, string> = {
   edhellond: "site",
   linhir: "site",
   erech: "site",
+  ethring: "site",
   calembel: "site",
   "crossings-of-erui": "site",
   "crossings-of-poros": "site",
@@ -265,6 +267,7 @@ const ENTRY_PLACES: Record<string, string> = {
   "min-rimmon": "site",
   calenhad: "site",
   halifirien: "site",
+  entwade: "site",
   "tarlangs-neck": "site",
 };
 // Places that are entries standing on a river: the map sets them on it as it draws it.
@@ -277,7 +280,7 @@ const ENTRY_ON_RIVER: Record<string, string> = {
   "brandywine-bridge": "brandywine",
 };
 // Places that are entries whose map names have no second line, though they have other names (on their cards and
-// pages): an old name (Minas Anor, Minas Ithil) or a plain translation of theirs, or another people's name.
+// pages, and found by the search bar): an old name (Minas Anor, Minas Ithil) or a plain translation of theirs, or another people's name.
 const ENTRY_NO_ALT = new Set([
   "minas-tirith", "minas-morgul", "barad-dur", "argonath", "brandywine-bridge", "halifirien", "henneth-annun", "tol-brandir",
   "amon-hen", "amon-lhaw", "caradhras", "dimrill-dale", "west-gate", "lond-daer",
@@ -407,6 +410,8 @@ export function buildWorld(data: Dataset, basemap: BaseMap, date: ArdaDate, extr
       const place: World["PLACES"][number] = { name: p.name, x: p.position.x, y: p.position.y, size: ENTRY_PLACES[p.id] ?? "site", id: p.id };
       const alt = !ENTRY_NO_ALT.has(p.id) && p.names?.[0]?.name, river = ENTRY_ON_RIVER[p.id];
       if (alt) place.alt = alt;
+      const also = [...new Set((p.names ?? []).map((n) => n.name))].filter((n) => n !== alt && n !== p.name);
+      if (also.length) place.also = also;
       if (river) place.river = river;
       if (p.position.confidence === "guess") place.guess = true;
       const label = ENTRY_LABELS[p.id];

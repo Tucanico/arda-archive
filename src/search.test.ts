@@ -4,7 +4,7 @@ import { find, fold } from "./search.ts";
 
 const places = [
   { name: "Michel Delving", kind: "town" },
-  { name: "Minas Tirith", kind: "city" },
+  { name: "Minas Tirith", also: ["Minas Anor"], kind: "city" },
   { name: "Min-Rimmon", kind: "site" },
   { name: "Grey Havens", alt: "Mithlond", kind: "city" },
   { name: "Annúminas", kind: "city" },
@@ -30,7 +30,15 @@ test("another name finds the place, and says where it matched", () => {
   assert.equal(f?.entry.name, "Grey Havens");
   assert.deepEqual([f?.on, f?.at, f?.len], ["alt", 0, 5]);
   const [w] = find("sul", places);
-  assert.deepEqual([w?.entry.name, w?.on, w?.at], ["Weathertop", "alt", 5]);
+  assert.deepEqual([w?.entry.name, w?.on, w?.alt, w?.at], ["Weathertop", "alt", "Amon Sûl", 5]);
+});
+
+test("names besides the one shown find the place too, and say which matched", () => {
+  const [f] = find("anor", places);
+  assert.deepEqual([f?.entry.name, f?.on, f?.alt, f?.at], ["Minas Tirith", "alt", "Minas Anor", 6]);
+  // the name itself still wins where both match as well
+  const [m] = find("minas", places);
+  assert.deepEqual([m?.entry.name, m?.on, m?.alt], ["Minas Tirith", "name", undefined]);
 });
 
 test("accents and spaces typed are ignored; nothing typed finds nothing", () => {

@@ -1,7 +1,7 @@
 // ours: the search bar on the map (site/components/ArdaMap.astro). It finds the places with a marker on this map as
 // the map shows them (guessed places only with that switch on, and with a date set only those that stood then), and
 // the names the map writes over its lands, realms, woods, hills, waters and seas and along its mountain ranges, by their
-// names and other names, as one types (src/search.ts); choosing one sends it to go(), which flies there and rings a
+// names and all their other names, as one types (src/search.ts); choosing one sends it to go(), which flies there and rings a
 // place's marker. Up and down move through the list, Enter chooses, Escape closes the list and then empties the bar.
 // The directions' From and To fields (site/map/directions.js) find them the same way (autocomplete).
 import { find } from "../../src/search.ts";
@@ -30,7 +30,7 @@ export function createSearch({ root, items, shows, go, clear }) {
 // A field that lists the places and names matching what is typed in it, under it in `list`; a press outside `box`
 // closes the list. choose(L): a label was chosen; cleared(): the field was emptied. id: the start of its options' ids.
 export function autocomplete({ box, input, list, clearBtn, items, shows, id, choose: chosen, cleared }) {
-  const places = findable(items).map((L) => ({ name: L.text, alt: L.sub, kind: L.kind, L }));
+  const places = findable(items).map((L) => ({ name: L.text, alt: L.sub, also: L.also, kind: L.kind, L }));
   let found = [], active = -1;
 
   const open = (b) => {
@@ -68,9 +68,11 @@ export function autocomplete({ box, input, list, clearBtn, items, shows, id, cho
       dot.className = `mk ${f.entry.L.dot ? f.entry.kind : "name"}`;
       name.className = "n";
       name.append(marked(f.entry.name, f.on === "name" ? f.at : -1, f.len));
-      if (f.entry.alt) {
+      // the other name that matched, or else the one the map writes under the name
+      const other = f.on === "alt" ? f.alt : f.entry.alt;
+      if (other) {
         const alt = document.createElement("i");
-        alt.append(" · ", marked(f.entry.alt, f.on === "alt" ? f.at : -1, f.len));
+        alt.append(" · ", marked(other, f.on === "alt" ? f.at : -1, f.len));
         name.append(alt);
       }
       kind.className = "k";

@@ -17,6 +17,14 @@ If the time is unknown, omit it: `## YYYY-MM-DD — type(scope): summary`.
 
 ---
 
+## 2026-12-25 19:55 — feat(data): the Entwade and Ethring, the base map's last places, and every other name in the search
+
+The Entwade and Ethring have entries in [data/places/](data/places/), so every place on the main map is now an entry, and [data/basemap/lotrproject.json](data/basemap/lotrproject.json) holds no place of its own. The 19:40 entry was wrong to say that no text names the Entwade: Éomer names it in "The Riders of Rohan", asking that the horses he lends be brought back over it to Meduseld, and its entry cites that chapter and the map of Rohan, Gondor and Mordor. Ethring is named only on that map, which shows where the road from Linhir reaches the Ringló but not whether a town stood there; its type is "bridge", a choice of ours. Both keep the base map's positions, the Entwade on the Entwash's west bank and Ethring at the road's end by the Ringló, and the map is unchanged.
+
+The search bar and the directions' fields now find a place by any of its other names, not only the one written under its name on the map: "Minas Anor" and "Mundburg" find Minas Tirith, "Minas Ithil" Minas Morgul, "Vinyalondë" Lond Daer. The list shows the name that matched, with the match in gold ([src/search.ts](src/search.ts), [site/map/search.js](site/map/search.js)); the map's places carry those names as `also` ([src/world.ts](src/world.ts)).
+
+---
+
 ## 2026-12-25 19:40 — feat(data): entries for six more places, Budgeford spelt as Tolkien spells it, and a click that changes the To
 
 Six more of the base map's places have entries in [data/places/](data/places/): Sarn Ford, Lond Daer (with its first name, Vinyalondë), the Old Ford, the Harlond of Lindon (`harlond-lindon`, as Gondor's is `harlond-gondor`), Framsburg and Ost-in-Edhil. The Old Ford is named only on *The Hobbit*'s map of Wilderland and the Harlond only on the general map, and their entries cite those maps. Framsburg is named only on Pauline Baynes's poster *A Map of Middle-earth* (1970), for which Tolkien gave the names, so the poster joins the works in [data/sources.json](data/sources.json); the entry cites it for the name and *The Lord of the Rings* and *Unfinished Tales* for Fram and the Éothéod. Only the Entwade and Ethring remain on the base map ([data/basemap/README.md](data/basemap/README.md)), as no text we could find names them.
