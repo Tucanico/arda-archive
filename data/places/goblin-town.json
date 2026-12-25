@@ -1,0 +1,11 @@
+{
+  "id": "goblin-town",
+  "name": "Goblin-town",
+  "type": "cave",
+  "position": { "x": 446.6, "y": 41.2, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "The goblins' warren under the Misty Mountains near the High Pass, ruled by the Great Goblin. Thorin's company is dragged there in 2941; Gandalf kills the Great Goblin, and Bilbo, lost in the tunnels, finds the Ring.",
+  "sources": [
+    { "work": "hobbit", "ref": "ch. 4 'Over Hill and Under Hill'" },
+    { "work": "hobbit", "ref": "ch. 5 'Riddles in the Dark'" }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "brandy-hall",
+  "name": "Brandy Hall",
+  "type": "dwelling",
+  "position": { "x": 48.2, "y": -3.4, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "The great smial of the Brandybucks, delved into Buck Hill above the Brandywine, home of the Master of Buckland. Frodo grew up there after his parents drowned.",
+  "sources": [
+    { "work": "lotr", "ref": "Book I, ch. 1 'A Long-expected Party'" },
+    { "work": "lotr", "ref": "Book I, ch. 5 'A Conspiracy Unmasked'" }
+  ]
+}

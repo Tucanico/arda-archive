@@ -1,0 +1,8 @@
+{
+  "id": "waymeet",
+  "name": "Waymeet",
+  "type": "settlement",
+  "position": { "x": -13.2, "y": -7.9, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "A village of the Westfarthing on the East Road between Michel Delving and Hobbiton, where a road leaves it north toward Little Delving and Nobottle.",
+  "sources": [{ "work": "lotr", "ref": "The Fellowship of the Ring, the map 'A Part of the Shire'" }]
+}

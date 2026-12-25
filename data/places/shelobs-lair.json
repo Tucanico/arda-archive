@@ -1,0 +1,12 @@
+{
+  "id": "shelobs-lair",
+  "name": "Shelob's Lair",
+  "names": [{ "name": "Torech Ungol", "lang": "sindarin" }],
+  "type": "cave",
+  "position": { "x": 756.1, "y": -583.3, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "The tunnels of the great spider Shelob below the pass of Cirith Ungol, into which Gollum leads Frodo and Sam on 12 March 3019, meaning to give them to her. She stings Frodo; Sam wounds her and drives her off.",
+  "sources": [
+    { "work": "lotr", "ref": "Book IV, ch. 9 'Shelob's Lair'" },
+    { "work": "lotr", "ref": "Book IV, ch. 10 'The Choices of Master Samwise'" }
+  ]
+}

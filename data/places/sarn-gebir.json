@@ -1,0 +1,8 @@
+{
+  "id": "sarn-gebir",
+  "name": "Sarn Gebir",
+  "type": "landmark",
+  "position": { "x": 593.7, "y": -416.2, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "Rapids of the Anduin a little above the Argonath. The Fellowship's boats come on them in the dark on 23 February 3019, under Orc arrows, and the Company carries them round by an old portage-way on the western shore.",
+  "sources": [{ "work": "lotr", "ref": "Book II, ch. 9 'The Great River'" }]
+}

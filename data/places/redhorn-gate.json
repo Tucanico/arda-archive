@@ -1,0 +1,8 @@
+{
+  "id": "redhorn-gate",
+  "name": "Redhorn Gate",
+  "type": "pass",
+  "position": { "x": 413.5, "y": -131.3, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "The pass under Caradhras from Eregion to the Dimrill Dale, which the Fellowship tries and fails to cross in the snow in January 3019.",
+  "sources": [{ "work": "lotr", "ref": "Book II, ch. 3 'The Ring Goes South'" }]
+}

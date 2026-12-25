@@ -1,0 +1,8 @@
+{
+  "id": "eagles-eyrie",
+  "name": "Eagles' Eyrie",
+  "type": "landmark",
+  "position": { "x": 471.6, "y": 70.1, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "The Eagles' eyrie on a rocky shelf of the Misty Mountains' eastern side, to which the Lord of the Eagles carries Thorin's company after saving them from the wolves and goblins in 2941.",
+  "sources": [{ "work": "hobbit", "ref": "ch. 6 'Out of the Frying-Pan into the Fire'" }]
+}

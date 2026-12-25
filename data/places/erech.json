@@ -1,0 +1,8 @@
+{
+  "id": "erech",
+  "name": "Erech",
+  "type": "hill",
+  "position": { "x": 432.4, "y": -552.5, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "The hill of Erech, with the black stone Isildur brought from Númenor, where the Men of the Mountains swore allegiance to him and then broke their oath. Aragorn calls the Dead there at midnight on 8 March 3019 to fulfil it.",
+  "sources": [{ "work": "lotr", "ref": "Book V, ch. 2 'The Passing of the Grey Company'" }]
+}

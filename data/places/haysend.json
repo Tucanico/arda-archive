@@ -1,0 +1,8 @@
+{
+  "id": "haysend",
+  "name": "Haysend",
+  "type": "landmark",
+  "position": { "x": 50.2, "y": -16.0, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "The south end of the High Hay, Buckland's hedge against the Old Forest, where the Withywindle flows out of the Forest into the Brandywine.",
+  "sources": [{ "work": "lotr", "ref": "Book I, ch. 5 'A Conspiracy Unmasked'" }]
+}

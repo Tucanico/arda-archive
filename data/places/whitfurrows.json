@@ -1,0 +1,8 @@
+{
+  "id": "whitfurrows",
+  "name": "Whitfurrows",
+  "type": "settlement",
+  "position": { "x": 33.0, "y": 5.4, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "A village of the Eastfarthing on the East Road, between Frogmorton and the Brandywine Bridge.",
+  "sources": [{ "work": "lotr", "ref": "The Fellowship of the Ring, the map 'A Part of the Shire'" }]
+}

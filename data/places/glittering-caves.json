@@ -1,0 +1,12 @@
+{
+  "id": "glittering-caves",
+  "name": "Glittering Caves",
+  "names": [{ "name": "Aglarond", "lang": "sindarin" }],
+  "type": "cave",
+  "position": { "x": 327.4, "y": -432.9, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "The caves behind Helm's Deep, whose shining halls Gimli praises to Legolas after the battle of the Hornburg. After the war he brings Dwarves from Erebor to live there and becomes Lord of the Glittering Caves.",
+  "sources": [
+    { "work": "lotr", "ref": "Book III, ch. 8 'The Road to Isengard'" },
+    { "work": "lotr", "ref": "Appendix A, III 'Durin's Folk'" }
+  ]
+}

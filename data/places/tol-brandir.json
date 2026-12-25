@@ -1,0 +1,9 @@
+{
+  "id": "tol-brandir",
+  "name": "Tol Brandir",
+  "names": [{ "name": "Tindrock", "lang": "english" }],
+  "type": "island",
+  "position": { "x": 596.8, "y": -470.9, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "A tall, sheer island at the southern end of Nen Hithoel, above the Falls of Rauros, on which no one has ever set foot.",
+  "sources": [{ "work": "lotr", "ref": "Book II, ch. 9 'The Great River'" }]
+}

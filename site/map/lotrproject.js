@@ -2614,7 +2614,8 @@ export async function startMap(element) {
     if (L.dot) placeCard.show(L); else placeCard.hide(true);
   };
   createSearch({ root: ui, items: labels.items, shows: labels.shows, clear: () => { lastChosen = null; labels.setChosen(null); placeCard.hide(); }, go });
-  // a click (a press let go where it was made) on a place opens its card, and on bare land closes it
+  // a click (a press let go where it was made) on a place opens its card, and on bare land closes it; with the
+  //    directions open, it fills their empty field instead
   let press = null;
   canvas.addEventListener('pointerdown', (e) => { press = e.isPrimary && e.button === 0 ? { x: e.clientX, y: e.clientY, t: performance.now() } : null; });
   canvas.addEventListener('pointerup', (e) => {
@@ -2623,6 +2624,7 @@ export async function startMap(element) {
     if (!p || Math.hypot(e.clientX - p.x, e.clientY - p.y) > 6 || performance.now() - p.t > 600) return;
     const r = canvas.getBoundingClientRect(), L = labels.placeAt(e.clientX - r.left, e.clientY - r.top);
     if (!L) { placeCard.hide(); return; }
+    if (directions?.pick(L)) return;
     lastChosen = L;
     labels.setChosen(L);
     placeCard.show(L);
@@ -2663,6 +2665,9 @@ export async function startMap(element) {
       fly(fitView(route.pts, left, HOME.pol, false, below, above, tabbed() ? 28 : 90));
     },
   });
+  // a link to the map with ?to=<id> (from a place's page) opens the directions to that place, the view flown to it
+  const toId = new URLSearchParams(location.search).get('to'), toL = toId && labels.items.find((L) => L.id === toId);
+  if (toL) { go(toL); directions?.to(toL); }
   // ours: the travellers start loading when the Journeys page first opens, so the first is there when a journey starts
   ui.querySelector('.tab[data-page="journeys"]')?.addEventListener('click', () => models.preload(), { once: true });
   if (list) {

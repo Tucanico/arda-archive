@@ -1,0 +1,12 @@
+{
+  "id": "henneth-annun",
+  "name": "Henneth Annûn",
+  "names": [{ "name": "Window of the Sunset", "lang": "english" }],
+  "type": "cave",
+  "position": { "x": 710.7, "y": -544.4, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "A hidden refuge of Gondor's rangers in Ithilien, a cave behind a waterfall that looks west. Faramir brings Frodo and Sam there on 7 March 3019, and Gollum is caught at its pool that night.",
+  "sources": [
+    { "work": "lotr", "ref": "Book IV, ch. 5 'The Window on the West'" },
+    { "work": "lotr", "ref": "Book IV, ch. 6 'The Forbidden Pool'" }
+  ]
+}

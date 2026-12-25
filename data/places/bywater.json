@@ -1,0 +1,12 @@
+{
+  "id": "bywater",
+  "name": "Bywater",
+  "type": "settlement",
+  "position": { "x": 5.0, "y": -2.5, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "A village by its pool on the Water, just east of Hobbiton, with the Green Dragon inn. The hobbits' rising against Sharkey's men ends there in the Battle of Bywater on 3 November 3019.",
+  "sources": [
+    { "work": "lotr", "ref": "Book I, ch. 2 'The Shadow of the Past'" },
+    { "work": "lotr", "ref": "Book VI, ch. 8 'The Scouring of the Shire'" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 3019" }
+  ]
+}

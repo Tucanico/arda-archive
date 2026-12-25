@@ -1,0 +1,8 @@
+{
+  "id": "carrock",
+  "name": "The Carrock",
+  "type": "island",
+  "position": { "x": 523.2, "y": 53.1, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "A great rock in the middle of the Anduin, with steps cut up it, which Beorn calls the Carrock. The Eagles set Thorin's company down on it in 2941, and Gandalf leads them from it to Beorn's house.",
+  "sources": [{ "work": "hobbit", "ref": "ch. 7 'Queer Lodgings'" }]
+}

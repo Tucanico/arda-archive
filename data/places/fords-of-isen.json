@@ -1,0 +1,12 @@
+{
+  "id": "fords-of-isen",
+  "name": "Fords of Isen",
+  "type": "ford",
+  "position": { "x": 318.8, "y": -414.4, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "The crossing of the Isen by the road from Rohan into the west, in the Gap of Rohan. Théodred, Théoden's son, falls there fighting Saruman's host on 25 February 3019, and the Riders of the Westfold are driven from it on 2 March.",
+  "sources": [
+    { "work": "lotr", "ref": "Book III, ch. 8 'The Road to Isengard'" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 3019" },
+    { "work": "unfinished-tales", "ref": "Part Three, 'The Battles of the Fords of Isen'" }
+  ]
+}

@@ -19,7 +19,7 @@
       "note": "Climb toward the Redhorn Gate below Caradhras; snow on the 11th and 12th turns them back. Placed by eye on the western climb."
     },
     {
-      "at": {"x": 355.4, "y": -152.8},
+      "place": "west-gate",
       "date": {"age": "third", "year": 3019, "month": 1, "day": 13},
       "note": "After wolves attack in the early hours, reach the West-gate of Moria at nightfall and go in."
     },
@@ -48,7 +48,7 @@
       "note": "Leave Lórien in three boats from the Tongue, where the Silverlode meets the Anduin."
     },
     {
-      "at": {"x": 593.7, "y": -416.2},
+      "place": "sarn-gebir",
       "along": "anduin",
       "date": {"age": "third", "year": 3019, "month": 2, "day": 23},
       "note": "Orcs shoot at the boats at night near the rapids of Sarn Gebir; the boats are carried round them on the west bank. Down the river from Lórien, past the Brown Lands, to here."
@@ -60,7 +60,7 @@
       "note": "Pass between the Argonath into Nen Hithoel."
     },
     {
-      "at": {"x": 585.6, "y": -466.2},
+      "place": "parth-galen",
       "date": {"age": "third", "year": 3019, "month": 2, "day": 25},
       "note": "Camp at Parth Galen, below Amon Hen. The next day Boromir dies and the Fellowship breaks."
     }

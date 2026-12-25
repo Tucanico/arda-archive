@@ -1,0 +1,8 @@
+{
+  "id": "durins-stone",
+  "name": "Durin's Stone",
+  "type": "landmark",
+  "position": { "x": 425.8, "y": -155.5, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "A broken pillar beside the Mirrormere in the Dimrill Dale, set where Durin first looked into the lake. Gimli stops there in January 3019 to look into the water.",
+  "sources": [{ "work": "lotr", "ref": "Book II, ch. 6 'Lothlórien'" }]
+}

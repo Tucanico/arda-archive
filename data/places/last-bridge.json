@@ -1,0 +1,8 @@
+{
+  "id": "last-bridge",
+  "name": "Last Bridge",
+  "type": "bridge",
+  "position": { "x": 305.5, "y": 11.1, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "The East Road's bridge over the Hoarwell, the last on the way to Rivendell. Strider finds an elf-stone lying on it when the hobbits cross on 13 October 3018, and takes it as a token of hope.",
+  "sources": [{ "work": "lotr", "ref": "Book I, ch. 12 'Flight to the Ford'" }]
+}

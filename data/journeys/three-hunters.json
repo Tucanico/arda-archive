@@ -4,9 +4,9 @@
   "travellers": ["Aragorn", "Legolas", "Gimli"],
   "stops": [
     {
-      "at": { "x": 585.6, "y": -466.2 },
+      "place": "parth-galen",
       "date": { "age": "third", "year": 3019, "month": 2, "day": 26 },
-      "note": "Send Boromir down the river in a boat, then set out after the Orcs that took Merry and Pippin. Parth Galen as the base map has it."
+      "note": "Send Boromir down the river in a boat, then set out after the Orcs that took Merry and Pippin."
     },
     {
       "at": { "x": 565.0, "y": -447.0 },
@@ -46,9 +46,9 @@
       "note": "With Théoden and Gandalf to Isengard at noon, and the parley with Saruman in Orthanc."
     },
     {
-      "at": { "x": 309.5, "y": -411.4 },
+      "place": "dol-baran",
       "date": { "age": "third", "year": 3019, "month": 3, "day": 5 },
-      "note": "Camp at Dol Baran (the base map's), where Pippin looks into the palantír."
+      "note": "Camp at Dol Baran, where Pippin looks into the palantír."
     },
     {
       "place": "helms-deep",

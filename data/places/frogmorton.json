@@ -1,0 +1,8 @@
+{
+  "id": "frogmorton",
+  "name": "Frogmorton",
+  "type": "settlement",
+  "position": { "x": 21.8, "y": 2.5, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "A village of the Eastfarthing on the East Road, where Shirriffs meet the four hobbits on their way home in 3019 and tell them they are under arrest.",
+  "sources": [{ "work": "lotr", "ref": "Book VI, ch. 8 'The Scouring of the Shire'" }]
+}

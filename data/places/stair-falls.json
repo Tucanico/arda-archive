@@ -1,0 +1,8 @@
+{
+  "id": "stair-falls",
+  "name": "Stair Falls",
+  "type": "landmark",
+  "position": { "x": 352.3, "y": -157.8, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "A fall of the Sirannon, the Gate-stream, beside the old road up to the West-gate of Moria, with a stair cut beside it. The Fellowship finds it dry on 13 January 3019, the stream dammed above to make the lake before the gate.",
+  "sources": [{ "work": "lotr", "ref": "Book II, ch. 4 'A Journey in the Dark'" }]
+}

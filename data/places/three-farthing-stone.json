@@ -1,0 +1,11 @@
+{
+  "id": "three-farthing-stone",
+  "name": "Three-Farthing Stone",
+  "type": "landmark",
+  "position": { "x": 8.8, "y": -4.2, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "The stone by the East Road, east of Bywater, where the Westfarthing, the Southfarthing and the Eastfarthing meet, near the middle of the Shire. After the War of the Ring Sam throws the last of the dust from Galadriel's box into the air there.",
+  "sources": [
+    { "work": "lotr", "ref": "Book VI, ch. 9 'The Grey Havens'" },
+    { "work": "lotr", "ref": "The Fellowship of the Ring, the map 'A Part of the Shire'" }
+  ]
+}

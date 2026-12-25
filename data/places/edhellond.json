@@ -1,0 +1,11 @@
+{
+  "id": "edhellond",
+  "name": "Edhellond",
+  "type": "haven",
+  "position": { "x": 420.4, "y": -660.3, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "An old haven of the Elves on the coast of Belfalas, north-east of Dol Amroth, from which Elves sailed into the West. Amroth's ship waited there for Nimrodel until a storm drove it out to sea.",
+  "sources": [
+    { "work": "unfinished-tales", "ref": "Part Two, 'The History of Galadriel and Celeborn'" },
+    { "work": "lotr", "ref": "Book II, ch. 6 'Lothlórien'" }
+  ]
+}

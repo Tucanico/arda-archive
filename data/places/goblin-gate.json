@@ -1,0 +1,11 @@
+{
+  "id": "goblin-gate",
+  "name": "Goblin-gate",
+  "type": "gate",
+  "position": { "x": 459.3, "y": 58.1, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "The goblins' back door out of the Misty Mountains on their eastern side, by which Bilbo, wearing the Ring, slips out past the guards in 2941.",
+  "sources": [
+    { "work": "hobbit", "ref": "ch. 5 'Riddles in the Dark'" },
+    { "work": "hobbit", "ref": "ch. 6 'Out of the Frying-Pan into the Fire'" }
+  ]
+}

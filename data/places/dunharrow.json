@@ -1,0 +1,11 @@
+{
+  "id": "dunharrow",
+  "name": "Dunharrow",
+  "type": "fortress",
+  "position": { "x": 430.4, "y": -487.4, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "An old refuge high above Harrowdale, reached by a winding road with the Púkel-men at its turns, the work of men forgotten long before Rohan. Aragorn sets out from it on the Paths of the Dead, and the Rohirrim muster there to ride to Gondor.",
+  "sources": [
+    { "work": "lotr", "ref": "Book V, ch. 2 'The Passing of the Grey Company'" },
+    { "work": "lotr", "ref": "Book V, ch. 3 'The Muster of Rohan'" }
+  ]
+}

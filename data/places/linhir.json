@@ -1,0 +1,8 @@
+{
+  "id": "linhir",
+  "name": "Linhir",
+  "type": "settlement",
+  "position": { "x": 539.4, "y": -708.0, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "A town on the Gilrain near its mouth. The Men of Lamedon are holding its fords against the Corsairs and the Haradrim when Aragorn comes up with the Dead on 11 March 3019, and friend and foe alike flee.",
+  "sources": [{ "work": "lotr", "ref": "Book V, ch. 9 'The Last Debate'" }]
+}

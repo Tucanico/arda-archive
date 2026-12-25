@@ -1,0 +1,11 @@
+{
+  "id": "cair-andros",
+  "name": "Cair Andros",
+  "type": "island",
+  "position": { "x": 704.6, "y": -553.6, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "An island in the Anduin north of Osgiliath, fortified by Gondor to guard Anórien. An army from the Morannon takes it on 10 March 3019, and Aragorn sends men from his march to the Black Gate to win it back.",
+  "sources": [
+    { "work": "lotr", "ref": "Book V, ch. 10 'The Black Gate Opens'" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 3019" }
+  ]
+}

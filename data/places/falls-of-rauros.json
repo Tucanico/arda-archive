@@ -1,0 +1,11 @@
+{
+  "id": "falls-of-rauros",
+  "name": "Falls of Rauros",
+  "type": "landmark",
+  "position": { "x": 601.8, "y": -479.7, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "The great falls by which the Anduin drops from Nen Hithoel to the lowlands, past Tol Brandir. Aragorn, Legolas and Gimli send Boromir's body over them in a boat on 26 February 3019.",
+  "sources": [
+    { "work": "lotr", "ref": "Book II, ch. 9 'The Great River'" },
+    { "work": "lotr", "ref": "Book III, ch. 1 'The Departure of Boromir'" }
+  ]
+}

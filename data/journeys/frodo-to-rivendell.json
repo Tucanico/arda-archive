@@ -9,17 +9,17 @@
       "note": "Leaves Bag End after dark with Sam and Pippin."
     },
     {
-      "at": { "x": 38.2, "y": -8.2 },
+      "place": "woodhall",
       "date": { "age": "third", "year": 3018, "month": 9, "day": 24 },
       "note": "Spends the night with Gildor's Elves in the Woody End, near Woodhall."
     },
     {
-      "at": { "x": 47.4, "y": -5.2 },
+      "place": "bucklebury-ferry",
       "date": { "age": "third", "year": 3018, "month": 9, "day": 25 },
       "note": "Crosses the Brandywine by the Bucklebury Ferry at dusk, with Merry."
     },
     {
-      "at": { "x": 48.7, "y": -0.9 },
+      "place": "crickhollow",
       "date": { "age": "third", "year": 3018, "month": 9, "day": 25 },
       "note": "At Crickhollow his friends reveal they know about the Ring and will come with him."
     },
@@ -49,7 +49,7 @@
       "note": "The camp below the hill is attacked at night and Frodo is wounded."
     },
     {
-      "at": { "x": 305.5, "y": 11.1 },
+      "place": "last-bridge",
       "date": { "age": "third", "year": 3018, "month": 10, "day": 13 },
       "note": "Crosses the Last Bridge over the Hoarwell."
     },
@@ -58,7 +58,7 @@
       "note": "Leaves the Road for the Trollshaws, where they find Bilbo's trolls turned to stone."
     },
     {
-      "at": { "x": 388.9, "y": -0.6 },
+      "place": "ford-of-bruinen",
       "along": "great-east-road",
       "date": { "age": "third", "year": 3018, "month": 10, "day": 20 },
       "note": "Down the Road again, rides across the Ford of Bruinen ahead of the Riders; the river rises and sweeps them away."

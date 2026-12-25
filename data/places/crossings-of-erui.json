@@ -1,0 +1,11 @@
+{
+  "id": "crossings-of-erui",
+  "name": "Crossings of Erui",
+  "type": "ford",
+  "position": { "x": 672.6, "y": -627.9, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "Where the road from Minas Tirith to Pelargir crosses the Erui in Lebennin. In 1447 of the Third Age Eldacar defeated and killed the usurper Castamir there and won back the crown of Gondor.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 1447" },
+    { "work": "lotr", "ref": "Appendix A, I (iv) 'Gondor and the Heirs of Anárion'" }
+  ]
+}

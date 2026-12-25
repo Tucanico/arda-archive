@@ -1,0 +1,11 @@
+{
+  "id": "field-of-cormallen",
+  "name": "Field of Cormallen",
+  "type": "landmark",
+  "position": { "x": 714.6, "y": -559.4, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "A green field in Ithilien near the Anduin, where the host of the West rests after the battle before the Black Gate. Frodo and Sam are honoured there on 8 April 3019.",
+  "sources": [
+    { "work": "lotr", "ref": "Book VI, ch. 4 'The Field of Cormallen'" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 3019" }
+  ]
+}

@@ -150,7 +150,7 @@ const ENTRY_RIVERS: Record<string, Omit<River, "id" | "pts">> = {
   glanduin: { w: 1.2, into: "hoarwell" },
 };
 // In the order their names give way to each other's: the first entries, then the base map's cities and towns as its
-// file had them.
+// file had them, then its sites the same way.
 const ENTRY_PLACES: Record<string, string> = {
   bree: "town",
   "grey-havens": "city",
@@ -183,20 +183,104 @@ const ENTRY_PLACES: Record<string, string> = {
   pelargir: "town",
   "dol-amroth": "city",
   umbar: "city",
+  "michel-delving": "site",
+  "last-bridge": "site",
+  "high-pass": "site",
+  caradhras: "site",
+  "dimrill-dale": "site",
+  "beorns-hall": "site",
+  carrock: "site",
+  "front-gate": "site",
+  "fords-of-isen": "site",
+  dunharrow: "site",
+  "cirith-ungol": "site",
+  "falls-of-rauros": "site",
+  "amon-hen": "site",
+  "cair-andros": "site",
+  "henneth-annun": "site",
+  edhellond: "site",
+  linhir: "site",
+  erech: "site",
+  calembel: "site",
+  "crossings-of-erui": "site",
+  "crossings-of-poros": "site",
+  isenmouthe: "site",
+  "west-gate": "site",
+  "ford-of-bruinen": "site",
+  "eagles-eyrie": "site",
+  "goblin-gate": "site",
+  "goblin-town": "site",
+  "stair-falls": "site",
+  "redhorn-gate": "site",
+  "durins-stone": "site",
+  "tol-brandir": "site",
+  "parth-galen": "site",
+  "amon-lhaw": "site",
+  "hand-of-saruman": "site",
+  "dol-baran": "site",
+  "glittering-caves": "site",
+  "paths-of-the-dead": "site",
+  "shelobs-lair": "site",
+  "field-of-cormallen": "site",
+  ravenhill: "site",
+  "sarn-gebir": "site",
+  "cross-roads": "site",
+  "causeway-forts": "site",
+  durthang: "site",
+  tuckborough: "site",
+  bywater: "site",
+  "brandy-hall": "site",
+  bucklebury: "site",
+  "brandywine-bridge": "site",
+  frogmorton: "site",
+  stock: "site",
+  waymeet: "site",
+  "three-farthing-stone": "site",
+  crickhollow: "site",
+  woodhall: "site",
+  scary: "site",
+  whitfurrows: "site",
+  overhill: "site",
+  deephallow: "site",
+  haysend: "site",
+  willowbottom: "site",
+  brockenborings: "site",
+  needlehole: "site",
+  nobottle: "site",
+  tookbank: "site",
+  pincup: "site",
+  rushy: "site",
+  "budge-ford": "site",
+  "bucklebury-ferry": "site",
+  "amon-din": "site",
+  eilenach: "site",
+  nardol: "site",
+  erelas: "site",
+  "min-rimmon": "site",
+  calenhad: "site",
+  halifirien: "site",
+  "tarlangs-neck": "site",
 };
 // Places that are entries standing on a river: the map sets them on it as it draws it.
 const ENTRY_ON_RIVER: Record<string, string> = {
   tharbad: "greyflood",
   osgiliath: "anduin",
   argonath: "anduin",
+  "last-bridge": "hoarwell",
+  "cair-andros": "anduin",
+  "brandywine-bridge": "brandywine",
 };
 // Places that are entries whose map names have no second line, though they have other names (on their cards and
-// pages): an old name (Minas Anor, Minas Ithil) or a plain translation of theirs.
-const ENTRY_NO_ALT = new Set(["minas-tirith", "minas-morgul", "barad-dur", "argonath"]);
+// pages): an old name (Minas Anor, Minas Ithil) or a plain translation of theirs, or another people's name.
+const ENTRY_NO_ALT = new Set([
+  "minas-tirith", "minas-morgul", "barad-dur", "argonath", "brandywine-bridge", "halifirien", "henneth-annun", "tol-brandir",
+  "amon-hen", "amon-lhaw", "caradhras", "dimrill-dale", "west-gate",
+]);
 // Places that are entries whose names try another side of their marker first, where markers stand close together
 // (base map places say so with their own `label`).
 const ENTRY_LABELS: Record<string, string> = {
   underharrow: "right",
+  dunharrow: "below",
 };
 // Lakes that are entries: the middle their shore is measured from, and its size across (miles).
 const ENTRY_LAKES: Record<string, [number, number, number, number]> = {

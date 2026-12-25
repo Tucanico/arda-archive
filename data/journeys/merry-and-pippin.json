@@ -4,9 +4,9 @@
   "travellers": ["Meriadoc Brandybuck", "Peregrin Took"],
   "stops": [
     {
-      "at": { "x": 585.6, "y": -466.2 },
+      "place": "parth-galen",
       "date": { "age": "third", "year": 3019, "month": 2, "day": 26 },
-      "note": "Seized by Orcs in the woods near Parth Galen (the base map's), where Boromir falls defending them."
+      "note": "Seized by Orcs in the woods near Parth Galen, where Boromir falls defending them."
     },
     {
       "at": { "x": 565.0, "y": -447.0 },

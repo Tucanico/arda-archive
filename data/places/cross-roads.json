@@ -1,0 +1,8 @@
+{
+  "id": "cross-roads",
+  "name": "Cross-roads",
+  "type": "landmark",
+  "position": { "x": 728.0, "y": -591.7, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "Where the road from Osgiliath to Minas Morgul crosses the road from the Morannon south to Harad, in a ring of trees, by the broken statue of a king of Gondor. Frodo and Sam pass it on 10 March 3019 and see the fallen head crowned with flowers in the last light.",
+  "sources": [{ "work": "lotr", "ref": "Book IV, ch. 7 'Journey to the Cross-roads'" }]
+}

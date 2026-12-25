@@ -1,0 +1,13 @@
+{
+  "id": "dimrill-dale",
+  "name": "Dimrill Dale",
+  "names": [{ "name": "Azanulbizar", "lang": "khuzdul" }, { "name": "Nanduhirion", "lang": "sindarin" }],
+  "type": "landmark",
+  "position": { "x": 436.2, "y": -162.1, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "The valley below the Great Gates of Moria, with the Mirrormere and the springs of the Silverlode, where the Dwarves fought the Orcs of Moria in 2799 of the Third Age. The Fellowship comes down into it after Gandalf falls, on 15 January 3019.",
+  "sources": [
+    { "work": "lotr", "ref": "Book II, ch. 3 'The Ring Goes South'" },
+    { "work": "lotr", "ref": "Book II, ch. 6 'Lothlórien'" },
+    { "work": "lotr", "ref": "Appendix A, III 'Durin's Folk'" }
+  ]
+}

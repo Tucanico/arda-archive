@@ -1,0 +1,8 @@
+{
+  "id": "needlehole",
+  "name": "Needlehole",
+  "type": "settlement",
+  "position": { "x": -22.9, "y": 18.5, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "A village in the north of the Westfarthing, east of Nobottle.",
+  "sources": [{ "work": "lotr", "ref": "The Fellowship of the Ring, the map 'A Part of the Shire'" }]
+}

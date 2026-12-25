@@ -1,0 +1,9 @@
+{
+  "id": "west-gate",
+  "name": "West-gate",
+  "names": [{ "name": "Doors of Durin", "lang": "english" }],
+  "type": "gate",
+  "position": { "x": 355.4, "y": -152.8, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "The western door of Moria, the Doors of Durin, made by Narvi with signs drawn by Celebrimbor, which open to the Elvish word for friend. The Fellowship goes in on 13 January 3019 as the Watcher in the Water seizes Frodo, and the doors are shut behind them.",
+  "sources": [{ "work": "lotr", "ref": "Book II, ch. 4 'A Journey in the Dark'" }]
+}

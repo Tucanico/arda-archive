@@ -1,0 +1,8 @@
+{
+  "id": "willowbottom",
+  "name": "Willowbottom",
+  "type": "settlement",
+  "position": { "x": 41.7, "y": -32.7, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "A village in the south-east of the Shire, west of Deephallow and the Brandywine.",
+  "sources": [{ "work": "lotr", "ref": "The Fellowship of the Ring, the map 'A Part of the Shire'" }]
+}

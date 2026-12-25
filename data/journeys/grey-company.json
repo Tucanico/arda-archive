@@ -9,26 +9,26 @@
       "note": "Set out from the Hornburg, at Helm's Deep, after Théoden has gone."
     },
     {
-      "at": { "x": 430.4, "y": -487.4 },
+      "place": "dunharrow",
       "along": "greenway",
       "date": { "age": "third", "year": 3019, "month": 3, "day": 7 },
-      "note": "By the road under the mountains and up Harrowdale to Dunharrow (the base map's), at nightfall."
+      "note": "By the road under the mountains and up Harrowdale to Dunharrow, at nightfall."
     },
     {
-      "at": { "x": 429.0, "y": -503.3 },
+      "place": "paths-of-the-dead",
       "date": { "age": "third", "year": 3019, "month": 3, "day": 8 },
-      "note": "Take the Paths of the Dead (the base map's) at daybreak, and the Dead follow them."
+      "note": "Take the Paths of the Dead at daybreak, and the Dead follow them."
     },
     {
-      "at": { "x": 432.4, "y": -552.5 },
+      "place": "erech",
       "date": { "age": "third", "year": 3019, "month": 3, "day": 8 },
-      "note": "Come out under the mountains and reach the Stone of Erech (the base map's Erech) at midnight, where Aragorn calls the Dead to his oath."
+      "note": "Come out under the mountains and reach the Stone of Erech at midnight, where Aragorn calls the Dead to his oath."
     },
     {
-      "at": { "x": 467.0, "y": -613.7 },
+      "place": "calembel",
       "along": "erech-road",
       "date": { "age": "third", "year": 3019, "month": 3, "day": 9 },
-      "note": "Ride on to Calembel (the base map's)."
+      "note": "Ride on to Calembel."
     },
     {
       "at": { "x": 493.0, "y": -614.0 },
@@ -36,10 +36,10 @@
       "note": "Cross the Ringló. Placed by eye on the river where the road to Lebennin begins."
     },
     {
-      "at": { "x": 539.4, "y": -708.0 },
+      "place": "linhir",
       "along": "lebennin-road",
       "date": { "age": "third", "year": 3019, "month": 3, "day": 11 },
-      "note": "At Linhir (the base map's) the enemy flees before the Dead; they cross into Lebennin."
+      "note": "At Linhir the enemy flees before the Dead; they cross into Lebennin."
     },
     {
       "place": "pelargir",

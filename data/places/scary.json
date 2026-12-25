@@ -1,0 +1,8 @@
+{
+  "id": "scary",
+  "name": "Scary",
+  "type": "settlement",
+  "position": { "x": 22.2, "y": 20.1, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "A village among the hills north of the East Road, with a quarry near it.",
+  "sources": [{ "work": "lotr", "ref": "The Fellowship of the Ring, the map 'A Part of the Shire'" }]
+}

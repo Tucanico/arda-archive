@@ -1,0 +1,9 @@
+{
+  "id": "paths-of-the-dead",
+  "name": "Paths of the Dead",
+  "names": [{ "name": "Dark Door", "lang": "english" }],
+  "type": "gate",
+  "position": { "x": 429.0, "y": -503.3, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "The road under the mountains from Dunharrow to Erech, entered by the Dark Door below the Dwimorberg and haunted by the Dead, oath-breakers whom Isildur cursed. Aragorn and the Grey Company go through on 8 March 3019, and the Dead follow them.",
+  "sources": [{ "work": "lotr", "ref": "Book V, ch. 2 'The Passing of the Grey Company'" }]
+}

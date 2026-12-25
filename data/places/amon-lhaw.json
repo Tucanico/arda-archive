@@ -1,0 +1,9 @@
+{
+  "id": "amon-lhaw",
+  "name": "Amon Lhaw",
+  "names": [{ "name": "Hill of Hearing", "lang": "english" }],
+  "type": "hill",
+  "position": { "x": 606.8, "y": -456.6, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "The Hill of Hearing on the eastern shore of Nen Hithoel, facing Amon Hen across the water, where in the days of the great kings watch was kept.",
+  "sources": [{ "work": "lotr", "ref": "Book II, ch. 9 'The Great River'" }]
+}

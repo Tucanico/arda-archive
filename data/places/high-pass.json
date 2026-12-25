@@ -1,0 +1,11 @@
+{
+  "id": "high-pass",
+  "name": "High Pass",
+  "type": "pass",
+  "position": { "x": 434.3, "y": 24.6, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "The pass over the Misty Mountains east of Rivendell, by which the road goes over to the Vales of Anduin; in Frodo's day the Beornings keep it open. In 2941 Thorin's company shelters from a storm in a cave below it and is taken by goblins.",
+  "sources": [
+    { "work": "hobbit", "ref": "ch. 4 'Over Hill and Under Hill'" },
+    { "work": "lotr", "ref": "Book II, ch. 1 'Many Meetings'" }
+  ]
+}

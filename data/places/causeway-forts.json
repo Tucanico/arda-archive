@@ -1,0 +1,8 @@
+{
+  "id": "causeway-forts",
+  "name": "Causeway Forts",
+  "type": "fortress",
+  "position": { "x": 696.1, "y": -587.7, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "The towers where the walled road from Osgiliath passes the Rammas Echor, the outer wall of the Pelennor. Faramir's rearguard is driven from them before the host of Minas Morgul in March 3019, and Faramir is carried back to the City wounded.",
+  "sources": [{ "work": "lotr", "ref": "Book V, ch. 4 'The Siege of Gondor'" }]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "halifirien",
+  "name": "Halifirien",
+  "names": [{ "name": "Amon Anwar", "lang": "sindarin", "meaning": "hill of awe" }],
+  "type": "hill",
+  "position": { "x": 535.6, "y": -537.3, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "The westernmost of Gondor's beacon-hills, in the Firien Wood on the border of Rohan. Under its old name, Amon Anwar, it is where Cirion of Gondor and Eorl swore the oath of friendship between their peoples.",
+  "sources": [
+    { "work": "lotr", "ref": "Book V, ch. 1 'Minas Tirith'" },
+    { "work": "unfinished-tales", "ref": "Part Three, 'Cirion and Eorl and the Friendship of Gondor and Rohan'" }
+  ]
+}

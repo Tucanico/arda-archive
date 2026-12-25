@@ -1,0 +1,8 @@
+{
+  "id": "calenhad",
+  "name": "Calenhad",
+  "type": "hill",
+  "position": { "x": 538.4, "y": -556.7, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "One of the seven beacon-hills of Gondor along the northern feet of the White Mountains, whose fires carry a call for help from Minas Tirith to Rohan; the sixth of them from the City, the last before the Halifirien on the border. Pippin sees the beacons lit as he rides to the City with Gandalf in March 3019.",
+  "sources": [{ "work": "lotr", "ref": "Book V, ch. 1 'Minas Tirith'" }]
+}

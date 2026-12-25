@@ -1,0 +1,9 @@
+{
+  "id": "amon-hen",
+  "name": "Amon Hen",
+  "names": [{ "name": "Hill of Sight", "lang": "english" }],
+  "type": "hill",
+  "position": { "x": 581.4, "y": -460.5, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "The Hill of Sight on the western shore of Nen Hithoel, with a high seat built in Gondor's days. Frodo sits there wearing the Ring on 26 February 3019, feels the Eye seek him, and decides to go on alone.",
+  "sources": [{ "work": "lotr", "ref": "Book II, ch. 10 'The Breaking of the Fellowship'" }]
+}

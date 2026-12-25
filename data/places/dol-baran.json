@@ -1,0 +1,8 @@
+{
+  "id": "dol-baran",
+  "name": "Dol Baran",
+  "type": "hill",
+  "position": { "x": 309.5, "y": -411.4, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "A hill at the southern end of the Misty Mountains, south of Isengard, where Théoden's company camps on the night of 5 March 3019 and Pippin looks into the palantír of Orthanc.",
+  "sources": [{ "work": "lotr", "ref": "Book III, ch. 11 'The Palantír'" }]
+}

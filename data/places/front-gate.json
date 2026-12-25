@@ -1,0 +1,11 @@
+{
+  "id": "front-gate",
+  "name": "Front Gate",
+  "type": "gate",
+  "position": { "x": 750.0, "y": 123.6, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "The great gate on the south side of the Lonely Mountain, out of which the River Running flows; Smaug went in and out by it. In 2941 Thorin's company walls it up against the armies gathering in the valley.",
+  "sources": [
+    { "work": "hobbit", "ref": "ch. 1 'An Unexpected Party'" },
+    { "work": "hobbit", "ref": "ch. 15 'The Gathering of the Clouds'" }
+  ]
+}

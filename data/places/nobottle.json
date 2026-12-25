@@ -1,0 +1,8 @@
+{
+  "id": "nobottle",
+  "name": "Nobottle",
+  "type": "settlement",
+  "position": { "x": -32.6, "y": 17.4, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "A village at the north-western edge of the Westfarthing, at the end of the road north from Waymeet.",
+  "sources": [{ "work": "lotr", "ref": "The Fellowship of the Ring, the map 'A Part of the Shire'" }]
+}

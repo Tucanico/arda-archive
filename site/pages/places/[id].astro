@@ -35,7 +35,10 @@ const said = (n: (typeof p.names)[number]) => [n.lang, n.meaning && `"${n.meanin
 
     <h2>On the map</h2>
     <p class="small">{p.placed}</p>
-    <a class="to-map" href={`/?place=${p.id}`}>Show {p.name} on the map</a>
+    <p class="map-links">
+      <a class="to-map" href={`/?place=${p.id}`}>Show {p.name} on the map</a>
+      <a class="to-map route" href={`/?to=${p.id}`}>Directions to {p.name}</a>
+    </p>
 
     {
       p.journeys.length > 0 && (

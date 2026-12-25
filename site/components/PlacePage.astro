@@ -62,9 +62,14 @@
     color: #6b5d4b;
     font: 14px/1.45 system-ui, sans-serif;
   }
+  .page .map-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 6px 0 0;
+  }
   .page .to-map {
     display: inline-block;
-    margin-top: 6px;
     padding: 8px 14px;
     border-radius: 6px;
     background: #26211c;
@@ -75,6 +80,17 @@
   .page .to-map:hover,
   .page .to-map:focus-visible {
     background: #3a322a;
+  }
+  /* the way there: the same button, outlined */
+  .page .to-map.route {
+    padding: 6.5px 12.5px;
+    border: 1.5px solid #26211c;
+    background: none;
+    color: #26211c;
+  }
+  .page .to-map.route:hover,
+  .page .to-map.route:focus-visible {
+    background: rgb(38 33 28 / 0.08);
   }
   @media (max-width: 480px) {
     .page article {

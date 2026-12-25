@@ -1,0 +1,11 @@
+{
+  "id": "beorns-hall",
+  "name": "Beorn's Hall",
+  "type": "dwelling",
+  "position": { "x": 539.0, "y": 45.8, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "The wooden hall of Beorn, the skin-changer, among his gardens and pastures east of the Anduin. Thorin's company stays there in 2941, and Bilbo and Gandalf spend Yule there on the way home.",
+  "sources": [
+    { "work": "hobbit", "ref": "ch. 7 'Queer Lodgings'" },
+    { "work": "hobbit", "ref": "ch. 18 'The Return Journey'" }
+  ]
+}

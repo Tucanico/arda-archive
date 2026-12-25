@@ -1,0 +1,8 @@
+{
+  "id": "isenmouthe",
+  "name": "Isenmouthe",
+  "type": "gate",
+  "position": { "x": 775.0, "y": -519.8, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "The fortified narrows at the south of Udûn, where the spurs of the Ashen Mountains and the Mountains of Shadow close in, barred by a wall and towers. Frodo and Sam, driven along with a company of Orcs, slip away in the press before it on 19 March 3019.",
+  "sources": [{ "work": "lotr", "ref": "Book VI, ch. 2 'The Land of Shadow'" }]
+}

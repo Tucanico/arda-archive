@@ -1,0 +1,8 @@
+{
+  "id": "woodhall",
+  "name": "Woodhall",
+  "type": "settlement",
+  "position": { "x": 38.2, "y": -8.2, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "A village of the Eastfarthing under the Woody End, near which Frodo, Sam and Pippin spend a night with Gildor's company of Elves in September 3018.",
+  "sources": [{ "work": "lotr", "ref": "Book I, ch. 3 'Three is Company'" }]
+}

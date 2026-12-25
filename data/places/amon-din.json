@@ -1,0 +1,8 @@
+{
+  "id": "amon-din",
+  "name": "Amon Dîn",
+  "type": "hill",
+  "position": { "x": 670.6, "y": -565.8, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "One of the seven beacon-hills of Gondor along the northern feet of the White Mountains, whose fires carry a call for help from Minas Tirith to Rohan; this is the nearest of them to the City. Pippin sees the beacons lit as he rides to the City with Gandalf in March 3019.",
+  "sources": [{ "work": "lotr", "ref": "Book V, ch. 1 'Minas Tirith'" }]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "crossings-of-poros",
+  "name": "Crossings of Poros",
+  "type": "ford",
+  "position": { "x": 712.6, "y": -740.7, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "Where the road south to Harad crosses the Poros, the river along the south of Ithilien. In 2885 of the Third Age Gondor and the Rohirrim beat the Haradrim there, and Folcred and Fastred, sons of King Folcwine of Rohan, fell.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix A, II 'The House of Eorl'" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 2885" }
+  ]
+}

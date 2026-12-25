@@ -1,0 +1,11 @@
+{
+  "id": "hand-of-saruman",
+  "name": "Hand of Saruman",
+  "type": "landmark",
+  "position": { "x": 318.3, "y": -391.8, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "A tall black pillar beside the road south of Isengard, topped by a stone hand, white with red nails, pointing north: Saruman's sign. Théoden's company passes it on 5 March 3019; by the time they leave, the Ents have thrown the hand down and broken it.",
+  "sources": [
+    { "work": "lotr", "ref": "Book III, ch. 8 'The Road to Isengard'" },
+    { "work": "lotr", "ref": "Book III, ch. 11 'The Palantír'" }
+  ]
+}

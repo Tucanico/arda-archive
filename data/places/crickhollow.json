@@ -1,0 +1,12 @@
+{
+  "id": "crickhollow",
+  "name": "Crickhollow",
+  "type": "dwelling",
+  "position": { "x": 48.7, "y": -0.9, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "The house in Buckland, not far from Bucklebury, that Frodo takes after selling Bag End, as if to live there. He leaves it for the Old Forest the next morning; Fatty Bolger stays, and flees when the Black Riders break in on 30 September 3018.",
+  "sources": [
+    { "work": "lotr", "ref": "Book I, ch. 5 'A Conspiracy Unmasked'" },
+    { "work": "lotr", "ref": "Book I, ch. 11 'A Knife in the Dark'" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 3018" }
+  ]
+}

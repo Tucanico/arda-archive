@@ -1,0 +1,11 @@
+{
+  "id": "michel-delving",
+  "name": "Michel Delving",
+  "type": "settlement",
+  "position": { "x": -34.3, "y": -5.4, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "The chief township of the Shire, on the White Downs in the Westfarthing, where the Mayor of Michel Delving, the one real officer of the Shire, has his seat. Sam is elected Mayor in the Shire year 1427.",
+  "sources": [
+    { "work": "lotr", "ref": "Prologue, 'Of the Ordering of the Shire'" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Shire Reckoning 1427" }
+  ]
+}

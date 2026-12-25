@@ -1,0 +1,11 @@
+{
+  "id": "tuckborough",
+  "name": "Tuckborough",
+  "type": "settlement",
+  "position": { "x": -0.8, "y": -15.8, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "The chief village of the Tooks' country in the Green Hill Country of the Westfarthing, with the Great Smials, the Tooks' old home, delved in its hillsides. The Thain, head of the Tooks, lives there; it is Pippin's home.",
+  "sources": [
+    { "work": "lotr", "ref": "Prologue, 'Of the Ordering of the Shire'" },
+    { "work": "lotr", "ref": "The Fellowship of the Ring, the map 'A Part of the Shire'" }
+  ]
+}

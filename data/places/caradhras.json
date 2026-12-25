@@ -1,0 +1,12 @@
+{
+  "id": "caradhras",
+  "name": "Caradhras",
+  "names": [{ "name": "Redhorn", "lang": "english" }, { "name": "Barazinbar", "lang": "khuzdul" }],
+  "type": "peak",
+  "position": { "x": 407.3, "y": -119.0, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "One of the three great peaks above Moria, named for its red stone. Snow on its slopes drives the Fellowship back from the Redhorn Gate on 12 January 3019.",
+  "sources": [
+    { "work": "lotr", "ref": "Book II, ch. 3 'The Ring Goes South'" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 3019" }
+  ]
+}

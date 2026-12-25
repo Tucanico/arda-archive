@@ -20,28 +20,28 @@
       "note": "Down to the Ford and up to Rivendell, where they rest. On Midsummer's Eve Elrond finds the moon-letters on Thrór's map, and they leave the next morning; Midsummer falls between June and July in the Shire's reckoning."
     },
     {
-      "at": { "x": 434.3, "y": 24.6 },
-      "note": "Up into the mountains; a storm drives them into a cave near the pass (the base map's High Pass), where goblins seize them."
+      "place": "high-pass",
+      "note": "Up into the mountains; a storm drives them into a cave near the High Pass, where goblins seize them."
     },
     {
-      "at": { "x": 446.6, "y": 41.2 },
-      "note": "Dragged down to Goblin-town (the base map's). Bilbo, lost in the tunnels, finds a ring and wins his way past Gollum."
+      "place": "goblin-town",
+      "note": "Dragged down to Goblin-town. Bilbo, lost in the tunnels, finds a ring and wins his way past Gollum."
     },
     {
-      "at": { "x": 459.3, "y": 58.1 },
-      "note": "Bilbo slips out of the goblins' back gate (the base map's Goblin-gate), invisible, and finds the others."
+      "place": "goblin-gate",
+      "note": "Bilbo slips out of the goblins' back gate, invisible, and finds the others."
     },
     {
-      "at": { "x": 471.6, "y": 70.1 },
-      "note": "Treed by wolves and goblins, they are carried off by the Eagles to their eyrie (the base map's)."
+      "place": "eagles-eyrie",
+      "note": "Treed by wolves and goblins, they are carried off by the Eagles to their eyrie."
     },
     {
-      "at": { "x": 523.2, "y": 53.1 },
-      "note": "The Eagles set them down on the Carrock (the base map's)."
+      "place": "carrock",
+      "note": "The Eagles set them down on the Carrock."
     },
     {
-      "at": { "x": 539.0, "y": 45.8 },
-      "note": "Guests of Beorn in his hall (the base map's), who lends them ponies to the forest."
+      "place": "beorns-hall",
+      "note": "Guests of Beorn in his hall, who lends them ponies to the forest."
     },
     {
       "at": { "x": 553.0, "y": 100.0 },
@@ -79,9 +79,9 @@
       "note": "Placed by eye at the forest's north-western corner."
     },
     {
-      "at": { "x": 539.0, "y": 45.8 },
+      "place": "beorns-hall",
       "date": { "age": "third", "year": 2941, "month": 12, "day": 30, "approx": true },
-      "note": "Spends Yule at Beorn's (the base map's hall) and stays till spring; Yule falls at the turn of the year."
+      "note": "Spends Yule at Beorn's hall and stays till spring; Yule falls at the turn of the year."
     },
     {
       "place": "rivendell",

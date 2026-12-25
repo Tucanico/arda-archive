@@ -1,0 +1,8 @@
+{
+  "id": "bucklebury-ferry",
+  "name": "Bucklebury Ferry",
+  "type": "landmark",
+  "position": { "x": 47.4, "y": -5.2, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "The Brandybucks' ferry over the Brandywine between the Marish and Buckland, a flat boat worked across the river. Frodo, Sam, Pippin and Merry cross on it at dusk on 25 September 3018, as a Black Rider comes down to the landing behind them.",
+  "sources": [{ "work": "lotr", "ref": "Book I, ch. 5 'A Conspiracy Unmasked'" }]
+}

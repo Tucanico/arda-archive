@@ -1,0 +1,11 @@
+{
+  "id": "ford-of-bruinen",
+  "name": "Ford of Bruinen",
+  "type": "ford",
+  "position": { "x": 388.9, "y": -0.6, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "The ford of the East Road over the Bruinen, the Loudwater, below Rivendell. Frodo crosses it ahead of the Nine on 20 October 3018, and the river rises in flood and sweeps them away.",
+  "sources": [
+    { "work": "lotr", "ref": "Book I, ch. 12 'Flight to the Ford'" },
+    { "work": "lotr", "ref": "Book II, ch. 1 'Many Meetings'" }
+  ]
+}

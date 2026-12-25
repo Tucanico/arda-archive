@@ -1,0 +1,8 @@
+{
+  "id": "overhill",
+  "name": "Overhill",
+  "type": "settlement",
+  "position": { "x": -2.9, "y": 4.2, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "A village just north of Hobbiton, beyond the Hill.",
+  "sources": [{ "work": "lotr", "ref": "The Fellowship of the Ring, the map 'A Part of the Shire'" }]
+}

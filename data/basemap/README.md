@@ -153,7 +153,8 @@ A feature that gets an entry in `data/features/` leaves this file. So far: the c
 East Road. Bree, Weathertop, Rivendell, the Grey Havens and the Tower Hills took their positions, and
 their names left the file with them, as did "The Shire" and "Lake Evendim", which the entries name. On
 2026-12-25 the file's 13 cities and 12 towns became entries in `data/places/` and left it the same way, with
-their positions as they stood, moves included.
+their positions as they stood, moves included, and later that day 77 of its sites. Eight places remain in it:
+Sarn Ford, Lond Daer, the Old Ford, the Harlond of Lindon, Framsburg, Ost-in-Edhil, the Entwade and Ethring.
 
 ## The extended map's lands (`merp.json`)
 

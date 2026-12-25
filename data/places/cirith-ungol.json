@@ -1,0 +1,11 @@
+{
+  "id": "cirith-ungol",
+  "name": "Cirith Ungol",
+  "type": "pass",
+  "position": { "x": 759.6, "y": -581.0, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "The pass of the Spider over the Mountains of Shadow above Minas Morgul, watched by a tower that Gondor built to keep enemies in Mordor, held by Orcs in the Third Age. Orcs carry Frodo to the tower on 13 March 3019, and Sam finds him there the next day.",
+  "sources": [
+    { "work": "lotr", "ref": "Book VI, ch. 1 'The Tower of Cirith Ungol'" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 3019" }
+  ]
+}

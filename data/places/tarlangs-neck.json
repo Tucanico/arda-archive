@@ -1,0 +1,8 @@
+{
+  "id": "tarlangs-neck",
+  "name": "Tarlang's Neck",
+  "type": "pass",
+  "position": { "x": 480.4, "y": -562.8, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "The way over a neck of the hills from the vale of Erech into Lamedon, taken by Aragorn's company and the Shadow Host on 9 March 3019.",
+  "sources": [{ "work": "lotr", "ref": "Book V, ch. 2 'The Passing of the Grey Company'" }]
+}

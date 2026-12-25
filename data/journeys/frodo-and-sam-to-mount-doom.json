@@ -4,9 +4,9 @@
   "travellers": ["Frodo Baggins", "Samwise Gamgee"],
   "stops": [
     {
-      "at": { "x": 585.6, "y": -466.2 },
+      "place": "parth-galen",
       "date": { "age": "third", "year": 3019, "month": 2, "day": 26 },
-      "note": "Frodo slips away from the Company with the Ring, and Sam catches him at the boats. Parth Galen as the base map has it."
+      "note": "Frodo slips away from the Company with the Ring, and Sam catches him at the boats."
     },
     {
       "at": { "x": 602.0, "y": -456.0 },
@@ -39,9 +39,9 @@
       "note": "Hide in sight of the Black Gate, find it shut, and leave at dusk to go south by Gollum's other way. Placed by eye."
     },
     {
-      "at": { "x": 710.7, "y": -544.4 },
+      "place": "henneth-annun",
       "date": { "age": "third", "year": 3019, "month": 3, "day": 7 },
-      "note": "Taken by Faramir's men in Ithilien to the hidden refuge of Henneth Annûn (the base map's), which they leave the next day."
+      "note": "Taken by Faramir's men in Ithilien to the hidden refuge of Henneth Annûn, which they leave the next day."
     },
     {
       "at": { "x": 723.0, "y": -584.0 },
@@ -49,9 +49,9 @@
       "note": "Come at dusk to the woods above the road, a little north of the Cross-roads. Placed by eye."
     },
     {
-      "at": { "x": 728.0, "y": -591.7 },
+      "place": "cross-roads",
       "date": { "age": "third", "year": 3019, "month": 3, "day": 10 },
-      "note": "Pass the Cross-roads (the base map's) in the dark of the sunless day."
+      "note": "Pass the Cross-roads in the dark of the sunless day."
     },
     {
       "place": "stairs-of-cirith-ungol",
@@ -60,14 +60,14 @@
       "note": "Up the road into the Morgul Vale, where they see the host set out from Minas Morgul, then up the Stairs."
     },
     {
-      "at": { "x": 756.1, "y": -583.3 },
+      "place": "shelobs-lair",
       "date": { "age": "third", "year": 3019, "month": 3, "day": 12 },
-      "note": "Gollum leads them into Shelob's Lair (the base map's); Shelob stings Frodo, and Sam, thinking him dead, takes the Ring."
+      "note": "Gollum leads them into Shelob's Lair; Shelob stings Frodo, and Sam, thinking him dead, takes the Ring."
     },
     {
-      "at": { "x": 759.6, "y": -581.0 },
+      "place": "cirith-ungol",
       "date": { "age": "third", "year": 3019, "month": 3, "day": 13 },
-      "note": "Orcs carry Frodo to the tower that guards the pass, the base map's Cirith Ungol; Sam finds him there the next day."
+      "note": "Orcs carry Frodo to the tower that guards the pass of Cirith Ungol; Sam finds him there the next day."
     },
     {
       "at": { "x": 765.0, "y": -580.0 },
@@ -85,10 +85,10 @@
       "note": "Come down to the road in sight of the Isenmouthe, and are driven along it in a troop of Orcs. Placed by eye."
     },
     {
-      "at": { "x": 775.0, "y": -519.8 },
+      "place": "isenmouthe",
       "along": "isenmouthe-road",
       "date": { "age": "third", "year": 3019, "month": 3, "day": 19 },
-      "note": "Slip away in the crowd at the Isenmouthe (the base map's), and go east along the road to Barad-dûr."
+      "note": "Slip away in the crowd at the Isenmouthe, and go east along the road to Barad-dûr."
     },
     {
       "at": { "x": 804.0, "y": -511.0 },

@@ -1,0 +1,11 @@
+{
+  "id": "ravenhill",
+  "name": "Ravenhill",
+  "type": "hill",
+  "position": { "x": 752.3, "y": 113.6, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "A spur of the Lonely Mountain south of the Front Gate, with an old look-out post of the Dwarves. Bilbo stands there with the Elves in the Battle of Five Armies, until a stone knocks him senseless.",
+  "sources": [
+    { "work": "hobbit", "ref": "ch. 11 'On the Doorstep'" },
+    { "work": "hobbit", "ref": "ch. 17 'The Clouds Burst'" }
+  ]
+}

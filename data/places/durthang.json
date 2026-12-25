@@ -1,0 +1,8 @@
+{
+  "id": "durthang",
+  "name": "Durthang",
+  "type": "fortress",
+  "position": { "x": 735.9, "y": -535.3, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "An old castle on the inner side of the Mountains of Shadow above Udûn, held by Orcs in the War of the Ring. Frodo and Sam, on the road below it in March 3019, are swept up by an orc-company marching to the Isenmouthe.",
+  "sources": [{ "work": "lotr", "ref": "Book VI, ch. 2 'The Land of Shadow'" }]
+}

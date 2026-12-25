@@ -1,0 +1,12 @@
+{
+  "id": "brandywine-bridge",
+  "name": "Brandywine Bridge",
+  "names": [{ "name": "Bridge of Stonebows", "lang": "english" }],
+  "type": "bridge",
+  "position": { "x": 41.6, "y": 6.3, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "The bridge of the East Road over the Brandywine, at the Shire's eastern edge, built in the days of the North-kingdom. When the four hobbits come home in 3019 they find it barred with a gate.",
+  "sources": [
+    { "work": "lotr", "ref": "Prologue, 'Concerning Hobbits'" },
+    { "work": "lotr", "ref": "Book VI, ch. 8 'The Scouring of the Shire'" }
+  ]
+}
