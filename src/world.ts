@@ -40,7 +40,8 @@ export type World = {
   // size: city, town or site; alt: another name; river: the river it stands on; guess: only its area is known;
   // from and to: the days it stood from and to (dayNumber), for the page's date control; label: the side of its
   // marker its name tries first (right, left or below; above when left out)
-  PLACES: { name: string; x: number; y: number; size: string; alt?: string; river?: string; guess?: true; from?: number; to?: number; label?: string }[];
+  // (ours: `id`, the entry a place is, for its card and page; the base map's places have none)
+  PLACES: { name: string; x: number; y: number; size: string; id?: string; alt?: string; river?: string; guess?: true; from?: number; to?: number; label?: string }[];
   // name, x, y, kind, tier (1 shows furthest out), another name
   NAMES: [string, number, number, string, number, string?][];
   // name, kind, the river, road or range it follows, where along it (0 to 1), tier
@@ -275,7 +276,7 @@ export function buildWorld(data: Dataset, basemap: BaseMap, date: ArdaDate, extr
   const [first, added] = [data.places.filter((p) => p.id in ENTRY_PLACES), data.places.filter((p) => !(p.id in ENTRY_PLACES))];
   const fromEntries = (places: typeof data.places) =>
     places.map((p): World["PLACES"][number] => {
-      const place: World["PLACES"][number] = { name: p.name, x: p.position.x, y: p.position.y, size: ENTRY_PLACES[p.id] ?? "site" };
+      const place: World["PLACES"][number] = { name: p.name, x: p.position.x, y: p.position.y, size: ENTRY_PLACES[p.id] ?? "site", id: p.id };
       const alt = p.names?.[0]?.name;
       if (alt) place.alt = alt;
       if (p.position.confidence === "guess") place.guess = true;

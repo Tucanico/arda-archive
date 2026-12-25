@@ -1,0 +1,91 @@
+---
+// The look of the place pages (site/pages/places/): parchment, with Alegreya for the text, as the map writes its
+// names. A column that scrolls in the layout's main area.
+---
+
+<div class="page"><article><slot /></article></div>
+
+<style is:global>
+  .page {
+    height: 100%;
+    overflow-y: auto;
+  }
+  .page article {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 28px 20px 56px;
+    font: 18px/1.55 "Alegreya", Georgia, serif;
+  }
+  .page .crumb {
+    margin: 0 0 18px;
+    font: 14px/1.4 system-ui, sans-serif;
+  }
+  .page a {
+    color: #7a5520;
+  }
+  .page h1 {
+    margin: 0;
+    font: 44px/1.1 "Alegreya", Georgia, serif;
+  }
+  .page .alt {
+    margin: 6px 0 0;
+    color: #6b5d4b;
+    font-style: italic;
+  }
+  .page .meta {
+    margin: 12px 0 0;
+    color: #8a6a2a;
+    font: 13px/1.4 system-ui, sans-serif;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .page .summary {
+    margin: 18px 0 0;
+    font-size: 21px;
+    line-height: 1.5;
+  }
+  .page h2 {
+    margin: 34px 0 8px;
+    padding-top: 14px;
+    border-top: 1px solid var(--rule);
+    font: 22px/1.2 "Alegreya SC", Georgia, serif;
+  }
+  .page ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .page li + li {
+    margin-top: 10px;
+  }
+  .page .small {
+    color: #6b5d4b;
+    font: 14px/1.45 system-ui, sans-serif;
+  }
+  .page .to-map {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 8px 14px;
+    border-radius: 6px;
+    background: #26211c;
+    color: #efe6d2;
+    font: 600 14px/1.3 system-ui, sans-serif;
+    text-decoration: none;
+  }
+  .page .to-map:hover,
+  .page .to-map:focus-visible {
+    background: #3a322a;
+  }
+  @media (max-width: 480px) {
+    .page article {
+      padding-top: 20px;
+      font-size: 17px;
+    }
+    .page h1 {
+      font-size: 36px;
+    }
+    .page .summary {
+      font-size: 19px;
+    }
+  }
+</style>

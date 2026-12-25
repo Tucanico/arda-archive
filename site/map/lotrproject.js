@@ -16,6 +16,7 @@ import * as THREE from "three";
 import { createModels } from "./models.js";
 import { createSearch } from "./search.js";   // ours
 import { createDirections, routeWorld, overland } from "./directions.js";   // ours
+import { createCard } from "./card.js";   // ours
 
 // Their data, which their code reads as a global. startMap sets it before anything reads it.
 let GEO;
@@ -1900,6 +1901,20 @@ function createLabels(THREE, canvas, items, env) {
       if (x >= b[0] - 3 && x <= b[2] + 3 && y >= b[1] - 3 && y <= b[3] + 3) { hovered = L; break; }
     }
   }
+  // ours: the place under a screen point, if one is showing there: its marker (or model) or its name, the nearest
+  //    marker where several are
+  function placeAt(x, y) {
+    let best = null, bestD = Infinity;
+    for (const L of items) {
+      if (!L.dot || !L.live || L.alpha < 0.25 || !shows(L)) continue;
+      const b = L.box, d = Math.hypot(x - L.sx, y - L.sy), iw = L.icon ? (L.icon.w * L.scale) / 2 : 0;
+      const onName = x >= b[0] - 3 && x <= b[2] + 3 && y >= b[1] - 3 && y <= b[3] + 3;
+      const onModel = L.icon && Math.abs(x - L.sx) < iw && y < L.sy + 3 && y > L.sy - L.icon.h * L.scale;
+      if (d > 12 && !onName && !onModel) continue;
+      if (d < bestD) { best = L; bestD = d; }
+    }
+    return best;
+  }
   // ours: setIcons, the places' models on or off; off, a place with a model is a dot like the others (L.iconBox: models.js)
   const setIcons = (b) => { for (const L of items) if (L.iconBox) L.icon = b ? L.iconBox : null; };
   // ours: setChosen, the place chosen in the search bar (or null)
@@ -1907,7 +1922,7 @@ function createLabels(THREE, canvas, items, env) {
   // ours: setEnds, a route's start and end (or nulls), and whether the end has its pin (not once a traveller stands there)
   let pin = true;
   const setEnds = (a, b, withPin = true) => { ends[0] = a; ends[1] = b; pin = withPin; };
-  return { update, rebuild, resize, pick, hover, setEnabled: (b) => { enabled = b; }, setGuesses: (b) => { guesses = b; }, setDate: (n) => { when = n; }, setIcons, setChosen, setEnds, shows, items };
+  return { update, rebuild, resize, pick, placeAt, hover, setEnabled: (b) => { enabled = b; }, setGuesses: (b) => { guesses = b; }, setDate: (n) => { when = n; }, setIcons, setChosen, setEnds, shows, items };
 }
 
 // ───────────────────────── Journeys ─────────────────────────
@@ -2343,7 +2358,7 @@ export async function startMap(element) {
 
   // ── places (ours: drawn as markers by createLabels; their small buildings are gone) ──
   const places = GEO.PLACES.map((p) => {
-    const o = { name: p.name, x: p.x, y: p.y, kind: p.size, sub: p.alt, guess: p.guess, from: p.from, to: p.to, prefer: p.label };
+    const o = { name: p.name, id: p.id, x: p.x, y: p.y, kind: p.size, sub: p.alt, guess: p.guess, from: p.from, to: p.to, prefer: p.label };
     // a place on a river stands on the river as generated here, meanders and all
     const R = p.river && W.rivers[p.river];
     if (R) {
@@ -2376,7 +2391,7 @@ export async function startMap(element) {
   for (const p of places) {
     if (p.kind === 'none') continue;
     const lake = W.lakeAt(p.x, p.y), baseY = lake ? lake.level : meshHeight(p.wx, p.wz);   // Lake-town stands on its lake
-    items.push({ text: p.name, sub: p.sub, kind: p.kind, tier: 1, wx: p.wx, wz: p.wz, baseY, lift: 1.1, above: true, dot: true, guess: p.guess, from: p.from, to: p.to, prefer: p.prefer });
+    items.push({ text: p.name, id: p.id, sub: p.sub, kind: p.kind, tier: 1, wx: p.wx, wz: p.wz, baseY, lift: 1.1, above: true, dot: true, guess: p.guess, from: p.from, to: p.to, prefer: p.prefer });
   }
   for (const nm of GEO.NAMES) {
     const wx = nm[1] - CX, wz = CY - nm[2];
@@ -2586,14 +2601,35 @@ export async function startMap(element) {
   // ours: the search bar (site/map/search.js): a place chosen there is ringed, and the view flies to it, closer if it is
   //    far, north up; beside the menu's page where it stays open (on a narrow screen the page closes)
   let lastChosen = null;
-  createSearch({ root: ui, items: labels.items, shows: labels.shows, clear: () => { lastChosen = null; labels.setChosen(null); }, go: (L) => {
+  // ours: a place's card (site/map/card.js): a place chosen in the search bar or clicked on the map opens it, ringed;
+  //    closing it takes the ring away
+  const placeCard = createCard({ root: ui, closed: () => { lastChosen = null; labels.setChosen(null); } });
+  const go = (L) => {
     const open = sheet && !sheet.hidden;
     if (open && tabbed()) ui.querySelector('.sheet-close')?.click();
     const left = open && !tabbed() ? sheet.offsetWidth : 0, dist = Math.min(controls.goal.dist, 220), k = (2 * dist * Math.tan(rad(camera.fov) / 2)) / vh;
     lastChosen = L;
     labels.setChosen(L);
     fly({ x: L.wx - (left / 2) * k, z: L.wz, dist, az: 0, pol: HOME.pol });
-  } });
+    if (L.dot) placeCard.show(L); else placeCard.hide(true);
+  };
+  createSearch({ root: ui, items: labels.items, shows: labels.shows, clear: () => { lastChosen = null; labels.setChosen(null); placeCard.hide(); }, go });
+  // a click (a press let go where it was made) on a place opens its card, and on bare land closes it
+  let press = null;
+  canvas.addEventListener('pointerdown', (e) => { press = e.isPrimary && e.button === 0 ? { x: e.clientX, y: e.clientY, t: performance.now() } : null; });
+  canvas.addEventListener('pointerup', (e) => {
+    const p = press;
+    press = null;
+    if (!p || Math.hypot(e.clientX - p.x, e.clientY - p.y) > 6 || performance.now() - p.t > 600) return;
+    const r = canvas.getBoundingClientRect(), L = labels.placeAt(e.clientX - r.left, e.clientY - r.top);
+    if (!L) { placeCard.hide(); return; }
+    lastChosen = L;
+    labels.setChosen(L);
+    placeCard.show(L);
+  });
+  // a link to the map with ?place=<id> (from a place's page) opens that place's card, the view flown to it
+  const asked = new URLSearchParams(location.search).get('place'), askedL = asked && labels.items.find((L) => L.id === asked);
+  if (askedL) go(askedL);
   // ours: the directions (site/map/directions.js), opened from the search bar with the place last chosen there as their
   //    end: the route drawn on the land in gold, its ends marked, and the view moved to take it in beside the card (on a
   //    narrow screen, between the card and the result's sheet, the menu's page closing); the traveller chosen there walks
@@ -2602,7 +2638,7 @@ export async function startMap(element) {
   createDirections({
     root: ui, items: labels.items, shows: labels.shows, chosen: () => lastChosen, at: (L) => [L.wx + CX, CY - L.wz],
     world: routeLand,
-    opened: () => { if (sheet && !sheet.hidden && tabbed()) ui.querySelector('.sheet-close')?.click(); },
+    opened: () => { placeCard.hide(true); if (sheet && !sheet.hidden && tabbed()) ui.querySelector('.sheet-close')?.click(); },
     walk: (who, ride) => { if (routeLine) { labels.setEnds(...routeEnds); models.setRoute(routeLine, who, ride); routeLine.play('route'); } },
     prepare: (who, ride) => models.prepare(who, ride),
     show: (route, a, b) => {

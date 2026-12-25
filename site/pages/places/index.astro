@@ -1,0 +1,41 @@
+---
+import PlacePage from "../../components/PlacePage.astro";
+import Base from "../../layouts/Base.astro";
+import { placeInfo } from "../../../src/places.ts";
+import { loadData } from "../../lib/dataset.ts";
+
+// Every place entry, by name, each linking to its page.
+const data = await loadData();
+const places = data.places.map((p) => placeInfo(p, data)).sort((a, b) => a.name.localeCompare(b.name, "en"));
+---
+
+<Base title="Places, Arda Archive" description="The places of Tolkien's world that the Arda Archive has entries for.">
+  <PlacePage>
+    <p class="crumb"><a href="/">The map</a></p>
+    <h1>Places</h1>
+    <p class="summary">The places the archive has an entry for, each with what the books tell of it and where.</p>
+    <ul class="index">
+      {
+        places.map((p) => (
+          <li>
+            <a href={`/places/${p.id}`}>{p.name}</a> <span class="small">{p.kind}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </PlacePage>
+</Base>
+
+<style>
+  .index {
+    margin-top: 24px;
+    columns: 2 220px;
+  }
+  .index li {
+    break-inside: avoid;
+    margin: 0 0 8px;
+  }
+  .index li + li {
+    margin-top: 0;
+  }
+</style>

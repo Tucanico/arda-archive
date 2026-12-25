@@ -32,6 +32,24 @@ const { title, description, full = false } = Astro.props;
 </html>
 
 <style is:global>
+  /* Alegreya and Alegreya SC by Huerta Tipográfica, for the map's names and the pages' text (public/fonts/). */
+  @font-face {
+    font-family: "Alegreya";
+    src: url("/fonts/alegreya-regular.woff2") format("woff2");
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Alegreya";
+    font-style: italic;
+    src: url("/fonts/alegreya-italic.woff2") format("woff2");
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Alegreya SC";
+    src: url("/fonts/alegreya-sc-regular.woff2") format("woff2");
+    font-display: swap;
+  }
+
   :root {
     --ink: #2b2620;
     --paper: #f3ecdc;

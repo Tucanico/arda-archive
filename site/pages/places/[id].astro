@@ -1,0 +1,87 @@
+---
+import PlacePage from "../../components/PlacePage.astro";
+import Base from "../../layouts/Base.astro";
+import { placeInfo } from "../../../src/places.ts";
+import { loadData } from "../../lib/dataset.ts";
+
+// A page for each place entry, at its id (an entry's id is its address: see CLAUDE.md, "Contract").
+export async function getStaticPaths() {
+  const data = await loadData();
+  return data.places.map((p) => ({ params: { id: p.id }, props: { info: placeInfo(p, data) } }));
+}
+const { info: p } = Astro.props as { info: ReturnType<typeof placeInfo> };
+const said = (n: (typeof p.names)[number]) => [n.lang, n.meaning && `"${n.meaning}"`, n.when?.toLowerCase()].filter(Boolean).join(", ");
+---
+
+<Base title={`${p.name}, Arda Archive`} description={p.summary}>
+  <PlacePage>
+    <p class="crumb"><a href="/places">Places</a></p>
+    <h1>{p.name}</h1>
+    {
+      p.names.length > 0 && (
+        <p class="alt">
+          {p.names.map((n, i) => (
+            <>
+              {i > 0 && " · "}
+              {n.name}
+              {said(n) && ` (${said(n)})`}
+            </>
+          ))}
+        </p>
+      )
+    }
+    <p class="meta">{[p.kind, p.when].filter(Boolean).join(" · ")}</p>
+    <p class="summary">{p.summary}</p>
+
+    <h2>On the map</h2>
+    <p class="small">{p.placed}</p>
+    <a class="to-map" href={`/?place=${p.id}`}>Show {p.name} on the map</a>
+
+    {
+      p.journeys.length > 0 && (
+        <>
+          <h2>Journeys</h2>
+          <ul>
+            {p.journeys.map((j) => (
+              <li>
+                <b>{j.name}</b>
+                <span class="small">
+                  {" "}
+                  ({j.who}
+                  {j.when && `, ${j.when}`})
+                </span>
+                {j.note && <div>{j.note}</div>}
+              </li>
+            ))}
+          </ul>
+        </>
+      )
+    }
+    {
+      p.events.length > 0 && (
+        <>
+          <h2>Events</h2>
+          <ul>
+            {p.events.map((e) => (
+              <li>
+                <b>{e.name}</b> <span class="small">({e.when})</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )
+    }
+
+    <h2>Sources</h2>
+    <ul class="small">
+      {
+        p.sources.map((s) => (
+          <li>
+            <cite>{s.title}</cite>, {s.ref}
+            {s.note && <div>{s.note}</div>}
+          </li>
+        ))
+      }
+    </ul>
+  </PlacePage>
+</Base>

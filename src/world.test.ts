@@ -99,14 +99,14 @@ test("a world in LotR Project's shape from the entries in force and the base map
   assert.deepEqual(w.LAKES["rhun"]?.slice(0, 5), [1172, -225, 93, 75, 0]);
   assert.equal((w.LAKES["rhun"]?.[5] as unknown[]).length, 3);
   assert.deepEqual(w.MARSH, [[20, -5, 10, 5]]);
-  // Places: the first entries with their size and other name, base map places with theirs and their river,
+  // Places: the first entries with their size, id and other name, base map places with theirs and their river,
   // then the other entries; entries and base map places alike are flagged when their position is a guess.
   assert.deepEqual(w.PLACES, [
-    { name: "Hobbiton", x: 0, y: 0, size: "city" },
-    { name: "Rivendell", x: 398, y: 11, size: "city", alt: "Imladris" },
+    { name: "Hobbiton", x: 0, y: 0, size: "city", id: "hobbiton" },
+    { name: "Rivendell", x: 398, y: 11, size: "city", id: "rivendell", alt: "Imladris" },
     { name: "Tharbad", x: -80, y: 20, size: "site", river: "brandywine", label: "below" },
     { name: "Sarn Ford", x: -60, y: 40, size: "site", guess: true },
-    { name: "Gamwich", x: 10, y: 30, size: "site", guess: true },
+    { name: "Gamwich", x: 10, y: 30, size: "site", id: "gamwich", guess: true },
   ]);
   // Names on a point, names along a line, and the names of entries that are areas.
   assert.deepEqual(w.NAMES[0], ["Eriador", 75, -170, "realm", 1]);

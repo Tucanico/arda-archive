@@ -7,7 +7,8 @@ It is a data set in `data/` with a validator, and an [Astro](https://astro.build
 shows it (a map page; an extended map at `/extended` that adds lands from Iron Crown Enterprises'
 map for Middle-earth Role Playing and cities from its modules; and a map of the earlier ages at `/ages/first` and
 `/ages/second`, with Beleriand, Númenor and Aman traced from Christopher Tolkien's maps and J.R.R. Tolkien's sketch;
-see [data/basemap/README.md](data/basemap/README.md)). The data format is described in
+see [data/basemap/README.md](data/basemap/README.md)); and a page for each place entry at `/places/<id>`, listed at
+`/places`). The data format is described in
 [docs/data-model.md](docs/data-model.md). The map is LotR Project's 3D view, their code used with their
 permission ([site/map/lotrproject.js](site/map/lotrproject.js)), drawn with
 [three.js](https://threejs.org) from `data/`, which [src/world.ts](src/world.ts) turns into the shape their
@@ -15,6 +16,8 @@ code reads (served as `/world.json`). The browser builds the land from it when t
 journeys) is our own, as their permission asks.
 
 The great places have small 3D models of ours in place of their markers ([site/map/places3d.js](site/map/places3d.js)),
+a click on a place, or choosing it in the search, opens its card, which for a place entry tells what the entry has and
+links to its page ([site/map/card.js](site/map/card.js), from `/places.json`, made by [src/places.ts](src/places.ts)),
 a search bar finds the places on each map by their names and other names, and the names of its lands, seas, rivers and
 ranges ([site/map/search.js](site/map/search.js), [src/search.ts](src/search.ts)), directions on every map find the way
 between two places across the land, on foot or by horse, or by ship between havens where no way over the land joins
