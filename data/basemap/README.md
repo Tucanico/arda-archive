@@ -125,9 +125,9 @@ The copies were made by one-off scripts that aren't kept: from now on the file i
   Upbourn, Underharrow and Dunharrow all show at mid zoom; nothing moved.
 - Umbar and Lond Daer moved onto the coast on 2026-12-25, at the user's go, so that ships of the directions can
   reach them. Umbar is a haven behind "the great cape and land-locked firth of Umbar" (Appendix A, I iv); theirs
-  stood 73 miles from the sea. Ours stands 69 miles north-west of it, 4 miles from the shore at the head of the bay
-  that the cape closes on the south, the nearest the map comes to a land-locked firth: the coast was not changed, and
-  draws no firth. Lond Daer is Aldarion's haven at the mouth of the Gwathló (*Unfinished Tales*, "Aldarion and
+  stood 73 miles from the sea. The firth is ours, drawn into the coast (the `middle-earth` entry) where the bay under
+  their cape turns south: a mouth about 10 miles wide and a basin some 25 miles long and 20 wide, reaching south-east
+  into the land. Ours stands at its head, 3 miles from the water, 43 miles north-north-west of theirs. Lond Daer is Aldarion's haven at the mouth of the Gwathló (*Unfinished Tales*, "Aldarion and
   Erendis"); theirs stood some 50 miles up the river. Ours is 49 miles south-south-west of it, on the east bank where the
   river meets the sea; the books don't say which bank. The earlier ages' map has both where this one has them.
 

@@ -17,6 +17,12 @@ If the time is unknown, omit it: `## YYYY-MM-DD — type(scope): summary`.
 
 ---
 
+## 2026-12-25 12:40 — feat(map): the land-locked firth of Umbar, and Elendil's way to Annúminas told as the book tells it
+
+The coast now has the firth that Appendix A gives Umbar ("the great cape and land-locked firth of Umbar", I iv), drawn by us into the [middle-earth](data/features/middle-earth.json) entry, which cites it: a mouth about 10 miles wide off the bay under the map's cape, opening into a basin some 25 miles long and 20 wide that reaches south-east into the land. The coast is shared, so the firth is on every map: the main, extended, First and Second Age maps. Umbar moved to the firth's head, 3 miles from the water, as the spot chosen at 11:50 now lies in the firth ([data/basemap/lotrproject.json](data/basemap/lotrproject.json), [scripts/ages/places.mjs](scripts/ages/places.mjs), [data/basemap/ages.json](data/basemap/ages.json) rebuilt), and the Second Age's haven model faces the firth ([site/map/places3d.js](site/map/places3d.js)). Ships of the directions come in through the mouth (Rómenna to Umbar, 1512 miles). On the Second Age's map, whose route cells are about 10 miles wide, the ship's line clips the mouth's western corner by about a mile. Recorded in [data/basemap/README.md](data/basemap/README.md).
+
+The note on Elendil's stop at Annúminas said he went "over the Blue Mountains"; on our map none lie between Mithlond and Annúminas. *The Silmarillion* ("Of the Rings of Power and the Third Age") has him go up the Lhûn, with his realm beyond Ered Luin. The note now reads "Up the Lhûn into Eriador, beyond the Blue Mountains, ...", and adds Lake Evendim ([scripts/ages/journeys.mjs](scripts/ages/journeys.mjs)).
+
 ## 2026-12-25 11:50 — feat(map): Tuor in the First Age's directions, Umbar and Lond Daer on the coast, journey legs over the land
 
 Tuor joins the travellers who can walk or ride a route of the First Age's directions ([site/components/ArdaMap.astro](site/components/ArdaMap.astro)), with a portrait framed like the others' ([public/models/people/faces/tuor.jpg](public/models/people/faces/tuor.jpg)) and a dun horse of ours, its cloth his shield's blue ([site/map/horses.js](site/map/horses.js)): the books give him no horse.

@@ -72,7 +72,9 @@
               [513.4, -838.9], [512.6, -849.7], [516.5, -856.6], [519.2, -865.9], [518.0, -870.5], [513.0, -876.3], [508.8, -885.9], [509.5, -899.7],
               [512.2, -908.2], [512.6, -913.6], [509.2, -925.5], [508.4, -933.6], [509.4, -936.5], [513.8, -939.0], [513.8, -943.6], [508.0, -948.3],
               [501.3, -957.7], [493.2, -958.8], [489.5, -964.0], [481.6, -971.5], [474.1, -974.8], [471.8, -985.2], [466.8, -995.2], [457.8, -1006.6],
-              [450.6, -1009.1], [449.9, -1011.4], [451.0, -1014.1], [448.5, -1018.1], [440.2, -1020.6], [437.9, -1032.6], [435.1, -1036.2], [429.3, -1038.2],
+              [450.6, -1009.1], [449.9, -1011.4], [451.0, -1014.1], [448.5, -1018.1], [440.2, -1020.6],
+              [438.4, -1030.5], [439.5, -1035.5], [442.5, -1040.5], [447.0, -1045.0], [451.0, -1050.5], [452.5, -1056.0], [450.0, -1060.5], [445.0, -1062.0],
+              [439.0, -1059.5], [434.0, -1055.0], [430.5, -1049.5], [429.0, -1043.5], [429.5, -1038.5], [426.5, -1036.6],
               [413.1, -1033.1], [397.7, -1032.4], [377.3, -1038.5], [366.9, -1035.8], [361.5, -1032.0], [339.6, -1033.1], [337.5, -1043.0], [337.5, -1073.4],
               [334.0, -1091.5], [322.4, -1109.6], [317.0, -1114.2], [323.0, -1117.1], [333.0, -1118.6], [336.3, -1123.8], [334.8, -1129.6], [331.9, -1132.5],
               [317.4, -1141.1], [315.1, -1151.5], [312.2, -1154.8], [302.2, -1156.7], [296.4, -1159.4], [285.3, -1171.4], [269.5, -1181.0], [266.6, -1185.4],
@@ -98,7 +100,7 @@
         ]
       },
       "confidence": "conjecture",
-      "note": "Coast copied from LotR Project's map (lotrproject.com/map), with their permission, cut off at the edges of their map. The second shape is the island of Himling, the third Tol Fuin."
+      "note": "Coast copied from LotR Project's map (lotrproject.com/map), with their permission, cut off at the edges of their map, but for the land-locked firth of Umbar, which is ours (2026-12-25): its mouth about 10 miles wide off the bay under the cape, its basin some 25 miles long into the land. The second shape is the island of Himling, the third Tol Fuin."
     }
   ],
   "summary": "The great land east of the Sea. Since the drowning of Beleriand at the end of the First Age its north-western coast runs from the Ice Bay of Forochel down past Lindon, which the long Gulf of Lune splits in two, to the mouths of the Brandywine and the Greyflood.",
@@ -106,6 +108,7 @@
     { "work": "silmarillion", "ref": "'Of the Voyage of Eärendil and the War of Wrath'", "note": "Beleriand is broken and drowned at the end of the First Age." },
     { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Second Age 1", "note": "Foundation of the Grey Havens and of Lindon." },
     { "work": "lotr", "ref": "Book VI, ch. 9 'The Grey Havens'", "note": "The ride west past the Tower Hills to Mithlond at the head of the Gulf of Lune." },
-    { "work": "lotr", "ref": "Appendix A, I (iii) 'Eriador, Arnor, and the Heirs of Isildur'", "note": "The Ice Bay and the Cape of Forochel." }
+    { "work": "lotr", "ref": "Appendix A, I (iii) 'Eriador, Arnor, and the Heirs of Isildur'", "note": "The Ice Bay and the Cape of Forochel." },
+    { "work": "lotr", "ref": "Appendix A, I (iv) 'Gondor and the Heirs of Anárion'", "note": "The great cape and land-locked firth of Umbar." }
   ]
 }

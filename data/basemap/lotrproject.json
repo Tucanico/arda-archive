@@ -246,7 +246,7 @@
     {"type":"Feature","properties":{"kind":"place","name":"Edhellond","size":"site"},"geometry":{"type":"Point","coordinates":[420.4,-660.3]}},
     {"type":"Feature","properties":{"kind":"place","name":"Linhir","size":"site"},"geometry":{"type":"Point","coordinates":[539.4,-708.0]}},
     {"type":"Feature","properties":{"kind":"place","name":"Erech","size":"site"},"geometry":{"type":"Point","coordinates":[432.4,-552.5]}},
-    {"type":"Feature","properties":{"kind":"place","name":"Umbar","size":"city"},"geometry":{"type":"Point","coordinates":[433.0,-1042.0]}},
+    {"type":"Feature","properties":{"kind":"place","name":"Umbar","size":"city"},"geometry":{"type":"Point","coordinates":[452.4,-1060.6]}},
     {"type":"Feature","properties":{"kind":"place","name":"Ethring","size":"site"},"geometry":{"type":"Point","coordinates":[498.6,-619.5]}},
     {"type":"Feature","properties":{"kind":"place","name":"Calembel","size":"site"},"geometry":{"type":"Point","coordinates":[467.0,-613.7]}},
     {"type":"Feature","properties":{"kind":"place","name":"Crossings of Erui","size":"site"},"geometry":{"type":"Point","coordinates":[672.6,-627.9]}},

@@ -69,7 +69,7 @@ const list = [
   ["second", "Osgiliath", [711.1, -593.3], "city", `ours, from ${SIL}, 'Of the Rings of Power and the Third Age' (the Citadel of the Stars, on both banks of the Anduin); ${MAIN}`, { river: "anduin" }],
   ["second", "Minas Ithil", [747.7, -591.0], "town", `ours, from ${SIL}, 'Of the Rings of Power and the Third Age' (Isildur's tower of the rising moon); ${MAIN}`],
   ["second", "Pelargir", [645.3, -721.9], "town", `ours, from Appendix B, SA 2350 (built as the chief haven of the Faithful); ${MAIN}`],
-  ["second", "Umbar", [433.0, -1042.0], "city", `ours, from Appendix B, SA 2280 (made a great fortress of Númenor); ${MAIN}`],
+  ["second", "Umbar", [452.4, -1060.6], "city", `ours, from Appendix B, SA 2280 (made a great fortress of Númenor); ${MAIN}`],
   ["second", "Barad-dûr", [870.5, -535.5], "city", `ours, from Appendix B, SA c. 1000 (Sauron begins building it); ${MAIN}`],
   ["second", "Orodruin", [817.4, -550.2], "site", `ours, from ${SIL}, 'Of the Rings of Power and the Third Age' (the Mountain of Fire where the One Ring was forged); ${MAIN}`, { alt: "Mount Doom" }],
 ];

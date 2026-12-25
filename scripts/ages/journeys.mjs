@@ -66,7 +66,7 @@ const list = [
       { place: "Rómenna", year: 3319, note: "Elendil's ships wait off the east of the isle; at the Downfall the storm drives them away east." },
       // out of the bay of Rómenna, over the sea and into the Gulf of Lhûn, south of the headland at its mouth
       { place: "Mithlond", by: [[-866, -500], [-852, -508], [-770, -520], [-350, -36], [-260, -30], [-200, -20]], note: "Cast up on the coasts of Lindon, the ships come up the Gulf of Lhûn, and Gil-galad befriends them." },
-      { place: "Annúminas", year: 3320, route: "land", note: "Up the Lhûn and over the Blue Mountains: Elendil founds the North-kingdom, Arnor, and dwells at Annúminas." },
+      { place: "Annúminas", year: 3320, route: "land", note: "Up the Lhûn into Eriador, beyond the Blue Mountains, Elendil founds the North-kingdom, Arnor, and dwells at Annúminas beside Lake Evendim." },
     ],
   },
   {
