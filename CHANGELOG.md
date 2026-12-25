@@ -17,6 +17,10 @@ If the time is unknown, omit it: `## YYYY-MM-DD — type(scope): summary`.
 
 ---
 
+## 2026-12-25 13:10 — feat(site): a favicon, the compass star
+
+The site had no favicon. Its mark is now an eight-pointed star, as on an old map's compass rose, gold on the map menu's dark brown (`#d6a94e` on `#26211c`), chosen by the user from six options. It is drawn on a 32-pixel grid ([public/favicon.svg](public/favicon.svg)), with a 16, 32 and 48 pixel [favicon.ico](public/favicon.ico) for browsers that take no SVG icon, and a square 180 pixel [apple-touch-icon.png](public/apple-touch-icon.png) for phones' home screens, which round the corners themselves. The PNG and ICO files were made from the SVG with rsvg-convert and Pillow. All pages get them from the shared layout ([site/layouts/Base.astro](site/layouts/Base.astro)).
+
 ## 2026-12-25 12:40 — feat(map): the land-locked firth of Umbar, and Elendil's way to Annúminas told as the book tells it
 
 The coast now has the firth that Appendix A gives Umbar ("the great cape and land-locked firth of Umbar", I iv), drawn by us into the [middle-earth](data/features/middle-earth.json) entry, which cites it: a mouth about 10 miles wide off the bay under the map's cape, opening into a basin some 25 miles long and 20 wide that reaches south-east into the land. The coast is shared, so the firth is on every map: the main, extended, First and Second Age maps. Umbar moved to the firth's head, 3 miles from the water, as the spot chosen at 11:50 now lies in the firth ([data/basemap/lotrproject.json](data/basemap/lotrproject.json), [scripts/ages/places.mjs](scripts/ages/places.mjs), [data/basemap/ages.json](data/basemap/ages.json) rebuilt), and the Second Age's haven model faces the firth ([site/map/places3d.js](site/map/places3d.js)). Ships of the directions come in through the mouth (Rómenna to Umbar, 1512 miles). On the Second Age's map, whose route cells are about 10 miles wide, the ship's line clips the mouth's western corner by about a mile. Recorded in [data/basemap/README.md](data/basemap/README.md).
