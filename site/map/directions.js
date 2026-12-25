@@ -1,6 +1,7 @@
 // ours: directions on the map, in the search bar's place (site/components/ArdaMap.astro): from one place to another
-// across the land as the map has it (src/route.ts), on foot or by horse, with the miles, the days and the stages.
-import { buildGrid, findRoute, nearestOn, PACE } from "../../src/route.ts";
+// across the land as the map has it (src/route.ts), on foot or by horse, and by ship where no way over the land joins
+// them, with the miles, the days and the stages.
+import { buildGrid, findRoute, nearestOn, PACE, SEA } from "../../src/route.ts";
 import { autocomplete } from "./search.js";
 
 // The rivers the books cross only at fords, bridges and ferries, or where a road or path crosses them: the Brandywine
@@ -56,6 +57,16 @@ const OLD_FORD = [536.5, 23.4];
 // The first two are ways only to and from Gondolin (`only`): a route that neither starts nor ends there never passes
 // through the hidden city, in by one and out by the other.
 const DRY_RIVER = [-638, 227.5], THORONATH = [-620.7, 298], ANACH = [[-590, 265], [-612, 236.5]];
+// The havens, where a route that must go by sea takes ship and comes ashore. In the First Age, Brithombar and
+// Eglarest, the Havens of the Falas (The Silmarillion, ch. 10), Círdan's haven on Balar after the Nirnaeth (ch. 20) and
+// the Havens of Sirion (ch. 24). In the Second, Rómenna and Andúnië (Akallabêth), Eldalondë (Unfinished Tales, 'A
+// Description of the Island of Númenor') and Mithlond (The Silmarillion, 'Of the Rings of Power and the Third Age'). In
+// the Third, the Grey Havens (The Return of the King, Book VI ch. 9), Forlond on the Gulf of Lune (The Fellowship of the
+// Ring's map) and Edhellond (Unfinished Tales, 'The History of Galadriel and Celeborn'). None in Aman or on Tol Eressëa,
+// which the Ban of the Valar closed to the ships of mortals (Akallabêth); not Pelargir, a haven on the Anduin and not on
+// the sea; and not Umbar or Lond Daer, which the map places far from its sea (Umbar some 130 miles inland, with no Bay
+// of Umbar on its coast; Lond Daer 45 miles up the Greyflood).
+const HAVENS = ["Brithombar", "Eglarest", "Balar", "Havens of Sirion", "Rómenna", "Andúnië", "Eldalondë", "Mithlond", "Grey Havens", "Forlond", "Edhellond"];
 // The Greenway is the map's name for the road in Eriador; beyond the Fords of Isen the map names it nothing, and so do
 // the stages.
 const NAMED_UNTIL = { greenway: "Fords of Isen" };
@@ -71,7 +82,7 @@ const PATHS = [
   { name: "the Mines of Moria", say: "through the Mines of Moria", by: [WEST_GATE, ["Great Gates", "Khazad-dûm"]], foot: true, mines: true, ages: ["second"] },
   { name: "the Hidden Way", say: "by the Hidden Way", by: [DRY_RIVER, "Gondolin"], only: "Gondolin", ages: ["first"] },
   { name: "Cirith Thoronath", say: "over Cirith Thoronath", by: ["Gondolin", THORONATH], only: "Gondolin", ages: ["first"] },
-  { name: "the Pass of Anach", say: "over the Pass of Anach", by: ANACH, ages: ["first"] },
+  { name: "the Pass of Anach", say: "over the Pass of Anach", by: [ANACH[0], "Pass of Anach", ANACH[1]], ages: ["first"] },
   { name: "the Paths of the Dead", say: "under the mountains by the Paths of the Dead", by: ["Dunharrow", "Paths of the Dead", "Erech"] },
   { name: "Tarlang's Neck", say: "over Tarlang's Neck", by: ["Erech", "Tarlang's Neck", "Calembel"] },
 ];
@@ -106,23 +117,29 @@ export function routeWorld(GEO, W, smooth = (pts) => pts) {
   ];
   const rivers = Object.values(W.rivers).map((r) => ({ id: r.id, name: riverNames[r.id] || "", pts: r.pts, w: r.w, barrier: !!BARRIERS[r.id]?.every((n) => at[n]) }));
   const crossings = Object.keys(CROSSINGS).filter((n) => at[n]).map((name) => ({ name, x: at[name][0], y: at[name][1] }));
+  const havens = HAVENS.filter((n) => at[n]).map((name) => ({ name, x: at[name][0], y: at[name][1] }));
   const land = { n: W.N, cell: W.cell, x0: W.X0, y1: W.Y1, height: W.H, coast: W.SDF, forest: woods(GEO, W), marsh: W.MARSH, lake: W.LAKE };
   // cells about 4 miles wide, or wider on a bigger map, no more than about 520 to a side (as many as the main map has)
   const step = Math.max(1, Math.round(4 / W.cell), Math.ceil(W.N / 520));
   const forests = GEO.NAMES.filter((n) => n[3] === "forest").map(([name, x, y]) => ({ name, x, y }));
   // shut: the grid without the ways only to and from a place (their cells left out, their indices kept), for the routes
   // that neither start nor end there
-  const shut = ways.some((w) => w.only) ? buildGrid(land, ways.map((w) => (w.only ? { ...w, pts: [] } : w)), rivers, crossings, step) : null;
-  return { grid: buildGrid(land, ways, rivers, crossings, step), shut, ways, rivers, crossings, forests, W };
+  const shut = ways.some((w) => w.only) ? buildGrid(land, ways.map((w) => (w.only ? { ...w, pts: [] } : w)), rivers, crossings, step, havens) : null;
+  return { grid: buildGrid(land, ways, rivers, crossings, step, havens), shut, ways, rivers, crossings, havens, forests, W };
 }
 
-// The quickest route between two points (findRoute's). It takes the ways only to and from a place only where it starts
-// or ends there, or where it finds no way without them (to another end shut in with the place).
+// The quickest route between two points (findRoute's): over the land, or by sea where no way over the land joins them.
+// It takes the ways only to and from a place only where it starts or ends there, or where it finds no way without them
+// (to another end shut in with the place).
 function routeOf(rw, p, q, horse) {
   const by = (pt) => rw.ways.some((w) => w.only && Math.hypot(w.only[0] - pt[0], w.only[1] - pt[1]) < 1);
-  const shut = rw.shut && !by(p) && !by(q) ? findRoute(rw.shut, p, q, horse, rw.crossings) : null;
-  return shut ?? findRoute(rw.grid, p, q, horse, rw.crossings);
+  const find = (ship) => (rw.shut && !by(p) && !by(q) ? findRoute(rw.shut, p, q, horse, rw.crossings, ship) : null) ?? findRoute(rw.grid, p, q, horse, rw.crossings, ship);
+  return find(false) ?? (rw.havens.length > 1 ? find(true) : null);
 }
+// the haven nearest a point, by name
+const havenAt = (rw, [x, y]) => rw.havens.reduce((a, h) => (Math.hypot(h.x - x, h.y - y) < Math.hypot(a.x - x, a.y - y) ? h : a)).name;
+// a haven's name in a sentence ("the Grey Havens", but "Mithlond")
+const sayHaven = (name) => (/Havens/.test(name) ? the(name) : name);
 
 // The terrain's woods, each weighed by its kind (WOODS), as one share for each sample.
 function woods(GEO, W) {
@@ -165,8 +182,10 @@ export function createDirections({ root, items, shows, world, at, chosen, opened
   const ends = [null, null];
   let by = "foot", found = { foot: null, horse: null }, rw = null, who = faces[0].dataset.who;
 
+  // (a route's ends are places and names on land: no sea's name)
+  const onLand = items.filter((L) => L.kind !== "sea");
   fields.forEach((box, i) => {
-    autocomplete({ box, input: inputs[i], list: lists[i], items, shows, id: `dir-opt-${i}`, choose: (L) => {
+    autocomplete({ box, input: inputs[i], list: lists[i], items: onLand, shows, id: `dir-opt-${i}`, choose: (L) => {
       ends[i] = L;
       if (!ends[1 - i]) inputs[1 - i].focus();
       update();
@@ -286,10 +305,11 @@ function passed(r, rw) {
 // a way the route really takes there: a road, or a path over its pass
 const taken = (r, rw, i) => { const w = rw.ways[i]; return w && (!w.say || passed(r, rw).has(i)) ? w : null; };
 
-// The way the route goes, in a line: the roads that carry most of it, then its passes and crossings.
+// The way the route goes, in a line: the roads that carry most of it, then its passes and crossings, and its voyages.
 function viaOf(r, rw) {
   const roads = new Map(), over = [];
   for (const run of r.runs) {
+    if (run.way === SEA) { over.push(`by ship from ${sayHaven(havenAt(rw, run.pts[0]))} to ${sayHaven(havenAt(rw, run.pts[run.pts.length - 1]))}`); continue; }
     const w = taken(r, rw, run.way);
     if (!w) continue;
     if (w.say) { if (!over.includes(w.say)) over.push(w.say); } else roads.set(w.name, (roads.get(w.name) ?? 0) + run.to - run.from);
@@ -313,6 +333,16 @@ function stagesOf(r, rw, marks, fromName, toName) {
   const milesAt = (pt) => { const n = nearestOn(r.pts, pt), i = Math.floor(n.at); return { d: n.d, on: n.pt, miles: cum[i] + (cum[Math.min(i + 1, cum.length - 1)] - cum[i]) * (n.at - i) }; };
   const out = [{ name: fromName, miles: 0, rank: 9 }];
   for (const c of r.rivers) if (!c.waded) out.push({ name: rw.crossings[c.crossing]?.name ?? cap(the(rw.rivers[c.river].name || "river")), miles: c.miles, rank: 8, over: rw.rivers[c.river].name });
+  // where it takes ship and comes ashore, the havens (but for one that is the start or the end), which are not named
+  // again as places close by or in sight
+  const ports = new Set();
+  for (const run of r.runs) {
+    if (run.way !== SEA) continue;
+    for (const [name, miles] of [[havenAt(rw, run.pts[0]), run.from], [havenAt(rw, run.pts[run.pts.length - 1]), run.to]]) {
+      ports.add(name);
+      if (name !== fromName && name !== toName) out.push({ name, miles, rank: 8 });
+    }
+  }
   // where it takes a road or path by a place, that place
   for (const run of r.runs) {
     const w = taken(r, rw, run.way);
@@ -321,6 +351,7 @@ function stagesOf(r, rw, marks, fromName, toName) {
     if (near && near.d < 6) out.push({ name: near.m.name, miles: run.from, rank: 5 });
   }
   for (const m of marks) {
+    if (ports.has(m.name)) continue;
     const n = milesAt(m.pt), big = m.kind === "city" || m.kind === "town";
     if (n.d < (big ? 3 : 4)) out.push({ name: m.name, miles: n.miles, rank: { city: 4, town: 3 }[m.kind] ?? 2 });
     else if (big && n.d < 10) out.push({ name: m.name, miles: n.miles, rank: 2, aside: `${Math.round(n.d)} miles to the ${compass(n.on, m.pt)}` });
@@ -354,7 +385,7 @@ function legOf(r, rw, a, b) {
   for (const run of r.runs) {
     const lo = Math.max(run.from, a.miles), hi = Math.min(run.to, b.miles), w = taken(r, rw, run.way);
     if (hi - lo <= 0.01) continue;
-    const key = w ? w.say ?? (w.name || (w.minor ? "lane" : "road")) : "land", last = parts[parts.length - 1];
+    const key = run.way === SEA ? "sea" : w ? w.say ?? (w.name || (w.minor ? "lane" : "road")) : "land", last = parts[parts.length - 1];
     if (last && last.key === key) last.hi = hi;
     else parts.push({ key, w, lo, hi });
   }
@@ -364,7 +395,7 @@ function legOf(r, rw, a, b) {
   kept.forEach((p, i) => {
     // the way it heads: over the whole leg for its first part, over its own length for the others
     const [lo, hi] = i ? [p.lo, p.hi] : [a.miles, b.miles], dir = hi - lo > 3 ? `${compass(pointAt(r.pts, lo), pointAt(r.pts, hi))} ` : "";
-    const t = p.w?.say ?? `${dir}${p.w ? `along ${p.w.name ? `the ${p.w.name}` : p.w.minor ? "the lane" : "the road"}` : terrainOf(r, rw, p.lo, p.hi)}`;
+    const t = p.w?.say ?? `${dir}${p.key === "sea" ? "by ship" : p.w ? `along ${p.w.name ? `the ${p.w.name}` : p.w.minor ? "the lane" : "the road"}` : terrainOf(r, rw, p.lo, p.hi)}`;
     if (said[said.length - 1] !== t) said.push(t);
   });
   let how = said.join(", then ");

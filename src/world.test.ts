@@ -122,8 +122,9 @@ test("a world in LotR Project's shape from the entries in force and the base map
       who: "Frodo, Sam",
       legs: [{ pts: [[0, 0], [200, 5]] }, { pts: [[200, 5], [300, 30], [398, 11]] }],
       dates: [(4 * 100000 + 3018) * 360 + 8 * 30 + 22, null, (4 * 100000 + 3018) * 360 + 9 * 30 + 19],
+      days: true,
     },
-    { id: "down", name: "Down", who: "Tom", legs: [{ pts: [[55, 42], [55, 40], [70, 30]], river: "withywindle" }], dates: [null, null] },
+    { id: "down", name: "Down", who: "Tom", legs: [{ pts: [[55, 42], [55, 40], [70, 30]], river: "withywindle" }], dates: [null, null], days: false },
   ]);
   assert.throws(() => buildWorld({ ...data, journeys: [{ ...data.journeys[1]!, stops: [{ at: { x: 0, y: 0 } }, { at: { x: 1, y: 1 }, along: "nowhere" }] }] }, basemap, ta(3018)), /journey "down", stop 2: no river or road "nowhere" on the map/);
 });
@@ -172,6 +173,10 @@ test("the earlier ages' map adds the lands of its age to ours, and keeps only th
     [at(-500, 150), { kind: "name", name: "Doriath", class: "realm", tier: 1, age: "first" }],
     [at(-280, 40), { kind: "name", name: "Lindon", class: "realm", tier: 1, age: "second" }],
     [at(-275, 20), { kind: "name", name: "Lhûn", class: "river", tier: 2, path: "lune", t: 0.5, age: "second" }],
+    [line([-1000, -400], [-700, -300], [-300, 0], [-260, 8]), { kind: "journey", id: "to-lindon", name: "To Lindon", travellers: "Elendil", age: "second" }],
+    [at(-260, 8), { kind: "stop", journey: "to-lindon", n: 2, along: "lune", year: 3320, note: "Up the river.", age: "second" }],
+    [at(-1000, -400), { kind: "stop", journey: "to-lindon", n: 0, place: "Armenelos", year: 3319, note: "Away.", age: "second" }],
+    [at(-300, 0), { kind: "stop", journey: "to-lindon", n: 1, note: "Ashore.", age: "second" }],
   );
   // ours with a name known only from the Third Age, Mordor's plain, the ash of Gorgoroth, the Brown Lands' ash and dry
   // ground, and Dol Guldur's ash
@@ -193,6 +198,18 @@ test("the earlier ages' map adds the lands of its age to ours, and keeps only th
   assert.equal(second.RIVERS.some((r) => r.id === "lune"), true);
   // No places, roads, borders or journeys of the Third Age, and only the names of ranges, rivers, seas, lakes and peaks.
   assert.deepEqual([first.ROADS, first.BORDERS, first.JOURNEYS], [[], [], []]);
+  // Its own journeys, each in its age: stop to stop in their order, by the bends of its line between them or along a river
+  // where a leg says so, dated by the year.
+  assert.deepEqual(second.JOURNEYS, [
+    {
+      id: "to-lindon",
+      name: "To Lindon",
+      who: "Elendil",
+      legs: [{ pts: [[-1000, -400], [-700, -300], [-300, 0]] }, { pts: [[-300, 0], [-260, 8]], river: "lune" }],
+      dates: [(3 * 100000 + 3319) * 360, null, (3 * 100000 + 3320) * 360],
+      days: false,
+    },
+  ]);
   // Its own names it keeps whole, each in its age.
   assert.deepEqual(first.NAMES, [["Doriath", -500, 150, "realm", 1]]);
   assert.deepEqual(second.NAMES, [["Lindon", -280, 40, "realm", 1]]);

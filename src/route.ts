@@ -4,8 +4,8 @@
 // then open country, then hills, woods and marshes. Mountains, the sea and lakes can't be crossed except along the
 // paths given (the passes, the mines). A river is a barrier when it is crossed only at its fords, bridges and ferries
 // (the crossings) and where a road or path crosses it. The other rivers are waded, at a delay, except at a crossing of
-// theirs. The quickest way between
-// two points over the grid is found by A*.
+// theirs. Where it is asked to (`ship`), a route may also go by sea, taking ship and coming ashore only at the havens
+// given. The quickest way between two points over the grid is found by A*.
 
 export type XY = [number, number];
 
@@ -14,6 +14,8 @@ export interface Way { name: string; pts: XY[]; minor?: boolean; path?: boolean;
 // a river; barrier: crossed only at a crossing or where a way crosses it; w: its width, which sets the delay of wading it
 export interface RiverCourse { name: string; pts: XY[]; w: number; barrier?: boolean }
 export interface Crossing { name: string; x: number; y: number }
+// a haven, where a route by sea takes ship or comes ashore
+export interface Haven { name: string; x: number; y: number }
 
 // The land as the map's terrain has it: samples on a square grid, n to a side and `cell` miles apart, the first at
 // (x0, y1), x growing with i and y falling with j. height: the terrain's; coast: the distance to the coast, above 0 on
@@ -23,11 +25,15 @@ export interface Land {
   height: ArrayLike<number>; coast: ArrayLike<number>; forest: ArrayLike<number>; marsh: ArrayLike<number>; lake: ArrayLike<number>;
 }
 
-// Road miles a day: the paces the days are counted at. On foot this fits the hobbits' legs dated in Appendix B (3018:
-// Bree to Weathertop, and Weathertop to the Last Bridge, 6 days each; on the main map's roads, 5.6). By horse it is a
-// steady pace, slower than the books' hard rides (the Rohirrim from Dunharrow to the Pelennor in 5 days, The Return of
-// the King, Book V ch. 5 and Appendix B, 3019; on the main map, 7.3).
-export const PACE = { foot: 20, horse: 40 };
+// Road miles a day: the paces the days are counted at, checked against the journeys Appendix B dates (on the main map,
+// with the days the directions give). On foot this fits the hobbits' legs (3018: Bree to Weathertop, and Weathertop to
+// the Last Bridge, 6 days each; 6 and 6) and the Company from Rivendell to Hollin (December 25 to January 8, 15 days; to
+// Ost-in-Edhil, 15). By horse it fits the rides the books date, all of them rides of war (3019: the Rohirrim from
+// Dunharrow to the Pelennor, March 10 to 15, 5 days, The Return of the King, Book V ch. 5; 5. The Grey Company from Erech
+// to Pelargir, March 8 to 13, 5 days, Book V ch. 9; 6. Théoden from Edoras to Helm's Deep, March 2 to 3; 2). The
+// Company's flight from the Great Gates to Caras Galadhon in two days (January 15 to 17) fits no steady pace (6 days at
+// this one). By ship, a sailing ship's steady run of about four knots, ours (the books time no voyage on these seas).
+export const PACE = { foot: 20, horse: 60, ship: 100 };
 
 // The time a mile takes, a road's being 1: a lane; a path over a pass; open country; hills, from a height of hillFrom up, `hill`
 // more for each unit of height above it; mountains, from that height up, barred; a wood and a marsh, at their thickest,
@@ -41,23 +47,45 @@ export interface Grid {
   way: Int16Array;      // the way through the cell (its index in ways), -1 for none
   river: Int16Array;    // the river through the cell (its index in rivers), -1 for none
   open: Uint8Array;     // 1 where a barrier river may be crossed, or a river waded elsewhere is crossed without wading
+  sea: Uint8Array;      // 1 for the open sea (not a lake)
+  port: Uint8Array;     // 1 about a haven, where a route by sea may go between the land and the sea
   ways: Way[]; rivers: RiverCourse[];
 }
+// a run of a route at sea has this for its way
+export const SEA = -2;
 
 const at = (a: ArrayLike<number>, k: number): number => a[k] ?? 0;
 const pace = (w: Way): number => (w.path ? COST.path : w.minor ? COST.lane : COST.road);
 
 // The grid, every `step` samples of the land (so its cells are `step` samples wide).
-export function buildGrid(land: Land, ways: Way[], rivers: RiverCourse[], crossings: Crossing[], step = 1): Grid {
+export function buildGrid(land: Land, ways: Way[], rivers: RiverCourse[], crossings: Crossing[], step = 1, havens: Haven[] = []): Grid {
   const n = Math.floor((land.n - 1) / step) + 1, N = n * n;
   const g: Grid = {
     n, cell: land.cell * step, x0: land.x0, y1: land.y1,
-    time: new Float32Array(N), way: new Int16Array(N).fill(-1), river: new Int16Array(N).fill(-1), open: new Uint8Array(N), ways, rivers,
+    time: new Float32Array(N), way: new Int16Array(N).fill(-1), river: new Int16Array(N).fill(-1), open: new Uint8Array(N),
+    sea: new Uint8Array(N), port: new Uint8Array(N), ways, rivers,
   };
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
-    const s = j * step * land.n + i * step, h = at(land.height, s);
-    g.time[j * n + i] = at(land.coast, s) <= 0 || at(land.lake, s) > 0.5 || h >= COST.mountain ? Infinity
+    const s = j * step * land.n + i * step, h = at(land.height, s), k = j * n + i;
+    g.sea[k] = at(land.coast, s) <= 0 && at(land.lake, s) <= 0.5 ? 1 : 0;
+    g.time[k] = at(land.coast, s) <= 0 || at(land.lake, s) > 0.5 || h >= COST.mountain ? Infinity
       : COST.open * (1 + COST.hill * Math.max(0, h - COST.hillFrom)) * (1 + COST.wood * at(land.forest, s)) * (1 + COST.marsh * at(land.marsh, s));
+  }
+  // a haven's waters and shore: 12 miles about it, and at least a cell and a half; where the cells hold none of the sea
+  // there (a haven in a firth or bay narrower than they are), its nearest sea within 40 miles, and the cells about it
+  const disc = (u: number, v: number, r: number, fn: (k: number, d: number) => void) => {
+    for (let j = Math.floor(v - r); j <= Math.ceil(v + r); j++) for (let i = Math.floor(u - r); i <= Math.ceil(u + r); i++) {
+      const d = Math.hypot(i + 0.5 - u, j + 0.5 - v);
+      if (i >= 0 && j >= 0 && i < n && j < n && d <= r + 0.5) fn(j * n + i, d);
+    }
+  };
+  for (const hv of havens) {
+    const [u, v] = gridOf(g, [hv.x, hv.y]);
+    let wet = false, near = -1, nearD = Infinity;
+    disc(u, v, Math.max(1.5, 12 / g.cell), (k) => { g.port[k] = 1; if (g.sea[k]) wet = true; });
+    if (wet) continue;
+    disc(u, v, 40 / g.cell, (k, d) => { if (g.sea[k] && d < nearD) [near, nearD] = [k, d]; });
+    if (near >= 0) disc((near % n) + 0.5, Math.floor(near / n) + 0.5, 1, (k) => { g.port[k] = 1; });
   }
   // the rivers stepped over are left out; the waded ones go first, so that a barrier river keeps a cell they share
   const order = rivers.map((_, i) => i).filter((i) => rivers[i]!.barrier || rivers[i]!.w >= COST.stream);
@@ -159,26 +187,32 @@ function stretch(line: XY[], a: XY, b: XY): XY[] {
 
 const length = (pts: XY[]): number => pts.reduce((s, p, i) => (i ? s + Math.hypot(p[0] - pts[i - 1]![0], p[1] - pts[i - 1]![1]) : 0), 0);
 
-// A stretch of a route: along a way (its index) or across country (-1), from and to (miles from the start), the
-// time it takes (road miles), and its points.
+// A stretch of a route: along a way (its index), across country (-1) or at sea (SEA), from and to (miles from the start),
+// the time it takes (road miles), and its points.
 export interface Run { way: number; from: number; to: number; time: number; pts: XY[] }
 // where the route crosses a river: a barrier at a crossing (its index) or where a way crosses it, or waded
 export interface RiverCrossing { river: number; crossing: number; waded: boolean; miles: number; pt: XY }
 export interface Route { pts: XY[]; miles: number; time: number; runs: Run[]; rivers: RiverCrossing[] }
 
 // The quickest route from one point to another, on foot or on horseback (which can't take the ways on foot only), or
-// null where there is none. The crossings are those the grid was built with, to name where the route crosses.
-export function findRoute(g: Grid, from: XY, to: XY, horse = false, crossings: Crossing[] = []): Route | null {
-  const { n, time, way, river, open, ways, rivers } = g, N = n * n;
+// null where there is none. The crossings are those the grid was built with, to name where the route crosses. ship: it
+// may go by sea, from a haven's shore out to sea and back to land at another's, a mile at sea taking what a mile on a
+// road would at the pace by ship.
+export function findRoute(g: Grid, from: XY, to: XY, horse = false, crossings: Crossing[] = [], ship = false): Route | null {
+  const { n, time, way, river, open, sea, port, ways, rivers } = g, N = n * n;
   const usable = (k: number) => way[k]! >= 0 && !(horse && ways[way[k]!]!.foot);
-  const passable = (k: number) => usable(k) || time[k]! < Infinity;
+  const afloat = (k: number) => ship && !!sea[k];
+  const passable = (k: number) => usable(k) || time[k]! < Infinity || afloat(k);
   const wall = (k: number) => river[k]! >= 0 && !!rivers[river[k]!]!.barrier && !open[k];
   const free = (k: number) => passable(k) && !wall(k);
-  const [a0, b0] = [cellOf(g, from), cellOf(g, to)], start = nearestFree(g, a0, free, b0), goal = nearestFree(g, b0, free, a0);
+  const seaMile = (horse ? PACE.horse : PACE.foot) / PACE.ship;
+  // (a route starts and ends on land, even where it may go by sea)
+  const ashore = (k: number) => free(k) && !afloat(k);
+  const [a0, b0] = [cellOf(g, from), cellOf(g, to)], start = nearestFree(g, a0, ashore, b0), goal = nearestFree(g, b0, ashore, a0);
   if (start < 0 || goal < 0) return null;
 
   const cost = new Float32Array(N).fill(Infinity), prev = new Int32Array(N).fill(-1), done = new Uint8Array(N);
-  const [gx, gy] = [goal % n, Math.floor(goal / n)];
+  const [gx, gy] = [goal % n, Math.floor(goal / n)], least = ship ? Math.min(COST.road, seaMile) : COST.road;
   const heap = new Heap();
   cost[start] = 0;
   heap.push(start, 0);
@@ -196,16 +230,25 @@ export function findRoute(g: Grid, from: XY, to: XY, horse = false, crossings: C
       if (done[b] || !free(b)) continue;
       const along = onWay && usable(b), diag = di !== 0 && dj !== 0;
       let c: number;
-      if (along) c = pace(ways[way[b]!]!);
+      if (afloat(a) || afloat(b)) {
+        // between the land and the sea only about a haven
+        if (afloat(a) !== afloat(b) && !port[a] && !port[b]) continue;
+        if (afloat(b)) c = seaMile;
+        else if (time[b]! < Infinity) c = time[b]!;
+        else continue;
+      } else if (along) c = pace(ways[way[b]!]!);
       else {
         const ta = time[a]!, tb = time[b]!;
         if (tb === Infinity) continue;   // a path where the land bars the way is entered only from its own cells
         c = ta < Infinity ? (ta + tb) / 2 : tb;
       }
       if (diag) {
-        // never between two cells that touch only at a corner where the cells beside the step are barred
-        const o1 = aj * n + bi, o2 = bj * n + ai;
-        if (along ? !(usable(o1) && !wall(o1)) && !(usable(o2) && !wall(o2)) : !free(o1) || !free(o2)) continue;
+        // never between two cells that touch only at a corner where the cells beside the step are barred (on land, the
+        // sea among them, so that no route on foot slips across a strait; a ship may pass between two corners of land, a
+        // channel narrower than the cells)
+        const o1 = aj * n + bi, o2 = bj * n + ai, dry = !afloat(a) && !afloat(b);
+        const beside = (k: number) => free(k) && (!dry || !afloat(k));
+        if (along ? !(usable(o1) && !wall(o1)) && !(usable(o2) && !wall(o2)) : !beside(o1) || !beside(o2)) continue;
         c *= Math.SQRT2;
       }
       const r = river[b]!;
@@ -214,7 +257,7 @@ export function findRoute(g: Grid, from: XY, to: XY, horse = false, crossings: C
       if (nc < cost[b]!) {
         cost[b] = nc;
         prev[b] = a;
-        heap.push(b, nc + Math.hypot(bi - gx, bj - gy) * COST.road);
+        heap.push(b, nc + Math.hypot(bi - gx, bj - gy) * least);
       }
     }
   }
@@ -222,7 +265,7 @@ export function findRoute(g: Grid, from: XY, to: XY, horse = false, crossings: C
   const cells: number[] = [];
   for (let k = goal; k >= 0; k = prev[k]!) cells.push(k);
   cells.reverse();
-  return shape(g, cells, from, to, usable, crossings);
+  return shape(g, cells, from, to, usable, crossings, ship ? seaMile : 0);
 }
 
 // The nearest cell to k that `ok` allows (k itself if it does), or -1 within 12 cells: of those as near, the one on the
@@ -242,14 +285,16 @@ function nearestFree(g: Grid, k: number, ok: (k: number) => boolean, toward: num
   return -1;
 }
 
-// The route's shape from its cells: the stretches along a way follow the way's own line, those across country run
-// through the cells' centres, straightened and then rounded, and it starts and ends at the points asked for.
-function shape(g: Grid, cells: number[], from: XY, to: XY, usable: (k: number) => boolean, crossings: Crossing[]): Route {
-  const { way, rivers, ways, time } = g;
-  // stretches of steps: along one way, or across country
+// The route's shape from its cells: the stretches along a way follow the way's own line, those across country and at sea
+// run through the cells' centres, straightened and then rounded, and it starts and ends at the points asked for.
+// seaMile: what a mile at sea takes (0 for a route by land).
+function shape(g: Grid, cells: number[], from: XY, to: XY, usable: (k: number) => boolean, crossings: Crossing[], seaMile: number): Route {
+  const { way, rivers, ways, time, sea } = g;
+  // stretches of steps: along one way, across country, or at sea (out from a haven's shore and back to another's)
   const parts: { way: number; cells: number[] }[] = [];
   for (let i = 1; i < cells.length; i++) {
-    const a = cells[i - 1]!, b = cells[i]!, w = usable(a) && usable(b) ? way[b]! : -1, last = parts[parts.length - 1];
+    const a = cells[i - 1]!, b = cells[i]!, last = parts[parts.length - 1];
+    const w = seaMile && (sea[a] || sea[b]) ? SEA : usable(a) && usable(b) ? way[b]! : -1;
     if (last && last.way === w) last.cells.push(b);
     else parts.push({ way: w, cells: [a, b] });
   }
@@ -266,7 +311,7 @@ function shape(g: Grid, cells: number[], from: XY, to: XY, usable: (k: number) =
     if (pi === 0) line[0] = from;
     if (pi === parts.length - 1) line[line.length - 1] = to;
     const seg = [pts[pts.length - 1]!, ...line], len = length(seg);
-    const unit = part.way >= 0 ? pace(ways[part.way]!)
+    const unit = part.way >= 0 ? pace(ways[part.way]!) : part.way === SEA ? seaMile
       : part.cells.reduce((s, k) => s + (time[k]! < Infinity ? time[k]! : COST.path), 0) / part.cells.length;
     runs.push({ way: part.way, from: miles, to: miles + len, time: len * unit, pts: seg });
     pts = pts.concat(line);
@@ -279,7 +324,7 @@ function shape(g: Grid, cells: number[], from: XY, to: XY, usable: (k: number) =
   for (const [ri, R] of rivers.entries()) {
     if (!R.barrier && R.w < COST.stream) continue;
     for (const [ui, run] of runs.entries()) {
-      if (!R.barrier && run.way >= 0) continue;
+      if ((!R.barrier && run.way >= 0) || run.way === SEA) continue;
       for (const c of along(run.pts, R.pts)) {
         // (a crossing named within 12 miles; across country, within the two cells a wide map's opening may take)
         let best = -1, bestD = run.way >= 0 ? 12 : Math.max(12, 2 * g.cell);

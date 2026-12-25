@@ -280,8 +280,8 @@ Middle-earth east of the Blue Mountains as the entries have it at the start of t
 entry has a First Age shape yet; in the First Age the Lhûn, its two streams, the Forlond's river and two of Lindon's
 woods are left out, as they lie under Beleriand. Only names of seas, lakes, ranges, rivers and peaks are kept from
 LotR Project's map (in the First Age none west of the Blue Mountains, and in neither age the Ice Bay of Forochel's, a
-name known only from the Third Age), and none of its places, roads, borders or journeys: the ages have places of their
-own (below). Beleriand's north is green, not pale with LotR
+name known only from the Third Age), and none of its places, roads, borders or journeys: the ages have places and
+journeys of their own (below). Beleriand's north is green, not pale with LotR
 Project's far-north cold: between Aman's coast and the Blue Mountains the map reads its cold 340 miles further south
 (`CLIMATE.milder` in [src/world.ts](../../src/world.ts)), while Araman and Middle-earth's north keep it.
 
@@ -346,14 +346,18 @@ How it was made (2026-12-23):
   shore north of the Calacirya, Valmar west of the pass beyond the Pelóri, Avallónë at Tol Eressëa's east end, and
   Formenos, which the texts put only in the north of Valinor, as a guess. The Second Age's places in Middle-earth
   (Mithlond, Ost-in-Edhil, Imladris, Annúminas, Minas Anor, Minas Ithil, Umbar, the High Pass, the Redhorn Gate and
-  others) stand where the main map has them, and so does Khazad-dûm, in both ages.
+  others) stand where the main map has them, and so does Khazad-dûm, in both ages. Added on 2026-12-25: Orfalch Echor,
+  the ravine of the Hidden Way (*Unfinished Tales*, "Of Tuor and his Coming to Gondolin"), by eye where our Hidden Way
+  climbs the Echoriath's southern wall, and the Pass of Anach (*The Silmarillion*, "Of Túrin Turambar"), at the middle of
+  its name on Christopher Tolkien's map.
 - **Names** (same day), in [scripts/ages/names.mjs](../../scripts/ages/names.mjs): Beleriand's and Númenor's realms,
   lands, forests and bays are set where Christopher Tolkien's maps write them, and every river drawn is named along
   its course. So are the ranges his map names (Ered Wethrin, Ered Lómin, the Mountains of Mithrim, Ered Gorgoroth,
   the Andram), and from the texts the Echoriath, the Iron Mountains (Ered Engrin) and the Pelóri (the Mountains of
   Aman). Aman's lands, Beleriand's own name and the Great Sea's are set by eye, and the Second Age's realms in
   Middle-earth (Lindon, Eregion, Arnor, Gondor, Mordor) about where the main map writes its own. Of the main map's
-  names the ages keep only those of seas, lakes, ranges, rivers and peaks.
+  names the ages keep only those of seas, lakes, ranges, rivers and peaks. Added on 2026-12-25: the Dry River, where
+  his map writes it.
 - **The north** (same day), in [scripts/ages/relief.mjs](../../scripts/ages/relief.mjs), none of it on Christopher
   Tolkien's map, whose top edge runs through Ard-galen. The Iron Mountains, which Morgoth reared on the borders of the
   northern cold (*The Silmarillion*, "Of Beleriand and its Realms"), are a line of ours from the coast north of
@@ -370,6 +374,15 @@ How it was made (2026-12-23):
   deadness of the Dead Marshes after the battle of 3434; off both ages' maps the Third Age's, Dol Guldur's and Angmar's
   (Appendix B), and the Withered Heath's, known only from *The Hobbit*. The marshes themselves stay. Mount Doom stands
   in the First Age without its fire and smoke, which are told of only from Sauron's time in Mordor.
+- **Journeys** (2026-12-25), in [scripts/ages/journeys.mjs](../../scripts/ages/journeys.mjs), each with its sources:
+  in the First Age Tuor and Voronwë from Vinyamar to Gondolin (*Unfinished Tales*, "Of Tuor and his Coming to
+  Gondolin"), Tuor and Idril from Gondolin over Cirith Thoronath and down the Sirion to its havens (*The Silmarillion*,
+  "Of the Fall of Gondolin") and Beren's quest of the Silmaril ("Of Beren and Lúthien"); in the Second, Elendil from
+  Númenor to Middle-earth ("Akallabêth") and Gil-galad and Elendil against Sauron (Appendix B, 3430 to 3441). A
+  journey is a line through its stops at the ages' places or at points of ours, bending where a stop's `by` points say
+  (to keep Elendil's ships at sea, and Beren south of the Echoriath and in the Pass of Sirion); the way between the
+  stops is ours. The sources give only years: the First Age's years are the Grey Annals' (*The War of the Jewels*), as
+  the Encyclopedia of Arda and other summaries give them, and a stop whose year isn't told has none.
 
 The frame runs from x -2200 to LotR Project's east edge, and from their south edge to y 800, about 350 miles past
 their north edge, so that Angband stands inside it. Beleriand, Aman and Middle-earth run on 400 miles past that edge,

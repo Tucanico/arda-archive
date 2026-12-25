@@ -22,14 +22,10 @@ const disclaimer = "Unofficial fan project, not affiliated with the Tolkien Esta
 <div class="atlas">
   <nav class="rail" aria-label="Map menu">
     <a class="brand" href="/">Arda<br />Archive</a>
-    {
-      !age && (
-        <button type="button" class="tab" data-page="journeys" aria-controls="map-sheet" aria-expanded="false">
-          <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 17c3-1 3.5-6 7-7s4.5 1.5 7-5" stroke-dasharray="2.6 2.4" /><circle cx="4" cy="17" r="2" /><circle cx="18" cy="5" r="2" /></svg>
-          <span>Journeys</span>
-        </button>
-      )
-    }
+    <button type="button" class="tab" data-page="journeys" aria-controls="map-sheet" aria-expanded="false">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 17c3-1 3.5-6 7-7s4.5 1.5 7-5" stroke-dasharray="2.6 2.4" /><circle cx="4" cy="17" r="2" /><circle cx="18" cy="5" r="2" /></svg>
+      <span>Journeys</span>
+    </button>
     <button type="button" class="tab" data-page="maps" aria-controls="map-sheet" aria-expanded="false">
       <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M3 5.5l5-1.8 6 1.8 5-1.8v13l-5 1.8-6-1.8-5 1.8z"></path><path d="M8 3.7v13M14 5.5v13"></path></svg>
       <span>Maps</span>
@@ -43,15 +39,11 @@ const disclaimer = "Unofficial fan project, not affiliated with the Tolkien Esta
 
   <div class="sheet" id="map-sheet" hidden>
     <button type="button" class="sheet-close" aria-label="Close">×</button>
-    {
-      !age && (
-        <section data-page="journeys" hidden>
-          <h2>Journeys</h2>
-          <p class="hint">Choose one to follow it, and again to take it away.</p>
-          <ul class="journey-list" />
-        </section>
-      )
-    }
+    <section data-page="journeys" hidden>
+      <h2>Journeys</h2>
+      <p class="hint">Choose one to follow it, and again to take it away.</p>
+      <ul class="journey-list" />
+    </section>
     <section data-page="maps" hidden>
       <h2>Maps</h2>
       <a class="map-choice" href="/" aria-current={extended || age ? undefined : "page"}><b>Tolkien's lands</b><span>The lands of Tolkien's maps</span></a>
@@ -130,7 +122,7 @@ const disclaimer = "Unofficial fan project, not affiliated with the Tolkien Esta
           <button type="button" role="radio" aria-checked="true" data-by="foot"><b>On foot</b><span /></button>
           <button type="button" role="radio" aria-checked="false" data-by="horse"><b>By horse</b><span /></button>
         </div>
-        <p class="dir-none" hidden>No way across the land joins these two places.</p>
+        <p class="dir-none" hidden>No way by land or sea joins these two places.</p>
       </div>
       <div class="dir-result" hidden>
         <p class="dir-sum"><span class="dir-miles" /> <span class="dir-days" /></p>
@@ -715,6 +707,10 @@ const disclaimer = "Unofficial fan project, not affiliated with the Tolkien Esta
     width: 9px;
     height: 9px;
     margin: 0;
+  }
+  /* a name has no marker on the map */
+  .search-list .mk.name {
+    background: none;
   }
   .search-list .mk.city {
     box-shadow:

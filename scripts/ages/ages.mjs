@@ -7,6 +7,7 @@ import { readMask, components, outlines, simplify, chaikin, round, sharp } from 
 import { relief } from "./relief.mjs";
 import { places } from "./places.mjs";
 import { names } from "./names.mjs";
+import { journeys } from "./journeys.mjs";
 
 const [belFile, numMask, belRivers, out, check] = process.argv.slice(2);
 const bel = JSON.parse(fs.readFileSync(belFile, "utf8")).rings;
@@ -73,6 +74,7 @@ const fc = {
     ...rel,
     ...places(),
     ...names(rel),
+    ...journeys(),
   ],
 };
 fs.writeFileSync(out, JSON.stringify(fc));

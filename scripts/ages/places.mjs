@@ -31,6 +31,8 @@ const list = [
   ["first", "Belegost", bel([2740, 965]), "town", `ours, from ${SIL}, ch. 10 (a city of the Dwarves in Ered Luin); ${CT}`],
   ["first", "Nogrod", bel([2750, 1050]), "town", `ours, from ${SIL}, ch. 10 (a city of the Dwarves in Ered Luin); ${CT}`],
   ["first", "Sarn Athrad", bel([2398, 1095]), "site", `ours, from ${SIL}, ch. 22 (the Stony Ford, where the Dwarves' road crossed the Gelion); ${CT}`],
+  ["first", "Orfalch Echor", [-637.4, 237], "site", `ours, from Unfinished Tales, 'Of Tuor and his Coming to Gondolin' (the ravine of the Hidden Way through the Encircling Mountains, with its seven gates); placed by eye where our Hidden Way (site/map/directions.js) climbs through the mountains' southern wall`],
+  ["first", "Pass of Anach", bel([1442, 502]), "site", `ours, from ${SIL}, ch. 21 (the Orcs' way down from Taur-nu-Fuin into Dimbar: "Through Anach they came, and Dimbar was taken"); ${CT}, the middle of its name`],
   ["first", "Brithiach", bel([1287, 595]), "site", `ours, from ${SIL}, ch. 18 (the ford of Sirion where Húrin and Huor, pursued by Orcs, were hidden by Ulmo's mist); ${CT}, where the road from Iant Iaur meets the Sirion`],
   ["first", "Crossings of Teiglin", bel([1122, 708]), "site", `ours, from ${SIL}, ch. 21 (where the road from the Pass of Sirion to Nargothrond crossed the Teiglin, by Finduilas's mound); ${CT}`],
   ["first", "Iant Iaur", bel([1700, 645]), "site", `ours, from Unfinished Tales, 'Narn i Hîn Húrin' (the Old Bridge over the Esgalduin on the northern border of Doriath); ${CT}`, { alt: "the Old Bridge" }],

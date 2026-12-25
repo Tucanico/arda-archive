@@ -1,11 +1,25 @@
 // ours: the search bar on the map (site/components/ArdaMap.astro). It finds the places with a marker on this map as
-// the map shows them (guessed places only with that switch on, and with a date set only those that stood then), by
-// their names and other names, as one types (src/search.ts); choosing one sends it to go(), which flies there and rings
-// its marker. Up and down move through the list, Enter chooses, Escape closes the list and then empties the bar. The
-// directions' From and To fields (site/map/directions.js) find places the same way (autocomplete).
+// the map shows them (guessed places only with that switch on, and with a date set only those that stood then), and
+// the names the map writes over its lands, realms, woods, hills, waters and seas and along its mountain ranges, by their
+// names and other names, as one types (src/search.ts); choosing one sends it to go(), which flies there and rings a
+// place's marker. Up and down move through the list, Enter chooses, Escape closes the list and then empties the bar.
+// The directions' From and To fields (site/map/directions.js) find them the same way (autocomplete).
 import { find } from "../../src/search.ts";
 
-const KIND = { city: "City", town: "Town" };
+const KIND = { city: "City", town: "Town", realm: "Realm", land: "Land", district: "Land", forest: "Forest", hills: "Hills", peak: "Peak", range: "Mountains", water: "Water", sea: "Sea" };
+
+// what can be found among the labels: the places, and the names of areas and ranges (not those along rivers and roads),
+// a name written twice (a range named along two of its lines) once
+function findable(items) {
+  const seen = new Set();
+  return items.filter((L) => {
+    if (L.dot) return true;
+    const key = `${L.kind} ${L.text}`;
+    if ((L.path && L.kind !== "range") || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
 
 export function createSearch({ root, items, shows, go, clear }) {
   const box = root.querySelector(".search");
@@ -13,10 +27,10 @@ export function createSearch({ root, items, shows, go, clear }) {
   autocomplete({ box, input: box.querySelector("input"), list: box.querySelector(".search-list"), clearBtn: box.querySelector(".search-clear"), items, shows, id: "search-opt", choose: go, cleared: clear });
 }
 
-// A field that lists the places matching what is typed in it, under it in `list`; a press outside `box` closes the
-// list. choose(L): a place's label was chosen; cleared(): the field was emptied. id: the start of its options' ids.
+// A field that lists the places and names matching what is typed in it, under it in `list`; a press outside `box`
+// closes the list. choose(L): a label was chosen; cleared(): the field was emptied. id: the start of its options' ids.
 export function autocomplete({ box, input, list, clearBtn, items, shows, id, choose: chosen, cleared }) {
-  const places = items.filter((L) => L.dot).map((L) => ({ name: L.text, alt: L.sub, kind: L.kind, L }));
+  const places = findable(items).map((L) => ({ name: L.text, alt: L.sub, kind: L.kind, L }));
   let found = [], active = -1;
 
   const open = (b) => {
@@ -39,7 +53,7 @@ export function autocomplete({ box, input, list, clearBtn, items, shows, id, cho
       if (input.value.trim()) {
         const li = document.createElement("li");
         li.className = "none";
-        li.textContent = "No place of that name on this map";
+        li.textContent = "Nothing of that name on this map";
         list.append(li);
       }
       open(!!input.value.trim() && document.activeElement === input);
@@ -51,7 +65,7 @@ export function autocomplete({ box, input, list, clearBtn, items, shows, id, cho
       li.id = `${id}-${i}`;
       li.setAttribute("role", "option");
       li.setAttribute("aria-selected", String(i === active));
-      dot.className = `mk ${f.entry.kind}`;
+      dot.className = `mk ${f.entry.L.dot ? f.entry.kind : "name"}`;
       name.className = "n";
       name.append(marked(f.entry.name, f.on === "name" ? f.at : -1, f.len));
       if (f.entry.alt) {

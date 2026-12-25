@@ -1,5 +1,5 @@
-// ours: the travellers on the journeys: Frodo, Pippin, Bilbo, Gandalf, Strider and Gimli, and for the directions on the
-// earlier ages' maps Beren, Lúthien, Túrin and Fingolfin, Elendil, Isildur and Gil-galad, on Quaternius's CC0 bodies
+// ours: the travellers on the journeys: Frodo, Pippin, Bilbo, Gandalf, Strider and Gimli, and on the earlier ages' maps
+// (their journeys and directions) Beren, Lúthien, Túrin, Fingolfin and Tuor, Elendil, Isildur and Gil-galad, on Quaternius's CC0 bodies
 // (public/models/people, its LICENSE.txt), put together on one skeleton, the outfits' (the base body gives only the
 // head and neck, and a hobbit's bare shins; the woman's base body, Lúthien's head and hands). Each has a build of its own (bones scaled, the face reshaped and painted),
 // its outfit repainted, and its own cloaks, coats, mail, hats, beards and gear made here. What each wears comes from the
@@ -101,6 +101,8 @@ const RULES = {
   elendil: (h, s, v) => near(h, 115, 50) ? [226, s * 0.5, v * 0.45] : [h, s * 0.6, v * 0.6],
   isildur: (h, s, v) => near(h, 115, 50) ? [356, s * 0.55, v * 0.5] : [h, s * 0.6, v * 0.6],
   gilgalad: (h, s, v) => near(h, 115, 50) ? [208, s * 0.28, v * 0.95] : [h, s * 0.5, v * 0.85],
+  // Tuor: the sea's grey-green (ours, for Ulmo who sent him)
+  tuor: (h, s, v) => near(h, 115, 50) ? [186, s * 0.32, v * 0.6] : [h, s * 0.6, v * 0.7],
   // Lúthien: all of it the gown's sky blue
   luthien: (h, s, v) => [210, 0.4 + 0.2 * s, Math.min(1, 0.5 + 0.5 * v)],
 };
@@ -340,15 +342,29 @@ function starShape(R, n = 8, inner = 0.4) {
   for (let k = 0; k <= 2 * n; k++) { const a = (k / (2 * n)) * Math.PI * 2, rr = k % 2 ? R * inner : R; k ? s.lineTo(Math.sin(a) * rr, Math.cos(a) * rr) : s.moveTo(0, rr); }
   return s;
 }
+// a swan's wing, flat, from its root at the origin along +x and rising, its feathers' tips along its lower edge
+function wingShape(L) {
+  const s = new THREE.Shape(), n = 5;
+  s.moveTo(0, 0); s.quadraticCurveTo(L * 0.4, L * 0.42, L, L * 0.5);
+  for (let k = 1; k <= n; k++) { const t = 1 - k / n; s.lineTo(L * (t + 0.6 / n), L * (0.5 * t + 0.02)); s.lineTo(L * t, L * 0.5 * t - L * 0.1 * Math.sin(Math.PI * t)); }
+  return s;
+}
+// a swan's wing on either side of a helm, rising back from the temples, white
+function swanWings() {
+  const g = new THREE.Group(), white = std(0xf4f4f0, { rough: 0.6, double: true }), geo = new THREE.ExtrudeGeometry(wingShape(0.24), { depth: 0.008, bevelEnabled: false });
+  for (const s of [1, -1]) g.add(mesh(geo, white, { pos: [s * 0.112 - (s < 0 ? 0.008 : 0), 1.75, 0.06], rot: [0, Math.PI / 2, 0.55] }));
+  return g;
+}
 // a round shield on the left forearm, its face out to the left and a little forward, and on it the stars given ([y, z,
-// size] in its face's plane)
-function shield(P, { r = 0.24, color = 0xb8bcc4, rim = 0x8a8e96, metal = 0.6, stars = [], star = 0xf2f4f6 } = {}) {
+// size] in its face's plane), or a swan's wing (its length)
+function shield(P, { r = 0.24, color = 0xb8bcc4, rim = 0x8a8e96, metal = 0.6, stars = [], star = 0xf2f4f6, wing } = {}) {
   const g = new THREE.Group(), disc = new THREE.Group(), trim = std(rim, { metal: 0.7, rough: 0.3 });
   disc.add(mesh(new THREE.CylinderGeometry(r, r, 0.018, 40), std(color, { metal, rough: 0.32 }), { rot: [0, 0, Math.PI / 2] }));
   disc.add(mesh(new THREE.TorusGeometry(r, 0.012, 8, 44), trim, { rot: [0, Math.PI / 2, 0] }));
   disc.add(mesh(new THREE.SphereGeometry(0.045, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), trim, { pos: [0.008, 0, 0], rot: [0, 0, -Math.PI / 2] }));
   const lit = std(star, { metal: 0.4, rough: 0.2 });
   for (const [y, z, size] of stars) disc.add(noInk(mesh(new THREE.ExtrudeGeometry(starShape(size), { depth: 0.004, bevelEnabled: false }), lit, { pos: [0.009, y, z], rot: [0, Math.PI / 2, 0] })));
+  if (wing) disc.add(noInk(mesh(new THREE.ExtrudeGeometry(wingShape(wing), { depth: 0.004, bevelEnabled: false }), lit, { pos: [0.009, -wing * 0.22, wing * 0.5], rot: [0, Math.PI / 2, 0] })));
   disc.rotation.y = -0.5;
   g.add(disc);
   return carry(P, "hand_l", g, [-0.075, -0.14, 0]);
@@ -803,6 +819,23 @@ Object.assign(CHARACTERS, {
       spear(P);
     });
   },
+
+  // Tuor (Unfinished Tales, 'Of Tuor and his Coming to Gondolin'), in the arms Turgon left in Vinyamar for Ulmo's
+  //    messenger: the long hauberk, as of silver untarnished, the helm with a swan's wing on either side, the sword in its
+  //    sheath and the shield with a swan's wing; the fair hair of Hador's house (The Silmarillion, ch. 17). Ours: the
+  //    blue of the shield and the sea's grey-green of the cloak and clothes, the helm's shape, the young face.
+  async tuor() {
+    const hairC = 0xb8954f;
+    return build({ outfit: URL.ranger, rule: RULES.tuor, ruleName: "tuor", skin: [1.12, 0.84, 0], hide: ["Pauldron", "Head_Hood"], face: face({ stubble: 0.2 }),
+      head: lordHead(0.1), scale: [1.06, 1.08, 1.06], extra: [HEAD, helmHair(hairC), hair("Eyebrows_Regular", 0x8a6a3a)] }, async (P) => {
+      mail(P, 0.46);
+      belt(P, 0x2a2420, 0xd0d5dc);
+      cloth(P, cloakGeo(0.3, { gap: 2.5, folds: 10, amp: 0.07, width: 1.08 }), std(0x3c5a5e, { double: true }), { leg: 0.75, legTo: 0.45 });
+      fix(P, "Head", helm({ color: 0xe0e4ea, rim: 0xb8bcc4, tall: 1.08, crest: swanWings() }));
+      fix(P, "pelvis", sword({ at: [0.2, 0.99, 0.09], len: 0.86, r: 0.019, grip: 0.18, guard: 0.15, sheath: 0x2a2420, chape: 0xd0d5dc, metal: 0xe2e8ee }));
+      shield(P, { color: 0x2c4a7a, rim: 0xd0d5dc, metal: 0.3, wing: 0.34, star: 0xf8f8f4 });
+    });
+  },
 });
 
 // who walks a journey: one of its travellers (and after a stop, another: one who falls or parts there, or the same
@@ -815,6 +848,13 @@ export const TRAVELLER = {
   "grey-company": [["aragorn"]],
   "merry-and-pippin": [["pippin"]],
   "bilbo-there-and-back": [["bilbo"], ["bilbo-sting", 1], ["bilbo-late", 5]],
+  // the earlier ages' (scripts/ages/journeys.mjs): Beren to Tol-in-Gaurhoth, Lúthien who frees him there on to Angband
+  //    (where she sings Morgoth asleep), and Beren from the dell, bringing the Silmaril home
+  "tuor-to-gondolin": [["tuor"]],
+  "flight-from-gondolin": [["tuor"]],
+  "quest-of-the-silmaril": [["beren"], ["luthien", 2], ["beren", 5]],
+  "elendil-from-numenor": [["elendil"]],
+  "last-alliance": [["gil-galad"]],
 };
 // a new figure of one of them: a group standing on its feet at the origin, facing +z, with userData.person (its clips,
 // its parts) and userData.update (to call after its mixer each frame)

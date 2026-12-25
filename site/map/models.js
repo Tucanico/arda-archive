@@ -1,9 +1,10 @@
 // ours: models on the map. The great places (places3d.js) stand in for their markers, and on each journey that is drawn
 // one of its travellers (characters.js) walks at the head of the line, or stands at its end; so does the traveller chosen
-// to walk a route of the directions (directions.js), or rides it on a horse of horses.js. Both have a size on the land,
-// so they grow as one comes closer, and a light of their own (the land draws with its own shaders).
+// to walk a route of the directions (directions.js), or rides it on a horse of horses.js, and at sea sails in a ship of
+// places3d.js. Both have a size on the land, so they grow as one comes closer, and a light of their own (the land draws
+// with its own shaders).
 import * as THREE from "three";
-import { MODELS, PLACE_MODELS, AGES_MODELS } from "./places3d.js";
+import { MODELS, PLACE_MODELS, AGES_MODELS, makeBoat, BOAT_DECK } from "./places3d.js";
 import { makeTraveller, TRAVELLER } from "./characters.js";
 import { makeHorse, seat, MOUNT } from "./horses.js";
 
@@ -16,7 +17,7 @@ const FACE = 4;   // miles of the line either side of a traveller that set the w
 const WALKER = [3.5, 16], NORM = { frodo: 1.4, "frodo-lorien": 1.4, pippin: 1.4, bilbo: 1.4, "bilbo-sting": 1.4, "bilbo-late": 1.4, gimli: 1.6 };
 const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
-export function createModels({ scene, camera, items, sun, journeys, routes, GEO, CX, CY, meshHeight }) {
+export function createModels({ scene, camera, items, sun, journeys, routes, GEO, CX, CY, meshHeight, atSea }) {
   // (three's lights give a white face 1/π of their intensity, and the map does no colour management: hence the numbers)
   const hemi = new THREE.HemisphereLight(0xfff2da, 0x6e5c40, 2.0), dir = new THREE.DirectionalLight(0xfff0d6, 2.3);
   dir.position.copy(sun).multiplyScalar(1000);
@@ -109,6 +110,11 @@ export function createModels({ scene, camera, items, sun, journeys, routes, GEO,
       const [x0, y0] = w.kit.pointAt(w.id, Math.max(0, reveal - span)), [x1, y1] = w.kit.pointAt(w.id, Math.min(1, reveal + span));
       const wx = x - CX, wz = CY - y;
       f.holder.position.set(wx, meshHeight(wx, wz), wz);
+      // at sea (atSea, at a point in miles), aboard a ship (places3d.js), standing on its deck, a rider's horse with them
+      const afloat = atSea(x, y);
+      if (afloat && !f.boat) { f.boat = makeBoat(); f.holder.add(f.boat); }
+      if (f.boat) f.boat.visible = afloat;
+      (f.mount ?? f.g).position.y = afloat ? BOAT_DECK : 0;
       if (Math.hypot(x1 - x0, y1 - y0) > 1e-6) f.holder.rotation.y = Math.atan2(x1 - x0, -(y1 - y0));
       // brought toward the camera by a place model's size, so that it stands in front of the place it reaches (and of a
       //    hill in the way) where it is on screen
@@ -121,7 +127,7 @@ export function createModels({ scene, camera, items, sun, journeys, routes, GEO,
       f.holder.visible = true;
       // walking while the line is being drawn, standing when it stops; a rider sits (the figure's own idle, its seat put
       //    back on the legs and arms) while the horse trots or stands
-      const moving = it.playing;
+      const moving = it.playing && !afloat;
       if (f.mount) {
         f.mount.userData.update(dt, moving);
         f.mixer.update(dt);

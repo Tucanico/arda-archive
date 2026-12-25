@@ -1779,6 +1779,7 @@ function createLabels(THREE, canvas, items, env) {
       const on = enabled && shows(L);
       let a = on ? L.st.a * (1 - sstep(L.far * 0.8, L.far, d)) : 0;
       if (L.st.near > 0) a *= sstep(L.st.near * 0.65, L.st.near, d);
+      if (L === chosen && on && !L.dot) a = Math.max(a, L.st.a);   // ours: a name chosen in the search bar shows from any distance
       // ours: a place's model (L.icon) shows from as far as a city's name, whatever its own name's range
       const m = L.icon && on ? 1 - sstep(STYLES.city.far * 0.8, STYLES.city.far, d) : 0;
       if (a < 0.01 && m < 0.01 && L.alpha < 0.01) continue;
@@ -1844,7 +1845,7 @@ function createLabels(THREE, canvas, items, env) {
       }
     }
     ctx.globalAlpha = 1;
-    if (chosen?.live && chosen.alpha > 0.05) ring(chosen);
+    if (chosen?.live && chosen.alpha > 0.05 && chosen.dot) ring(chosen);
     ends.forEach((L, i) => { if (L && (i === 0 || pin) && project(L.wx, (L.baseY + L.lift) * relief + 0.2, L.wz)) end(i, out[0], out[1]); });
   }
   // ours: a route's ends: a ring at its start, a pin at its end
@@ -2444,7 +2445,7 @@ export async function startMap(element) {
   const journeys = JourneyKit.create(THREE, GEO.JOURNEYS.map((j, i) => ({ ...j, color: JOURNEY_COLOUR, pts: JourneyKit.resample(routes[i].pts, 1.5) })), { heightAt: meshHeight, U, CX, CY, width: 2.2, vert: SHADERS.journeyVert, frag: SHADERS.journeyFrag, lanes: LANES });
   scene.add(journeys.group);
   // ours: the great places' models, and a traveller walking each journey that is drawn
-  const models = createModels({ scene, camera, items, sun: sunV, journeys, routes, GEO, CX, CY, meshHeight });
+  const models = createModels({ scene, camera, items, sun: sunV, journeys, routes, GEO, CX, CY, meshHeight, atSea: (x, y) => W.sample(W.SDF, x, y) < -1.5 });
   // their stops: a red dot in a pale rim at each, under the names
   const stops = routes.flatMap((r, i) => r.stops.map(([x, y], k) => { const wx = x - CX, wz = CY - y; return { v: new THREE.Vector3(wx, meshHeight(wx, wz) + 0.3, wz), j: i, share: r.share[k] }; }));
   // the map at a date (a dayNumber, or null for every date): each journey drawn as far as its travellers had come by
@@ -2668,7 +2669,7 @@ export async function startMap(element) {
   }
 
   // ours: the date card. With no journey on, it shows only the year: the map's own (as the page wrote it), or that of the
-  // day set. With one on, the day and the month too: the day its travellers have reached while it is drawn (the one
+  // day set. With one on, the day and the month too (where its stops give them): the day its travellers have reached while it is drawn (the one
   // started last), its last day once it is drawn, or the day set; and a bar for how far through the journeys' days it is.
   const cardDay = card && card.querySelector('.card-day'), cardMonth = card && card.querySelector('.card-month');
   const cardYear = card && card.querySelector('.card-year'), cardBar = card && card.querySelector('.card-bar i');
@@ -2689,9 +2690,10 @@ export async function startMap(element) {
   function drawCard() {
     if (!card) return;
     const on = [...shown].map((id) => index.get(id)), drawing = on.filter((i) => kit[i].playing).pop();
+    // (a journey whose stops give only years, as the earlier ages' do, shows only the year)
     let n = when, full = false;
-    if (drawing !== undefined) { n = dayAt(drawing, kit[drawing].uniforms.uReveal.value); full = true; }
-    else if (on.length) { if (n === null) n = dayAt(on[on.length - 1], 1); full = true; }
+    if (drawing !== undefined) { n = dayAt(drawing, kit[drawing].uniforms.uReveal.value); full = GEO.JOURNEYS[drawing].days; }
+    else if (on.length) { const last = on[on.length - 1]; if (n === null) { n = dayAt(last, 1); full = GEO.JOURNEYS[last].days; } else full = true; }
     full = full && n !== null;
     onCard = full ? n : null;
     const key = `${n} ${full}`;

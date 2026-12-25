@@ -68,7 +68,7 @@ export type World = {
   WARP: number;
   // Ours, not theirs: the journeys, leg by leg from stop to stop (a leg on a river names it, for their view to draw
   // it on the river as generated), and the day of each stop (dayNumber; null where the sources give none).
-  JOURNEYS: { id: string; name: string; who: string; legs: { pts: XY[]; river?: string }[]; dates: (number | null)[] }[];
+  JOURNEYS: { id: string; name: string; who: string; legs: { pts: XY[]; river?: string }[]; dates: (number | null)[]; days: boolean }[];
 };
 
 // LotR Project's frame for Middle-earth: the box their drawing covers, the square their view lays the
@@ -176,7 +176,7 @@ const BEYOND = 400;
 
 // With `extra`, the extended map: the base map's features and extra's together, in the larger frame, extra's land
 // joined to ours. With `age` as well, the earlier ages' map: extra's features of that age (those with no `age` stand
-// in both), and of ours only the lie of the land, with no roads, borders or journeys yet, and only extra's places.
+// in both), and of ours only the lie of the land, with no roads or borders, and only extra's places and journeys.
 export function buildWorld(data: Dataset, basemap: BaseMap, date: ArdaDate, extra?: BaseMap, age?: "first" | "second"): World {
   const frame = age ? AGES_FRAME : extra ? EXTENDED_FRAME : FRAME;
   const gone = (id: unknown) => (age === "first" && FIRST_AGE_GONE.has(String(id))) || (!!age && AGES_GONE.has(String(id)));
@@ -318,18 +318,46 @@ export function buildWorld(data: Dataset, basemap: BaseMap, date: ArdaDate, extr
     if (look && at) NAMES.push([e.name, at[0], at[1], look.kind, look.tier]);
   }
 
+  // The journeys: the entries' on the main and extended maps; on the earlier ages' map its own (extra's), a line for each
+  // through its stops, which may bend between them, and a point for each stop (scripts/ages/journeys.mjs: `n`, the stop's
+  // place in the order; `year`, its date in that age). `days`: whether its dates give the day, and not only the year.
   const positions = new Map(data.places.map((p) => [p.id, [p.position.x, p.position.y] as XY]));
-  const JOURNEYS = (age ? [] : data.journeys).map((j) => {
-    // The validator guarantees every stop has a known place or an `at` position.
-    const stops = j.stops.map((s) => (s.at ? [s.at.x, s.at.y] : positions.get(s.place ?? "")) as XY);
+  type Stop = { pt: XY; along?: string | undefined; date?: ArdaDate | undefined };
+  const trips: { id: string; name: string; who: string; line?: XY[]; stops: Stop[] }[] = age
+    ? base("journey").map((j) => ({
+        id: id(j),
+        name: str(j, "name") ?? "",
+        who: str(j, "travellers") ?? "",
+        line: j.geometry.type === "LineString" ? j.geometry.coordinates : [],
+        stops: base("stop")
+          .filter((s) => str(s, "journey") === id(j))
+          .sort((a, b) => (num(a, "n") ?? 0) - (num(b, "n") ?? 0))
+          .map((s) => {
+            const year = num(s, "year");
+            return { pt: point(s), along: str(s, "along"), date: year === undefined ? undefined : { age, year } };
+          }),
+      }))
+    : data.journeys.map((j) => ({
+        id: j.id,
+        name: j.name,
+        who: j.travellers.join(", "),
+        // The validator guarantees every stop has a known place or an `at` position.
+        stops: j.stops.map((s) => ({ pt: (s.at ? [s.at.x, s.at.y] : positions.get(s.place ?? "")) as XY, along: s.along, date: s.date })),
+      }));
+  const JOURNEYS = trips.map((j) => {
+    // where each stop is on the line, if it has one (its points in their order; -1 for none)
+    const way = j.line ?? [];
+    let at = 0;
+    const on = j.stops.map((s) => (at = way.findIndex((p, k) => k >= at && p[0] === s.pt[0] && p[1] === s.pt[1])));
     const legs = j.stops.slice(1).map((s, i) => {
-      const a = stops[i] as XY, b = stops[i + 1] as XY;
-      if (!s.along) return { pts: [a, b] };
+      const a = (j.stops[i] as Stop).pt, b = s.pt, p = on[i] ?? -1, q = on[i + 1] ?? -1;
+      if (!s.along) return { pts: p >= 0 && q > p ? way.slice(p, q + 1) : [a, b] };
       const river = RIVERS.find((r) => r.id === s.along), line = river ?? ROADS.find((r) => r.id === s.along);
       if (!line) throw new Error(`journey "${j.id}", stop ${i + 2}: no river or road "${s.along}" on the map`);
       return river ? { pts: follow(line.pts, a, b), river: river.id } : { pts: follow(line.pts, a, b) };
     });
-    return { id: j.id, name: j.name, who: j.travellers.join(", "), legs, dates: j.stops.map((s) => (s.date ? dayNumber(s.date) : null)) };
+    const dates = j.stops.map((s) => (s.date ? dayNumber(s.date) : null));
+    return { id: j.id, name: j.name, who: j.who, legs, dates, days: j.stops.some((s) => s.date?.month !== undefined) };
   });
 
   const world: World = {

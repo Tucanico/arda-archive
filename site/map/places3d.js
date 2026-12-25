@@ -222,6 +222,15 @@ function ship(material, { sail, wood, at = [0, 0, 0], scale = 1, turn = 0, swan 
   s.add(mesh(sg, sail, { pos: [3.2, 31, 0], rot: [0, Math.PI / 2, 0] }));
   s.position.set(...at); s.scale.setScalar(scale); s.rotation.y = turn; return s;
 }
+// ours: the ship a traveller sails in at sea (models.js), in a figure's units (metres): its bow toward +z, its mast a
+//    little ahead of the traveller, its keel at y = 0 and its deck BOAT_DECK above. The books give the ships of these
+//    voyages no look: a dark hull and a pale sail, as ours.
+export const BOAT_DECK = 0.44;
+export function makeBoat() {
+  const b = ship(mat(0x4a3a2c), { sail: mat(0xeee8d8, { double: true }), wood: mat(0x6b5034), scale: 0.09, turn: -Math.PI / 2 });
+  b.position.z = 1.2;
+  return b;
+}
 
 export const MODELS = {
   // Minas Tirith: seven walled circles cut into the Hill of Guard, one above another, and the great prow of rock between

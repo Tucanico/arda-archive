@@ -31,6 +31,7 @@ const list = [
   ["first", "Lammoth", bel([355, 250]), "land", 3, CT],
   ["first", "Talath Dirnen", bel([1040, 875]), "land", 3, CT],
   ["first", "Dimbar", bel([1368, 650]), "land", 3, CT],
+  ["first", "Dry River", bel([1245, 535]), "water", 4, `${CT}: the bed of the river that once ran out of the Encircling Mountains, by which the Hidden Way goes (Unfinished Tales, 'Of Tuor and his Coming to Gondolin')`],
   ["first", "Nan Dungortheb", bel([1560, 573]), "land", 3, CT],
   ["first", "Himlad", bel([1970, 590]), "land", 3, CT],
   ["first", "Estolad", bel([2000, 885]), "land", 3, CT],

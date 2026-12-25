@@ -18,5 +18,7 @@ Open work only. When something is done, delete it here; [CHANGELOG.md](CHANGELOG
   Lúthien's hair far longer (in ch. 19 she makes a cloak of it), and her face without the base texture's eye make-up.
 - Make the place models better ([site/map/places3d.js](site/map/places3d.js)): more of what the books describe in each,
   textures, and models for more places.
+- Check Umbar and Lond Daer against the books: the map has Umbar some 130 miles from the sea, with no Bay of Umbar on
+  its coast, and Lond Daer 45 miles up the Greyflood, so the directions can't take ship there.
 - Earlier ages' map: decide whether entries may take positions from Christopher Tolkien's maps (for now nothing from
   them goes into the entries; the map's own places and names are in [scripts/ages/](scripts/ages/)).
