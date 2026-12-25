@@ -1,6 +1,7 @@
 [
   { "id": "hobbit", "title": "The Hobbit", "author": "J.R.R. Tolkien", "published": 1937 },
   { "id": "lotr", "title": "The Lord of the Rings", "author": "J.R.R. Tolkien", "published": 1954 },
+  { "id": "map-of-middle-earth", "title": "A Map of Middle-earth", "author": "Pauline Baynes, with names and notes by J.R.R. Tolkien", "published": 1970 },
   { "id": "silmarillion", "title": "The Silmarillion", "author": "J.R.R. Tolkien", "editor": "Christopher Tolkien", "published": 1977 },
   { "id": "unfinished-tales", "title": "Unfinished Tales", "author": "J.R.R. Tolkien", "editor": "Christopher Tolkien", "published": 1980 },
   { "id": "letters", "title": "The Letters of J.R.R. Tolkien", "author": "J.R.R. Tolkien", "editor": "Humphrey Carpenter with Christopher Tolkien", "published": 1981 },

@@ -1,0 +1,8 @@
+{
+  "id": "old-ford",
+  "name": "Old Ford",
+  "type": "ford",
+  "position": { "x": 536.5, "y": 23.4, "confidence": "conjecture", "note": "Position from LotR Project's map (lotrproject.com/map), with their permission, moved by us 14 miles onto the Old Forest Road's crossing of the Anduin." },
+  "summary": "The ford by which the Old Forest Road crosses the Anduin, below the Carrock, on its way east to the eaves of Mirkwood.",
+  "sources": [{ "work": "hobbit", "ref": "the map of Wilderland" }]
+}

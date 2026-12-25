@@ -1,0 +1,11 @@
+{
+  "id": "sarn-ford",
+  "name": "Sarn Ford",
+  "type": "ford",
+  "position": { "x": 79.3, "y": -78.2, "confidence": "conjecture", "note": "Position from LotR Project's map (lotrproject.com/map), with their permission, moved by us onto the Brandywine, the river it crosses." },
+  "summary": "A ford over the Brandywine at the southern end of the Shire, watched by the Rangers of the North. On 22 September 3018 the Black Riders drive off its guard and pass into the Shire.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 3018" },
+    { "work": "unfinished-tales", "ref": "Part Three, 'The Hunt for the Ring'" }
+  ]
+}

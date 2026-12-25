@@ -185,11 +185,14 @@ const ENTRY_PLACES: Record<string, string> = {
   umbar: "city",
   "michel-delving": "site",
   "last-bridge": "site",
+  "sarn-ford": "site",
+  "lond-daer": "site",
   "high-pass": "site",
   caradhras: "site",
   "dimrill-dale": "site",
   "beorns-hall": "site",
   carrock: "site",
+  "old-ford": "site",
   "front-gate": "site",
   "fords-of-isen": "site",
   dunharrow: "site",
@@ -205,9 +208,12 @@ const ENTRY_PLACES: Record<string, string> = {
   "crossings-of-erui": "site",
   "crossings-of-poros": "site",
   isenmouthe: "site",
+  "harlond-lindon": "site",
   "west-gate": "site",
   "ford-of-bruinen": "site",
+  framsburg: "site",
   "eagles-eyrie": "site",
+  "ost-in-edhil": "site",
   "goblin-gate": "site",
   "goblin-town": "site",
   "stair-falls": "site",
@@ -250,7 +256,7 @@ const ENTRY_PLACES: Record<string, string> = {
   tookbank: "site",
   pincup: "site",
   rushy: "site",
-  "budge-ford": "site",
+  budgeford: "site",
   "bucklebury-ferry": "site",
   "amon-din": "site",
   eilenach: "site",
@@ -274,7 +280,7 @@ const ENTRY_ON_RIVER: Record<string, string> = {
 // pages): an old name (Minas Anor, Minas Ithil) or a plain translation of theirs, or another people's name.
 const ENTRY_NO_ALT = new Set([
   "minas-tirith", "minas-morgul", "barad-dur", "argonath", "brandywine-bridge", "halifirien", "henneth-annun", "tol-brandir",
-  "amon-hen", "amon-lhaw", "caradhras", "dimrill-dale", "west-gate",
+  "amon-hen", "amon-lhaw", "caradhras", "dimrill-dale", "west-gate", "lond-daer",
 ]);
 // Places that are entries whose names try another side of their marker first, where markers stand close together
 // (base map places say so with their own `label`).

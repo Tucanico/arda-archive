@@ -287,15 +287,14 @@ export function createDirections({ root, items, shows, world, at, chosen, opened
     more.textContent = `${list.length} stages`;
   }
   // to(L): a place's card's "Directions to here", L the end. pick(L): a place clicked on the map while the card is open
-  // fills its first empty field (and else changes nothing); false while it is closed, when the place's own card opens
+  // fills its first empty field, or with both filled becomes the To; false while it is closed, when the place's own card
+  // opens
   function pick(L) {
     if (card.hidden) return false;
-    const i = ends.indexOf(null);
-    if (i >= 0) {
-      ends[i] = L;
-      inputs[i].value = L.text;
-      update();
-    }
+    const i = ends[0] ? 1 : 0;
+    ends[i] = L;
+    inputs[i].value = L.text;
+    update();
     return true;
   }
   return { to: open, pick };

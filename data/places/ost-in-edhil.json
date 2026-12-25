@@ -1,0 +1,12 @@
+{
+  "id": "ost-in-edhil",
+  "name": "Ost-in-Edhil",
+  "type": "city",
+  "position": { "x": 263.3, "y": -176.3, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "The city of the Noldor in Eregion, west of Moria, where Celebrimbor and the Elven-smiths, taught by Sauron in disguise, made the Rings of Power. Sauron laid Eregion waste in 1697 of the Second Age.",
+  "sources": [
+    { "work": "unfinished-tales", "ref": "Part Two, 'The History of Galadriel and Celeborn'" },
+    { "work": "silmarillion", "ref": "'Of the Rings of Power and the Third Age'" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Second Age 1697" }
+  ]
+}

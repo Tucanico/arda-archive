@@ -1,8 +1,8 @@
 {
-  "id": "budge-ford",
-  "name": "Budge Ford",
+  "id": "budgeford",
+  "name": "Budgeford",
   "type": "settlement",
   "position": { "x": 30.4, "y": 7.0, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
-  "summary": "A village by the Water, north of the East Road near Whitfurrows; Tolkien's map of the Shire spells it Budgeford.",
+  "summary": "A village by the Water, north of the East Road near Whitfurrows.",
   "sources": [{ "work": "lotr", "ref": "The Fellowship of the Ring, the map 'A Part of the Shire'" }]
 }

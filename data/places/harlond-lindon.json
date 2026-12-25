@@ -1,0 +1,8 @@
+{
+  "id": "harlond-lindon",
+  "name": "Harlond",
+  "type": "haven",
+  "position": { "x": -245.6, "y": -62.0, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "The Elves' haven on the south shore of the Gulf of Lune, in Harlindon, across the gulf from the Forlond.",
+  "sources": [{ "work": "lotr", "ref": "the general map of Middle-earth" }]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "lond-daer",
+  "name": "Lond Daer",
+  "names": [{ "name": "Vinyalondë", "lang": "quenya", "meaning": "new haven" }],
+  "type": "haven",
+  "position": { "x": 26.2, "y": -370.2, "confidence": "conjecture", "note": "Position from LotR Project's map (lotrproject.com/map), with their permission, moved by us 49 miles south-south-west, from some 50 miles up the Greyflood to the east bank at its mouth, where the haven stood; the books don't say which bank." },
+  "summary": "The great haven of the Númenóreans at the mouth of the Greyflood, begun in the Second Age by Aldarion as Vinyalondë, the New Haven. From it they felled the forests of Eriador for the timber of their ships.",
+  "sources": [
+    { "work": "unfinished-tales", "ref": "Part Two, 'Aldarion and Erendis'" },
+    { "work": "unfinished-tales", "ref": "Part Two, 'The History of Galadriel and Celeborn'" }
+  ]
+}

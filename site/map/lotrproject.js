@@ -2615,7 +2615,7 @@ export async function startMap(element) {
   };
   createSearch({ root: ui, items: labels.items, shows: labels.shows, clear: () => { lastChosen = null; labels.setChosen(null); placeCard.hide(); }, go });
   // a click (a press let go where it was made) on a place opens its card, and on bare land closes it; with the
-  //    directions open, it fills their empty field instead
+  //    directions open, it fills their empty field instead, or with both filled changes their To
   let press = null;
   canvas.addEventListener('pointerdown', (e) => { press = e.isPrimary && e.button === 0 ? { x: e.clientX, y: e.clientY, t: performance.now() } : null; });
   canvas.addEventListener('pointerup', (e) => {

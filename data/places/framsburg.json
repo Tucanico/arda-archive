@@ -1,0 +1,12 @@
+{
+  "id": "framsburg",
+  "name": "Framsburg",
+  "type": "settlement",
+  "position": { "x": 497.0, "y": 157.1, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "A stronghold of the Éothéod, the forefathers of the Rohirrim, in their northern land by the upper Anduin, named after Fram, the lord of the Éothéod who slew Scatha, the dragon of the Grey Mountains. Its name appears only on Pauline Baynes's map of Middle-earth, for which Tolkien gave the names.",
+  "sources": [
+    { "work": "map-of-middle-earth", "ref": "Wilderland, by the upper Anduin" },
+    { "work": "lotr", "ref": "Appendix A, II 'The House of Eorl'" },
+    { "work": "unfinished-tales", "ref": "Part Three, 'Cirion and Eorl and the Friendship of Gondor and Rohan'" }
+  ]
+}
