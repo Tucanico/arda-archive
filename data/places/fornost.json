@@ -1,12 +1,14 @@
 {
   "id": "fornost",
   "name": "Fornost",
+  "names": [{ "name": "Norbury", "lang": "english" }],
   "type": "city",
   "position": { "x": 107.0, "y": 97.8, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
   "summary": "The later seat of the kings of Arnor and of Arthedain, on the North Downs. The Witch-king took it in 1974 of the Third Age and so ended the North-kingdom; the next year he was routed in battle before it.",
   "sources": [
     { "work": "lotr", "ref": "Appendix A, I (iii) 'Eriador, Arnor, and the Heirs of Isildur'" },
     { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 1974" },
-    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 1975" }
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 1975" },
+    { "work": "lotr", "ref": "Prologue, 'Of the Ordering of the Shire'" }
   ]
 }

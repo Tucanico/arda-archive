@@ -1,7 +1,7 @@
 {
   "id": "barad-dur",
   "name": "Barad-dûr",
-  "names": [{ "name": "The Dark Tower", "lang": "english" }],
+  "names": [{ "name": "The Dark Tower", "lang": "english" }, { "name": "Lugbúrz", "lang": "black-speech" }],
   "type": "tower",
   "position": { "x": 870.5, "y": -535.5, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
   "summary": "Sauron's Dark Tower in Mordor, begun about 1000 of the Second Age and levelled when he was overthrown at its end. He began to raise it again in 2951 of the Third Age, and it fell when the Ring was unmade on 25 March 3019.",
@@ -9,6 +9,7 @@
     { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Second Age 1000" },
     { "work": "silmarillion", "ref": "'Of the Rings of Power and the Third Age'" },
     { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 2951" },
-    { "work": "lotr", "ref": "Book VI, ch. 3 'Mount Doom'" }
+    { "work": "lotr", "ref": "Book VI, ch. 3 'Mount Doom'" },
+    { "work": "lotr", "ref": "Book III, ch. 3 'The Uruk-hai'" }
   ]
 }

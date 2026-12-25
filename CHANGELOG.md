@@ -17,6 +17,14 @@ If the time is unknown, omit it: `## YYYY-MM-DD — type(scope): summary`.
 
 ---
 
+## 2026-12-25 20:00 — feat(site): a box on the places page that finds a place by any of its names, and four more names
+
+The [places page](site/pages/places/index.astro) has a box that finds places as one types, by their names and all their other names, as the map's search bar does ([src/search.ts](src/search.ts)): the list keeps the places that match, best matches first, with the part that matched marked and the other name that matched beside the name ("anor" finds Minas Tirith · Minas Anor), and a line says how many there are. Emptied, the list is whole again; without scripts the box isn't shown.
+
+Four places have another name each, every one with its source added to the entry: Karningul, the Westron name of Rivendell (Appendix F, II 'On Translation'); Norbury, the hobbits' name for Fornost (Prologue, 'Of the Ordering of the Shire'); Lugbúrz, the Orcs' name for Barad-dûr ("The Uruk-hai"); and Hadhodrond, the Elves' name for Khazad-dûm (*The Silmarillion*, 'Of the Sindar'). The search bar and the directions find them; Fornost's name on the map stays one line ([src/world.ts](src/world.ts), `ENTRY_NO_ALT`), so the map is unchanged.
+
+---
+
 ## 2026-12-25 19:55 — feat(data): the Entwade and Ethring, the base map's last places, and every other name in the search
 
 The Entwade and Ethring have entries in [data/places/](data/places/), so every place on the main map is now an entry, and [data/basemap/lotrproject.json](data/basemap/lotrproject.json) holds no place of its own. The 19:40 entry was wrong to say that no text names the Entwade: Éomer names it in "The Riders of Rohan", asking that the horses he lends be brought back over it to Meduseld, and its entry cites that chapter and the map of Rohan, Gondor and Mordor. Ethring is named only on that map, which shows where the road from Linhir reaches the Ringló but not whether a town stood there; its type is "bridge", a choice of ours. Both keep the base map's positions, the Entwade on the Entwash's west bank and Ethring at the road's end by the Ringló, and the map is unchanged.

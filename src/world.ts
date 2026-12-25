@@ -280,10 +280,11 @@ const ENTRY_ON_RIVER: Record<string, string> = {
   "brandywine-bridge": "brandywine",
 };
 // Places that are entries whose map names have no second line, though they have other names (on their cards and
-// pages, and found by the search bar): an old name (Minas Anor, Minas Ithil) or a plain translation of theirs, or another people's name.
+// pages, and found by the search bar): an old name (Minas Anor, Minas Ithil) or a plain translation of theirs, or
+// another people's name.
 const ENTRY_NO_ALT = new Set([
   "minas-tirith", "minas-morgul", "barad-dur", "argonath", "brandywine-bridge", "halifirien", "henneth-annun", "tol-brandir",
-  "amon-hen", "amon-lhaw", "caradhras", "dimrill-dale", "west-gate", "lond-daer",
+  "amon-hen", "amon-lhaw", "caradhras", "dimrill-dale", "west-gate", "lond-daer", "fornost",
 ]);
 // Places that are entries whose names try another side of their marker first, where markers stand close together
 // (base map places say so with their own `label`).

@@ -4,7 +4,7 @@ import Base from "../../layouts/Base.astro";
 import { placeInfo } from "../../../src/places.ts";
 import { loadData } from "../../lib/dataset.ts";
 
-// Every place entry, by name, each linking to its page.
+// Every place entry, by name, each linking to its page, with a box that finds them by any of their names.
 const data = await loadData();
 const places = data.places.map((p) => placeInfo(p, data)).sort((a, b) => a.name.localeCompare(b.name, "en"));
 ---
@@ -14,11 +14,15 @@ const places = data.places.map((p) => placeInfo(p, data)).sort((a, b) => a.name.
     <p class="crumb"><a href="/">The map</a></p>
     <h1>Places</h1>
     <p class="summary">The places the archive has an entry for, each with what the books tell of it and where.</p>
-    <ul class="index">
+    <div class="filter" hidden>
+      <input type="search" aria-label="Find a place" placeholder="Find a place by any of its names" autocomplete="off" spellcheck="false" aria-controls="place-list" />
+    </div>
+    <p class="count small" aria-live="polite" hidden></p>
+    <ul class="index" id="place-list">
       {
         places.map((p) => (
-          <li>
-            <a href={`/places/${p.id}`}>{p.name}</a> <span class="small">{p.kind}</span>
+          <li data-names={JSON.stringify(p.names.map((n) => n.name))}>
+            <a href={`/places/${p.id}`}>{p.name}</a><i class="also" hidden /> <span class="small">{p.kind}</span>
           </li>
         ))
       }
@@ -26,7 +30,89 @@ const places = data.places.map((p) => placeInfo(p, data)).sort((a, b) => a.name.
   </PlacePage>
 </Base>
 
+<script>
+  import { find } from "../../../src/search.ts";
+
+  // The box (shown only with scripts on): as one types, the list keeps the places whose name or one of whose other
+  // names matches, as the map's search bar finds them (src/search.ts), best matches first, the part that matched marked
+  // and the other name that matched beside the name; emptied, the list is whole again, by name.
+  const box = document.querySelector<HTMLElement>(".filter");
+  const input = box?.querySelector("input");
+  const count = document.querySelector<HTMLElement>(".count");
+  const list = document.querySelector<HTMLUListElement>("#place-list");
+  if (box && input && count && list) {
+    box.hidden = false;
+    const entries = [...list.querySelectorAll("li")].map((li) => {
+      const link = li.querySelector("a")!;
+      return { li, link, also: li.querySelector<HTMLElement>(".also")!, name: link.textContent ?? "", names: JSON.parse(li.dataset.names ?? "[]") as string[] };
+    });
+    const findable = entries.map((e) => ({ name: e.name, also: e.names, e }));
+
+    // text in el, with the part at `at` (characters) of length len marked; at -1 marks nothing
+    const marked = (el: HTMLElement, text: string, at: number, len: number) => {
+      if (at < 0) { el.textContent = text; return; }
+      const m = document.createElement("mark");
+      m.textContent = text.slice(at, at + len);
+      el.replaceChildren(text.slice(0, at), m, text.slice(at + len));
+    };
+    const update = () => {
+      const found = input.value.trim() ? find(input.value, findable, findable.length) : null;
+      for (const { e } of findable) {
+        e.li.hidden = !!found;
+        e.link.textContent = e.name;
+        e.also.hidden = true;
+      }
+      if (!found) {
+        list.replaceChildren(...entries.map((e) => e.li));
+        count.hidden = true;
+        count.textContent = "";
+        return;
+      }
+      for (const f of found) {
+        const { e } = f.entry;
+        e.li.hidden = false;
+        marked(e.link, e.name, f.on === "name" ? f.at : -1, f.len);
+        if (f.on === "alt" && f.alt) {
+          e.also.hidden = false;
+          marked(e.also, ` · ${f.alt}`, f.at + 3, f.len);
+        }
+      }
+      const shown = new Set(found.map((f) => f.entry.e));
+      list.replaceChildren(...found.map((f) => f.entry.e.li), ...entries.filter((e) => !shown.has(e)).map((e) => e.li));
+      count.hidden = false;
+      count.textContent = found.length ? `${found.length} ${found.length === 1 ? "place" : "places"}` : "No place of that name.";
+    };
+    input.addEventListener("input", update);
+    // (a value the browser kept on going back)
+    if (input.value) update();
+  }
+</script>
+
 <style>
+  .filter {
+    margin-top: 22px;
+  }
+  .filter input {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 380px;
+    padding: 8px 12px;
+    color: #26211c;
+    background: #fbf7ee;
+    border: 1.5px solid #26211c;
+    border-radius: 6px;
+    font: 16px/1.3 system-ui, sans-serif;
+  }
+  .filter input::placeholder {
+    color: #8a7d6a;
+  }
+  .filter input:focus-visible {
+    outline: 2px solid #7a5520;
+    outline-offset: 2px;
+  }
+  .count {
+    margin: 10px 0 0;
+  }
   .index {
     margin-top: 24px;
     columns: 2 220px;
@@ -37,5 +123,13 @@ const places = data.places.map((p) => placeInfo(p, data)).sort((a, b) => a.name.
   }
   .index li + li {
     margin-top: 0;
+  }
+  .also {
+    color: #6b5d4b;
+  }
+  .index :global(mark) {
+    color: inherit;
+    background: #ead8a4;
+    border-radius: 2px;
   }
 </style>

@@ -8,7 +8,7 @@ shows it (a map page; an extended map at `/extended` that adds lands from Iron C
 map for Middle-earth Role Playing and cities from its modules; and a map of the earlier ages at `/ages/first` and
 `/ages/second`, with Beleriand, Númenor and Aman traced from Christopher Tolkien's maps and J.R.R. Tolkien's sketch;
 see [data/basemap/README.md](data/basemap/README.md)); and a page for each place entry at `/places/<id>`, listed at
-`/places`). The data format is described in
+`/places`, where a box finds them by any of their names). The data format is described in
 [docs/data-model.md](docs/data-model.md). The map is LotR Project's 3D view, their code used with their
 permission ([site/map/lotrproject.js](site/map/lotrproject.js)), drawn with
 [three.js](https://threejs.org) from `data/`, which [src/world.ts](src/world.ts) turns into the shape their

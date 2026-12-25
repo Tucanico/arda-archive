@@ -1,13 +1,14 @@
 {
   "id": "moria",
   "name": "Moria",
-  "names": [{ "name": "Khazad-dûm", "lang": "khuzdul" }, { "name": "Dwarrowdelf", "lang": "english" }],
+  "names": [{ "name": "Khazad-dûm", "lang": "khuzdul" }, { "name": "Dwarrowdelf", "lang": "english" }, { "name": "Hadhodrond", "lang": "sindarin" }],
   "type": "city",
   "position": { "x": 377.3, "y": -127.0, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
   "summary": "The great city of Durin's Folk, delved under the Misty Mountains from the Elder Days and abandoned in the Third Age, after the Dwarves roused the Balrog. The Fellowship crosses it from the West-gate to the Great Gates, and Gandalf falls on the Bridge of Khazad-dûm.",
   "sources": [
     { "work": "lotr", "ref": "Book II, ch. 4 'A Journey in the Dark'" },
     { "work": "lotr", "ref": "Book II, ch. 5 'The Bridge of Khazad-dûm'" },
-    { "work": "lotr", "ref": "Appendix A, III 'Durin's Folk'" }
+    { "work": "lotr", "ref": "Appendix A, III 'Durin's Folk'" },
+    { "work": "silmarillion", "ref": "'Of the Sindar'" }
   ]
 }
