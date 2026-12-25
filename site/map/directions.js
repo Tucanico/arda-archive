@@ -172,8 +172,8 @@ function woods(GEO, W) {
 
 // root: the map's interface; items and shows: the labels (as the search bar takes them); world(): routeWorld's answer,
 // asked for when the first route is; at(L): a label's map position; chosen(): the place last chosen in the search bar,
-// which opening the card puts in its To; opened(): the card opened; show(route, from, to): draw the route (null for
-// none) and its ends.
+// which opening the card puts in its To (as does a place's card, with the place); opened(): the card opened;
+// show(route, from, to): draw the route (null for none) and its ends.
 //    walk(who, ride) sends the traveller chosen (an id of characters.js) along the route shown, on foot or riding, and
 //    prepare(who, ride) makes that traveller ahead of it
 export function createDirections({ root, items, shows, world, at, chosen, opened, show, walk, prepare }) {
@@ -227,16 +227,17 @@ export function createDirections({ root, items, shows, world, at, chosen, opened
   faces.forEach((f) => { f.tabIndex = f.dataset.who === who ? 0 : -1; });
   go.addEventListener("click", () => { if (found[by]) walk(who, by === "horse"); });
   more.addEventListener("click", () => { const open = result.dataset.open !== "1"; result.dataset.open = open ? "1" : ""; more.setAttribute("aria-expanded", String(open)); });
-  opener.addEventListener("click", () => {
+  // opens the card (or, open, keeps it) with `to` as its end, if there is one, and the From to fill in
+  function open(to) {
     opened?.();
     bar.hidden = true;
     card.hidden = false;
-    const L = chosen();
-    if (L && !ends[1]) { ends[1] = L; inputs[1].value = L.text; }
-    inputs[0].focus();
+    if (to) { ends[1] = to; inputs[1].value = to.text; }
+    if (!ends[0]) inputs[0].focus();
     update();
     prepare(who, by === "horse");
-  });
+  }
+  opener.addEventListener("click", () => open(chosen()));
   const close = () => {
     card.hidden = true;
     bar.hidden = false;
@@ -285,6 +286,8 @@ export function createDirections({ root, items, shows, world, at, chosen, opened
     }));
     more.textContent = `${list.length} stages`;
   }
+  // to(L): a place's card's "Directions to here", L the end
+  return { to: open };
 }
 
 // a number of days, whole, and "under a day" below three quarters of one

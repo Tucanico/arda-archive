@@ -1,0 +1,8 @@
+{
+  "id": "annuminas",
+  "name": "Annúminas",
+  "type": "city",
+  "position": { "x": -27.7, "y": 76.2, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "Elendil's city beside Lake Evendim, the first seat of the kings of Arnor. As the North-kingdom waned the kings left it for Fornost, and it fell into decay.",
+  "sources": [{ "work": "lotr", "ref": "Appendix A, I (iii) 'Eriador, Arnor, and the Heirs of Isildur'" }]
+}

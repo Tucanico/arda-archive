@@ -33,9 +33,9 @@
       "note": "The Entmoot begins in Derndingle, and lasts three days."
     },
     {
-      "at": { "x": 318.1, "y": -384.4 },
+      "place": "isengard",
       "date": { "age": "third", "year": 3019, "month": 3, "day": 2 },
-      "note": "The Ents march on Isengard and reach it at night (the base map's Isengard); the hobbits wait at its broken gates for Théoden, who comes on 5 March."
+      "note": "The Ents march on Isengard and reach it at night; the hobbits wait at its broken gates for Théoden, who comes on 5 March."
     }
   ],
   "summary": "Captured by Saruman's Orcs at Parth Galen, Merry and Pippin are carried across Rohan to the eaves of Fangorn, escape when the Riders attack, meet Treebeard and go with the Ents to the overthrow of Isengard.",

@@ -53,18 +53,18 @@
       "note": "Across the enchanted stream; starving, they leave the path for the lights of an Elvish feast, Bilbo saves the Dwarves from the spiders, and the Wood-elves take them. Placed by eye near the path's end."
     },
     {
-      "at": { "x": 684.1, "y": 114.3 },
-      "note": "Prisoners in the Elvenking's halls (the base map's), till Bilbo, with the ring, finds a way out."
+      "place": "elvenkings-halls",
+      "note": "Prisoners in the Elvenking's halls, till Bilbo, with the ring, finds a way out."
     },
     {
-      "at": { "x": 740.8, "y": 100.5 },
+      "place": "lake-town",
       "along": "forest",
-      "note": "Floated in barrels down the Forest River to Lake-town (the base map's), where they are welcomed."
+      "note": "Floated in barrels down the Forest River to Lake-town, where they are welcomed."
     },
     {
-      "at": { "x": 748.1, "y": 138.2 },
+      "place": "erebor",
       "along": "celduin",
-      "note": "Up the lake and the river to the Lonely Mountain (the base map's Erebor). On Durin's Day they find the hidden door; Smaug dies at Lake-town; the Battle of Five Armies is fought before the Mountain, and Thorin dies."
+      "note": "Up the lake and the river to the Lonely Mountain. On Durin's Day they find the hidden door; Smaug dies at Lake-town; the Battle of Five Armies is fought before the Mountain, and Thorin dies."
     },
     {
       "at": { "x": 712.0, "y": 146.0 },

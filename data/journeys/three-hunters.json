@@ -29,21 +29,21 @@
       "note": "Follow the hobbits' tracks into the forest and meet Gandalf, come back as the White Rider; with him they set out for Edoras. Placed by eye."
     },
     {
-      "at": { "x": 426.6, "y": -471.6 },
+      "place": "edoras",
       "date": { "age": "third", "year": 3019, "month": 3, "day": 2 },
-      "note": "Gandalf heals Théoden at Edoras (the base map's), and the Riders go west against Saruman."
+      "note": "Gandalf heals Théoden at Edoras, and the Riders go west against Saruman."
     },
     {
-      "at": { "x": 330.0, "y": -427.2 },
+      "place": "helms-deep",
       "along": "greenway",
       "date": { "age": "third", "year": 3019, "month": 3, "day": 3 },
-      "note": "Théoden falls back to Helm's Deep (the base map's), and the battle of the Hornburg is fought that night."
+      "note": "Théoden falls back to Helm's Deep, and the battle of the Hornburg is fought that night."
     },
     {
-      "at": { "x": 318.1, "y": -384.4 },
+      "place": "isengard",
       "along": "greenway",
       "date": { "age": "third", "year": 3019, "month": 3, "day": 5 },
-      "note": "With Théoden and Gandalf to Isengard (the base map's) at noon, and the parley with Saruman in Orthanc."
+      "note": "With Théoden and Gandalf to Isengard at noon, and the parley with Saruman in Orthanc."
     },
     {
       "at": { "x": 309.5, "y": -411.4 },
@@ -51,7 +51,7 @@
       "note": "Camp at Dol Baran (the base map's), where Pippin looks into the palantír."
     },
     {
-      "at": { "x": 330.0, "y": -427.2 },
+      "place": "helms-deep",
       "along": "greenway",
       "date": { "age": "third", "year": 3019, "month": 3, "day": 6 },
       "note": "Overtaken by the Dúnedain in the early hours on the ride back; at the Hornburg Aragorn chooses the Paths of the Dead."

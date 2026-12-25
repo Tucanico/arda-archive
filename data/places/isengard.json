@@ -1,0 +1,12 @@
+{
+  "id": "isengard",
+  "name": "Isengard",
+  "type": "fortress",
+  "position": { "x": 318.1, "y": -384.4, "confidence": "conjecture", "note": "Position from LotR Project's map (lotrproject.com/map), with their permission, moved by us with the Gap of Rohan, redrawn to Gandalf's ten leagues from the Fords of Isen (The Two Towers, Book III ch. 8): it is now 30 miles from the Fords." },
+  "summary": "A ring of rock round the tower of Orthanc at the southern end of the Misty Mountains, built in Gondor's days of power. Saruman made it his seat in 2759 of the Third Age; in 3019 the Ents of Fangorn broke its walls and flooded it.",
+  "sources": [
+    { "work": "lotr", "ref": "Book III, ch. 8 'The Road to Isengard'" },
+    { "work": "lotr", "ref": "Book III, ch. 9 'Flotsam and Jetsam'" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 2759" }
+  ]
+}

@@ -102,7 +102,7 @@
       "note": "Struggle to the feet of Mount Doom, Sam carrying Frodo at the last. Placed by eye."
     },
     {
-      "at": { "x": 817.4, "y": -550.2 },
+      "place": "mount-doom",
       "date": { "age": "third", "year": 3019, "month": 3, "day": 25 },
       "note": "Up to the Sammath Naur, where Frodo claims the Ring and Gollum bites it from his hand and falls into the fire."
     }

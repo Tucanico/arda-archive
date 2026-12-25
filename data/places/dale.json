@@ -1,0 +1,13 @@
+{
+  "id": "dale",
+  "name": "Dale",
+  "type": "settlement",
+  "position": { "x": 748.3, "y": 110.5, "confidence": "conjecture", "note": "Position from LotR Project's map (lotrproject.com/map), with their permission, moved by us 12.5 miles onto the east bank of the River Running, in the valley below the Front Gate, where the dwarves see its ruins across the river (The Hobbit, ch. 11)." },
+  "summary": "The town of Men in the valley below the Front Gate of the Lonely Mountain, beside the River Running. Smaug destroyed it in 2770 of the Third Age; Bard built it again in 2944, and in March 3019 its Men and the Dwarves of Erebor fight Sauron's Easterlings there.",
+  "sources": [
+    { "work": "hobbit", "ref": "ch. 1 'An Unexpected Party'" },
+    { "work": "hobbit", "ref": "ch. 11 'On the Doorstep'" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 2944" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 3019" }
+  ]
+}

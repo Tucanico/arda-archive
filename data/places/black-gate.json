@@ -1,0 +1,12 @@
+{
+  "id": "black-gate",
+  "name": "The Black Gate",
+  "names": [{ "name": "Morannon", "lang": "sindarin", "meaning": "black gate" }],
+  "type": "gate",
+  "position": { "x": 735.6, "y": -519.3, "confidence": "conjecture", "note": "Position from LotR Project's map (lotrproject.com/map), with their permission, moved by us 35 miles south, with the corner of Mordor around it, to fit Frodo's three nights from the Dead Marshes and Gollum's nearly thirty leagues to the Cross-roads (The Two Towers, Book IV ch. 2 and 4)." },
+  "summary": "The gate of Mordor across the pass of Cirith Gorgor, between the Mountains of Shadow and the Ashen Mountains, watched by the Towers of the Teeth. Frodo and Sam find it shut in March 3019, and on the 25th Aragorn's host fights before it to draw Sauron's eye from the Ring.",
+  "sources": [
+    { "work": "lotr", "ref": "Book IV, ch. 3 'The Black Gate is Closed'" },
+    { "work": "lotr", "ref": "Book V, ch. 10 'The Black Gate Opens'" }
+  ]
+}

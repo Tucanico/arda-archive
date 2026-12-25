@@ -149,14 +149,50 @@ const ENTRY_RIVERS: Record<string, Omit<River, "id" | "pts">> = {
   loudwater: { w: 1.4, into: "hoarwell" },
   glanduin: { w: 1.2, into: "hoarwell" },
 };
+// In the order their names give way to each other's: the first entries, then the base map's cities and towns as its
+// file had them.
 const ENTRY_PLACES: Record<string, string> = {
-  hobbiton: "city",
   bree: "town",
-  weathertop: "town",
-  rivendell: "city",
   "grey-havens": "city",
+  hobbiton: "city",
+  rivendell: "city",
   "tower-hills": "site",
+  weathertop: "town",
+  annuminas: "town",
+  fornost: "town",
+  tharbad: "town",
+  "carn-dum": "town",
+  "mount-gundabad": "town",
+  moria: "city",
+  "caras-galadhon": "town",
+  "dol-guldur": "city",
+  "elvenkings-halls": "town",
+  erebor: "city",
+  dale: "town",
+  "lake-town": "town",
+  isengard: "city",
+  "helms-deep": "city",
+  edoras: "city",
+  "minas-tirith": "city",
+  osgiliath: "town",
+  "minas-morgul": "city",
+  "barad-dur": "city",
+  "mount-doom": "city",
+  "black-gate": "city",
+  argonath: "town",
+  pelargir: "town",
+  "dol-amroth": "city",
+  umbar: "city",
 };
+// Places that are entries standing on a river: the map sets them on it as it draws it.
+const ENTRY_ON_RIVER: Record<string, string> = {
+  tharbad: "greyflood",
+  osgiliath: "anduin",
+  argonath: "anduin",
+};
+// Places that are entries whose map names have no second line, though they have other names (on their cards and
+// pages): an old name (Minas Anor, Minas Ithil) or a plain translation of theirs.
+const ENTRY_NO_ALT = new Set(["minas-tirith", "minas-morgul", "barad-dur", "argonath"]);
 // Places that are entries whose names try another side of their marker first, where markers stand close together
 // (base map places say so with their own `label`).
 const ENTRY_LABELS: Record<string, string> = {
@@ -269,16 +305,19 @@ export function buildWorld(data: Dataset, basemap: BaseMap, date: ArdaDate, extr
   });
 
   // ---- names ----
-  // Where two names of one size would overlap, their view shows the one that comes first. So the places that
-  // were entries from the start come first, then the base map's, then the minor places added from the texts,
-  // and last the guessed ones.
+  // Where two names of one size would overlap, their view shows the one that comes first. So the entries with a
+  // size of their own come first (in ENTRY_PLACES's order), then the base map's places, then the minor places added
+  // from the texts, and last the guessed ones.
   const rank = (p: World["PLACES"][number]) => (p.guess ? 2 : 1);
-  const [first, added] = [data.places.filter((p) => p.id in ENTRY_PLACES), data.places.filter((p) => !(p.id in ENTRY_PLACES))];
+  const order = Object.keys(ENTRY_PLACES);
+  const first = data.places.filter((p) => p.id in ENTRY_PLACES).sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+  const added = data.places.filter((p) => !(p.id in ENTRY_PLACES));
   const fromEntries = (places: typeof data.places) =>
     places.map((p): World["PLACES"][number] => {
       const place: World["PLACES"][number] = { name: p.name, x: p.position.x, y: p.position.y, size: ENTRY_PLACES[p.id] ?? "site", id: p.id };
-      const alt = p.names?.[0]?.name;
+      const alt = !ENTRY_NO_ALT.has(p.id) && p.names?.[0]?.name, river = ENTRY_ON_RIVER[p.id];
       if (alt) place.alt = alt;
+      if (river) place.river = river;
       if (p.position.confidence === "guess") place.guess = true;
       const label = ENTRY_LABELS[p.id];
       if (label) place.label = label;

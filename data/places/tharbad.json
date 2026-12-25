@@ -1,0 +1,11 @@
+{
+  "id": "tharbad",
+  "name": "Tharbad",
+  "type": "settlement",
+  "position": { "x": 192.1, "y": -175.2, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "A town at the crossing of the Greyflood by the old road between Arnor and Gondor. The great floods of 2912 of the Third Age ruined and emptied it, and Boromir lost his horse fording the river there in 3018.",
+  "sources": [
+    { "work": "lotr", "ref": "Book II, ch. 3 'The Ring Goes South'" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 2912" }
+  ]
+}

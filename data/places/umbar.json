@@ -1,0 +1,12 @@
+{
+  "id": "umbar",
+  "name": "Umbar",
+  "type": "haven",
+  "position": { "x": 452.4, "y": -1060.6, "confidence": "conjecture", "note": "Position from LotR Project's map (lotrproject.com/map), with their permission, moved by us 43 miles north-north-west to the head of the firth of Umbar (ours, drawn into the coast), so that ships can reach it: a haven behind \"the great cape and land-locked firth of Umbar\" (The Return of the King, Appendix A, I iv)." },
+  "summary": "The great haven of the south, behind its cape and land-locked firth, made a fortress of Númenor in 2280 of the Second Age. Through the Third Age it passed between Gondor and its foes, and the Corsairs sailed from it; Aragorn takes their fleet at Pelargir in March 3019.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Second Age 2280" },
+    { "work": "lotr", "ref": "Appendix A, I (iv) 'Gondor and the Heirs of Anárion'" },
+    { "work": "lotr", "ref": "Book V, ch. 9 'The Last Debate'" }
+  ]
+}

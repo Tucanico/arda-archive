@@ -1,0 +1,11 @@
+{
+  "id": "caras-galadhon",
+  "name": "Caras Galadhon",
+  "type": "city",
+  "position": { "x": 490.1, "y": -198.3, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "The city of the Galadrim in the heart of Lothlórien, its houses in the mallorn-trees of a green hill ringed by a wall and a deep fosse. Celeborn and Galadriel receive the Fellowship there in January 3019, and the Company stays a month.",
+  "sources": [
+    { "work": "lotr", "ref": "Book II, ch. 7 'The Mirror of Galadriel'" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 3019" }
+  ]
+}

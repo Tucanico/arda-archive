@@ -1,0 +1,13 @@
+{
+  "id": "minas-morgul",
+  "name": "Minas Morgul",
+  "names": [{ "name": "Minas Ithil", "lang": "sindarin", "meaning": "tower of the rising moon", "period": { "to": { "age": "third", "year": 2002 } } }],
+  "type": "city",
+  "position": { "x": 747.7, "y": -591.0, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "Isildur's city in a valley of the Mountains of Shadow, built over against Minas Anor. The Nazgûl took it in 2002 of the Third Age and made it their own; in March 3019 Frodo and Sam see its Lord lead out the army that besieges Minas Tirith.",
+  "sources": [
+    { "work": "lotr", "ref": "Book II, ch. 2 'The Council of Elrond'" },
+    { "work": "lotr", "ref": "Book IV, ch. 8 'The Stairs of Cirith Ungol'" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 2002" }
+  ]
+}

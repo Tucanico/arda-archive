@@ -4,9 +4,9 @@
   "travellers": ["Aragorn", "Legolas", "Gimli", "Halbarad and the Rangers of the North", "Elladan", "Elrohir"],
   "stops": [
     {
-      "at": { "x": 330.0, "y": -427.2 },
+      "place": "helms-deep",
       "date": { "age": "third", "year": 3019, "month": 3, "day": 6 },
-      "note": "Set out from the Hornburg (the base map's Helm's Deep) after Théoden has gone."
+      "note": "Set out from the Hornburg, at Helm's Deep, after Théoden has gone."
     },
     {
       "at": { "x": 430.4, "y": -487.4 },
@@ -42,10 +42,10 @@
       "note": "At Linhir (the base map's) the enemy flees before the Dead; they cross into Lebennin."
     },
     {
-      "at": { "x": 645.3, "y": -721.9 },
+      "place": "pelargir",
       "along": "lebennin-road",
       "date": { "age": "third", "year": 3019, "month": 3, "day": 13 },
-      "note": "Reach Pelargir (the base map's) and take the Corsairs' fleet; the Dead are released."
+      "note": "Reach Pelargir and take the Corsairs' fleet; the Dead are released."
     },
     {
       "place": "harlond-gondor",

@@ -1,0 +1,13 @@
+{
+  "id": "erebor",
+  "name": "Erebor",
+  "names": [{ "name": "The Lonely Mountain", "lang": "english" }],
+  "type": "peak",
+  "position": { "x": 748.1, "y": 138.2, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "A lone mountain east of northern Mirkwood, and the Dwarf-kingdom delved in it, founded by Thráin I in 1999 of the Third Age. Smaug took it in 2770; Thorin's company came back in 2941, and after the dragon's death and the Battle of Five Armies, Dáin became King under the Mountain.",
+  "sources": [
+    { "work": "hobbit", "ref": "ch. 1 'An Unexpected Party'" },
+    { "work": "hobbit", "ref": "ch. 18 'The Return Journey'" },
+    { "work": "lotr", "ref": "Appendix A, III 'Durin's Folk'" }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "lake-town",
+  "name": "Lake-town",
+  "names": [{ "name": "Esgaroth", "lang": "other" }],
+  "type": "settlement",
+  "position": { "x": 740.8, "y": 100.5, "confidence": "conjecture", "note": "Position from LotR Project's map (lotrproject.com/map), with their permission, moved by us into the Long Lake by the Forest River's mouth, as in The Hobbit, ch. 10: theirs stood on the shore." },
+  "summary": "The town of the Lake-men, built on piles out in the Long Lake near the mouth of the Forest River. Smaug burned it in 2941 of the Third Age and fell on its ruins, shot by Bard; the Lake-men later built it again.",
+  "sources": [
+    { "work": "hobbit", "ref": "ch. 10 'A Warm Welcome'" },
+    { "work": "hobbit", "ref": "ch. 14 'Fire and Water'" },
+    { "work": "hobbit", "ref": "ch. 19 'The Last Stage'" }
+  ]
+}

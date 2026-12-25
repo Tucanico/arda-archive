@@ -1,0 +1,8 @@
+{
+  "id": "mount-gundabad",
+  "name": "Mount Gundabad",
+  "type": "peak",
+  "position": { "x": 451.6, "y": 216.0, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "A mountain at the northern end of the Misty Mountains, where the goblins of the mountains had their capital in the Third Age. The host that comes to the Battle of Five Armies in 2941 gathers there.",
+  "sources": [{ "work": "hobbit", "ref": "ch. 17 'The Clouds Burst'" }]
+}

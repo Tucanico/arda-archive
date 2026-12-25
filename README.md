@@ -17,7 +17,8 @@ journeys) is our own, as their permission asks.
 
 The great places have small 3D models of ours in place of their markers ([site/map/places3d.js](site/map/places3d.js)),
 a click on a place, or choosing it in the search, opens its card, which for a place entry tells what the entry has and
-links to its page ([site/map/card.js](site/map/card.js), from `/places.json`, made by [src/places.ts](src/places.ts)),
+links to its page, and asks the directions the way to it ([site/map/card.js](site/map/card.js), from `/places.json`,
+made by [src/places.ts](src/places.ts)),
 a search bar finds the places on each map by their names and other names, and the names of its lands, seas, rivers and
 ranges ([site/map/search.js](site/map/search.js), [src/search.ts](src/search.ts)), directions on every map find the way
 between two places across the land, on foot or by horse, or by ship between havens where no way over the land joins

@@ -1,0 +1,11 @@
+{
+  "id": "helms-deep",
+  "name": "Helm's Deep",
+  "type": "fortress",
+  "position": { "x": 330.0, "y": -427.2, "confidence": "conjecture", "note": "Position from LotR Project's map (lotrproject.com/map), with their permission, moved by us with the Gap of Rohan, redrawn to Gandalf's five leagues from the Deeping-coomb to the Fords of Isen (The Two Towers, Book III ch. 8): it stands at the head of the coomb, 17 miles from the Fords." },
+  "summary": "A gorge in the northern White Mountains, named after Helm Hammerhand, who held out there in the Long Winter; the Hornburg and Helm's Dike guard its mouth. Théoden holds it against Saruman's army on the night of 3 March 3019.",
+  "sources": [
+    { "work": "lotr", "ref": "Book III, ch. 7 'Helm's Deep'" },
+    { "work": "lotr", "ref": "Appendix A, II 'The House of Eorl'" }
+  ]
+}

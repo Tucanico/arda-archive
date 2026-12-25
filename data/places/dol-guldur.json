@@ -1,0 +1,13 @@
+{
+  "id": "dol-guldur",
+  "name": "Dol Guldur",
+  "type": "fortress",
+  "position": { "x": 576.7, "y": -183.3, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "Sauron's fortress on a hill in southern Mirkwood, where he dwelt as the Necromancer through much of the Third Age; the Wise found an evil power there in 1100. The White Council drove him out in 2941, Nazgûl held it from 2951, and after his fall Galadriel threw down its walls.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 1100" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 2941" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 2951" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 3019" }
+  ]
+}

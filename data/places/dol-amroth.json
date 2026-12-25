@@ -1,0 +1,12 @@
+{
+  "id": "dol-amroth",
+  "name": "Dol Amroth",
+  "type": "city",
+  "position": { "x": 391.2, "y": -697.2, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "The seat of the Princes of Dol Amroth, on a hill above the sea in Belfalas, named after Amroth, the Elf-king of Lórien who was drowned in the Bay of Belfalas. Prince Imrahil leads its knights to Minas Tirith in March 3019.",
+  "sources": [
+    { "work": "lotr", "ref": "Book II, ch. 6 'Lothlórien'" },
+    { "work": "lotr", "ref": "Book V, ch. 1 'Minas Tirith'" },
+    { "work": "unfinished-tales", "ref": "Part Two, 'The History of Galadriel and Celeborn'" }
+  ]
+}

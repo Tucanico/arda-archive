@@ -1,0 +1,11 @@
+{
+  "id": "edoras",
+  "name": "Edoras",
+  "type": "settlement",
+  "position": { "x": 426.6, "y": -471.6, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "The royal town of Rohan, on a green hill where Harrowdale opens below the White Mountains, crowned by Meduseld, the Golden Hall built by Eorl's son Brego. Gandalf frees Théoden there from Wormtongue's counsel.",
+  "sources": [
+    { "work": "lotr", "ref": "Book III, ch. 6 'The King of the Golden Hall'" },
+    { "work": "lotr", "ref": "Appendix A, II 'The House of Eorl'" }
+  ]
+}

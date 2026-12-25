@@ -1,0 +1,12 @@
+{
+  "id": "carn-dum",
+  "name": "Carn Dûm",
+  "type": "fortress",
+  "position": { "x": 243.7, "y": 244.5, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "The Witch-king's stronghold in Angmar, in the north of Eriador, from which he made war on the Dúnedain of the North from about 1300 of the Third Age. His realm was broken after his defeat before Fornost in 1975.",
+  "sources": [
+    { "work": "lotr", "ref": "Book I, ch. 8 'Fog on the Barrow-downs'" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 1300" },
+    { "work": "lotr", "ref": "Appendix A, I (iii) 'Eriador, Arnor, and the Heirs of Isildur'" }
+  ]
+}

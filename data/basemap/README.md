@@ -151,7 +151,9 @@ A feature that gets an entry in `data/features/` leaves this file. So far: the c
 (`middle-earth`), the Lune, the Brandywine, the Hoarwell (split at Tharbad into `hoarwell` and
 `greyflood`), the Loudwater, the Glanduin, Lake Evendim, the Ered Luin, the Misty Mountains and the
 East Road. Bree, Weathertop, Rivendell, the Grey Havens and the Tower Hills took their positions, and
-their names left the file with them, as did "The Shire" and "Lake Evendim", which the entries name.
+their names left the file with them, as did "The Shire" and "Lake Evendim", which the entries name. On
+2026-12-25 the file's 13 cities and 12 towns became entries in `data/places/` and left it the same way, with
+their positions as they stood, moves included.
 
 ## The extended map's lands (`merp.json`)
 

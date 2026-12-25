@@ -1,0 +1,13 @@
+{
+  "id": "osgiliath",
+  "name": "Osgiliath",
+  "type": "city",
+  "position": { "x": 711.1, "y": -593.3, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "The first chief city of Gondor, built on both banks of the Anduin, with the Dome of Stars. Burned in the Kin-strife in 1437 of the Third Age and left for Minas Anor after the Great Plague, it was finally ruined in 2475; in March 3019 Faramir fights to hold its crossing.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix A, I (iv) 'Gondor and the Heirs of Anárion'" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 1437" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 2475" },
+    { "work": "lotr", "ref": "Book V, ch. 4 'The Siege of Gondor'" }
+  ]
+}

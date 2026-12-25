@@ -1,0 +1,11 @@
+{
+  "id": "elvenkings-halls",
+  "name": "Elvenking's Halls",
+  "type": "cave",
+  "position": { "x": 684.1, "y": 114.3, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "The great cave of Thranduil, the Elvenking, some miles inside the eastern edge of Mirkwood, by the Forest River. Thorin's company is held prisoner there in 2941 until Bilbo floats them out in barrels.",
+  "sources": [
+    { "work": "hobbit", "ref": "ch. 8 'Flies and Spiders'" },
+    { "work": "hobbit", "ref": "ch. 9 'Barrels Out of Bond'" }
+  ]
+}

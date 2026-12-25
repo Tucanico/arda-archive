@@ -1,0 +1,15 @@
+{
+  "id": "minas-tirith",
+  "name": "Minas Tirith",
+  "names": [{ "name": "Minas Anor", "lang": "sindarin", "meaning": "tower of the setting sun", "period": { "to": { "age": "third", "year": 2002, "approx": true } } }, { "name": "Mundburg", "lang": "english" }],
+  "type": "city",
+  "position": { "x": 686.9, "y": -595.4, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "Gondor's royal city from 1640 of the Third Age, built in seven walled circles against Mount Mindolluin at the eastern end of the White Mountains. First called Minas Anor, it took its new name after Minas Ithil fell in 2002, and it withstands Sauron's siege in March 3019.",
+  "sources": [
+    { "work": "lotr", "ref": "Book II, ch. 2 'The Council of Elrond'" },
+    { "work": "lotr", "ref": "Book V, ch. 1 'Minas Tirith'" },
+    { "work": "lotr", "ref": "Book V, ch. 6 'The Battle of the Pelennor Fields'" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 1640" },
+    { "work": "lotr", "ref": "Appendix A, I (iv) 'Gondor and the Heirs of Anárion'" }
+  ]
+}

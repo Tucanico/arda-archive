@@ -1,0 +1,13 @@
+{
+  "id": "pelargir",
+  "name": "Pelargir",
+  "type": "haven",
+  "position": { "x": 645.3, "y": -721.9, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "existed": { "from": { "age": "second", "year": 2350 } },
+  "summary": "The old haven of Gondor on the Anduin above its delta, built in 2350 of the Second Age as the chief haven of the Faithful of Númenor. Aragorn and the Dead take the Corsairs' fleet there on 13 March 3019 and sail it up the river to Minas Tirith.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Second Age 2350" },
+    { "work": "lotr", "ref": "Book V, ch. 9 'The Last Debate'" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 3019" }
+  ]
+}

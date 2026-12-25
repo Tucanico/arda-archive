@@ -38,7 +38,7 @@
       "note": "Led blindfold across the Silverlode into the heart of Lórien; on Cerin Amroth they see again."
     },
     {
-      "at": {"x": 490.1, "y": -198.3},
+      "place": "caras-galadhon",
       "date": {"age": "third", "year": 3019, "month": 1, "day": 17},
       "note": "Come to Caras Galadhon at evening, and stay a month."
     },
@@ -54,7 +54,7 @@
       "note": "Orcs shoot at the boats at night near the rapids of Sarn Gebir; the boats are carried round them on the west bank. Down the river from Lórien, past the Brown Lands, to here."
     },
     {
-      "at": {"x": 593.7, "y": -433.9},
+      "place": "argonath",
       "along": "anduin",
       "date": {"age": "third", "year": 3019, "month": 2, "day": 25},
       "note": "Pass between the Argonath into Nen Hithoel."

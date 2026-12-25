@@ -1,0 +1,12 @@
+{
+  "id": "argonath",
+  "name": "Argonath",
+  "names": [{ "name": "Pillars of the Kings", "lang": "english" }],
+  "type": "landmark",
+  "position": { "x": 593.7, "y": -433.9, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "Two huge stone figures of the kings Isildur and Anárion, carved on either side of the Anduin where it runs into Nen Hithoel. The Fellowship's boats pass between them on 25 February 3019.",
+  "sources": [
+    { "work": "lotr", "ref": "Book II, ch. 9 'The Great River'" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 3019" }
+  ]
+}

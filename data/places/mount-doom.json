@@ -1,0 +1,13 @@
+{
+  "id": "mount-doom",
+  "name": "Mount Doom",
+  "names": [{ "name": "Orodruin", "lang": "sindarin" }],
+  "type": "peak",
+  "position": { "x": 817.4, "y": -550.2, "confidence": "conjecture", "note": "Position copied from LotR Project's map (lotrproject.com/map), with their permission." },
+  "summary": "The burning mountain on the plain of Gorgoroth in Mordor, in whose fires Sauron forged the One Ring, and the only place where it could be unmade. Frodo and Sam climb it in March 3019, and the Ring goes into the fire on the 25th.",
+  "sources": [
+    { "work": "lotr", "ref": "Book I, ch. 2 'The Shadow of the Past'" },
+    { "work": "lotr", "ref": "Book VI, ch. 3 'Mount Doom'" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Second Age 1600" }
+  ]
+}

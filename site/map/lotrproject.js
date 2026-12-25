@@ -2603,7 +2603,7 @@ export async function startMap(element) {
   let lastChosen = null;
   // ours: a place's card (site/map/card.js): a place chosen in the search bar or clicked on the map opens it, ringed;
   //    closing it takes the ring away
-  const placeCard = createCard({ root: ui, closed: () => { lastChosen = null; labels.setChosen(null); } });
+  const placeCard = createCard({ root: ui, closed: () => { lastChosen = null; labels.setChosen(null); }, route: (L) => directions?.to(L) });
   const go = (L) => {
     const open = sheet && !sheet.hidden;
     if (open && tabbed()) ui.querySelector('.sheet-close')?.click();
@@ -2631,11 +2631,11 @@ export async function startMap(element) {
   const asked = new URLSearchParams(location.search).get('place'), askedL = asked && labels.items.find((L) => L.id === asked);
   if (askedL) go(askedL);
   // ours: the directions (site/map/directions.js), opened from the search bar with the place last chosen there as their
-  //    end: the route drawn on the land in gold, its ends marked, and the view moved to take it in beside the card (on a
+  //    end (or from a place's card, with that place): the route drawn on the land in gold, its ends marked, and the view moved to take it in beside the card (on a
   //    narrow screen, between the card and the result's sheet, the menu's page closing); the traveller chosen there walks
   //    it as a journey's does, or rides it (models.js), the line drawn behind them
   let routeLine = null, routeEnds = [null, null];
-  createDirections({
+  const directions = createDirections({
     root: ui, items: labels.items, shows: labels.shows, chosen: () => lastChosen, at: (L) => [L.wx + CX, CY - L.wz],
     world: routeLand,
     opened: () => { placeCard.hide(true); if (sheet && !sheet.hidden && tabbed()) ui.querySelector('.sheet-close')?.click(); },
