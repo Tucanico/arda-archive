@@ -17,6 +17,10 @@ If the time is unknown, omit it: `## YYYY-MM-DD — type(scope): summary`.
 
 ---
 
+## 2026-12-25 13:30 — feat(site): the favicon's 16 pixel frame drawn by hand, thicker
+
+At 16 pixels, the size of a browser tab on most screens, the compass star drawn from the SVG was faint: its points are thinner than a pixel and fall between pixels. The 16 pixel frame of [favicon.ico](public/favicon.ico) is now placed pixel by pixel: the long points two pixels wide, tapering in steps to their tips, a slim body and the four short points as single dimmer pixels, without the dot at the middle. The 32 and 48 pixel frames and the phone icon are as before. Browsers that are offered an SVG icon draw it at 16 pixels themselves and never use that frame, so the pages now link only the ICO, whose frames they choose by size ([site/layouts/Base.astro](site/layouts/Base.astro)); [public/favicon.svg](public/favicon.svg) is no longer linked.
+
 ## 2026-12-25 13:10 — feat(site): a favicon, the compass star
 
 The site had no favicon. Its mark is now an eight-pointed star, as on an old map's compass rose, gold on the map menu's dark brown (`#d6a94e` on `#26211c`), chosen by the user from six options. It is drawn on a 32-pixel grid ([public/favicon.svg](public/favicon.svg)), with a 16, 32 and 48 pixel [favicon.ico](public/favicon.ico) for browsers that take no SVG icon, and a square 180 pixel [apple-touch-icon.png](public/apple-touch-icon.png) for phones' home screens, which round the corners themselves. The PNG and ICO files were made from the SVG with rsvg-convert and Pillow. All pages get them from the shared layout ([site/layouts/Base.astro](site/layouts/Base.astro)).
