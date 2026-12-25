@@ -1491,7 +1491,8 @@ export const AGES_MODELS = {
   Rómenna: { model: "numenor-haven", facing: 90, size: 0.8 },
   Eldalondë: { model: "numenor-haven", facing: 250, size: 0.7 },
   "Lond Daer": { model: "numenor-haven", facing: 225, size: 0.7 },
-  Umbar: { model: "numenor-haven", facing: 270 },
+  // out over its bay, under the cape
+  Umbar: { model: "numenor-haven", facing: 330 },
   // as the main map's
   Mithlond: { model: "grey-havens", facing: 340, forward: 2 },
   Imladris: { model: "rivendell", facing: 180 },

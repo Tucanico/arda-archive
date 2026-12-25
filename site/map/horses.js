@@ -22,11 +22,12 @@ export const MOUNT = {
   gimli: { kind: "pony", scale: 0.8, coat: 0x77736c, mane: 0x2e2a26, legs: 0x3e3a36, cloth: 0x6a2a22 },   // grey
   aragorn: { kind: "horse", coat: 0x4a3122, mane: 0x1c1612, legs: 0x1e1814, cloth: 0x2e3a3a },    // dark bay
   gandalf: { kind: "shadowfax", coat: 0xc3c6c9, mane: 0xe6e6e4, legs: 0xb4b8bb, tack: false },
-  // the earlier ages' travellers' (ours: the books give Fingolfin's Rochallor no colour, and Lúthien no horse)
+  // the earlier ages' travellers' (ours: the books give Fingolfin's Rochallor no colour, and Lúthien and Tuor no horse)
   beren: { kind: "horse", coat: 0x6a4a30, mane: 0x2a1e16, legs: 0x2a211b, cloth: 0x4a4a3a },          // brown
   luthien: { kind: "horse", coat: 0xe2e0da, mane: 0xf0eee8, legs: 0xd0cec8, cloth: 0x34508a },        // white
   turin: { kind: "horse", coat: 0x2a2622, mane: 0x16130f, legs: 0x1a1714, cloth: 0x2a2826 },          // black
   fingolfin: { kind: "horse", coat: 0x8f9196, mane: 0x3a3a3c, legs: 0x4a4a4e, cloth: 0x2e4f8a },     // Rochallor, grey
+  tuor: { kind: "horse", coat: 0x9c8562, mane: 0x3a2e24, legs: 0x3a2e24, cloth: 0x2c4a7a },          // dun, his shield's blue
   elendil: { kind: "horse", coat: 0xa8a49c, mane: 0xd8d6d0, legs: 0x6a6660, cloth: 0x1f2a4a },       // light grey
   isildur: { kind: "horse", coat: 0x5a3a26, mane: 0x1c1612, legs: 0x1e1814, cloth: 0x6a2428 },       // bay
   "gil-galad": { kind: "horse", coat: 0xd8d8d4, mane: 0xeeeeea, legs: 0xc8c8c4, cloth: 0xc8d2dc },   // white

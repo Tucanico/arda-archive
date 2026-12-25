@@ -15,7 +15,7 @@
 import * as THREE from "three";
 import { createModels } from "./models.js";
 import { createSearch } from "./search.js";   // ours
-import { createDirections, routeWorld } from "./directions.js";   // ours
+import { createDirections, routeWorld, overland } from "./directions.js";   // ours
 
 // Their data, which their code reads as a global. startMap sets it before anything reads it.
 let GEO;
@@ -2418,12 +2418,16 @@ export async function startMap(element) {
   canvas.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') hoverAt(e); });
   // ── journeys (ours: through their stops, in our colour, dashed and thicker) ──
   //    A journey's route is joined from its legs (GEO.JOURNEYS); a leg by river is swapped for the river as generated
-  //    here, meanders and all, and a stop within 8 miles of that river moves onto it.
+  //    here, meanders and all, and a stop within 8 miles of that river moves onto it; a leg by `route` goes the way the
+  //    directions would find on foot over this terrain (straight where they find none).
+  let routeW = null;
+  const routeLand = () => (routeW ??= routeWorld(GEO, W, (pts) => WorldGen.spline(pts, 1.0)));
   const nearestTo = (P, q) => { let bi = 0, bd = 1e9; P.forEach((p, i) => { const d = Math.hypot(p[0] - q[0], p[1] - q[1]); if (d < bd) { bd = d; bi = i; } }); return [bi, bd]; };
   const routes = GEO.JOURNEYS.map((j) => {
     const pts = [], at = [];
     for (const leg of j.legs) {
       let P = leg.pts;
+      if (leg.route) P = overland(routeLand(), P[0], P[P.length - 1]) ?? P;
       const R = leg.river && W.rivers[leg.river];
       if (R) {
         const a = P[0], b = P[P.length - 1], [ra, da] = nearestTo(R.pts, a), [rb, db] = nearestTo(R.pts, b);
@@ -2597,7 +2601,7 @@ export async function startMap(element) {
   let routeLine = null, routeEnds = [null, null];
   createDirections({
     root: ui, items: labels.items, shows: labels.shows, chosen: () => lastChosen, at: (L) => [L.wx + CX, CY - L.wz],
-    world: () => routeWorld(GEO, W, (pts) => WorldGen.spline(pts, 1.0)),
+    world: routeLand,
     opened: () => { if (sheet && !sheet.hidden && tabbed()) ui.querySelector('.sheet-close')?.click(); },
     walk: (who, ride) => { if (routeLine) { labels.setEnds(...routeEnds); models.setRoute(routeLine, who, ride); routeLine.play('route'); } },
     prepare: (who, ride) => models.prepare(who, ride),

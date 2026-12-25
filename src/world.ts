@@ -67,8 +67,9 @@ export type World = {
   };
   WARP: number;
   // Ours, not theirs: the journeys, leg by leg from stop to stop (a leg on a river names it, for their view to draw
-  // it on the river as generated), and the day of each stop (dayNumber; null where the sources give none).
-  JOURNEYS: { id: string; name: string; who: string; legs: { pts: XY[]; river?: string }[]; dates: (number | null)[]; days: boolean }[];
+  // it on the river as generated; `route`, a leg that goes the directions' way over the land, which the view finds on
+  // its terrain), and the day of each stop (dayNumber; null where the sources give none).
+  JOURNEYS: { id: string; name: string; who: string; legs: { pts: XY[]; river?: string; route?: true }[]; dates: (number | null)[]; days: boolean }[];
 };
 
 // LotR Project's frame for Middle-earth: the box their drawing covers, the square their view lays the
@@ -320,9 +321,10 @@ export function buildWorld(data: Dataset, basemap: BaseMap, date: ArdaDate, extr
 
   // The journeys: the entries' on the main and extended maps; on the earlier ages' map its own (extra's), a line for each
   // through its stops, which may bend between them, and a point for each stop (scripts/ages/journeys.mjs: `n`, the stop's
-  // place in the order; `year`, its date in that age). `days`: whether its dates give the day, and not only the year.
+  // place in the order; `year`, its date in that age; `route: "land"`, the leg to it goes the directions' way over the
+  // land). `days`: whether its dates give the day, and not only the year.
   const positions = new Map(data.places.map((p) => [p.id, [p.position.x, p.position.y] as XY]));
-  type Stop = { pt: XY; along?: string | undefined; date?: ArdaDate | undefined };
+  type Stop = { pt: XY; along?: string | undefined; route?: boolean; date?: ArdaDate | undefined };
   const trips: { id: string; name: string; who: string; line?: XY[]; stops: Stop[] }[] = age
     ? base("journey").map((j) => ({
         id: id(j),
@@ -334,7 +336,7 @@ export function buildWorld(data: Dataset, basemap: BaseMap, date: ArdaDate, extr
           .sort((a, b) => (num(a, "n") ?? 0) - (num(b, "n") ?? 0))
           .map((s) => {
             const year = num(s, "year");
-            return { pt: point(s), along: str(s, "along"), date: year === undefined ? undefined : { age, year } };
+            return { pt: point(s), along: str(s, "along"), route: str(s, "route") === "land", date: year === undefined ? undefined : { age, year } };
           }),
       }))
     : data.journeys.map((j) => ({
@@ -351,6 +353,7 @@ export function buildWorld(data: Dataset, basemap: BaseMap, date: ArdaDate, extr
     const on = j.stops.map((s) => (at = way.findIndex((p, k) => k >= at && p[0] === s.pt[0] && p[1] === s.pt[1])));
     const legs = j.stops.slice(1).map((s, i) => {
       const a = (j.stops[i] as Stop).pt, b = s.pt, p = on[i] ?? -1, q = on[i + 1] ?? -1;
+      if (s.route) return { pts: [a, b], route: true as const };
       if (!s.along) return { pts: p >= 0 && q > p ? way.slice(p, q + 1) : [a, b] };
       const river = RIVERS.find((r) => r.id === s.along), line = river ?? ROADS.find((r) => r.id === s.along);
       if (!line) throw new Error(`journey "${j.id}", stop ${i + 2}: no river or road "${s.along}" on the map`);

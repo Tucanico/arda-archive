@@ -62,11 +62,13 @@ const DRY_RIVER = [-638, 227.5], THORONATH = [-620.7, 298], ANACH = [[-590, 265]
 // the Havens of Sirion (ch. 24). In the Second, Rómenna and Andúnië (Akallabêth), Eldalondë (Unfinished Tales, 'A
 // Description of the Island of Númenor') and Mithlond (The Silmarillion, 'Of the Rings of Power and the Third Age'). In
 // the Third, the Grey Havens (The Return of the King, Book VI ch. 9), Forlond on the Gulf of Lune (The Fellowship of the
-// Ring's map) and Edhellond (Unfinished Tales, 'The History of Galadriel and Celeborn'). None in Aman or on Tol Eressëa,
-// which the Ban of the Valar closed to the ships of mortals (Akallabêth); not Pelargir, a haven on the Anduin and not on
-// the sea; and not Umbar or Lond Daer, which the map places far from its sea (Umbar some 130 miles inland, with no Bay
-// of Umbar on its coast; Lond Daer 45 miles up the Greyflood).
-const HAVENS = ["Brithombar", "Eglarest", "Balar", "Havens of Sirion", "Rómenna", "Andúnië", "Eldalondë", "Mithlond", "Grey Havens", "Forlond", "Edhellond"];
+// Ring's map) and Edhellond (Unfinished Tales, 'The History of Galadriel and Celeborn'). Umbar in the Second Age and the
+// Third, a haven of Númenor from of old behind its great cape (The Lord of the Rings, Appendix A, I iv; Ar-Pharazôn lands
+// there, Akallabêth), and the Corsairs' after. Lond Daer, Aldarion's haven at the mouth of the Gwathló (Unfinished Tales,
+// 'Aldarion and Erendis'), only in the Second Age (`second`): in the Third it lies in ruin. None in Aman or on Tol
+// Eressëa, which the Ban of the Valar closed to the ships of mortals (Akallabêth); and not Pelargir, a haven on the
+// Anduin and not on the sea.
+const HAVENS = ["Brithombar", "Eglarest", "Balar", "Havens of Sirion", "Rómenna", "Andúnië", "Eldalondë", "Mithlond", "Grey Havens", "Forlond", "Edhellond", "Umbar", ["Lond Daer", "second"]];
 // The Greenway is the map's name for the road in Eriador; beyond the Fords of Isen the map names it nothing, and so do
 // the stages.
 const NAMED_UNTIL = { greenway: "Fords of Isen" };
@@ -117,7 +119,7 @@ export function routeWorld(GEO, W, smooth = (pts) => pts) {
   ];
   const rivers = Object.values(W.rivers).map((r) => ({ id: r.id, name: riverNames[r.id] || "", pts: r.pts, w: r.w, barrier: !!BARRIERS[r.id]?.every((n) => at[n]) }));
   const crossings = Object.keys(CROSSINGS).filter((n) => at[n]).map((name) => ({ name, x: at[name][0], y: at[name][1] }));
-  const havens = HAVENS.filter((n) => at[n]).map((name) => ({ name, x: at[name][0], y: at[name][1] }));
+  const havens = HAVENS.map((h) => [h].flat()).filter(([n, age]) => at[n] && (!age || age === GEO.AGE)).map(([name]) => ({ name, x: at[name][0], y: at[name][1] }));
   const land = { n: W.N, cell: W.cell, x0: W.X0, y1: W.Y1, height: W.H, coast: W.SDF, forest: woods(GEO, W), marsh: W.MARSH, lake: W.LAKE };
   // cells about 4 miles wide, or wider on a bigger map, no more than about 520 to a side (as many as the main map has)
   const step = Math.max(1, Math.round(4 / W.cell), Math.ceil(W.N / 520));
@@ -128,14 +130,17 @@ export function routeWorld(GEO, W, smooth = (pts) => pts) {
   return { grid: buildGrid(land, ways, rivers, crossings, step, havens), shut, ways, rivers, crossings, havens, forests, W };
 }
 
-// The quickest route between two points (findRoute's): over the land, or by sea where no way over the land joins them.
-// It takes the ways only to and from a place only where it starts or ends there, or where it finds no way without them
-// (to another end shut in with the place).
-function routeOf(rw, p, q, horse) {
+// The quickest route between two points (findRoute's): over the land, or by sea (unless `sea` is false) where no way
+// over the land joins them. It takes the ways only to and from a place only where it starts or ends there, or where it
+// finds no way without them (to another end shut in with the place).
+function routeOf(rw, p, q, horse, sea = true) {
   const by = (pt) => rw.ways.some((w) => w.only && Math.hypot(w.only[0] - pt[0], w.only[1] - pt[1]) < 1);
   const find = (ship) => (rw.shut && !by(p) && !by(q) ? findRoute(rw.shut, p, q, horse, rw.crossings, ship) : null) ?? findRoute(rw.grid, p, q, horse, rw.crossings, ship);
-  return find(false) ?? (rw.havens.length > 1 ? find(true) : null);
+  return find(false) ?? (sea && rw.havens.length > 1 ? find(true) : null);
 }
+// A journey's leg that goes the directions' way (GEO.JOURNEYS' `route`): the points of the quickest route on foot over
+// the land between its stops, or null where none joins them.
+export const overland = (rw, a, b) => routeOf(rw, a, b, false, false)?.pts ?? null;
 // the haven nearest a point, by name
 const havenAt = (rw, [x, y]) => rw.havens.reduce((a, h) => (Math.hypot(h.x - x, h.y - y) < Math.hypot(a.x - x, a.y - y) ? h : a)).name;
 // a haven's name in a sentence ("the Grey Havens", but "Mithlond")

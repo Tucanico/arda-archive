@@ -55,7 +55,8 @@ drawn instead of that one, so a name can stand elsewhere there. On the earlier a
 journeys are its own, not entries: a `journey` line (`id`, `name`, `travellers` as one string, `source`)
 through its stops, which may bend between them, and a `stop` point for each (`journey`, its id; `n`, its
 place in the order; `place`, the name of the ages' place it stands at; `year`, in that age, where the
-sources give one; `along`, a river the leg to it follows; `note`).
+sources give one; `along`, a river the leg to it follows; `route: "land"`, the leg to it goes the way the
+map's directions find on foot over the land, which the page works out on its terrain; `note`).
 The 3D view's data are `height` points (`h` in LotR Project's units, `rough` from 0 to 1), `peak`
 points (`r` miles across, `h`), a `vale` line (`w` miles wide) and `terrain` polygons (`terrain`:
 `arid`, `ash` or `plain`, with a `strength`). It isn't made of entries, has no summaries or

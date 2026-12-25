@@ -123,6 +123,13 @@ The copies were made by one-off scripts that aren't kept: from now on the file i
   winds less than before (`meander` 0.3), so that it keeps to the dale's villages.
 - Dunharrow's name set below its marker (`label`) on 2026-12-23, at the user's go, so that the names of
   Upbourn, Underharrow and Dunharrow all show at mid zoom; nothing moved.
+- Umbar and Lond Daer moved onto the coast on 2026-12-25, at the user's go, so that ships of the directions can
+  reach them. Umbar is a haven behind "the great cape and land-locked firth of Umbar" (Appendix A, I iv); theirs
+  stood 73 miles from the sea. Ours stands 69 miles north-west of it, 4 miles from the shore at the head of the bay
+  that the cape closes on the south, the nearest the map comes to a land-locked firth: the coast was not changed, and
+  draws no firth. Lond Daer is Aldarion's haven at the mouth of the Gwathló (*Unfinished Tales*, "Aldarion and
+  Erendis"); theirs stood some 50 miles up the river. Ours is 49 miles south-south-west of it, on the east bank where the
+  river meets the sea; the books don't say which bank. The earlier ages' map has both where this one has them.
 
 ## Checked against the books and left as they are
 
@@ -380,8 +387,10 @@ How it was made (2026-12-23):
   "Of the Fall of Gondolin") and Beren's quest of the Silmaril ("Of Beren and Lúthien"); in the Second, Elendil from
   Númenor to Middle-earth ("Akallabêth") and Gil-galad and Elendil against Sauron (Appendix B, 3430 to 3441). A
   journey is a line through its stops at the ages' places or at points of ours, bending where a stop's `by` points say
-  (to keep Elendil's ships at sea, and Beren south of the Echoriath and in the Pass of Sirion); the way between the
-  stops is ours. The sources give only years: the First Age's years are the Grey Annals' (*The War of the Jewels*), as
+  (to keep Elendil's ships at sea, Beren in the Pass of Sirion on his way to Angband, and the Alliance in Cirith Gorgor
+  and the Isenmouthe on its way into Mordor). Where the sources tell no way and a straight leg would cross mountains or
+  rivers, a stop's `route: "land"` sends the leg to it the way the directions find on foot over the map's terrain,
+  as the page builds it. The way between the stops is ours. The sources give only years: the First Age's years are the Grey Annals' (*The War of the Jewels*), as
   the Encyclopedia of Arda and other summaries give them, and a stop whose year isn't told has none.
 
 The frame runs from x -2200 to LotR Project's east edge, and from their south edge to y 800, about 350 miles past
