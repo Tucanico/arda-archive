@@ -2,6 +2,7 @@
   "id": "merry-and-pippin",
   "name": "Merry and Pippin from Parth Galen to Isengard",
   "travellers": ["Meriadoc Brandybuck", "Peregrin Took"],
+  "people": ["meriadoc-brandybuck", "peregrin-took"],
   "stops": [
     {
       "place": "parth-galen",

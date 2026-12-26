@@ -3,13 +3,14 @@ import { sayDate } from "./places.ts";
 import type { ArdaDate, ArdaEvent, Dataset } from "./schema.ts";
 
 // An event entry as the site tells it to readers, on its page (site/pages/events/[id].astro) and in the list of
-// them: its kind, its day or days, its places (with their names, for the links), and its sources by title.
+// them: its kind, its day or days, its places and people (with their names, for the links), and its sources by title.
 export type EventInfo = {
   id: string;
   name: string;
   kind: string;
   when: string;
   places: { id: string; name: string }[];
+  people: { id: string; name: string }[];
   summary: string;
   sources: { title: string; ref: string; note?: string }[];
 };
@@ -30,12 +31,14 @@ export function sayDays(date: ArdaDate, end?: ArdaDate): string {
 
 export function eventInfo(e: ArdaEvent, data: Dataset): EventInfo {
   const title = new Map(data.works.map((w) => [w.id, w.title])), name = new Map(data.places.map((p) => [p.id, p.name]));
+  const who = new Map(data.people.map((p) => [p.id, p.name]));
   return {
     id: e.id,
     name: e.name,
     kind: KIND[e.kind] ?? e.kind,
     when: sayDays(e.date, e.end),
     places: e.places.map((id) => ({ id, name: name.get(id) ?? id })),
+    people: (e.people ?? []).map((id) => ({ id, name: who.get(id) ?? id })),
     summary: e.summary,
     sources: e.sources.map((s) => ({ title: title.get(s.work) ?? s.work, ref: s.ref, ...(s.note ? { note: s.note } : {}) })),
   };

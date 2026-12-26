@@ -1,0 +1,14 @@
+{
+  "id": "saruman",
+  "name": "Saruman",
+  "names": [{ "name": "Curunír", "lang": "sindarin", "meaning": "man of skill" }, { "name": "Sharkey", "lang": "english" }],
+  "kind": "wizard",
+  "died": { "age": "third", "year": 3019, "month": 11, "day": 3 },
+  "summary": "The head of the wizards' order, who dwells in Isengard and comes to want the Ring for himself. Overthrown by the Ents, he takes his revenge on the Shire as Sharkey, and is killed there by Wormtongue.",
+  "sources": [
+    { "work": "lotr", "ref": "Book II, ch. 2 'The Council of Elrond'" },
+    { "work": "lotr", "ref": "Book III, ch. 10 'The Voice of Saruman'" },
+    { "work": "lotr", "ref": "Book VI, ch. 8 'The Scouring of the Shire'" },
+    { "work": "unfinished-tales", "ref": "Part Four, II 'The Istari'" }
+  ]
+}

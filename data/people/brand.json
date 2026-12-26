@@ -1,0 +1,12 @@
+{
+  "id": "brand",
+  "name": "Brand",
+  "kind": "man",
+  "died": { "age": "third", "year": 3019, "month": 3, "day": 17 },
+  "summary": "Bard's grandson, King of Dale in the time of the war. He falls before the Gate of Erebor when the Easterlings attack Dale.",
+  "sources": [
+    { "work": "lotr", "ref": "Book II, ch. 1 'Many Meetings'" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 3019" },
+    { "work": "lotr", "ref": "Appendix A, III 'Durin's Folk'" }
+  ]
+}

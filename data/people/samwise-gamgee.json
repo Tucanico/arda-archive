@@ -1,0 +1,14 @@
+{
+  "id": "samwise-gamgee",
+  "name": "Samwise Gamgee",
+  "names": [{ "name": "Sam", "lang": "english" }],
+  "kind": "hobbit",
+  "born": { "age": "third", "year": 2980 },
+  "summary": "Son of Bilbo's gardener and Frodo's servant, who goes with him from the Shire to Mount Doom and carries him up its last slope. Afterwards he marries Rose Cotton and makes his home at Bag End.",
+  "sources": [
+    { "work": "lotr", "ref": "Book I, ch. 2 'The Shadow of the Past'" },
+    { "work": "lotr", "ref": "Book VI, ch. 3 'Mount Doom'" },
+    { "work": "lotr", "ref": "Book VI, ch. 9 'The Grey Havens'" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 2980" }
+  ]
+}

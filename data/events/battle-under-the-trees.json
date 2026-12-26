@@ -1,0 +1,12 @@
+{
+  "id": "battle-under-the-trees",
+  "name": "Battle under the trees",
+  "kind": "battle",
+  "date": { "age": "third", "year": 3019, "month": 3, "day": 15 },
+  "places": ["elvenkings-halls"],
+  "people": ["thranduil"],
+  "summary": "Forces from Dol Guldur invade Thranduil's realm in northern Mirkwood, and in a battle under the trees his Elves throw them back.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 3019" }
+  ]
+}

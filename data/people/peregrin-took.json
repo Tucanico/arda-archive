@@ -1,0 +1,12 @@
+{
+  "id": "peregrin-took",
+  "name": "Peregrin Took",
+  "names": [{ "name": "Pippin", "lang": "english" }],
+  "kind": "hobbit",
+  "summary": "The youngest of the four hobbits, Frodo's cousin and friend. He rides to Minas Tirith with Gandalf, swears service to Denethor as a guard of the Citadel, and fights at the Black Gate.",
+  "sources": [
+    { "work": "lotr", "ref": "Book I, ch. 3 'Three is Company'" },
+    { "work": "lotr", "ref": "Book V, ch. 1 'Minas Tirith'" },
+    { "work": "lotr", "ref": "Book V, ch. 10 'The Black Gate Opens'" }
+  ]
+}

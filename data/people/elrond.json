@@ -1,0 +1,13 @@
+{
+  "id": "elrond",
+  "name": "Elrond",
+  "names": [{ "name": "Elrond Half-elven", "lang": "english" }],
+  "kind": "elf",
+  "summary": "The Half-elven lord of Rivendell, who gives Thorin's company his counsel and later holds the Council that sends the Ring south. In 3021 he sails into the West with Frodo and Bilbo.",
+  "sources": [
+    { "work": "hobbit", "ref": "ch. 3 'A Short Rest'" },
+    { "work": "lotr", "ref": "Book II, ch. 1 'Many Meetings'" },
+    { "work": "lotr", "ref": "Book II, ch. 2 'The Council of Elrond'" },
+    { "work": "lotr", "ref": "Book VI, ch. 9 'The Grey Havens'" }
+  ]
+}

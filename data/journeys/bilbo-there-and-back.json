@@ -2,6 +2,7 @@
   "id": "bilbo-there-and-back",
   "name": "Bilbo's journey to the Lonely Mountain and back",
   "travellers": ["Bilbo Baggins", "Thorin Oakenshield and his twelve companions", "Gandalf"],
+  "people": ["bilbo-baggins", "thorin-oakenshield", "gandalf"],
   "stops": [
     {
       "place": "hobbiton",

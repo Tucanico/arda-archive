@@ -1,0 +1,12 @@
+{
+  "id": "bard",
+  "name": "Bard",
+  "names": [{ "name": "Bard the Bowman", "lang": "english" }],
+  "kind": "man",
+  "summary": "A man of Lake-town of the line of the lords of Dale, who shoots Smaug down with his black arrow. He leads the Lake-men in the Battle of Five Armies, and afterwards rebuilds Dale and rules it.",
+  "sources": [
+    { "work": "hobbit", "ref": "ch. 14 'Fire and Water'" },
+    { "work": "hobbit", "ref": "ch. 17 'The Clouds Burst'" },
+    { "work": "hobbit", "ref": "ch. 19 'The Last Stage'" }
+  ]
+}

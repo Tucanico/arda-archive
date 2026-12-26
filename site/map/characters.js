@@ -1,4 +1,4 @@
-// ours: the travellers on the journeys: Frodo, Pippin, Bilbo, Gandalf, Strider and Gimli, and on the earlier ages' maps
+// ours: the travellers on the journeys: Frodo, Pippin, Bilbo, Gandalf, Strider and Gimli, Théoden, and on the earlier ages' maps
 // (their journeys and directions) Beren, Lúthien, Túrin, Fingolfin and Tuor, Elendil, Isildur and Gil-galad, on Quaternius's CC0 bodies
 // (public/models/people, its LICENSE.txt), put together on one skeleton, the outfits' (the base body gives only the
 // head and neck, and a hobbit's bare shins; the woman's base body, Lúthien's head and hands). Each has a build of its own (bones scaled, the face reshaped and painted),
@@ -101,6 +101,8 @@ const RULES = {
   elendil: (h, s, v) => near(h, 115, 50) ? [226, s * 0.5, v * 0.45] : [h, s * 0.6, v * 0.6],
   isildur: (h, s, v) => near(h, 115, 50) ? [356, s * 0.55, v * 0.5] : [h, s * 0.6, v * 0.6],
   gilgalad: (h, s, v) => near(h, 115, 50) ? [208, s * 0.28, v * 0.95] : [h, s * 0.5, v * 0.85],
+  // Théoden: the green of Rohan's banner, a white horse on green (The Two Towers, Book III ch. 6)
+  theoden: (h, s, v) => near(h, 115, 50) ? [118, s * 0.55, v * 0.55] : [h, s * 0.7, v * 0.75],
   // Tuor: the sea's grey-green (ours, for Ulmo who sent him)
   tuor: (h, s, v) => near(h, 115, 50) ? [186, s * 0.32, v * 0.6] : [h, s * 0.6, v * 0.7],
   // Lúthien: all of it the gown's sky blue
@@ -698,6 +700,24 @@ export const CHARACTERS = {
 };
 CHARACTERS.aragorn = () => CHARACTERS.strider({ lorien: true });
 
+// Théoden King, who leads the Ride of the Rohirrim, built as the earlier ages' travellers below are, on the ranger's
+// outfit. From the books: his white hair, long and thick, and his beard like snow (The Two Towers, Book III ch. 6), and
+// the golden shield he uncovers on the Pelennor, shining like the Sun (The Return of the King, Book V ch. 5). Ours: the
+// mail, the helm's shape, the green surcoat and cloak (the banner's green), the sword.
+CHARACTERS.theoden = async () => {
+  const white = 0xdcd9d2;
+  return build({ outfit: URL.ranger, rule: RULES.theoden, ruleName: "theoden", skin: [1.14, 0.8, 0], hide: ["Pauldron", "Head_Hood"], face: face({ lines: 0.3 }),
+    head: lordHead(0.12, 0.04), scale: [1.05, 1.07, 1.05], extra: [HEAD, helmHair(white), hair("Hair_Beard", white, true), hair("Eyebrows_Regular", 0xcfccc4)] }, async (P) => {
+    mail(P, 0.5);
+    surcoat(P, 0x2f5a32);
+    belt(P, 0x3a2a1c, 0xc9a43c);
+    cloth(P, cloakGeo(0.3, { gap: 2.5, folds: 10, amp: 0.07, width: 1.08 }), std(0x284a2a, { double: true }), { leg: 0.75, legTo: 0.45 });
+    fix(P, "Head", helm({ color: 0xa8adb6, rim: 0xc9a43c, tall: 1.06, crest: ridge(0xc9a43c) }));
+    fix(P, "pelvis", sword({ at: [0.2, 0.99, 0.09], len: 0.84, r: 0.019, grip: 0.18, guard: 0.15, sheath: 0x3a2a1c, chape: 0xc9a43c, metal: 0xc4c8ce }));
+    shield(P, { color: 0xd4a83a, rim: 0xb08a2a, metal: 0.8 });
+  });
+};
+
 // The earlier ages' travellers, who walk the directions on their maps. Each is built as the others are, on the ranger's
 // outfit; what the books give is said, and the rest is ours (or after the films, where they show the one).
 Object.assign(CHARACTERS, {
@@ -848,6 +868,10 @@ export const TRAVELLER = {
   "grey-company": [["aragorn"]],
   "merry-and-pippin": [["pippin"]],
   "bilbo-there-and-back": [["bilbo"], ["bilbo-sting", 1], ["bilbo-late", 5]],
+  "gandalf-and-pippin": [["gandalf"]],
+  "ride-of-the-rohirrim": [["theoden"]],
+  "host-of-the-west": [["aragorn"]],
+  "hobbits-road-home": [["frodo-lorien"]],
   // the earlier ages' (scripts/ages/journeys.mjs): Beren to Tol-in-Gaurhoth, Lúthien who frees him there on to Angband
   //    (where she sings Morgoth asleep), and Beren from the dell, bringing the Silmaril home
   "tuor-to-gondolin": [["tuor"]],
@@ -856,6 +880,9 @@ export const TRAVELLER = {
   "elendil-from-numenor": [["elendil"]],
   "last-alliance": [["gil-galad"]],
 };
+// the journeys ridden, on the travellers' horses (horses.js): Gandalf on Shadowfax, Théoden on Snowmane, Aragorn at the
+// head of the Host, and the hobbits home on their ponies
+export const RIDDEN = new Set(["gandalf-and-pippin", "ride-of-the-rohirrim", "host-of-the-west", "hobbits-road-home"]);
 // a new figure of one of them: a group standing on its feet at the origin, facing +z, with userData.person (its clips,
 // its parts) and userData.update (to call after its mixer each frame)
 export const makeTraveller = (who) => CHARACTERS[who]();

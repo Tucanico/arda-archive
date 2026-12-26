@@ -1,0 +1,14 @@
+{
+  "id": "downfall-of-numenor",
+  "name": "The Downfall of Númenor",
+  "names": [{ "name": "Akallabêth", "lang": "adunaic", "meaning": "the Downfallen" }],
+  "kind": "destruction",
+  "date": { "age": "second", "year": 3319 },
+  "places": [],
+  "people": ["sauron", "elendil", "isildur"],
+  "summary": "Ar-Pharazôn, ensnared by Sauron, sails against the Undying Lands. The world is changed: Númenor is swallowed by the sea, and Elendil and his sons escape east to Middle-earth with nine ships.",
+  "sources": [
+    { "work": "silmarillion", "ref": "'Akallabêth'" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Second Age 3319" }
+  ]
+}

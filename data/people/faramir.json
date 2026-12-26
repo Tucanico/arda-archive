@@ -1,0 +1,13 @@
+{
+  "id": "faramir",
+  "name": "Faramir",
+  "kind": "man",
+  "born": { "age": "third", "year": 2983 },
+  "summary": "Denethor's younger son, a captain of Gondor in Ithilien, who meets Frodo and Sam there and lets them go on with the Ring. Wounded in the retreat from Osgiliath, he is healed by Aragorn, becomes Steward, and marries Éowyn.",
+  "sources": [
+    { "work": "lotr", "ref": "Book IV, ch. 5 'The Window on the West'" },
+    { "work": "lotr", "ref": "Book V, ch. 8 'The Houses of Healing'" },
+    { "work": "lotr", "ref": "Book VI, ch. 5 'The Steward and the King'" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 2983" }
+  ]
+}

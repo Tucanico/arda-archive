@@ -34,8 +34,9 @@ Tirith).
 | `places/` | Points: towns, fortresses, fords, hills | `type`, `position` (`x`, `y`, `confidence`, `note`), `existed` (span) |
 | `features/` | Land, rivers, lakes, mountains, forests, roads | `kind`, `versions` |
 | `regions/` | Realms (kingdoms) and lands (Eriador, Rhovanion) | `kind` (`realm` or `land`), `versions` |
-| `events/` | Battles, foundings, destructions, gatherings | `kind`, `date`, `end`, `order` (among events of the same date), `places` (ids) |
-| `journeys/` | Ordered stops of a trip | `travellers`, `stops` |
+| `events/` | Battles, foundings, destructions, gatherings | `kind`, `date`, `end`, `order` (among events of the same date), `places` (ids), `people` (ids) |
+| `journeys/` | Ordered stops of a trip | `travellers` (in words), `people` (the travellers with an entry, ids), `stops` |
+| `people/` | People: hobbits, Men, Elves, Dwarves, wizards and others | `kind`, `born`, `died` (where the sources give them) |
 
 **Versions.** The world changes shape (Beleriand sinks, Númenor rises and drowns, borders move), so a
 feature or region holds a list of versions: each has an optional `period`, a GeoJSON-style

@@ -17,6 +17,16 @@ If the time is unknown, omit it: `## YYYY-MM-DD — type(scope): summary`.
 
 ---
 
+## 2026-12-26 18:11 — feat(data): people with a page each, four more journeys and seven more events
+
+A new collection, [data/people/](data/people/): 34 people, from Frodo and the Fellowship to Théoden, Denethor, Thorin, Smaug, Sauron and Durin's Bane, each with what they are (`kind`), the years they were born and died where the Tale of Years gives them, other names, a summary in our own words and sources ([src/schema.ts](src/schema.ts), [src/load.ts](src/load.ts), [src/check.ts](src/check.ts), [docs/data-model.md](docs/data-model.md)). Events and journeys link them with a `people` list, checked against the collection; a journey's `travellers` stay as words, since some are companies ("Halbarad and the Rangers of the North"). Each person has a page at `/people/<id>` with their journeys and events earliest first ([site/pages/people/](site/pages/people/), [src/people.ts](src/people.ts)), listed by name at `/people`; an event's page lists who took part, and leaves out "Where" when no place on the map has an entry.
+
+Four journeys, their days from the Tale of Years: Gandalf and Pippin from Dol Baran to Minas Tirith, the Ride of the Rohirrim from Dunharrow by the Drúadan Forest, the Stonewain Valley and the Grey Wood to the Pelennor, the Host of the West to the Black Gate, and the hobbits' road home from Minas Tirith by Edoras, Isengard, Hollin, Rivendell and Bree to Bywater. Their travellers ride ([site/map/models.js](site/map/models.js), `RIDDEN` in [site/map/characters.js](site/map/characters.js)): Gandalf on Shadowfax, Aragorn at the head of the Host, Frodo on a pony, and Théoden, a new figure, on Snowmane (white hair and beard and the golden shield from the books; [site/map/horses.js](site/map/horses.js)); two keep lanes of their own where they share the road through Rohan ([site/map/lotrproject.js](site/map/lotrproject.js)).
+
+Seven events: the three assaults on Lórien, the battle under the trees in Mirkwood and the destruction of Dol Guldur (all marked on the map on their days), and, with pages only, the Nirnaeth Arnoediad (FA 472) and the Downfall of Númenor (SA 3319): the earlier ages' map has no place entries for them to mark, as nothing from its traced maps goes into the entries yet.
+
+---
+
 ## 2026-12-26 17:40 — fix(site): a place's events earliest first
 
 A place's page and its card on the map listed its events in the order of their files, so Erebor's showed the Battle of Dale (3019) before Smaug's coming (2770). They now follow the same order as `/events`: by date, then `order`, then name (`placeInfo` in [src/places.ts](src/places.ts)).

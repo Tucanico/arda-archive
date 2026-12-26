@@ -42,11 +42,19 @@ export function sayDate(d: ArdaDate): string {
   return `${d.approx ? "c. " : ""}${d.day === undefined ? "" : `${d.day} `}${month}${year}`;
 }
 // A span in words, as a place's years: "From SA 1697", "Until TA 1409", "SA 1697 to TA 1409".
-function saySpan(from?: ArdaDate, to?: ArdaDate): string | undefined {
+export function saySpan(from?: ArdaDate, to?: ArdaDate): string | undefined {
   if (from && to) return `${sayDate(from)} to ${sayDate(to)}`;
   if (from) return `From ${sayDate(from)}`;
   if (to) return `Until ${sayDate(to)}`;
   return undefined;
+}
+
+// An entry's other names as readers see them: the language by name ("other" left unsaid), the meaning, and when used.
+export function sayNames(names: NonNullable<Place["names"]> = []): PlaceInfo["names"] {
+  return names.map((n) => {
+    const when = saySpan(n.period?.from, n.period?.to), lang = LANG[n.lang];
+    return { name: n.name, ...(lang ? { lang } : {}), ...(n.meaning ? { meaning: n.meaning } : {}), ...(when ? { when } : {}) };
+  });
 }
 
 export function placeInfo(p: Place, data: Dataset): PlaceInfo {
@@ -54,10 +62,7 @@ export function placeInfo(p: Place, data: Dataset): PlaceInfo {
   const info: PlaceInfo = {
     id: p.id,
     name: p.name,
-    names: (p.names ?? []).map((n) => {
-      const when = saySpan(n.period?.from, n.period?.to), lang = LANG[n.lang];
-      return { name: n.name, ...(lang ? { lang } : {}), ...(n.meaning ? { meaning: n.meaning } : {}), ...(when ? { when } : {}) };
-    }),
+    names: sayNames(p.names),
     kind: KIND[p.type] ?? p.type,
     placed: PLACED[p.position.confidence] ?? "",
     summary: p.summary,

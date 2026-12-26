@@ -4,6 +4,7 @@
   "kind": "battle",
   "date": { "age": "third", "year": 3018, "month": 6, "day": 20 },
   "places": ["osgiliath"],
+  "people": ["boromir", "faramir"],
   "summary": "Sauron's forces attack Osgiliath and drive Gondor from the eastern shore. The last bridge is thrown down, and Boromir and Faramir are among the few who escape by swimming the river.",
   "sources": [
     { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 3018" },

@@ -2,6 +2,7 @@
   "id": "grey-company",
   "name": "The Grey Company from Helm's Deep to the Harlond",
   "travellers": ["Aragorn", "Legolas", "Gimli", "Halbarad and the Rangers of the North", "Elladan", "Elrohir"],
+  "people": ["aragorn", "legolas", "gimli"],
   "stops": [
     {
       "place": "helms-deep",

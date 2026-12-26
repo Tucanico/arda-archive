@@ -1,0 +1,13 @@
+{
+  "id": "witch-king",
+  "name": "The Witch-king",
+  "names": [{ "name": "Lord of the Nazgûl", "lang": "english" }],
+  "kind": "man",
+  "died": { "age": "third", "year": 3019, "month": 3, "day": 15 },
+  "summary": "Chief of the nine Ringwraiths, once a king of Men, who ruled Angmar and destroyed the North-kingdom. He leads Sauron's host against Minas Tirith, and is destroyed on the Pelennor by Éowyn and Merry.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix A, I (iii) 'Eriador, Arnor, and the Heirs of Isildur'" },
+    { "work": "lotr", "ref": "Book V, ch. 4 'The Siege of Gondor'" },
+    { "work": "lotr", "ref": "Book V, ch. 6 'The Battle of the Pelennor Fields'" }
+  ]
+}

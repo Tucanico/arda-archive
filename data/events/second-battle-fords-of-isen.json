@@ -4,6 +4,7 @@
   "kind": "battle",
   "date": { "age": "third", "year": 3019, "month": 3, "day": 2 },
   "places": ["fords-of-isen"],
+  "people": ["saruman"],
   "summary": "Saruman's host overwhelms the Riders left at the Fords of Isen, and Erkenbrand of the Westfold is defeated, so that the way into Rohan lies open.",
   "sources": [
     { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 3019" },

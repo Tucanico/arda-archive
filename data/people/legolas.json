@@ -1,0 +1,10 @@
+{
+  "id": "legolas",
+  "name": "Legolas",
+  "kind": "elf",
+  "summary": "Son of Thranduil of Mirkwood, who brings news to the Council of Elrond and goes with the Fellowship for the Elves. On the road he and the Dwarf Gimli, at first wary of each other, become fast friends.",
+  "sources": [
+    { "work": "lotr", "ref": "Book II, ch. 2 'The Council of Elrond'" },
+    { "work": "lotr", "ref": "Book III, ch. 8 'The Road to Isengard'" }
+  ]
+}

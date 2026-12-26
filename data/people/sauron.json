@@ -1,0 +1,12 @@
+{
+  "id": "sauron",
+  "name": "Sauron",
+  "names": [{ "name": "the Dark Lord", "lang": "english" }],
+  "kind": "maia",
+  "summary": "Once a servant of Morgoth, who became the Dark Lord of Mordor and forged the One Ring to rule the other Rings of Power. Overthrown at the end of the Second Age, he rises again in the Third, and passes when the Ring is destroyed.",
+  "sources": [
+    { "work": "lotr", "ref": "Book I, ch. 2 'The Shadow of the Past'" },
+    { "work": "silmarillion", "ref": "'Of the Rings of Power and the Third Age'" },
+    { "work": "lotr", "ref": "Book VI, ch. 3 'Mount Doom'" }
+  ]
+}

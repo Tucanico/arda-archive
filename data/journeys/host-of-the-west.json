@@ -1,0 +1,47 @@
+{
+  "id": "host-of-the-west",
+  "name": "The Host of the West to the Black Gate",
+  "travellers": ["Aragorn", "Gandalf", "Éomer", "Imrahil", "Legolas", "Gimli", "Peregrin Took", "the Host of the West"],
+  "people": ["aragorn", "gandalf", "eomer", "imrahil", "legolas", "gimli", "peregrin-took"],
+  "stops": [
+    {
+      "place": "minas-tirith",
+      "date": { "age": "third", "year": 3019, "month": 3, "day": 18 },
+      "note": "The captains lead the Host of the West out of the City, to draw Sauron's eye away from Frodo."
+    },
+    {
+      "place": "osgiliath",
+      "along": "osgiliath-road",
+      "note": "Over the Anduin at Osgiliath."
+    },
+    {
+      "place": "cross-roads",
+      "along": "osgiliath-road",
+      "date": { "age": "third", "year": 3019, "month": 3, "day": 19 },
+      "note": "At the Cross-roads; they come to the Morgul Vale, then turn north."
+    },
+    {
+      "at": { "x": 710.5, "y": -531.7 },
+      "along": "harad-road",
+      "date": { "age": "third", "year": 3019, "month": 3, "day": 23 },
+      "note": "The Host passes out of Ithilien, and Aragorn sends home those too afraid to go on."
+    },
+    {
+      "at": { "x": 714.0, "y": -516.0 },
+      "along": "harad-road",
+      "date": { "age": "third", "year": 3019, "month": 3, "day": 24 },
+      "note": "They camp in the Desolation of the Morannon."
+    },
+    {
+      "place": "black-gate",
+      "date": { "age": "third", "year": 3019, "month": 3, "day": 25 },
+      "note": "Before the Black Gate they are surrounded on the slag-hills, until the Ring is destroyed and Sauron's host breaks."
+    }
+  ],
+  "summary": "After the Pelennor the Captains of the West march on Mordor with a small army, knowing they cannot win, so that Sauron looks to them and not to Frodo.",
+  "sources": [
+    { "work": "lotr", "ref": "Book V, ch. 9 'The Last Debate'" },
+    { "work": "lotr", "ref": "Book V, ch. 10 'The Black Gate Opens'" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 3019" }
+  ]
+}

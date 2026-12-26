@@ -54,6 +54,7 @@ function dataset(): Dataset {
         kind: "gathering",
         date: { age: "third", year: 3018 },
         places: ["bree"],
+        people: ["someone"],
         summary: "A meeting.",
         sources: source,
       },
@@ -63,6 +64,7 @@ function dataset(): Dataset {
         id: "walk",
         name: "Walk",
         travellers: ["Someone"],
+        people: ["someone"],
         stops: [
           { place: "bree", date: { age: "third", year: 3018, month: 9 } },
           { at: { x: 5, y: 5 }, date: { age: "third", year: 3018, month: 10 } },
@@ -71,6 +73,7 @@ function dataset(): Dataset {
         sources: source,
       },
     ],
+    people: [{ id: "someone", name: "Someone", kind: "hobbit", born: { age: "third", year: 2968 }, summary: "A hobbit.", sources: source }],
   };
 }
 
@@ -93,6 +96,16 @@ test("reports a link to a missing place, and a place used before it existed", ()
   assert.deepEqual(messages(data), [
     'events/meeting.json: place "rivendell" does not exist',
     'journeys/walk.json: place "bree" did not exist in TA 3018-09',
+  ]);
+});
+
+test("reports a link to a missing person, and a life that ends before it starts", () => {
+  const data = dataset();
+  data.events[0]!.people = ["nobody"];
+  data.people[0]!.died = { age: "third", year: 2941 };
+  assert.deepEqual(messages(data), [
+    'events/meeting.json: person "nobody" does not exist',
+    "people/someone.json: life ends before it starts",
   ]);
 });
 

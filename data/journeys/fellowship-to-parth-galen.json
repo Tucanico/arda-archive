@@ -2,6 +2,7 @@
   "id": "fellowship-to-parth-galen",
   "name": "The Fellowship from Rivendell to Parth Galen",
   "travellers": ["Frodo Baggins", "Samwise Gamgee", "Meriadoc Brandybuck", "Peregrin Took", "Gandalf", "Aragorn", "Boromir", "Legolas", "Gimli"],
+  "people": ["frodo-baggins", "samwise-gamgee", "meriadoc-brandybuck", "peregrin-took", "gandalf", "aragorn", "boromir", "legolas", "gimli"],
   "stops": [
     {
       "place": "rivendell",

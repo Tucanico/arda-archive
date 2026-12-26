@@ -1,0 +1,46 @@
+{
+  "id": "ride-of-the-rohirrim",
+  "name": "The Ride of the Rohirrim",
+  "travellers": ["Théoden", "Éomer", "Dernhelm (Éowyn)", "Meriadoc Brandybuck", "the Riders of Rohan"],
+  "people": ["theoden", "eomer", "eowyn", "meriadoc-brandybuck"],
+  "stops": [
+    {
+      "place": "dunharrow",
+      "date": { "age": "third", "year": 3019, "month": 3, "day": 10 },
+      "note": "The Muster of Rohan: on the Dawnless Day the Rohirrim ride from Harrowdale, and the rider Dernhelm takes Merry, told to stay behind, up before him."
+    },
+    {
+      "place": "min-rimmon",
+      "along": "greenway",
+      "date": { "age": "third", "year": 3019, "month": 3, "day": 12 },
+      "note": "Théoden camps under Min-Rimmon, one of Gondor's beacon hills."
+    },
+    {
+      "at": { "x": 640.0, "y": -557.0 },
+      "along": "greenway",
+      "date": { "age": "third", "year": 3019, "month": 3, "day": 13 },
+      "note": "In the Drúadan Forest Ghân-buri-Ghân of the Wild Men offers to lead them past the enemy who hold the road."
+    },
+    {
+      "at": { "x": 657.6, "y": -576.7 },
+      "note": "Through the Stonewain Valley, an old road hidden behind the hills."
+    },
+    {
+      "at": { "x": 680.0, "y": -576.0 },
+      "date": { "age": "third", "year": 3019, "month": 3, "day": 14 },
+      "note": "Led by the Wild Men, they come to the Grey Wood, near the walls of the Pelennor."
+    },
+    {
+      "place": "snowmanes-howe",
+      "date": { "age": "third", "year": 3019, "month": 3, "day": 15 },
+      "note": "At dawn they break into the Pelennor. Here Théoden falls under Snowmane, and Éowyn and Merry destroy the Witch-king."
+    }
+  ],
+  "summary": "Answering Gondor's call, Théoden leads the Riders of Rohan east under Mordor's darkness. Guided by the Wild Men past the enemy on the road, they come upon the host besieging Minas Tirith at dawn and break it, though the king falls.",
+  "sources": [
+    { "work": "lotr", "ref": "Book V, ch. 3 'The Muster of Rohan'" },
+    { "work": "lotr", "ref": "Book V, ch. 5 'The Ride of the Rohirrim'" },
+    { "work": "lotr", "ref": "Book V, ch. 6 'The Battle of the Pelennor Fields'" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 3019" }
+  ]
+}

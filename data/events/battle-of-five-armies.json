@@ -5,6 +5,7 @@
   "date": { "age": "third", "year": 2941 },
   "order": 2,
   "places": ["erebor", "ravenhill"],
+  "people": ["thorin-oakenshield", "bilbo-baggins", "gandalf", "bard", "thranduil", "dain-ironfoot"],
   "summary": "Elves, Men and Dwarves on the brink of fighting over Smaug's hoard join against an army of Goblins and Wargs before the Lonely Mountain. The Eagles and Beorn turn the battle, and Thorin is mortally wounded.",
   "sources": [
     { "work": "hobbit", "ref": "ch. 17 'The Clouds Burst'" },

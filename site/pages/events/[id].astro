@@ -19,16 +19,35 @@ const { info: e } = Astro.props as { info: ReturnType<typeof eventInfo> };
     <p class="meta">{e.kind} · {e.when}</p>
     <p class="summary">{e.summary}</p>
 
-    <h2>Where</h2>
-    <ul>
-      {
-        e.places.map((p) => (
-          <li>
-            <a href={`/places/${p.id}`}>{p.name}</a> <a class="small" href={`/?place=${p.id}`}>on the map</a>
-          </li>
-        ))
-      }
-    </ul>
+    {
+      e.people.length > 0 && (
+        <>
+          <h2>Who</h2>
+          <ul>
+            {e.people.map((p) => (
+              <li>
+                <a href={`/people/${p.id}`}>{p.name}</a>
+              </li>
+            ))}
+          </ul>
+        </>
+      )
+    }
+
+    {
+      e.places.length > 0 && (
+        <>
+          <h2>Where</h2>
+          <ul>
+            {e.places.map((p) => (
+              <li>
+                <a href={`/places/${p.id}`}>{p.name}</a> <a class="small" href={`/?place=${p.id}`}>on the map</a>
+              </li>
+            ))}
+          </ul>
+        </>
+      )
+    }
 
     <h2>Sources</h2>
     <ul class="small">

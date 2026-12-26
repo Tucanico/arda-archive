@@ -1,0 +1,13 @@
+{
+  "id": "denethor",
+  "name": "Denethor",
+  "kind": "man",
+  "born": { "age": "third", "year": 2930 },
+  "died": { "age": "third", "year": 3019, "month": 3, "day": 15 },
+  "summary": "The Steward of Gondor in the War of the Ring, father of Boromir and Faramir. Shown Mordor's might in the palantír of Minas Tirith, he falls into despair and burns himself on a pyre during the siege.",
+  "sources": [
+    { "work": "lotr", "ref": "Book V, ch. 1 'Minas Tirith'" },
+    { "work": "lotr", "ref": "Book V, ch. 7 'The Pyre of Denethor'" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 2930" }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "gandalf-and-pippin",
+  "name": "Gandalf and Pippin to Minas Tirith",
+  "travellers": ["Gandalf", "Peregrin Took"],
+  "people": ["gandalf", "peregrin-took"],
+  "stops": [
+    {
+      "place": "dol-baran",
+      "date": { "age": "third", "year": 3019, "month": 3, "day": 5 },
+      "note": "After a winged Nazgûl passes over the camp, Gandalf rides off on Shadowfax with Pippin before him, taking the palantír of Orthanc."
+    },
+    {
+      "place": "minas-tirith",
+      "along": "greenway",
+      "date": { "age": "third", "year": 3019, "month": 3, "day": 9 },
+      "note": "Riding by night past the lit beacons of Gondor, they come to Minas Tirith."
+    }
+  ],
+  "summary": "When Pippin looks into the palantír and is seen by Sauron, Gandalf takes him away from Rohan on Shadowfax, riding by night across the Mark and Anórien to Minas Tirith.",
+  "sources": [
+    { "work": "lotr", "ref": "Book III, ch. 11 'The Palantír'" },
+    { "work": "lotr", "ref": "Book V, ch. 1 'Minas Tirith'" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 3019" }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "treebeard",
+  "name": "Treebeard",
+  "names": [{ "name": "Fangorn", "lang": "sindarin" }],
+  "kind": "ent",
+  "summary": "The eldest of the Ents, the shepherds of the trees, who finds Merry and Pippin in Fangorn Forest. Roused against Saruman, he leads the Ents to Isengard and breaks it.",
+  "sources": [
+    { "work": "lotr", "ref": "Book III, ch. 4 'Treebeard'" },
+    { "work": "lotr", "ref": "Book III, ch. 9 'Flotsam and Jetsam'" }
+  ]
+}

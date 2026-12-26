@@ -1,0 +1,10 @@
+{
+  "id": "imrahil",
+  "name": "Imrahil",
+  "kind": "man",
+  "summary": "Prince of Dol Amroth and Denethor's kinsman, who brings his knights to Minas Tirith before the siege. He fights on the Pelennor, and is one of the captains who lead the Host of the West to the Black Gate.",
+  "sources": [
+    { "work": "lotr", "ref": "Book V, ch. 1 'Minas Tirith'" },
+    { "work": "lotr", "ref": "Book V, ch. 9 'The Last Debate'" }
+  ]
+}

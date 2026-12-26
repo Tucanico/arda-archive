@@ -27,5 +27,5 @@ const count = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 console.log(
   `data/ is valid: ${count(data.works.length, "work")}, ${count(data.places.length, "place")}, ` +
     `${count(data.features.length, "feature")}, ${count(data.regions.length, "region")}, ` +
-    `${count(data.events.length, "event")}, ${count(data.journeys.length, "journey")}.`,
+    `${count(data.events.length, "event")}, ${count(data.journeys.length, "journey")}, ${data.people.length} ${data.people.length === 1 ? "person" : "people"}.`,
 );

@@ -4,6 +4,7 @@
   "kind": "battle",
   "date": { "age": "third", "year": 3019, "month": 3, "day": 17 },
   "places": ["dale", "erebor"],
+  "people": ["dain-ironfoot", "brand"],
   "summary": "Easterlings attack Dale. King Brand and King Dáin Ironfoot fall before the Gate of Erebor, and the Dwarves and Men who escape are besieged in the Mountain until the news of Sauron's fall.",
   "sources": [
     { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 3019" },

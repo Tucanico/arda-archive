@@ -1,0 +1,12 @@
+{
+  "id": "meriadoc-brandybuck",
+  "name": "Meriadoc Brandybuck",
+  "names": [{ "name": "Merry", "lang": "english" }],
+  "kind": "hobbit",
+  "summary": "Frodo's cousin from Buckland, who plans with Sam and Pippin to go with him. Sworn to Théoden's service, he rides to Gondor hidden with Éowyn and helps her destroy the Witch-king on the Pelennor.",
+  "sources": [
+    { "work": "lotr", "ref": "Book I, ch. 5 'A Conspiracy Unmasked'" },
+    { "work": "lotr", "ref": "Book V, ch. 3 'The Muster of Rohan'" },
+    { "work": "lotr", "ref": "Book V, ch. 6 'The Battle of the Pelennor Fields'" }
+  ]
+}

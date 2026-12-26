@@ -1,0 +1,14 @@
+{
+  "id": "theoden",
+  "name": "Théoden",
+  "kind": "man",
+  "born": { "age": "third", "year": 2948 },
+  "died": { "age": "third", "year": 3019, "month": 3, "day": 15 },
+  "summary": "King of Rohan, kept weak by Wormtongue's counsel until Gandalf rouses him. He holds the Hornburg, leads the Rohirrim to Gondor's aid, and falls on the Pelennor under his horse Snowmane.",
+  "sources": [
+    { "work": "lotr", "ref": "Book III, ch. 6 'The King of the Golden Hall'" },
+    { "work": "lotr", "ref": "Book V, ch. 5 'The Ride of the Rohirrim'" },
+    { "work": "lotr", "ref": "Book V, ch. 6 'The Battle of the Pelennor Fields'" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 2948" }
+  ]
+}

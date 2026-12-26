@@ -1,0 +1,12 @@
+{
+  "id": "thorin-oakenshield",
+  "name": "Thorin Oakenshield",
+  "kind": "dwarf",
+  "died": { "age": "third", "year": 2941 },
+  "summary": "Heir of Durin's line, who leads twelve Dwarves and Bilbo to win back Erebor and its treasure from Smaug. He took his name from the oak bough he fought with at Azanulbizar, and is mortally wounded in the Battle of Five Armies.",
+  "sources": [
+    { "work": "hobbit", "ref": "ch. 1 'An Unexpected Party'" },
+    { "work": "hobbit", "ref": "ch. 18 'The Return Journey'" },
+    { "work": "lotr", "ref": "Appendix A, III 'Durin's Folk'" }
+  ]
+}

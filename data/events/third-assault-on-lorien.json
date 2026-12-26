@@ -1,0 +1,12 @@
+{
+  "id": "third-assault-on-lorien",
+  "name": "Third assault on Lórien",
+  "kind": "battle",
+  "date": { "age": "third", "year": 3019, "month": 3, "day": 22 },
+  "places": ["caras-galadhon"],
+  "people": ["galadriel", "celeborn"],
+  "summary": "The third and last assault on Lórien from Dol Guldur. Three days later the Ring is destroyed and Sauron falls.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 3019" }
+  ]
+}

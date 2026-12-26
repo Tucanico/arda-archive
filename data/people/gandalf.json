@@ -1,0 +1,14 @@
+{
+  "id": "gandalf",
+  "name": "Gandalf",
+  "names": [{ "name": "Mithrandir", "lang": "sindarin", "meaning": "grey pilgrim" }, { "name": "Olórin", "lang": "quenya" }],
+  "kind": "wizard",
+  "summary": "One of the wizards sent to Middle-earth to rouse its peoples against Sauron. He sends Bilbo with Thorin's company, guides the Fellowship until he falls with the Balrog in Moria, and comes back as Gandalf the White to lead the war.",
+  "sources": [
+    { "work": "hobbit", "ref": "ch. 1 'An Unexpected Party'" },
+    { "work": "lotr", "ref": "Book II, ch. 5 'The Bridge of Khazad-dûm'" },
+    { "work": "lotr", "ref": "Book III, ch. 5 'The White Rider'" },
+    { "work": "lotr", "ref": "Book IV, ch. 5 'The Window on the West'" },
+    { "work": "unfinished-tales", "ref": "Part Four, II 'The Istari'" }
+  ]
+}

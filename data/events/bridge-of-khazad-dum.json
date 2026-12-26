@@ -4,6 +4,7 @@
   "kind": "other",
   "date": { "age": "third", "year": 3019, "month": 1, "day": 15 },
   "places": ["moria"],
+  "people": ["gandalf", "durins-bane"],
   "summary": "Gandalf stands on the narrow bridge in Moria against a Balrog so that the Company can escape. He breaks the bridge under it, and is dragged down with it into the abyss.",
   "sources": [
     { "work": "lotr", "ref": "Book II, ch. 5 'The Bridge of Khazad-dûm'" },

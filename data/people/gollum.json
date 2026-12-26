@@ -1,0 +1,13 @@
+{
+  "id": "gollum",
+  "name": "Gollum",
+  "names": [{ "name": "Sméagol", "lang": "other" }],
+  "kind": "hobbit",
+  "died": { "age": "third", "year": 3019, "month": 3, "day": 25 },
+  "summary": "Once Sméagol, of a river-folk akin to hobbits, who murdered his friend Déagol for the Ring and hid with it under the Misty Mountains for centuries. He follows the Ring to Mount Doom, and falls into its fire with it.",
+  "sources": [
+    { "work": "hobbit", "ref": "ch. 5 'Riddles in the Dark'" },
+    { "work": "lotr", "ref": "Book I, ch. 2 'The Shadow of the Past'" },
+    { "work": "lotr", "ref": "Book VI, ch. 3 'Mount Doom'" }
+  ]
+}

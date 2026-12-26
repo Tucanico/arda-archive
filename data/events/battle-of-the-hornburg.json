@@ -5,6 +5,7 @@
   "date": { "age": "third", "year": 3019, "month": 3, "day": 3 },
   "end": { "age": "third", "year": 3019, "month": 3, "day": 4 },
   "places": ["helms-deep"],
+  "people": ["theoden", "aragorn", "legolas", "gimli", "eomer", "gandalf", "saruman"],
   "summary": "Saruman's army of Orcs and wild Men assails Théoden in the Hornburg and Helm's Deep through the night. At dawn the king rides out, Gandalf and Erkenbrand come down the hills, and the Orcs flee into a wood that was not there before.",
   "sources": [
     { "work": "lotr", "ref": "Book III, ch. 7 'Helm's Deep'" },

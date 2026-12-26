@@ -5,6 +5,7 @@ import {
   eventSchema,
   featureSchema,
   journeySchema,
+  personSchema,
   placeSchema,
   regionSchema,
   workSchema,
@@ -24,6 +25,7 @@ export async function loadDataset(dir: string): Promise<{ data: Dataset; issues:
     regions: await loadCollection(dir, "regions", regionSchema, issues),
     events: await loadCollection(dir, "events", eventSchema, issues),
     journeys: await loadCollection(dir, "journeys", journeySchema, issues),
+    people: await loadCollection(dir, "people", personSchema, issues),
   };
   return { data, issues };
 }

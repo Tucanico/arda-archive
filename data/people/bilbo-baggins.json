@@ -1,0 +1,13 @@
+{
+  "id": "bilbo-baggins",
+  "name": "Bilbo Baggins",
+  "kind": "hobbit",
+  "born": { "age": "third", "year": 2890 },
+  "summary": "The hobbit of Bag End whom Gandalf sends east with Thorin's company as their burglar, and who finds the Ring under the Misty Mountains. In 3001 he leaves the Shire after his farewell party, and at the end sails into the West with Frodo.",
+  "sources": [
+    { "work": "hobbit", "ref": "ch. 1 'An Unexpected Party'" },
+    { "work": "hobbit", "ref": "ch. 5 'Riddles in the Dark'" },
+    { "work": "lotr", "ref": "Book I, ch. 1 'A Long-expected Party'" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 2890" }
+  ]
+}

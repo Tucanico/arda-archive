@@ -1,0 +1,14 @@
+{
+  "id": "boromir",
+  "name": "Boromir",
+  "kind": "man",
+  "born": { "age": "third", "year": 2978 },
+  "died": { "age": "third", "year": 3019, "month": 2, "day": 26 },
+  "summary": "Denethor's elder son, who comes to Rivendell to ask the meaning of a dream and joins the Fellowship. He tries to take the Ring from Frodo at Amon Hen, and dies defending Merry and Pippin from the Orcs.",
+  "sources": [
+    { "work": "lotr", "ref": "Book II, ch. 2 'The Council of Elrond'" },
+    { "work": "lotr", "ref": "Book II, ch. 10 'The Breaking of the Fellowship'" },
+    { "work": "lotr", "ref": "Book III, ch. 1 'The Departure of Boromir'" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 2978" }
+  ]
+}

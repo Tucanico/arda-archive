@@ -4,6 +4,7 @@
   "kind": "gathering",
   "date": { "age": "third", "year": 3019, "month": 5, "day": 1 },
   "places": ["minas-tirith"],
+  "people": ["aragorn", "frodo-baggins", "gandalf"],
   "summary": "Aragorn is crowned king before the gate of Minas Tirith. Frodo bears the crown to him, and Gandalf sets it on his head.",
   "sources": [
     { "work": "lotr", "ref": "Book VI, ch. 5 'The Steward and the King'" },

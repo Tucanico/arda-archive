@@ -1,0 +1,12 @@
+{
+  "id": "first-assault-on-lorien",
+  "name": "First assault on Lórien",
+  "kind": "battle",
+  "date": { "age": "third", "year": 3019, "month": 3, "day": 11 },
+  "places": ["caras-galadhon"],
+  "people": ["galadriel", "celeborn"],
+  "summary": "Forces from Dol Guldur attack Lórien, the first of three assaults on the Golden Wood while the war is fought in the south. Each is thrown back.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 3019" }
+  ]
+}

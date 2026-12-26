@@ -1,0 +1,12 @@
+{
+  "id": "destruction-of-dol-guldur",
+  "name": "The destruction of Dol Guldur",
+  "kind": "destruction",
+  "date": { "age": "third", "year": 3019, "month": 3, "day": 28 },
+  "places": ["dol-guldur"],
+  "people": ["celeborn", "thranduil"],
+  "summary": "Three days after Sauron's fall, Celeborn leads the host of Lórien over the Anduin, and the destruction of Dol Guldur begins. On 6 April he meets Thranduil in the forest.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 3019" }
+  ]
+}

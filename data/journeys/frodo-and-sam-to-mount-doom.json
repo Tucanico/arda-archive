@@ -2,6 +2,7 @@
   "id": "frodo-and-sam-to-mount-doom",
   "name": "Frodo and Sam from Parth Galen to Mount Doom",
   "travellers": ["Frodo Baggins", "Samwise Gamgee"],
+  "people": ["frodo-baggins", "samwise-gamgee"],
   "stops": [
     {
       "place": "parth-galen",

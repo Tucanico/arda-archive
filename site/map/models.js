@@ -1,11 +1,11 @@
 // ours: models on the map. The great places (places3d.js) stand in for their markers, and on each journey that is drawn
-// one of its travellers (characters.js) walks at the head of the line, or stands at its end; so does the traveller chosen
+// one of its travellers (characters.js) walks or rides at the head of the line, or stands at its end; so does the traveller chosen
 // to walk a route of the directions (directions.js), or rides it on a horse of horses.js, and at sea sails in a ship of
 // places3d.js. Both have a size on the land, so they grow as one comes closer, and all take the land's own light, tint
 // and haze (look, from lotrproject.js).
 import * as THREE from "three";
 import { MODELS, PLACE_MODELS, AGES_MODELS, makeBoat, BOAT_DECK } from "./places3d.js";
-import { makeTraveller, TRAVELLER } from "./characters.js";
+import { makeTraveller, RIDDEN, TRAVELLER } from "./characters.js";
 import { makeHorse, seat, MOUNT } from "./horses.js";
 
 // a place's model by its size: in miles, its height or for a low, wide one (a hill, a town on its mound) half its width;
@@ -49,9 +49,9 @@ export function createModels({ scene, camera, items, journeys, routes, GEO, CX, 
   }
 
   // the travellers, made when their journey is first drawn, or all at once when the Journeys page first opens (preload);
-  //    each walks a line of a JourneyKit (kit), the journeys' or a route's, changing at the stops of its plan (share: where
-  //    the stops are along the line)
-  const walkers = GEO.JOURNEYS.map((j, i) => ({ kit: journeys, id: j.id, share: routes[i].share, plan: TRAVELLER[j.id] ?? [["frodo"]], figs: new Map() }));
+  //    each walks (or, on a journey of RIDDEN, rides) a line of a JourneyKit (kit), the journeys' or a route's, changing at
+  //    the stops of its plan (share: where the stops are along the line)
+  const walkers = GEO.JOURNEYS.map((j, i) => ({ kit: journeys, id: j.id, share: routes[i].share, plan: TRAVELLER[j.id] ?? [["frodo"]], ride: RIDDEN.has(j.id), figs: new Map() }));
   // the route of the directions: its line (null for none), who goes along it and whether riding (setRoute);
   //    prepare(who, ride) makes that traveller as soon as chosen, so that it is there when the walk or ride starts
   const route = { kit: null, id: "route", share: [], plan: [["frodo"]], ride: false, figs: new Map() };

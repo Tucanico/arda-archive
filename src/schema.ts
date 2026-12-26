@@ -53,6 +53,8 @@ export type FeatureKind = (typeof FEATURE_KINDS)[number];
 
 export const REGION_KINDS = ["realm", "land"] as const;
 export const EVENT_KINDS = ["battle", "founding", "destruction", "gathering", "other"] as const;
+// What a person is: wizards apart from the other Maiar (Sauron, the Balrog), as the books name them.
+export const PERSON_KINDS = ["hobbit", "man", "elf", "dwarf", "wizard", "maia", "ent", "dragon"] as const;
 // From surest to least sure. `guess`: the sources only say which land or area it is in.
 export const CONFIDENCE = ["stated", "inferred", "conjecture", "guess"] as const;
 
@@ -158,6 +160,8 @@ export const eventSchema = z.strictObject({
   // where events share a date (two known only by the same year), the order the sources tell them in: 1 first
   order: z.number().int().positive().optional(),
   places: z.array(id),
+  // who took part, of those with an entry in people/
+  people: z.array(id).optional(),
 });
 
 const stopSchema = z
@@ -174,7 +178,17 @@ const stopSchema = z
 export const journeySchema = z.strictObject({
   ...base,
   travellers: z.array(text).min(1),
+  // of the travellers, those with an entry in people/
+  people: z.array(id).optional(),
   stops: z.array(stopSchema).min(2),
+});
+
+// A person: what they are, and the years they were born and died, where the sources give them.
+export const personSchema = z.strictObject({
+  ...base,
+  kind: z.enum(PERSON_KINDS),
+  born: dateSchema.optional(),
+  died: dateSchema.optional(),
 });
 
 export const workSchema = z.strictObject({
@@ -190,6 +204,7 @@ export type Feature = z.infer<typeof featureSchema>;
 export type Region = z.infer<typeof regionSchema>;
 export type ArdaEvent = z.infer<typeof eventSchema>;
 export type Journey = z.infer<typeof journeySchema>;
+export type Person = z.infer<typeof personSchema>;
 export type Work = z.infer<typeof workSchema>;
 
 export type Dataset = {
@@ -199,6 +214,7 @@ export type Dataset = {
   regions: Region[];
   events: ArdaEvent[];
   journeys: Journey[];
+  people: Person[];
 };
 
 export type Issue = { where: string; message: string };

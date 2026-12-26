@@ -4,6 +4,7 @@
   "kind": "battle",
   "date": { "age": "third", "year": 2799 },
   "places": ["dimrill-dale"],
+  "people": ["dain-ironfoot"],
   "summary": "The Dwarves, avenging the murder of Thrór by the Orc Azog, defeat the Orcs before the East-gate of Moria. Dáin slays Azog, but having glimpsed what waits beyond the gate, he will not lead the Dwarves back into Moria.",
   "sources": [
     { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 2799" },

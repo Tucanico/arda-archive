@@ -4,6 +4,7 @@
   "kind": "gathering",
   "date": { "age": "third", "year": 3018, "month": 10, "day": 25 },
   "places": ["rivendell"],
+  "people": ["elrond", "gandalf", "frodo-baggins", "bilbo-baggins", "aragorn", "boromir", "legolas", "gimli"],
   "summary": "Elves, Men, Dwarves, a wizard and hobbits meet in Rivendell and hear the whole history of the Ring. They resolve to send it into Mordor to be destroyed, and Frodo offers to take it.",
   "sources": [
     { "work": "lotr", "ref": "Book II, ch. 2 'The Council of Elrond'" },

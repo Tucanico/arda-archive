@@ -9,7 +9,8 @@ map for Middle-earth Role Playing and cities from its modules; and a map of the 
 `/ages/second`, with Beleriand, Númenor and Aman traced from Christopher Tolkien's maps and J.R.R. Tolkien's sketch;
 see [data/basemap/README.md](data/basemap/README.md)); and a page for each place entry at `/places/<id>`, listed at
 `/places`, where a box finds them by any of their names; and a page for each event, battles and others, at
-`/events/<id>`, listed earliest first at `/events`). The data format is described in
+`/events/<id>`, listed earliest first at `/events`; and a page for each person at `/people/<id>`, with their journeys
+and events, listed by name at `/people`). The data format is described in
 [docs/data-model.md](docs/data-model.md). The map is LotR Project's 3D view, their code used with their
 permission ([site/map/lotrproject.js](site/map/lotrproject.js)), drawn with
 [three.js](https://threejs.org) from `data/`, which [src/world.ts](src/world.ts) turns into the shape their

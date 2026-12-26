@@ -1,0 +1,14 @@
+{
+  "id": "aragorn",
+  "name": "Aragorn",
+  "names": [{ "name": "Strider", "lang": "english" }, { "name": "Elessar", "lang": "quenya", "meaning": "elfstone" }, { "name": "Estel", "lang": "sindarin", "meaning": "hope" }],
+  "kind": "man",
+  "born": { "age": "third", "year": 2931 },
+  "summary": "Isildur's heir and chief of the Rangers of the North, known in Bree as Strider. He guides the hobbits to Rivendell, leads the Fellowship after Moria, and after the war is crowned King Elessar of Gondor and Arnor.",
+  "sources": [
+    { "work": "lotr", "ref": "Book I, ch. 10 'Strider'" },
+    { "work": "lotr", "ref": "Book VI, ch. 5 'The Steward and the King'" },
+    { "work": "lotr", "ref": "Appendix A, I (v) 'Here follows a part of the Tale of Aragorn and Arwen'" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 2931" }
+  ]
+}

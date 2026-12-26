@@ -1,0 +1,12 @@
+{
+  "id": "elendil",
+  "name": "Elendil",
+  "kind": "man",
+  "died": { "age": "second", "year": 3441 },
+  "summary": "Leader of the Faithful of Númenor, who escapes its Downfall and founds the realms of Arnor and Gondor. With Gil-galad he leads the Last Alliance against Sauron, and is slain fighting him on the slopes of Orodruin.",
+  "sources": [
+    { "work": "silmarillion", "ref": "'Akallabêth'" },
+    { "work": "silmarillion", "ref": "'Of the Rings of Power and the Third Age'" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Second Age 3441" }
+  ]
+}

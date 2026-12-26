@@ -2,6 +2,7 @@
   "id": "three-hunters",
   "name": "Aragorn, Legolas and Gimli from Parth Galen to Helm's Deep",
   "travellers": ["Aragorn", "Legolas", "Gimli"],
+  "people": ["aragorn", "legolas", "gimli"],
   "stops": [
     {
       "place": "parth-galen",

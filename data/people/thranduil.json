@@ -1,0 +1,12 @@
+{
+  "id": "thranduil",
+  "name": "Thranduil",
+  "names": [{ "name": "the Elvenking", "lang": "english" }],
+  "kind": "elf",
+  "summary": "The Elvenking of northern Mirkwood, Legolas's father, who imprisons Thorin's company and later marches to the Lonely Mountain. In the War of the Ring his Elves throw back the forces of Dol Guldur under the trees.",
+  "sources": [
+    { "work": "hobbit", "ref": "ch. 9 'Barrels Out of Bond'" },
+    { "work": "lotr", "ref": "Book II, ch. 2 'The Council of Elrond'" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 3019" }
+  ]
+}

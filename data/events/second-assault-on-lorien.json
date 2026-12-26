@@ -1,0 +1,12 @@
+{
+  "id": "second-assault-on-lorien",
+  "name": "Second assault on Lórien",
+  "kind": "battle",
+  "date": { "age": "third", "year": 3019, "month": 3, "day": 15 },
+  "places": ["caras-galadhon"],
+  "people": ["galadriel", "celeborn"],
+  "summary": "Dol Guldur's forces attack Lórien a second time, on the day of the battles of the Pelennor and under the trees of Mirkwood.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 3019" }
+  ]
+}

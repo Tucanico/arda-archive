@@ -4,6 +4,7 @@
   "kind": "destruction",
   "date": { "age": "third", "year": 3019, "month": 3, "day": 25 },
   "places": ["mount-doom", "barad-dur"],
+  "people": ["frodo-baggins", "samwise-gamgee", "gollum", "sauron"],
   "summary": "At the Cracks of Doom Frodo claims the Ring for himself. Gollum bites it from his finger and falls with it into the fire. The Ring is unmade, Barad-dûr falls, and Sauron passes away.",
   "sources": [
     { "work": "lotr", "ref": "Book VI, ch. 3 'Mount Doom'" },

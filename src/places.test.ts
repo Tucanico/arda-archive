@@ -40,6 +40,7 @@ const data: Dataset = {
       stops: [{ place: "bree" }, { place: "grey-havens", date: { age: "third", year: 3021, month: 9 }, note: "They sail." }],
     },
   ],
+  people: [],
 };
 
 test("a date in words gives the day and the month by name where it has them", () => {

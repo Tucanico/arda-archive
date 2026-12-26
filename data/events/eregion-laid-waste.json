@@ -4,6 +4,7 @@
   "kind": "destruction",
   "date": { "age": "second", "year": 1697 },
   "places": ["ost-in-edhil"],
+  "people": ["sauron", "elrond"],
   "summary": "Sauron's war on the Elves, over the Rings of Power, reaches Eregion. The land is laid waste and Celebrimbor slain, the Dwarves shut the doors of Moria, and Elrond leads the survivors north to found Imladris.",
   "sources": [
     { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Second Age 1697" },

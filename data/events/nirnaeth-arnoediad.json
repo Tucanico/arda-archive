@@ -1,0 +1,13 @@
+{
+  "id": "nirnaeth-arnoediad",
+  "name": "Nirnaeth Arnoediad",
+  "names": [{ "name": "the Battle of Unnumbered Tears", "lang": "english" }],
+  "kind": "battle",
+  "date": { "age": "first", "year": 472 },
+  "places": [],
+  "summary": "The fifth battle of the wars of Beleriand. The Union of Maedhros marches on Angband, but the treachery of Easterlings in its ranks breaks the host: Fingon is slain, Húrin holds the rearguard so that Turgon can withdraw to Gondolin, and the power of the Noldor in the North is ended.",
+  "sources": [
+    { "work": "silmarillion", "ref": "ch. 20 'Of the Fifth Battle: Nirnaeth Arnoediad'" },
+    { "work": "home-11", "ref": "Part One, 'The Grey Annals', year 472" }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "eowyn",
+  "name": "Éowyn",
+  "kind": "man",
+  "born": { "age": "third", "year": 2995 },
+  "summary": "Théoden's niece, Éomer's sister, left to rule Rohan's people while the king rides to war. She rides to Gondor disguised as the rider Dernhelm, slays the Witch-king on the Pelennor with Merry's help, and marries Faramir.",
+  "sources": [
+    { "work": "lotr", "ref": "Book III, ch. 6 'The King of the Golden Hall'" },
+    { "work": "lotr", "ref": "Book V, ch. 6 'The Battle of the Pelennor Fields'" },
+    { "work": "lotr", "ref": "Book VI, ch. 5 'The Steward and the King'" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 2995" }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "eomer",
+  "name": "Éomer",
+  "kind": "man",
+  "born": { "age": "third", "year": 2991 },
+  "summary": "Théoden's nephew and a Marshal of the Mark, who meets Aragorn, Legolas and Gimli on the plains of Rohan. He fights at the Hornburg and on the Pelennor, and becomes King of Rohan when Théoden falls.",
+  "sources": [
+    { "work": "lotr", "ref": "Book III, ch. 2 'The Riders of Rohan'" },
+    { "work": "lotr", "ref": "Book V, ch. 6 'The Battle of the Pelennor Fields'" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 2991" }
+  ]
+}

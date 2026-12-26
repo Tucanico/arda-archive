@@ -22,6 +22,7 @@ export const MOUNT = {
   gimli: { kind: "pony", scale: 0.8, coat: 0x77736c, mane: 0x2e2a26, legs: 0x3e3a36, cloth: 0x6a2a22 },   // grey
   aragorn: { kind: "horse", coat: 0x4a3122, mane: 0x1c1612, legs: 0x1e1814, cloth: 0x2e3a3a },    // dark bay
   gandalf: { kind: "shadowfax", coat: 0xc3c6c9, mane: 0xe6e6e4, legs: 0xb4b8bb, tack: false },
+  theoden: { kind: "horse", coat: 0xe2e0da, mane: 0xf2f0ea, legs: 0xd2d0ca, cloth: 0x2f5a32 },   // Snowmane: white, as his name (ours)
   // the earlier ages' travellers' (ours: the books give Fingolfin's Rochallor no colour, and Lúthien and Tuor no horse)
   beren: { kind: "horse", coat: 0x6a4a30, mane: 0x2a1e16, legs: 0x2a211b, cloth: 0x4a4a3a },          // brown
   luthien: { kind: "horse", coat: 0xe2e0da, mane: 0xf0eee8, legs: 0xd0cec8, cloth: 0x34508a },        // white

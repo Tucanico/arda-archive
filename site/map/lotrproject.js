@@ -2525,7 +2525,7 @@ export async function startMap(element) {
     return { pts, share: at.map((i) => cum[i] / total), stops: at.map((i) => pts[i]) };
   });
   // companions who part (or one journey that takes up another's road) keep lanes of their own, side by side
-  const LANES = { 'three-hunters': -1, 'merry-and-pippin': 1, 'bilbo-there-and-back': 1 };
+  const LANES = { 'three-hunters': -1, 'merry-and-pippin': 1, 'bilbo-there-and-back': 1, 'gandalf-and-pippin': -1, 'hobbits-road-home': 1 };
   const journeys = JourneyKit.create(THREE, GEO.JOURNEYS.map((j, i) => ({ ...j, color: JOURNEY_COLOUR, pts: JourneyKit.resample(routes[i].pts, 1.5) })), { heightAt: meshHeight, U, CX, CY, width: 2.2, vert: SHADERS.journeyVert, frag: SHADERS.journeyFrag, lanes: LANES });
   scene.add(journeys.group);
   // ours: the great places' models, and a traveller walking each journey that is drawn

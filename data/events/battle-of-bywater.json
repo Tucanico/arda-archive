@@ -4,6 +4,7 @@
   "kind": "battle",
   "date": { "age": "third", "year": 3019, "month": 11, "day": 3 },
   "places": ["bywater"],
+  "people": ["meriadoc-brandybuck", "peregrin-took", "frodo-baggins", "samwise-gamgee", "saruman"],
   "summary": "The hobbits, roused by Merry and Pippin, defeat the Men who have taken over the Shire. The same day Saruman is slain at Bag End by Wormtongue. It is the last battle of the War of the Ring.",
   "sources": [
     { "work": "lotr", "ref": "Book VI, ch. 8 'The Scouring of the Shire'" },

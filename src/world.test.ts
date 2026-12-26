@@ -68,6 +68,7 @@ const data: Dataset = {
     },
     { id: "down", name: "Down", travellers: ["Tom"], summary: "s", sources, stops: [{ at: { x: 55, y: 42 } }, { at: { x: 70, y: 30 }, along: "withywindle" }] },
   ],
+  people: [],
 };
 
 const basemap = base(

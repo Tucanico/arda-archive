@@ -1,0 +1,11 @@
+{
+  "id": "galadriel",
+  "name": "Galadriel",
+  "kind": "elf",
+  "summary": "Lady of Lórien with Celeborn, one of the Noldor who came from the West in the Elder Days and the keeper of one of the three Elven-rings. She refuses the Ring when Frodo offers it, and at the end sails into the West with him.",
+  "sources": [
+    { "work": "lotr", "ref": "Book II, ch. 7 'The Mirror of Galadriel'" },
+    { "work": "lotr", "ref": "Book II, ch. 8 'Farewell to Lórien'" },
+    { "work": "lotr", "ref": "Book VI, ch. 9 'The Grey Havens'" }
+  ]
+}

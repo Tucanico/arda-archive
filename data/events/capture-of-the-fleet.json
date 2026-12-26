@@ -4,6 +4,7 @@
   "kind": "battle",
   "date": { "age": "third", "year": 3019, "month": 3, "day": 13 },
   "places": ["pelargir"],
+  "people": ["aragorn", "legolas", "gimli"],
   "summary": "Aragorn and the Grey Company, with the Dead behind them, come upon the Corsairs of Umbar at Pelargir. The Corsairs flee in terror, and Aragorn takes their ships to sail up the Anduin to Minas Tirith.",
   "sources": [
     { "work": "lotr", "ref": "Book V, ch. 9 'The Last Debate'" },

@@ -4,6 +4,7 @@
   "kind": "other",
   "date": { "age": "third", "year": 3021, "month": 9, "day": 29 },
   "places": ["grey-havens"],
+  "people": ["frodo-baggins", "bilbo-baggins", "gandalf", "elrond", "galadriel"],
   "summary": "Frodo and Bilbo sail into the West with Gandalf, Elrond and Galadriel, the keepers of the Three Rings, and the Third Age comes to its end.",
   "sources": [
     { "work": "lotr", "ref": "Book VI, ch. 9 'The Grey Havens'" },

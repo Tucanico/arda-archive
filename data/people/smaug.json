@@ -1,0 +1,14 @@
+{
+  "id": "smaug",
+  "name": "Smaug",
+  "names": [{ "name": "Smaug the Golden", "lang": "english" }],
+  "kind": "dragon",
+  "died": { "age": "third", "year": 2941 },
+  "summary": "The great dragon who drives the Dwarves from Erebor, ruins Dale and lies on the Dwarves' treasure for over a century and a half. Roused by Bilbo's theft, he attacks Lake-town and is shot down by Bard.",
+  "sources": [
+    { "work": "hobbit", "ref": "ch. 1 'An Unexpected Party'" },
+    { "work": "hobbit", "ref": "ch. 12 'Inside Information'" },
+    { "work": "hobbit", "ref": "ch. 14 'Fire and Water'" },
+    { "work": "lotr", "ref": "Appendix A, III 'Durin's Folk'" }
+  ]
+}

@@ -2,6 +2,7 @@
   "id": "frodo-to-rivendell",
   "name": "Frodo's journey from Bag End to Rivendell",
   "travellers": ["Frodo Baggins", "Samwise Gamgee", "Peregrin Took", "Meriadoc Brandybuck"],
+  "people": ["frodo-baggins", "samwise-gamgee", "peregrin-took", "meriadoc-brandybuck"],
   "stops": [
     {
       "place": "hobbiton",

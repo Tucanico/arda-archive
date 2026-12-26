@@ -8,7 +8,6 @@ Open work only. When something is done, delete it here; [CHANGELOG.md](CHANGELOG
 - Change the map's final look: the condition of LotR Project's permission to use their code (the map page runs their 3D view). Done so far: names, markers, light and colours, sea and coast, journeys, no clouds and no opening animation, tree shapes, mountains (slate stone, snow on the highest summits), land cover, roads and borders, no contour lines, a parchment sky, other names on hover. The opening view stays as theirs (the user's choice).
 - Extended map: it draws about 8.8 million tree vertices, twice the main map; check it on a slower computer and a phone.
 - Check the name "Arda Archive" in the EU (EUIPO) and US (USPTO) trademark databases and find a free domain.
-- Add a `people` collection and link journey travellers to it.
 - Dates can't express the Shire calendar's special days yet (Yule, Lithe, Midyear's Day).
 - Add later versions of the Shire's border, with Buckland and the Westmarch.
 - Make the travellers better ([site/map/characters.js](site/map/characters.js)): faces of their own rather than

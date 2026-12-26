@@ -1,0 +1,12 @@
+{
+  "id": "dain-ironfoot",
+  "name": "Dáin Ironfoot",
+  "kind": "dwarf",
+  "died": { "age": "third", "year": 3019, "month": 3, "day": 17 },
+  "summary": "Thorin's cousin, who slays Azog at Azanulbizar and brings his Dwarves from the Iron Hills to the Battle of Five Armies. King under the Mountain after Thorin, he falls before its Gate in the Battle of Dale.",
+  "sources": [
+    { "work": "hobbit", "ref": "ch. 17 'The Clouds Burst'" },
+    { "work": "lotr", "ref": "Appendix A, III 'Durin's Folk'" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 3019" }
+  ]
+}

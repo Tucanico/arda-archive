@@ -4,6 +4,7 @@
   "kind": "battle",
   "date": { "age": "third", "year": 3019, "month": 3, "day": 25 },
   "places": ["black-gate"],
+  "people": ["aragorn", "gandalf", "eomer", "imrahil", "legolas", "gimli", "peregrin-took", "sauron"],
   "summary": "The Captains of the West lead a small army to the Black Gate to draw Sauron's eye from Frodo. Surrounded on the slag-hills by a far greater host, they are saved when the Ring is destroyed and Sauron's armies break.",
   "sources": [
     { "work": "lotr", "ref": "Book V, ch. 10 'The Black Gate Opens'" },

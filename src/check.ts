@@ -26,6 +26,10 @@ export function checkDataset(data: Dataset): Issue[] {
     works.add(work.id);
   }
   const places = new Map(data.places.map((p) => [p.id, p]));
+  const people = new Set(data.people.map((p) => p.id));
+  const checkPeople = (add: Add, ids: string[] | undefined) => {
+    for (const id of ids ?? []) if (!people.has(id)) add(`person "${id}" does not exist`);
+  };
 
   const entries = [
     ...data.places.map((e) => ({ folder: "places", e })),
@@ -33,6 +37,7 @@ export function checkDataset(data: Dataset): Issue[] {
     ...data.regions.map((e) => ({ folder: "regions", e })),
     ...data.events.map((e) => ({ folder: "events", e })),
     ...data.journeys.map((e) => ({ folder: "journeys", e })),
+    ...data.people.map((e) => ({ folder: "people", e })),
   ];
   for (const { folder, e } of entries) {
     const where = `${folder}/${e.id}.json`;
@@ -64,6 +69,7 @@ export function checkDataset(data: Dataset): Issue[] {
       if (compareDates(event.end, event.date) < 0) add("end is before date");
     }
     for (const id of event.places) checkPlaceAt(add, places, id, event.date);
+    checkPeople(add, event.people);
   }
 
   for (const journey of data.journeys) {
@@ -78,6 +84,11 @@ export function checkDataset(data: Dataset): Issue[] {
       if (stop.place) checkPlaceAt(add, places, stop.place, stop.date);
       if (i === 0 && stop.along) add("stop 1 has 'along', but no leg leads to it");
     });
+    checkPeople(add, journey.people);
+  }
+
+  for (const person of data.people) {
+    checkSpan(at("people", person.id, issues), "life", { from: person.born, to: person.died });
   }
 
   return issues;

@@ -1,0 +1,13 @@
+{
+  "id": "frodo-baggins",
+  "name": "Frodo Baggins",
+  "names": [{ "name": "Mr. Underhill", "lang": "english" }],
+  "kind": "hobbit",
+  "born": { "age": "third", "year": 2968 },
+  "summary": "Bilbo's cousin and heir, who comes into the Ring when Bilbo leaves the Shire. He bears it to Mount Doom with Sam, and two years after the war sails into the West from the Grey Havens.",
+  "sources": [
+    { "work": "lotr", "ref": "Book I, ch. 1 'A Long-expected Party'" },
+    { "work": "lotr", "ref": "Book VI, ch. 9 'The Grey Havens'" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 2968" }
+  ]
+}

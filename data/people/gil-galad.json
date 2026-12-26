@@ -1,0 +1,12 @@
+{
+  "id": "gil-galad",
+  "name": "Gil-galad",
+  "kind": "elf",
+  "died": { "age": "second", "year": 3441 },
+  "summary": "The last High King of the Noldor in Middle-earth, who rules Lindon through the Second Age. With Elendil he leads the Last Alliance, and both fall fighting Sauron at the end of the siege of Barad-dûr.",
+  "sources": [
+    { "work": "lotr", "ref": "Book I, ch. 11 'A Knife in the Dark'" },
+    { "work": "silmarillion", "ref": "'Of the Rings of Power and the Third Age'" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Second Age 3441" }
+  ]
+}

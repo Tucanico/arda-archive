@@ -4,6 +4,7 @@
   "kind": "battle",
   "date": { "age": "second", "year": 3441 },
   "places": ["mount-doom", "barad-dur"],
+  "people": ["sauron", "gil-galad", "elendil", "isildur"],
   "summary": "After seven years besieging Barad-dûr, the Last Alliance of Elves and Men meets Sauron on the slopes of Mount Doom. Gil-galad and Elendil overthrow him and are slain, Isildur cuts the Ring from his hand, and the Second Age ends.",
   "sources": [
     { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Second Age 3441" },

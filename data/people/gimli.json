@@ -1,0 +1,11 @@
+{
+  "id": "gimli",
+  "name": "Gimli",
+  "kind": "dwarf",
+  "summary": "Son of Glóin, who goes with the Fellowship for the Dwarves. He is won over by Galadriel in Lórien, fights at the Hornburg and the Black Gate, and after the war brings Dwarves to the Glittering Caves and becomes their lord.",
+  "sources": [
+    { "work": "lotr", "ref": "Book II, ch. 2 'The Council of Elrond'" },
+    { "work": "lotr", "ref": "Book II, ch. 7 'The Mirror of Galadriel'" },
+    { "work": "lotr", "ref": "Appendix A, III 'Durin's Folk'" }
+  ]
+}

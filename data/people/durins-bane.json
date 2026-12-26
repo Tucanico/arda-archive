@@ -1,0 +1,14 @@
+{
+  "id": "durins-bane",
+  "name": "Durin's Bane",
+  "names": [{ "name": "the Balrog of Moria", "lang": "english" }],
+  "kind": "maia",
+  "died": { "age": "third", "year": 3019, "month": 1, "day": 25 },
+  "summary": "A Balrog, one of Morgoth's demons of fire and shadow, woken by the Dwarves of Moria as they delved for mithril, and who drives them out. In 3019 it falls from the Bridge of Khazad-dûm with Gandalf, who fights it up to a mountain's peak and casts it down.",
+  "sources": [
+    { "work": "lotr", "ref": "Book II, ch. 5 'The Bridge of Khazad-dûm'" },
+    { "work": "lotr", "ref": "Book III, ch. 5 'The White Rider'" },
+    { "work": "lotr", "ref": "Appendix A, III 'Durin's Folk'" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 3019" }
+  ]
+}

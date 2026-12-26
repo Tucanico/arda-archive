@@ -1,0 +1,82 @@
+{
+  "id": "hobbits-road-home",
+  "name": "The hobbits' road home",
+  "travellers": ["Frodo Baggins", "Samwise Gamgee", "Meriadoc Brandybuck", "Peregrin Took", "Gandalf"],
+  "people": ["frodo-baggins", "samwise-gamgee", "meriadoc-brandybuck", "peregrin-took", "gandalf"],
+  "stops": [
+    {
+      "place": "minas-tirith",
+      "date": { "age": "third", "year": 3019, "month": 7, "day": 19 },
+      "note": "They set out with King Théoden's funeral escort."
+    },
+    {
+      "place": "edoras",
+      "along": "greenway",
+      "date": { "age": "third", "year": 3019, "month": 8, "day": 7 },
+      "note": "Théoden is buried on 10 August, and on the 14th they take leave of King Éomer."
+    },
+    {
+      "place": "helms-deep",
+      "along": "greenway",
+      "date": { "age": "third", "year": 3019, "month": 8, "day": 18 },
+      "note": "Two days at Helm's Deep, where Legolas and Gimli visit the Glittering Caves."
+    },
+    {
+      "place": "isengard",
+      "along": "greenway",
+      "date": { "age": "third", "year": 3019, "month": 8, "day": 22 },
+      "note": "They take leave of the King at sunset."
+    },
+    {
+      "at": { "x": 309.0, "y": -303.0 },
+      "date": { "age": "third", "year": 3019, "month": 8, "day": 28 },
+      "note": "They overtake Saruman, a beggar now, who turns towards the Shire."
+    },
+    {
+      "at": { "x": 295.0, "y": -182.0 },
+      "date": { "age": "third", "year": 3019, "month": 9, "day": 6 },
+      "note": "They halt in sight of the Mountains of Moria; on 13 September Celeborn and Galadriel depart, and the others go on."
+    },
+    {
+      "place": "rivendell",
+      "date": { "age": "third", "year": 3019, "month": 9, "day": 21 },
+      "note": "Back in Rivendell for Bilbo's birthday, they stay until 5 October."
+    },
+    {
+      "place": "ford-of-bruinen",
+      "along": "great-east-road",
+      "date": { "age": "third", "year": 3019, "month": 10, "day": 6 },
+      "note": "At the Ford Frodo feels the pain of his wound again, a year to the day after Weathertop."
+    },
+    {
+      "place": "bree",
+      "along": "great-east-road",
+      "date": { "age": "third", "year": 3019, "month": 10, "day": 28 },
+      "note": "They reach Bree at nightfall."
+    },
+    {
+      "place": "brandywine-bridge",
+      "along": "great-east-road",
+      "date": { "age": "third", "year": 3019, "month": 10, "day": 30 },
+      "note": "Without Gandalf, who has turned aside, they come to the Bridge at dark."
+    },
+    {
+      "place": "frogmorton",
+      "along": "great-east-road",
+      "date": { "age": "third", "year": 3019, "month": 11, "day": 1 },
+      "note": "Arrested by the Shirriffs."
+    },
+    {
+      "place": "bywater",
+      "date": { "age": "third", "year": 3019, "month": 11, "day": 2 },
+      "note": "They rouse the Shire-folk; the next day they win the Battle of Bywater."
+    }
+  ],
+  "summary": "The four hobbits ride home with Gandalf: to Rohan for Théoden's burial, north past Isengard and Hollin to Rivendell, and over the East Road to the Shire, which they find in the hands of Saruman's men.",
+  "sources": [
+    { "work": "lotr", "ref": "Book VI, ch. 6 'Many Partings'" },
+    { "work": "lotr", "ref": "Book VI, ch. 7 'Homeward Bound'" },
+    { "work": "lotr", "ref": "Book VI, ch. 8 'The Scouring of the Shire'" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 3019" }
+  ]
+}

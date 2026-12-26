@@ -4,6 +4,7 @@
   "kind": "destruction",
   "date": { "age": "third", "year": 2770 },
   "places": ["erebor", "dale"],
+  "people": ["smaug"],
   "summary": "The dragon Smaug comes down on the Lonely Mountain, slays or drives out the Dwarves of Thrór's kingdom and lies on their hoard, and leaves Dale below it in ruins.",
   "sources": [
     { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 2770" },

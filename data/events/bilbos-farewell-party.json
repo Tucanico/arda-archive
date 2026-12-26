@@ -4,6 +4,7 @@
   "kind": "gathering",
   "date": { "age": "third", "year": 3001, "month": 9, "day": 22 },
   "places": ["hobbiton"],
+  "people": ["bilbo-baggins", "frodo-baggins", "gandalf"],
   "summary": "Bilbo celebrates his 111th birthday, and Frodo's coming of age, with a huge party, then vanishes with the Ring and leaves the Shire.",
   "sources": [
     { "work": "lotr", "ref": "Book I, ch. 1 'A Long-expected Party'" },
