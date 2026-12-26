@@ -20,11 +20,12 @@ test("an event as the site tells it, and the events earliest first", () => {
     works: [{ id: "lotr", title: "The Lord of the Rings", author: "J.R.R. Tolkien", published: 1954 }],
     places: [{ id: "helms-deep", name: "Helm's Deep", type: "fortress", position: { x: 0, y: 0, confidence: "conjecture" }, summary: "s", sources: [{ work: "lotr", ref: "x" }] }],
     features: [], regions: [], journeys: [],
-    events: [e("b", ta(3019, 3, 3)), e("a", ta(3019)), e("c", ta(2941))],
+    events: [e("b", ta(3019, 3, 3)), e("a", ta(3019)), e("c", ta(2941)), { ...e("d", ta(2941)), order: 2 }, { ...e("e", ta(2941)), order: 1 }],
   };
   assert.deepEqual(eventInfo({ ...data.events[0]!, end: ta(3019, 3, 4), name: "Battle of the Hornburg" }, data), {
     id: "b", name: "Battle of the Hornburg", kind: "Battle", when: "3 to 4 March TA 3019",
     places: [{ id: "helms-deep", name: "Helm's Deep" }], summary: "s", sources: [{ title: "The Lord of the Rings", ref: "Book III, ch. 7" }],
   });
-  assert.deepEqual([...data.events].sort(byDate).map((x) => x.id), ["c", "a", "b"]);
+  // in a year, those with an `order` in it, after any without
+  assert.deepEqual([...data.events].sort(byDate).map((x) => x.id), ["c", "e", "d", "a", "b"]);
 });

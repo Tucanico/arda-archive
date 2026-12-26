@@ -17,6 +17,14 @@ If the time is unknown, omit it: `## YYYY-MM-DD — type(scope): summary`.
 
 ---
 
+## 2026-12-26 17:19 — feat(site): events in the order the sources tell them, and an Events link in the map's menu
+
+Events that share a date were listed by name, so on `/events` the Battle of Five Armies came before the death of Smaug, both known only as TA 2941. An event can now have an `order` among the events of its date ([src/schema.ts](src/schema.ts), [docs/data-model.md](docs/data-model.md)), which the list follows before the names ([src/events.ts](src/events.ts)); the two have theirs, as *The Hobbit* and the Tale of Years tell them.
+
+The map's menu has an Events tab after Maps, on every map, a link to the events' list ([site/components/ArdaMap.astro](site/components/ArdaMap.astro)); the rail's script now takes only its buttons for the menu's pages.
+
+---
+
 ## 2026-12-26 17:08 — feat(data): battles and other events, each with a page and a mark on the map on its day
 
 26 new event entries in [data/events/](data/events/), with Bilbo's party 27, from the Second Age to the departure from the Grey Havens: the War of the Ring's battles (the Fords of Isen, the Hornburg, the Pelennor Fields, the Morannon, Bywater, Dale), its other great days (the Council of Elrond, the Ford, the Bridge of Khazad-dûm, the Breaking of the Fellowship, Isengard, the Ring's end, the crowning), and the older ones: Eregion laid waste, the overthrow of Sauron, Fornost, the fall of Minas Ithil, Smaug's coming and death, Azanulbizar, the Battle of Five Armies. Summaries are ours; days are the Tale of Years'.

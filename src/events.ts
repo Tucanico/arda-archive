@@ -41,5 +41,7 @@ export function eventInfo(e: ArdaEvent, data: Dataset): EventInfo {
   };
 }
 
-// The events earliest first (by their first day; one known only by its year before the dated ones of that year).
-export const byDate = (a: ArdaEvent, b: ArdaEvent): number => compareDates(a.date, b.date) || a.name.localeCompare(b.name, "en");
+// The events earliest first (by their first day; one known only by its year before the dated ones of that year), those
+// that share a date in their `order` (one without coming first), then by name.
+export const byDate = (a: ArdaEvent, b: ArdaEvent): number =>
+  compareDates(a.date, b.date) || (a.order ?? 0) - (b.order ?? 0) || a.name.localeCompare(b.name, "en");

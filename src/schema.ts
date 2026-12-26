@@ -155,6 +155,8 @@ export const eventSchema = z.strictObject({
   kind: z.enum(EVENT_KINDS),
   date: dateSchema,
   end: dateSchema.optional(),
+  // where events share a date (two known only by the same year), the order the sources tell them in: 1 first
+  order: z.number().int().positive().optional(),
   places: z.array(id),
 });
 

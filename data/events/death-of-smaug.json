@@ -3,6 +3,7 @@
   "name": "The death of Smaug",
   "kind": "other",
   "date": { "age": "third", "year": 2941 },
+  "order": 1,
   "places": ["lake-town"],
   "summary": "Enraged by the theft from his hoard, Smaug flies on Lake-town and sets it alight. Bard shoots him down with his black arrow, and the dragon falls burning on the town and wrecks it.",
   "sources": [

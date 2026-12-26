@@ -30,6 +30,10 @@ const disclaimer = "Unofficial fan project, not affiliated with the Tolkien Esta
       <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M3 5.5l5-1.8 6 1.8 5-1.8v13l-5 1.8-6-1.8-5 1.8z"></path><path d="M8 3.7v13M14 5.5v13"></path></svg>
       <span>Maps</span>
     </button>
+    <a class="tab" href="/events">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M5 5l9.5 9.5M12 16.5l4.5-4.5M15.5 15.5L18 18M17 5l-9.5 9.5M10 16.5L5.5 12M6.5 15.5L4 18"></path></svg>
+      <span>Events</span>
+    </a>
     <span class="gap"></span>
     <button type="button" class="tab" data-page="about" aria-controls="map-sheet" aria-expanded="false">
       <svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="7.5"></circle><path d="M11 10v5.2M11 7v.2"></path></svg>
@@ -242,7 +246,7 @@ const disclaimer = "Unofficial fan project, not affiliated with the Tolkien Esta
   // The menu's pages open one at a time beside the rail (on a phone, above the tab bar); a page's tab again, its × or
   // Escape closes it. The date card opens the date control the same way.
   if (atlas && sheet) {
-    const tabs = [...atlas.querySelectorAll<HTMLButtonElement>(".tab")];
+    const tabs = [...atlas.querySelectorAll<HTMLButtonElement>("button.tab")];
     const pop = atlas.querySelector<HTMLElement>(".date-pop"), card = atlas.querySelector<HTMLButtonElement>(".date-card");
     let current: HTMLButtonElement | undefined;
     const open = (tab?: HTMLButtonElement) => {
@@ -363,7 +367,7 @@ const disclaimer = "Unofficial fan project, not affiliated with the Tolkien Esta
     outline-offset: 2px;
   }
 
-  /* the rail: the site's name, and a tab for each of the menu's pages */
+  /* the rail: the site's name, a tab for each of the menu's pages, and one that is a link to the events' list */
   .rail {
     z-index: 5;
     display: flex;
@@ -401,6 +405,7 @@ const disclaimer = "Unofficial fan project, not affiliated with the Tolkien Esta
     background: none;
     color: inherit;
     font: 500 10.5px/1.2 system-ui, sans-serif;
+    text-decoration: none;
     cursor: pointer;
   }
   .tab:hover {

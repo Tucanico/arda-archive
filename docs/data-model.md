@@ -34,7 +34,7 @@ Tirith).
 | `places/` | Points: towns, fortresses, fords, hills | `type`, `position` (`x`, `y`, `confidence`, `note`), `existed` (span) |
 | `features/` | Land, rivers, lakes, mountains, forests, roads | `kind`, `versions` |
 | `regions/` | Realms (kingdoms) and lands (Eriador, Rhovanion) | `kind` (`realm` or `land`), `versions` |
-| `events/` | Battles, foundings, destructions, gatherings | `kind`, `date`, `end`, `places` (ids) |
+| `events/` | Battles, foundings, destructions, gatherings | `kind`, `date`, `end`, `order` (among events of the same date), `places` (ids) |
 | `journeys/` | Ordered stops of a trip | `travellers`, `stops` |
 
 **Versions.** The world changes shape (Beleriand sinks, Númenor rises and drowns, borders move), so a
