@@ -51,3 +51,14 @@ test("the timeline: events and journeys age by age and year by year, earliest fi
     },
   ]);
 });
+
+test("on the timeline, an event of about a year keeps its whole date, and one of about a day loses only the year", () => {
+  const data: Dataset = {
+    works: [], features: [], regions: [], people: [], places: [], journeys: [],
+    events: [
+      { id: "tower", name: "Tower", kind: "founding", date: { age: "second", year: 1000, approx: true }, places: [], summary: "s", sources },
+      { id: "party", name: "Party", kind: "other", date: { ...ta(2941, 6, 30), approx: true }, places: [], summary: "s", sources },
+    ],
+  };
+  assert.deepEqual(timeline(data).map((a) => a.years.map((y) => [y.year, y.items.map((i) => i.when)])), [[["SA 1000", ["c. SA 1000"]]], [["TA 2941", ["c. 30 June"]]]]);
+});

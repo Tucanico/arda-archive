@@ -51,9 +51,10 @@ export function timeline(data: Dataset): TimelineAge[] {
     const year = formatDate({ age: start.age, year: start.year });
     let y = age.years[age.years.length - 1];
     if (y?.year !== year) age.years.push((y = { year, items: [] }));
-    // within its year, the year left unsaid, unless it ends in another
+    // within its year, the year left unsaid, unless it ends in another, or all that is left is "c." (about that year)
     const sameYear = !end || (end.age === start.age && end.year === start.year);
-    y.items.push(sameYear ? { ...item, when: item.when.replace(new RegExp(`\\s*${year}$`), "") } : item);
+    const short = item.when.replace(new RegExp(`\\s*${year}$`), "");
+    y.items.push(sameYear && short !== "c." ? { ...item, when: short } : item);
   }
   return ages;
 }

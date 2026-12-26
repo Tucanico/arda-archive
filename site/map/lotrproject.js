@@ -2681,8 +2681,9 @@ export async function startMap(element) {
     if (L.dot) placeCard.show(L); else placeCard.hide(true);
   };
   // ours: the people and events the search bar finds as well (/search.json, src/search-index.ts): a person opens their
-  //    page; an event this map marks on its day sets the date control to that day (toDay, set with the control below),
-  //    and any other event opens its page
+  //    page; an event this map marks on its day sets the date control to that day (toDay, set with the control below);
+  //    any other event with a place shown on this map opens that place's card, which lists it (go, as for a place
+  //    chosen; the first of its places that the map shows); and any other event opens its page
   let toDay = null;
   const FIGURE = '<svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="7.5" r="3.5"/><path d="M4.5 18.5c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/></svg>';
   const more = () => fetch('/search.json').then((r) => (r.ok ? r.json() : {})).then(({ people = [], events = [] }) => [
@@ -2692,10 +2693,14 @@ export async function startMap(element) {
       return {
         name: e.name, also: e.also, kind: e.kind === 'battle' ? 'battle' : 'event', note: e.when, icon: `<svg viewBox="-9 -9 18 18">${MARK[mark]}</svg>`,
         go: () => {
-          if (!on || !toDay) { location.href = `/events/${e.id}`; return; }
-          if (sheet && !sheet.hidden && tabbed()) ui.querySelector('.sheet-close')?.click();
-          lastChosen = null; labels.setChosen(null); placeCard.hide();
-          toDay(on.from);
+          if (on && toDay) {
+            if (sheet && !sheet.hidden && tabbed()) ui.querySelector('.sheet-close')?.click();
+            lastChosen = null; labels.setChosen(null); placeCard.hide();
+            toDay(on.from);
+            return;
+          }
+          const at = (e.places || []).map((id) => labels.items.find((L) => L.dot && L.id === id && labels.shows(L))).find(Boolean);
+          if (at) go(at); else location.href = `/events/${e.id}`;
         },
       };
     }),

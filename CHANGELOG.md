@@ -17,6 +17,14 @@ If the time is unknown, omit it: `## YYYY-MM-DD — type(scope): summary`.
 
 ---
 
+## 2026-12-26 19:57 — feat(site): events of a year open their place's card from the search, and "about" years whole on the timeline
+
+An event chosen in the map's search bar that the map doesn't mark on a day, but that has a place the map shows, now flies to the first such place and opens its card, which lists the event, instead of leaving the map for the event's page; an event with no place on the map still opens its page ([site/map/lotrproject.js](site/map/lotrproject.js); `places` added to the events of `/search.json` in [src/search-index.ts](src/search-index.ts)).
+
+On the timeline, an event of about a year shows its whole date ("c. SA 1000") under the year, where it showed only "c." ([src/timeline.ts](src/timeline.ts)).
+
+---
+
 ## 2026-12-26 19:14 — feat: more history, and people and events in the map's search
 
 49 more events, from the Tale of Years and the chapters, across the Second and Third Ages: among them the forging of the Rings and of the One, the founding of Arnor and Gondor, the Battle of Dagorlad and the siege of Barad-dûr, the Disaster of the Gladden Fields, Amon Sûl destroyed, the Kin-strife's burning of Osgiliath and the Crossings of Erui, the settling of the Shire, the Great Plague, the fall of Fornost, Durin's Bane, Eärnur's ride, the Oath of Cirion and Eorl, Helm in Helm's Deep, Saruman in Isengard, Thráin in Dol Guldur, Aragorn and Arwen, and eleven dated days of 3018 and 3019 (Gandalf in Orthanc, the raids on Crickhollow and Bree, the parley at Orthanc, Pippin and the palantír, Henneth Annûn, Cirith Ungol twice, Cormallen, Théoden's funeral and the passing of Saruman), which the map marks on their days ([data/events/](data/events/)). Seven more people: Celebrimbor, Anárion, Arwen, Eorl the Young, Helm Hammerhand, Thrór and Thráin II; Isildur's year of death ([data/people/](data/people/)). Events at a place the books name only as an area (the Gladden Fields) have no place; Dagorlad's battle is marked at the Black Gate, before which it was fought.
