@@ -1,4 +1,4 @@
-import { formatDate } from "./dates.ts";
+import { compareDates, formatDate } from "./dates.ts";
 import { byDate } from "./events.ts";
 import type { ArdaDate, Dataset, Place } from "./schema.ts";
 
@@ -67,11 +67,16 @@ export function placeInfo(p: Place, data: Dataset): PlaceInfo {
     placed: PLACED[p.position.confidence] ?? "",
     summary: p.summary,
     sources: p.sources.map((s) => ({ title: title.get(s.work) ?? s.work, ref: s.ref, ...(s.note ? { note: s.note } : {}) })),
-    journeys: data.journeys.flatMap((j) => {
-      const stop = j.stops.find((s) => s.place === p.id);
-      if (!stop) return [];
-      return [{ id: j.id, name: j.name, who: j.travellers.join(", "), ...(stop.date ? { when: sayDate(stop.date) } : {}), ...(stop.note ? { note: stop.note } : {}) }];
-    }),
+    // earliest first: by the day they come there, or where that isn't given, their first; those with neither last
+    journeys: data.journeys
+      .flatMap((j) => {
+        const stop = j.stops.find((s) => s.place === p.id);
+        if (!stop) return [];
+        const at = stop.date ?? j.stops.find((s) => s.date)?.date;
+        return [{ at, info: { id: j.id, name: j.name, who: j.travellers.join(", "), ...(stop.date ? { when: sayDate(stop.date) } : {}), ...(stop.note ? { note: stop.note } : {}) } }];
+      })
+      .sort((a, b) => (a.at && b.at ? compareDates(a.at, b.at) : a.at ? -1 : b.at ? 1 : 0) || a.info.name.localeCompare(b.info.name, "en"))
+      .map((x) => x.info),
     events: data.events
       .filter((e) => e.places.includes(p.id))
       .sort(byDate)

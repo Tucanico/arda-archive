@@ -17,6 +17,12 @@ If the time is unknown, omit it: `## YYYY-MM-DD — type(scope): summary`.
 
 ---
 
+## 2026-12-26 18:28 — fix(site): a place's journeys earliest first
+
+A place's page and its card on the map listed its journeys in the order of their files, so Edoras's showed the hobbits' road home (August 3019) before the three hunters (March 3019). They now come earliest first, by the day each comes to the place, or where that isn't given, the journey's first day; those with neither come last (`placeInfo` in [src/places.ts](src/places.ts)).
+
+---
+
 ## 2026-12-26 18:24 — feat(site): a place's journeys open on the map, and a shorter date on a phone
 
 The journeys on a place's page are now links that start them on the map, as on a person's page ([site/pages/places/[id].astro](site/pages/places/[id].astro)). On a phone, with a journey drawn, the date beside the map's buttons gives the month in short ("2 Nov. TA 3019" for "2 November, TA 3019"), so that at 390 pixels wide the search bar keeps its full width; on a wider screen the date card is as it was ([site/components/ArdaMap.astro](site/components/ArdaMap.astro), [site/map/lotrproject.js](site/map/lotrproject.js)).

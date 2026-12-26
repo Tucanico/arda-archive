@@ -39,6 +39,11 @@ const data: Dataset = {
       id: "west", name: "To the West", travellers: ["Frodo", "Bilbo"], summary: "x", sources: [{ work: "lotr", ref: "x" }],
       stops: [{ place: "bree" }, { place: "grey-havens", date: { age: "third", year: 3021, month: 9 }, note: "They sail." }],
     },
+    { id: "wander", name: "Wander", travellers: ["Tom"], summary: "x", sources: [{ work: "lotr", ref: "x" }], stops: [{ place: "bree" }, { at: { x: 1, y: 1 } }] },
+    {
+      id: "home", name: "Home", travellers: ["Frodo"], summary: "x", sources: [{ work: "lotr", ref: "x" }],
+      stops: [{ at: { x: 1, y: 1 } }, { place: "bree", date: { age: "third", year: 3019, month: 10, day: 28 } }],
+    },
   ],
   people: [],
 };
@@ -67,5 +72,10 @@ test("a place entry as readers see it: names, kind, years, how it was placed, so
   });
   assert.equal(bree?.when, undefined);
   assert.equal(bree?.placed, "The books put it only in a land or area; the point on the map is ours.");
-  assert.deepEqual(bree?.journeys, [{ id: "west", name: "To the West", who: "Frodo, Bilbo" }]);
+  // earliest first: by the day there, else the journey's first day, and those with neither last
+  assert.deepEqual(bree?.journeys, [
+    { id: "home", name: "Home", who: "Frodo", when: "28 October TA 3019" },
+    { id: "west", name: "To the West", who: "Frodo, Bilbo" },
+    { id: "wander", name: "Wander", who: "Tom" },
+  ]);
 });
