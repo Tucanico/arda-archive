@@ -35,7 +35,8 @@ const places = data.places.map((p) => placeInfo(p, data)).sort((a, b) => a.name.
 
   // The box (shown only with scripts on): as one types, the list keeps the places whose name or one of whose other
   // names matches, as the map's search bar finds them (src/search.ts), best matches first, the part that matched marked
-  // and the other name that matched beside the name; emptied, the list is whole again, by name.
+  // and the other name that matched beside the name; emptied, the list is whole again, by name. Enter opens the first
+  // match's page.
   const box = document.querySelector<HTMLElement>(".filter");
   const input = box?.querySelector("input");
   const count = document.querySelector<HTMLElement>(".count");
@@ -55,8 +56,10 @@ const places = data.places.map((p) => placeInfo(p, data)).sort((a, b) => a.name.
       m.textContent = text.slice(at, at + len);
       el.replaceChildren(text.slice(0, at), m, text.slice(at + len));
     };
+    let first: HTMLAnchorElement | null = null;
     const update = () => {
       const found = input.value.trim() ? find(input.value, findable, findable.length) : null;
+      first = found?.[0]?.entry.e.link ?? null;
       for (const { e } of findable) {
         e.li.hidden = !!found;
         e.link.textContent = e.name;
@@ -83,6 +86,12 @@ const places = data.places.map((p) => placeInfo(p, data)).sort((a, b) => a.name.
       count.textContent = found.length ? `${found.length} ${found.length === 1 ? "place" : "places"}` : "No place of that name.";
     };
     input.addEventListener("input", update);
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && first) {
+        e.preventDefault();
+        location.assign(first.href);
+      }
+    });
     // (a value the browser kept on going back)
     if (input.value) update();
   }

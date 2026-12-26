@@ -17,6 +17,14 @@ If the time is unknown, omit it: `## YYYY-MM-DD — type(scope): summary`.
 
 ---
 
+## 2026-12-26 15:25 — feat(site): Enter in the places box opens the first match, and two more names
+
+On the [places page](site/pages/places/index.astro), Enter in the box opens the page of the first place it found, as Enter in the map's search bar flies to the first; with nothing found, or nothing typed, it does nothing.
+
+Two more places have their Elvish names: Amon Amarth for Mount Doom, the name the Men of Gondor gave it (*The Silmarillion*, 'Of the Rings of Power and the Third Age', added to its sources), and Carach Angren, "iron jaws", for the Isenmouthe ("The Land of Shadow", which its entry already cites). The search bar, the directions and the places box find them; the Isenmouthe's name on the map stays one line (`ENTRY_NO_ALT` in [src/world.ts](src/world.ts)), so the map is unchanged. Angrenost, the Elvish name of Isengard, is left out until we find which chapter names it.
+
+---
+
 ## 2026-12-25 20:00 — feat(site): a box on the places page that finds a place by any of its names, and four more names
 
 The [places page](site/pages/places/index.astro) has a box that finds places as one types, by their names and all their other names, as the map's search bar does ([src/search.ts](src/search.ts)): the list keeps the places that match, best matches first, with the part that matched marked and the other name that matched beside the name ("anor" finds Minas Tirith · Minas Anor), and a line says how many there are. Emptied, the list is whole again; without scripts the box isn't shown.
