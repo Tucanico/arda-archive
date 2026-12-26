@@ -17,6 +17,12 @@ If the time is unknown, omit it: `## YYYY-MM-DD — type(scope): summary`.
 
 ---
 
+## 2026-12-26 19:59 — feat(site): a place's events with their whole span, on its card and page
+
+A place's events, on its card on the map and its page, give their whole span where they have one ("TA 2758 to TA 2759", "10 July to 18 September TA 3018"), where they gave only the start ([src/places.ts](src/places.ts)).
+
+---
+
 ## 2026-12-26 19:57 — feat(site): events of a year open their place's card from the search, and "about" years whole on the timeline
 
 An event chosen in the map's search bar that the map doesn't mark on a day, but that has a place the map shows, now flies to the first such place and opens its card, which lists the event, instead of leaving the map for the event's page; an event with no place on the map still opens its page ([site/map/lotrproject.js](site/map/lotrproject.js); `places` added to the events of `/search.json` in [src/search-index.ts](src/search-index.ts)).

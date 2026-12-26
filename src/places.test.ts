@@ -31,7 +31,7 @@ const data: Dataset = {
   features: [],
   regions: [],
   events: [
-    { id: "sailing", name: "The last ship", kind: "other", date: { age: "third", year: 3021, month: 9, day: 29 }, places: ["grey-havens"], people: ["gandalf", "frodo"], summary: "x", sources: [{ work: "lotr", ref: "x" }] },
+    { id: "sailing", name: "The last ship", kind: "other", date: { age: "third", year: 3021, month: 9, day: 29 }, end: { age: "third", year: 3021, month: 9, day: 30 }, places: ["grey-havens"], people: ["gandalf", "frodo"], summary: "x", sources: [{ work: "lotr", ref: "x" }] },
     { id: "founding", name: "The founding", kind: "founding", date: { age: "second", year: 1 }, places: ["grey-havens"], summary: "x", sources: [{ work: "lotr", ref: "x" }] },
   ],
   journeys: [
@@ -72,8 +72,8 @@ test("a place entry as readers see it: names, kind, years, how it was placed, so
     summary: "Círdan's harbour.",
     sources: [{ title: "The Lord of the Rings", ref: "Book VI, ch. 9", note: "Frodo sails." }],
     journeys: [{ id: "west", name: "To the West", who: "Frodo, Bilbo", when: "September TA 3021", note: "They sail." }],
-    // earliest first, whatever the order of the entries
-    events: [{ id: "founding", name: "The founding", kind: "founding", when: "SA 1" }, { id: "sailing", name: "The last ship", kind: "other", when: "29 September TA 3021" }],
+    // earliest first, whatever the order of the entries, each with its whole span
+    events: [{ id: "founding", name: "The founding", kind: "founding", when: "SA 1" }, { id: "sailing", name: "The last ship", kind: "other", when: "29 to 30 September TA 3021" }],
     // from its journeys and events, each once, by name
     people: [{ id: "bilbo", name: "Bilbo Baggins" }, { id: "frodo", name: "Frodo Baggins" }, { id: "gandalf", name: "Gandalf" }],
   });

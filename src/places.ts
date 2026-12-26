@@ -1,10 +1,10 @@
 import { compareDates, formatDate } from "./dates.ts";
-import { byDate } from "./events.ts";
+import { byDate, sayDays } from "./events.ts";
 import type { ArdaDate, Dataset, Place } from "./schema.ts";
 
 // A place entry as the site tells it to readers, on its page (site/pages/places/[id].astro) and in its card on the map
 // (site/map/card.js, from /places.json): its other names, kind, years, how it was placed, sources by title, the
-// journeys and events that name it (the events earliest first), and the people who come there on those journeys or
+// journeys and events that name it (the events earliest first, each with its whole span), and the people who come there on those journeys or
 // take part in those events (by name).
 export type PlaceInfo = {
   id: string;
@@ -86,7 +86,7 @@ export function placeInfo(p: Place, data: Dataset): PlaceInfo {
     events: data.events
       .filter((e) => e.places.includes(p.id))
       .sort(byDate)
-      .map((e) => ({ id: e.id, name: e.name, kind: e.kind, when: sayDate(e.date) })),
+      .map((e) => ({ id: e.id, name: e.name, kind: e.kind, when: sayDays(e.date, e.end) })),
     people: data.people
       .filter((x) => here.has(x.id))
       .sort((a, b) => a.name.localeCompare(b.name, "en"))
