@@ -70,7 +70,10 @@ where the line comes nearest the one stop to where it comes nearest the other. O
 the leg on the river as it generates it, meanders and all, and moves a stop within 8 miles of it onto
 it. The map draws a journey only once a reader starts it from its menu. Its date control draws each
 started journey as far as its travellers had come by the day chosen, at an even pace along the route
-from one dated stop to the next, and hides the places that didn't stand then (`existed`).
+from one dated stop to the next, and hides the places that didn't stand then (`existed`). Its days are
+those the journeys take and those of the events whose month and day are given: on an event's day it marks
+the event's places (a battle's crossed swords, any other event's star) and lists the events with links to
+their pages. An event with only a year has its page but no mark.
 
 Which region a place belongs to isn't stored: it comes from the place's position and the region's
 borders at the date you're looking at.

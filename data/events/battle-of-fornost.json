@@ -1,0 +1,12 @@
+{
+  "id": "battle-of-fornost",
+  "name": "Battle of Fornost",
+  "kind": "battle",
+  "date": { "age": "third", "year": 1975 },
+  "places": ["fornost"],
+  "summary": "A year after the Witch-king takes Fornost and ends the North-kingdom, a fleet from Gondor under Eärnur, with the Elves of Lindon and Rivendell, defeats his host near the city. He flees, and Glorfindel foretells that no man will bring him down.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 1975" },
+    { "work": "lotr", "ref": "Appendix A, I (iv) 'Gondor and the Heirs of Anárion'" }
+  ]
+}

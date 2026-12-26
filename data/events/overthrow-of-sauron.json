@@ -1,0 +1,13 @@
+{
+  "id": "overthrow-of-sauron",
+  "name": "The overthrow of Sauron",
+  "kind": "battle",
+  "date": { "age": "second", "year": 3441 },
+  "places": ["mount-doom", "barad-dur"],
+  "summary": "After seven years besieging Barad-dûr, the Last Alliance of Elves and Men meets Sauron on the slopes of Mount Doom. Gil-galad and Elendil overthrow him and are slain, Isildur cuts the Ring from his hand, and the Second Age ends.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Second Age 3441" },
+    { "work": "silmarillion", "ref": "'Of the Rings of Power and the Third Age'" },
+    { "work": "lotr", "ref": "Book II, ch. 2 'The Council of Elrond'" }
+  ]
+}

@@ -1,0 +1,34 @@
+---
+import PlacePage from "../../components/PlacePage.astro";
+import Base from "../../layouts/Base.astro";
+import { byDate, eventInfo } from "../../../src/events.ts";
+import { loadData } from "../../lib/dataset.ts";
+
+// Every event entry, earliest first, each linking to its page.
+const data = await loadData();
+const events = [...data.events].sort(byDate).map((e) => eventInfo(e, data));
+---
+
+<Base title="Events, Arda Archive" description="The battles and other events of Tolkien's world that the Arda Archive has entries for.">
+  <PlacePage>
+    <p class="crumb"><a href="/">The map</a> · <a href="/places">Places</a></p>
+    <h1>Events</h1>
+    <p class="summary">Battles and other events the archive has an entry for, earliest first, each with where it happened and what the books tell of it.</p>
+    <ul class="events">
+      {
+        events.map((e) => (
+          <li>
+            <a href={`/events/${e.id}`}>{e.name}</a>
+            <div class="small">{e.kind} · {e.when}</div>
+          </li>
+        ))
+      }
+    </ul>
+  </PlacePage>
+</Base>
+
+<style>
+  .events {
+    margin-top: 24px;
+  }
+</style>

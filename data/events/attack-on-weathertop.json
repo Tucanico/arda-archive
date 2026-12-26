@@ -1,0 +1,12 @@
+{
+  "id": "attack-on-weathertop",
+  "name": "The attack on Weathertop",
+  "kind": "other",
+  "date": { "age": "third", "year": 3018, "month": 10, "day": 6 },
+  "places": ["weathertop"],
+  "summary": "Five of the Black Riders fall at night on the camp of Strider and the hobbits in a dell under Weathertop. Frodo puts on the Ring and is stabbed by the Witch-king with a Morgul-knife.",
+  "sources": [
+    { "work": "lotr", "ref": "Book I, ch. 11 'A Knife in the Dark'" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 3018" }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "battle-of-the-pelennor-fields",
+  "name": "Battle of the Pelennor Fields",
+  "kind": "battle",
+  "date": { "age": "third", "year": 3019, "month": 3, "day": 15 },
+  "places": ["minas-tirith", "snowmanes-howe", "mounds-of-mundburg"],
+  "summary": "Sauron's host besieging Minas Tirith is beaten on the Pelennor. The Rohirrim ride in at dawn, Théoden is slain, Éowyn and Merry destroy the Witch-king, and Aragorn comes up the river on the black ships.",
+  "sources": [
+    { "work": "lotr", "ref": "Book V, ch. 6 'The Battle of the Pelennor Fields'" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 3019" }
+  ]
+}

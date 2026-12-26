@@ -1,0 +1,13 @@
+{
+  "id": "breaking-of-the-fellowship",
+  "name": "The Breaking of the Fellowship",
+  "kind": "other",
+  "date": { "age": "third", "year": 3019, "month": 2, "day": 26 },
+  "places": ["parth-galen", "amon-hen"],
+  "summary": "At Parth Galen Frodo leaves the Company to go on to Mordor with only Sam, while Orcs fall on the others. Boromir is slain defending Merry and Pippin, who are carried off.",
+  "sources": [
+    { "work": "lotr", "ref": "Book II, ch. 10 'The Breaking of the Fellowship'" },
+    { "work": "lotr", "ref": "Book III, ch. 1 'The Departure of Boromir'" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 3019" }
+  ]
+}

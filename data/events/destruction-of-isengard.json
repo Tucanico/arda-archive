@@ -1,0 +1,13 @@
+{
+  "id": "destruction-of-isengard",
+  "name": "The destruction of Isengard",
+  "kind": "destruction",
+  "date": { "age": "third", "year": 3019, "month": 3, "day": 2 },
+  "end": { "age": "third", "year": 3019, "month": 3, "day": 3 },
+  "places": ["isengard"],
+  "summary": "When the Entmoot ends the Ents march on Isengard and reach it at night. They break its walls and turn the Isen into the ring of Isengard, while Saruman shuts himself in Orthanc.",
+  "sources": [
+    { "work": "lotr", "ref": "Book III, ch. 9 'Flotsam and Jetsam'" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 3019" }
+  ]
+}

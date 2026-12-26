@@ -1,0 +1,13 @@
+{
+  "id": "smaug-comes-to-erebor",
+  "name": "Smaug comes to Erebor",
+  "kind": "destruction",
+  "date": { "age": "third", "year": 2770 },
+  "places": ["erebor", "dale"],
+  "summary": "The dragon Smaug comes down on the Lonely Mountain, slays or drives out the Dwarves of Thrór's kingdom and lies on their hoard, and leaves Dale below it in ruins.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 2770" },
+    { "work": "lotr", "ref": "Appendix A, III 'Durin's Folk'" },
+    { "work": "hobbit", "ref": "ch. 1 'An Unexpected Party'" }
+  ]
+}

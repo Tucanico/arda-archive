@@ -1,0 +1,12 @@
+{
+  "id": "battle-of-five-armies",
+  "name": "Battle of Five Armies",
+  "kind": "battle",
+  "date": { "age": "third", "year": 2941 },
+  "places": ["erebor", "ravenhill"],
+  "summary": "Elves, Men and Dwarves on the brink of fighting over Smaug's hoard join against an army of Goblins and Wargs before the Lonely Mountain. The Eagles and Beorn turn the battle, and Thorin is mortally wounded.",
+  "sources": [
+    { "work": "hobbit", "ref": "ch. 17 'The Clouds Burst'" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 2941" }
+  ]
+}

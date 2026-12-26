@@ -17,6 +17,14 @@ If the time is unknown, omit it: `## YYYY-MM-DD — type(scope): summary`.
 
 ---
 
+## 2026-12-26 17:08 — feat(data): battles and other events, each with a page and a mark on the map on its day
+
+26 new event entries in [data/events/](data/events/), with Bilbo's party 27, from the Second Age to the departure from the Grey Havens: the War of the Ring's battles (the Fords of Isen, the Hornburg, the Pelennor Fields, the Morannon, Bywater, Dale), its other great days (the Council of Elrond, the Ford, the Bridge of Khazad-dûm, the Breaking of the Fellowship, Isengard, the Ring's end, the crowning), and the older ones: Eregion laid waste, the overthrow of Sauron, Fornost, the fall of Minas Ithil, Smaug's coming and death, Azanulbizar, the Battle of Five Armies. Summaries are ours; days are the Tale of Years'.
+
+Each has a page at `/events/<id>` ([site/pages/events/[id].astro](site/pages/events/[id].astro), from [src/events.ts](src/events.ts)) with its kind, its days, where it happened and its sources, all listed earliest first at [/events](site/pages/events/index.astro); a place's page links its events. On the main and extended maps the date control's days now include the events' days, and on one it marks the events' places, a battle with crossed swords in a red disc, any other event with a star, and lists the day's events under the slider, each a link to its page ([site/map/lotrproject.js](site/map/lotrproject.js), [site/components/ArdaMap.astro](site/components/ArdaMap.astro); `EVENTS` in [src/world.ts](src/world.ts)). An event the sources give only a year for has a page but no mark, as the slider goes by days. The earlier ages' map has none yet.
+
+---
+
 ## 2026-12-26 16:22 — feat(site): the travellers and their horses take the land's light and colours too
 
 The travellers walking the journeys and the directions, and the horses they ride ([site/map/characters.js](site/map/characters.js), [site/map/horses.js](site/map/horses.js)), now take the same look as the place models: the map's own light and shadow, their colours kept a little grey and pale, the darkest left dark, and some of the land's haze, ink outlines included (`landLook` in [site/map/lotrproject.js](site/map/lotrproject.js), which now keeps a material's own change to its shaders, as the outlines have). With nothing left lit by them, the two lights [site/map/models.js](site/map/models.js) set in the scene for the models are gone.

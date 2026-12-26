@@ -214,6 +214,7 @@ const disclaimer = "Unofficial fan project, not affiliated with the Tolkien Esta
             <p class="off-hint">Off, the map shows every date at once.</p>
             <input type="range" class="date" min="0" max="0" value="0" aria-label="Day" />
             <div class="date-ends"><span /><span /></div>
+            <ul class="day-events" hidden></ul>
           </>
         )
       }
@@ -1362,6 +1363,35 @@ const disclaimer = "Unofficial fan project, not affiliated with the Tolkien Esta
   }
   .atlas.dated .date-ends {
     display: flex;
+  }
+  /* the events of the day set, each with its mark on the map, a link to its page */
+  .day-events {
+    margin: 10px 0 0;
+    padding: 8px 0 0;
+    list-style: none;
+    border-top: 1px solid var(--ctl-rule);
+  }
+  .day-events li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    line-height: 1.3;
+  }
+  .day-events li + li {
+    margin-top: 6px;
+  }
+  .day-events svg {
+    flex: none;
+    width: 18px;
+    height: 18px;
+  }
+  .day-events a {
+    color: inherit;
+  }
+  .day-events a:hover,
+  .day-events a:focus-visible {
+    color: var(--accent);
   }
   /* on the earlier ages' map, the two ages instead */
   .age-choice {

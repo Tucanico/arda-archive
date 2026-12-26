@@ -1,0 +1,12 @@
+{
+  "id": "fall-of-minas-ithil",
+  "name": "The fall of Minas Ithil",
+  "kind": "destruction",
+  "date": { "age": "third", "year": 2002 },
+  "places": ["minas-morgul"],
+  "summary": "After a siege of two years the Nazgûl take Minas Ithil, Gondor's city in the Mountains of Shadow, and its palantír with it. They make it their own, and it is afterwards called Minas Morgul.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 2002" },
+    { "work": "lotr", "ref": "Appendix A, I (iv) 'Gondor and the Heirs of Anárion'" }
+  ]
+}

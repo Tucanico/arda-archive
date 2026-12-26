@@ -72,6 +72,9 @@ export type World = {
   // it on the river as generated; `route`, a leg that goes the directions' way over the land, which the view finds on
   // its terrain), and the day of each stop (dayNumber; null where the sources give none).
   JOURNEYS: { id: string; name: string; who: string; legs: { pts: XY[]; river?: string; route?: true }[]; dates: (number | null)[]; days: boolean }[];
+  // Ours: the events whose day the sources give and that happen at a place on this map, for the page's date control to
+  // mark: their first and last day (dayNumber) and the places, by id.
+  EVENTS: { id: string; name: string; kind: string; from: number; to: number; places: string[] }[];
 };
 
 // LotR Project's frame for Middle-earth: the box their drawing covers, the square their view lays the
@@ -521,6 +524,7 @@ export function buildWorld(data: Dataset, basemap: BaseMap, date: ArdaDate, extr
     NAMES,
     PATH_NAMES,
     JOURNEYS,
+    EVENTS: [],
   };
   if (age) {
     // of the places, only the age's own (extra's), none of the Third Age's
@@ -532,6 +536,10 @@ export function buildWorld(data: Dataset, basemap: BaseMap, date: ArdaDate, extr
     world.OPEN_NARROW = age === "first" ? [[-1020, 320], [-280, -270]] : [[-1470, -200], [-640, -700]];
     world.AGE = age;
   }
+  const here = new Set(world.PLACES.map((p) => p.id));
+  world.EVENTS = data.events
+    .filter((e) => e.date.month !== undefined && e.date.day !== undefined && e.places.some((id) => here.has(id)))
+    .map((e) => ({ id: e.id, name: e.name, kind: e.kind, from: dayNumber(e.date), to: dayNumber(e.end ?? e.date), places: e.places.filter((id) => here.has(id)) }));
   if (EREBOR) world.EREBOR = EREBOR;
   if (DOOM) world.DOOM = DOOM;
   if (DOOM && age === "first") world.DOOM_QUIET = true;

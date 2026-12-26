@@ -52,7 +52,11 @@ const data: Dataset = {
     },
   ],
   regions: [{ id: "the-shire", name: "The Shire", kind: "realm", summary: "s", sources, versions: [{ geometry: ring([-40, -50], [60, -50], [60, 50], [-40, 50]), confidence: "stated" }] }],
-  events: [],
+  events: [
+    { id: "council", name: "Council", kind: "gathering", date: { ...ta(3018), month: 10, day: 25 }, places: ["rivendell"], summary: "s", sources },
+    { id: "siege", name: "Siege", kind: "battle", date: { ...ta(3018), month: 3, day: 2 }, end: { ...ta(3018), month: 3, day: 3 }, places: ["hobbiton", "gamwich"], summary: "s", sources },
+    { id: "party", name: "Party", kind: "gathering", date: ta(3001), places: ["hobbiton"], summary: "s", sources },
+  ],
   journeys: [
     {
       id: "there",
@@ -128,6 +132,12 @@ test("a world in LotR Project's shape from the entries in force and the base map
     { id: "down", name: "Down", who: "Tom", legs: [{ pts: [[55, 42], [55, 40], [70, 30]], river: "withywindle" }], dates: [null, null], days: false },
   ]);
   assert.throws(() => buildWorld({ ...data, journeys: [{ ...data.journeys[1]!, stops: [{ at: { x: 0, y: 0 } }, { at: { x: 1, y: 1 }, along: "nowhere" }] }] }, basemap, ta(3018)), /journey "down", stop 2: no river or road "nowhere" on the map/);
+  // The events the date control can mark: those whose day is known, from their first day to their last.
+  const day = (m: number, d: number) => (4 * 100000 + 3018) * 360 + (m - 1) * 30 + d - 1;
+  assert.deepEqual(w.EVENTS, [
+    { id: "council", name: "Council", kind: "gathering", from: day(10, 25), to: day(10, 25), places: ["rivendell"] },
+    { id: "siege", name: "Siege", kind: "battle", from: day(3, 2), to: day(3, 3), places: ["hobbiton", "gamwich"] },
+  ]);
 });
 
 test("a leg along a line leaves it where it comes nearest each end, in either direction", () => {
@@ -199,7 +209,7 @@ test("the earlier ages' map adds the lands of its age to ours, and keeps only th
   assert.equal(first.RIVERS.some((r) => r.id === "lune"), false);
   assert.equal(second.RIVERS.some((r) => r.id === "lune"), true);
   // No places, roads, borders or journeys of the Third Age, and only the names of ranges, rivers, seas, lakes and peaks.
-  assert.deepEqual([first.ROADS, first.BORDERS, first.JOURNEYS], [[], [], []]);
+  assert.deepEqual([first.ROADS, first.BORDERS, first.JOURNEYS, first.EVENTS], [[], [], [], []]);
   // Its own journeys, each in its age: stop to stop in their order, by the bends of its line between them, along a river
   // or by the directions' way over the land where a leg says so, dated by the year.
   assert.deepEqual(second.JOURNEYS, [

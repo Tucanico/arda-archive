@@ -1,0 +1,13 @@
+{
+  "id": "flood-at-the-ford",
+  "name": "The flood at the Ford of Bruinen",
+  "kind": "other",
+  "date": { "age": "third", "year": 3018, "month": 10, "day": 20 },
+  "places": ["ford-of-bruinen"],
+  "summary": "Frodo crosses the Ford of Bruinen on Glorfindel's horse just ahead of the Nine. As they ride into the water after him, the river rises in a flood with crests like white horses and sweeps them away.",
+  "sources": [
+    { "work": "lotr", "ref": "Book I, ch. 12 'Flight to the Ford'" },
+    { "work": "lotr", "ref": "Book II, ch. 1 'Many Meetings'" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 3018" }
+  ]
+}

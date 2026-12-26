@@ -1814,6 +1814,7 @@ function createLabels(THREE, canvas, items, env) {
       let a = on ? L.st.a * (1 - sstep(L.far * 0.8, L.far, d)) : 0;
       if (L.st.near > 0) a *= sstep(L.st.near * 0.65, L.st.near, d);
       if (L === chosen && on && !L.dot) a = Math.max(a, L.st.a);   // ours: a name chosen in the search bar shows from any distance
+      if (on && today.has(L)) a = Math.max(a, L.st.a);   // ours: so does the place of an event of the day set
       // ours: a place's model (L.icon) shows from as far as a city's name, whatever its own name's range
       const m = L.icon && on ? 1 - sstep(STYLES.city.far * 0.8, STYLES.city.far, d) : 0;
       if (a < 0.01 && m < 0.01 && L.alpha < 0.01) continue;
@@ -1837,7 +1838,7 @@ function createLabels(THREE, canvas, items, env) {
         if (L.above) toSide(L, L.prefer || 'above');
         else { L.cx = sx; L.cy = sy; L.box[0] = sx - L.hw; L.box[1] = sy - L.hh; L.box[2] = sx + L.hw; L.box[3] = sy + L.hh; }
       }
-      L.live = true; L.want = a; L.eff = L.prio + (L.alpha > 0.25 ? 7 : 0) + (L === chosen || ends.includes(L) ? 1000 : 0);   // ours: chosen and a route's ends first
+      L.live = true; L.want = a; L.eff = L.prio + (L.alpha > 0.25 ? 7 : 0) + (L === chosen || ends.includes(L) ? 1000 : 0) + (today.has(L) ? 500 : 0);   // ours: chosen and a route's ends first, then the day's events
       if (a > 0.01) cands.push(L);
     }
     cands.sort((p, q) => q.eff - p.eff);
@@ -1878,9 +1879,29 @@ function createLabels(THREE, canvas, items, env) {
         if (L.dot) marker(L);
       }
     }
+    for (const [L, kind] of today) if (L.live && L.alpha > 0.05) mark(L, kind);
     ctx.globalAlpha = 1;
     if (chosen?.live && chosen.alpha > 0.05 && chosen.dot) ring(chosen);
     ends.forEach((L, i) => { if (L && (i === 0 || pin) && project(L.wx, (L.baseY + L.lift) * relief + 0.2, L.wz)) end(i, out[0], out[1]); });
+  }
+  // ours: the mark of an event of the day set at a place, at its marker's upper right (beside its model, where it has
+  //    one): a battle's crossed swords in a red disc, any other event's star in a dark one, both in a pale rim
+  function mark(L, kind) {
+    const iw = L.icon ? (L.icon.w * L.scale) / 2 : 0, ih = L.icon ? L.icon.h * L.scale : 0;
+    const x = L.sx + Math.max(9, iw + 4), y = L.sy - Math.max(9, ih * 0.7);
+    ctx.setTransform(dpr, 0, 0, dpr, x * dpr, y * dpr);
+    ctx.globalAlpha = Math.min(1, L.alpha * 1.3);
+    ctx.fillStyle = HALO; ctx.beginPath(); ctx.arc(0, 0, 9.5, 0, 6.283); ctx.fill();
+    ctx.fillStyle = kind === 'battle' ? '#8e3324' : '#2a1f15'; ctx.beginPath(); ctx.arc(0, 0, 8, 0, 6.283); ctx.fill();
+    if (kind === 'battle') {
+      ctx.strokeStyle = '#f3e9d2'; ctx.lineCap = 'round';
+      ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(-4.4, 4.4); ctx.lineTo(4, -4); ctx.moveTo(4.4, 4.4); ctx.lineTo(-4, -4); ctx.stroke();
+      ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(-4, 1.2); ctx.lineTo(-1.2, 4); ctx.moveTo(4, 1.2); ctx.lineTo(1.2, 4); ctx.stroke();
+    } else {
+      ctx.fillStyle = '#d6a94e'; ctx.beginPath();
+      for (let k = 0; k < 8; k++) { const r = k % 2 ? 1.9 : 5.4, t = (k * Math.PI) / 4 - Math.PI / 2; ctx.lineTo(Math.cos(t) * r, Math.sin(t) * r); }
+      ctx.fill();
+    }
   }
   // ours: a route's ends: a ring at its start, a pin at its end
   function end(i, x, y) {
@@ -1923,6 +1944,17 @@ function createLabels(THREE, canvas, items, env) {
     return then && (guesses || !L.guess);
   }
   let chosen = null, chosenAt = 0;   // ours: the place chosen in the search bar, and when
+  // ours: the places of the events of the day set (env.events, GEO.EVENTS), each with its event's kind (a battle's
+  //    first, where two fall on one day)
+  let today = new Map();
+  function setDay(n) {
+    today = new Map();
+    if (n === null) return;
+    for (const e of env.events || []) {
+      if (n < e.from || n > e.to) continue;
+      for (const L of items) if (L.dot && e.places.includes(L.id) && today.get(L) !== 'battle') today.set(L, e.kind);
+    }
+  }
   const ends = [null, null];   // ours: the start and end of a route of the directions
   // ours: the label with a second line under a screen point, if any, shows that line
   let hovered = null;
@@ -1955,7 +1987,7 @@ function createLabels(THREE, canvas, items, env) {
   // ours: setEnds, a route's start and end (or nulls), and whether the end has its pin (not once a traveller stands there)
   let pin = true;
   const setEnds = (a, b, withPin = true) => { ends[0] = a; ends[1] = b; pin = withPin; };
-  return { update, rebuild, resize, pick, placeAt, hover, setEnabled: (b) => { enabled = b; }, setGuesses: (b) => { guesses = b; }, setDate: (n) => { when = n; }, setIcons, setChosen, setEnds, shows, items };
+  return { update, rebuild, resize, pick, placeAt, hover, setEnabled: (b) => { enabled = b; }, setGuesses: (b) => { guesses = b; }, setDate: (n) => { when = n; setDay(n); }, setIcons, setChosen, setEnds, shows, items };
 }
 
 // ───────────────────────── Journeys ─────────────────────────
@@ -2457,7 +2489,7 @@ export async function startMap(element) {
     return 1 - Math.exp(-0.0064 * U.uHaze.value * t * I) * Math.exp(-Math.pow(t / 9500, 2.4));
   };
   await fontsReady;
-  const labels = createLabels(THREE, names, items, { camera, heightAt: meshHeight });
+  const labels = createLabels(THREE, names, items, { camera, heightAt: meshHeight, events: GEO.EVENTS });
   labels.rebuild();
   if (document.fonts) document.fonts.addEventListener('loadingdone', () => labels.rebuild());
   // ours: a name's second line on hover, or on a tap on a touch screen
@@ -2619,12 +2651,12 @@ export async function startMap(element) {
   const yearName = (n) => { const y = Math.floor(n / 360); return `${AGES[Math.floor(y / 100000)]} ${y % 100000}`; };
   const dayName = (n) => { const y = Math.floor(n / 360), d = n - y * 360; return `${(d % 30) + 1} ${MONTHS[Math.floor(d / 30)]}, ${yearName(n)}`; };
   const fly = (v, speed) => controls.flyTo(v, reduceMotion ? 60 : speed);
-  // the days the journeys take, from each one's first dated stop to its last
-  const days = [...new Set(GEO.JOURNEYS.flatMap((j) => {
-    const d = j.dates.filter((n) => n !== null), out = [];
-    for (let n = d[0]; n <= d[d.length - 1]; n++) out.push(n);
-    return out;
-  }))].sort((a, b) => a - b);
+  // the days the journeys take, from each one's first dated stop to its last, and the days of the events the map marks
+  const span = (a, b) => { const out = []; for (let n = a; n <= b; n++) out.push(n); return out; };
+  const days = [...new Set([
+    ...GEO.JOURNEYS.flatMap((j) => { const d = j.dates.filter((n) => n !== null); return d.length ? span(d[0], d[d.length - 1]) : []; }),
+    ...(GEO.EVENTS || []).flatMap((e) => span(e.from, e.to)),
+  ])].sort((a, b) => a - b);
   let when = null, onCard = null;   // the day set with the date control (null for every date), and the day the date card shows
 
   // ours: the Journeys page, earliest first. Choosing one starts it: it is drawn from its start, and the view moves to
@@ -2726,11 +2758,28 @@ export async function startMap(element) {
   }
 
   // ours: the date control, opened from the date card. Off, the map shows every date at once; on, one of the days the
-  // journeys take.
+  // journeys take or an event happens, with that day's events listed under it, each a link to its page (and marked on
+  // the map by the labels).
   const dateSwitch = ui.querySelector('.by-date'), slider = ui.querySelector('.date'), dateText = ui.querySelector('.date-text');
-  const card = ui.querySelector('.date-card');
+  const card = ui.querySelector('.date-card'), dayEvents = ui.querySelector('.day-events');
+  const MARK = {
+    battle: '<circle r="8" fill="#8e3324"/><path d="M-4.4 4.4L4 -4M4.4 4.4L-4 -4" stroke="#f3e9d2" stroke-width="1.6" stroke-linecap="round"/><path d="M-4 1.2L-1.2 4M4 1.2L1.2 4" stroke="#f3e9d2" stroke-width="1.4" stroke-linecap="round"/>',
+    other: '<circle r="8" fill="#2a1f15"/><path d="M0 -5.4L1.3 -1.3L5.4 0L1.3 1.3L0 5.4L-1.3 1.3L-5.4 0L-1.3 -1.3Z" fill="#d6a94e"/>',
+  };
+  function listDay(n) {
+    if (!dayEvents) return;
+    const on = n === null ? [] : (GEO.EVENTS || []).filter((e) => n >= e.from && n <= e.to);
+    dayEvents.replaceChildren(...on.map((e) => {
+      const li = document.createElement('li'), a = document.createElement('a');
+      li.innerHTML = `<svg viewBox="-9 -9 18 18" aria-hidden="true">${MARK[e.kind === 'battle' ? 'battle' : 'other']}</svg>`;
+      a.href = `/events/${e.id}`; a.textContent = e.name;
+      li.append(a);
+      return li;
+    }));
+    dayEvents.hidden = !on.length;
+  }
   if (dateSwitch && slider && dateText) {
-    const show = () => { when = days[+slider.value]; dateText.textContent = dayName(when); slider.setAttribute('aria-valuetext', dateText.textContent); setDate(when); };
+    const show = () => { when = days[+slider.value]; dateText.textContent = dayName(when); slider.setAttribute('aria-valuetext', dateText.textContent); setDate(when); listDay(when); };
     slider.max = String(Math.max(0, days.length - 1));
     slider.addEventListener('input', show);
     const ends = ui.querySelectorAll('.date-ends span');
@@ -2738,7 +2787,7 @@ export async function startMap(element) {
     // switched on, the control starts at the day the card shows, if it shows one
     const turn = () => {
       ui.classList.toggle('dated', dateSwitch.checked);
-      if (!dateSwitch.checked) { when = null; setDate(null); return; }
+      if (!dateSwitch.checked) { when = null; setDate(null); listDay(null); return; }
       if (onCard !== null) { let k = 0; while (k < days.length - 1 && days[k] < onCard) k++; slider.value = String(k); }
       show();
     };

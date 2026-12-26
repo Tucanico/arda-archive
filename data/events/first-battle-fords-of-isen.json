@@ -1,0 +1,12 @@
+{
+  "id": "first-battle-fords-of-isen",
+  "name": "First Battle of the Fords of Isen",
+  "kind": "battle",
+  "date": { "age": "third", "year": 3019, "month": 2, "day": 25 },
+  "places": ["fords-of-isen"],
+  "summary": "Saruman's forces fall on the Riders of Rohan holding the Fords of Isen, and Théodred, Théoden's son, is slain.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 3019" },
+    { "work": "unfinished-tales", "ref": "Part Three, 'The Battles of the Fords of Isen'" }
+  ]
+}

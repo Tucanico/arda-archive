@@ -1,0 +1,12 @@
+{
+  "id": "death-of-smaug",
+  "name": "The death of Smaug",
+  "kind": "other",
+  "date": { "age": "third", "year": 2941 },
+  "places": ["lake-town"],
+  "summary": "Enraged by the theft from his hoard, Smaug flies on Lake-town and sets it alight. Bard shoots him down with his black arrow, and the dragon falls burning on the town and wrecks it.",
+  "sources": [
+    { "work": "hobbit", "ref": "ch. 14 'Fire and Water'" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 2941" }
+  ]
+}

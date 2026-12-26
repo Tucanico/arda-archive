@@ -1,0 +1,13 @@
+{
+  "id": "eregion-laid-waste",
+  "name": "Eregion laid waste",
+  "kind": "destruction",
+  "date": { "age": "second", "year": 1697 },
+  "places": ["ost-in-edhil"],
+  "summary": "Sauron's war on the Elves, over the Rings of Power, reaches Eregion. The land is laid waste and Celebrimbor slain, the Dwarves shut the doors of Moria, and Elrond leads the survivors north to found Imladris.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Second Age 1697" },
+    { "work": "unfinished-tales", "ref": "Part Two, 'The History of Galadriel and Celeborn'" },
+    { "work": "silmarillion", "ref": "'Of the Rings of Power and the Third Age'" }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "departure-from-the-grey-havens",
+  "name": "The last ship from the Grey Havens",
+  "kind": "other",
+  "date": { "age": "third", "year": 3021, "month": 9, "day": 29 },
+  "places": ["grey-havens"],
+  "summary": "Frodo and Bilbo sail into the West with Gandalf, Elrond and Galadriel, the keepers of the Three Rings, and the Third Age comes to its end.",
+  "sources": [
+    { "work": "lotr", "ref": "Book VI, ch. 9 'The Grey Havens'" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 3021" }
+  ]
+}

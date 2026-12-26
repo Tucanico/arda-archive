@@ -1,0 +1,13 @@
+{
+  "id": "battle-of-the-morannon",
+  "name": "Battle of the Morannon",
+  "kind": "battle",
+  "date": { "age": "third", "year": 3019, "month": 3, "day": 25 },
+  "places": ["black-gate"],
+  "summary": "The Captains of the West lead a small army to the Black Gate to draw Sauron's eye from Frodo. Surrounded on the slag-hills by a far greater host, they are saved when the Ring is destroyed and Sauron's armies break.",
+  "sources": [
+    { "work": "lotr", "ref": "Book V, ch. 10 'The Black Gate Opens'" },
+    { "work": "lotr", "ref": "Book VI, ch. 4 'The Field of Cormallen'" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 3019" }
+  ]
+}
