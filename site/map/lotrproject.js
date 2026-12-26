@@ -2736,6 +2736,7 @@ export async function startMap(element) {
   // ours: the travellers start loading when the Journeys page first opens, so the first is there when a journey starts
   ui.querySelector('.tab[data-page="journeys"]')?.addEventListener('click', () => models.preload(), { once: true });
   if (list) {
+    const buttons = new Map();   // each journey's button, by its id
     const order = GEO.JOURNEYS.map((j, i) => ({ i, d: j.dates.filter((n) => n !== null) })).sort((a, b) => (a.d[0] ?? Infinity) - (b.d[0] ?? Infinity));
     for (const { i, d } of order) {
       const j = GEO.JOURNEYS[i], li = document.createElement('li'), b = document.createElement('button'), name = document.createElement('span'), span = document.createElement('span');
@@ -2743,7 +2744,7 @@ export async function startMap(element) {
       name.className = 'journey-name'; name.textContent = j.name;
       span.className = 'journey-when';
       if (d.length) { const a = yearName(d[0]), z = yearName(d[d.length - 1]); span.textContent = a === z ? a : `${a} to ${z.split(' ')[1]}`; }
-      b.append(name, span); li.append(b); list.append(li);
+      b.append(name, span); li.append(b); list.append(li); buttons.set(j.id, b);
       b.addEventListener('click', () => {
         const on = !shown.has(j.id);
         if (on) shown.add(j.id); else shown.delete(j.id);
@@ -2755,6 +2756,9 @@ export async function startMap(element) {
         fly(fitView(routes[i].pts, open && !tabbed() ? sheet.offsetWidth : 0, HOME.pol, false, 0, 0, tabbed() ? 24 : 60));
       });
     }
+    // a link to the map with ?journey=<id> (from a person's page) starts that journey, as its button does
+    const askedJ = new URLSearchParams(location.search).get('journey');
+    if (askedJ && buttons.has(askedJ)) buttons.get(askedJ).click();
   }
 
   // ours: the date control, opened from the date card. Off, the map shows every date at once; on, one of the days the

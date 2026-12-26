@@ -17,6 +17,12 @@ If the time is unknown, omit it: `## YYYY-MM-DD — type(scope): summary`.
 
 ---
 
+## 2026-12-26 18:21 — feat(site): a People tab in the map's menu, and a person's journeys open on the map
+
+The map's menu has a People tab after Events, on every map, a link to the list of people ([site/components/ArdaMap.astro](site/components/ArdaMap.astro)). A link to the map with `?journey=<id>` starts that journey as its button in the Journeys page does, the view fitted to it; an id the map doesn't have starts nothing ([site/map/lotrproject.js](site/map/lotrproject.js)). The journeys on a person's page are now such links ([site/pages/people/[id].astro](site/pages/people/[id].astro)).
+
+---
+
 ## 2026-12-26 18:11 — feat(data): people with a page each, four more journeys and seven more events
 
 A new collection, [data/people/](data/people/): 34 people, from Frodo and the Fellowship to Théoden, Denethor, Thorin, Smaug, Sauron and Durin's Bane, each with what they are (`kind`), the years they were born and died where the Tale of Years gives them, other names, a summary in our own words and sources ([src/schema.ts](src/schema.ts), [src/load.ts](src/load.ts), [src/check.ts](src/check.ts), [docs/data-model.md](docs/data-model.md)). Events and journeys link them with a `people` list, checked against the collection; a journey's `travellers` stay as words, since some are companies ("Halbarad and the Rangers of the North"). Each person has a page at `/people/<id>` with their journeys and events earliest first ([site/pages/people/](site/pages/people/), [src/people.ts](src/people.ts)), listed by name at `/people`; an event's page lists who took part, and leaves out "Where" when no place on the map has an entry.
