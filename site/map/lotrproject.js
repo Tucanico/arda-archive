@@ -1372,11 +1372,12 @@ const SHADERS = (() => {
   return { common, journeyVert, journeyFrag, routeFrag, terrainVert, terrainFrag, groundVert, groundFrag, skyVert, skyFrag, treeVert, treeFrag, waterVert, waterFrag, roadVert, roadFrag, solidVert, solidFrag, smokeVert, smokeFrag };
 })();
 
-// ours: the map's own look for the place models (places3d.js, models.js). Their colours are kept a little grey, and but
+// ours: the map's own look for the models on it (models.js): the places, the ships, the travellers and their horses
+// (places3d.js, characters.js, horses.js). Their colours are kept a little grey, and but
 // for the darkest pale, as the land's washes are, and lit as the map's trees and other solids are (SHADERS.solidFrag),
 // with the same light, parchment wash and shadow of the pall, in place of three's lighting; they and their ink edges
 // take the land's tint and some of its haze (not all, so that they still mark their places from further out); so that
-// they sit in the land rather than on it.
+// they sit in the land rather than on it. A material's own change to its shaders (a traveller's ink outline) is kept.
 // Returns look(root), for each model as it comes; U: the land's uniforms, shared so that they follow it.
 function landLook(U) {
   const done = new WeakSet();
@@ -1392,13 +1393,14 @@ function landLook(U) {
   const patch = (m) => {
     if (done.has(m)) return;
     done.add(m);
-    const shaded = !!m.isMeshStandardMaterial;
-    m.onBeforeCompile = (sh) => {
+    const shaded = !!m.isMeshStandardMaterial, own = m.onBeforeCompile, key = m.customProgramCacheKey();
+    m.onBeforeCompile = (sh, renderer) => {
+      own.call(m, sh, renderer);
       Object.assign(sh.uniforms, U);
       sh.vertexShader = 'varying vec3 vLand;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n  vLand = (modelMatrix * vec4(transformed, 1.0)).xyz;');
       sh.fragmentShader = SHADERS.common + 'varying vec3 vLand;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', `${shaded ? lit : ''}\n  outgoingLight = mix(outgoingLight, atmosphere(outgoingLight, vLand), 0.6);\n#include <opaque_fragment>`);
     };
-    m.customProgramCacheKey = () => (shaded ? 'land-shaded' : 'land');
+    m.customProgramCacheKey = () => key + (shaded ? '|land-shaded' : '|land');
   };
   return (root) => root.traverse((o) => { if (o.material) for (const m of [].concat(o.material)) patch(m); });
 }
@@ -2495,7 +2497,7 @@ export async function startMap(element) {
   const journeys = JourneyKit.create(THREE, GEO.JOURNEYS.map((j, i) => ({ ...j, color: JOURNEY_COLOUR, pts: JourneyKit.resample(routes[i].pts, 1.5) })), { heightAt: meshHeight, U, CX, CY, width: 2.2, vert: SHADERS.journeyVert, frag: SHADERS.journeyFrag, lanes: LANES });
   scene.add(journeys.group);
   // ours: the great places' models, and a traveller walking each journey that is drawn
-  const models = createModels({ scene, camera, items, sun: sunV, journeys, routes, GEO, CX, CY, meshHeight, atSea: (x, y) => W.sample(W.SDF, x, y) < -1.5, look: landLook(U) });
+  const models = createModels({ scene, camera, items, journeys, routes, GEO, CX, CY, meshHeight, atSea: (x, y) => W.sample(W.SDF, x, y) < -1.5, look: landLook(U) });
   // their stops: a red dot in a pale rim at each, under the names
   const stops = routes.flatMap((r, i) => r.stops.map(([x, y], k) => { const wx = x - CX, wz = CY - y; return { v: new THREE.Vector3(wx, meshHeight(wx, wz) + 0.3, wz), j: i, share: r.share[k] }; }));
   // the map at a date (a dayNumber, or null for every date): each journey drawn as far as its travellers had come by

@@ -17,6 +17,12 @@ If the time is unknown, omit it: `## YYYY-MM-DD — type(scope): summary`.
 
 ---
 
+## 2026-12-26 16:22 — feat(site): the travellers and their horses take the land's light and colours too
+
+The travellers walking the journeys and the directions, and the horses they ride ([site/map/characters.js](site/map/characters.js), [site/map/horses.js](site/map/horses.js)), now take the same look as the place models: the map's own light and shadow, their colours kept a little grey and pale, the darkest left dark, and some of the land's haze, ink outlines included (`landLook` in [site/map/lotrproject.js](site/map/lotrproject.js), which now keeps a material's own change to its shaders, as the outlines have). With nothing left lit by them, the two lights [site/map/models.js](site/map/models.js) set in the scene for the models are gone.
+
+---
+
 ## 2026-12-26 15:55 — feat(site): the place models take the land's own light, colours and haze
 
 The place models on every map ([site/map/places3d.js](site/map/places3d.js)) were lit by three.js's own lights and kept their colours whole, so they stood out from the land: Hobbiton's hill and Edoras's mound a brighter green than the grass, the mallorns of Caras Galadhon a deeper orange than Lórien's trees around them. They are now lit as the map's trees are, with the same light, parchment wash and shadow of the pall over Mordor; their colours are kept a little grey and pale, as the land's washes are, the darkest left dark (Barad-dûr, Orthanc); and they and their ink edges take the land's tint and some of its haze, not all, so that they still mark their places from further out (`landLook` in [site/map/lotrproject.js](site/map/lotrproject.js), used by [site/map/models.js](site/map/models.js)). The ships the travellers sail in take it too; the travellers keep their own light.
