@@ -17,6 +17,14 @@ If the time is unknown, omit it: `## YYYY-MM-DD — type(scope): summary`.
 
 ---
 
+## 2026-12-26 18:44 — feat(site): a Timeline link in the map's menu, and a place's people on its card
+
+The map's menu has a Timeline tab (an hourglass) after People, a link to [/timeline](site/pages/timeline.astro), as the lists of events and people link to it too ([site/components/ArdaMap.astro](site/components/ArdaMap.astro), [site/pages/events/index.astro](site/pages/events/index.astro), [site/pages/people/index.astro](site/pages/people/index.astro)).
+
+A place's card names, after its events, the people who came there on a journey or took part in an event there, by name, each a link to their page ([site/map/card.js](site/map/card.js); `people` added to a place's entry in [src/places.ts](src/places.ts)).
+
+---
+
 ## 2026-12-26 18:37 — feat(site): a timeline of the events and journeys, and a place's events on its card
 
 A new page, [/timeline](site/pages/timeline.astro): every event and journey, age by age and year by year, earliest first, each with its day within the year (in full, for a journey that runs into another), what it is and where ([src/timeline.ts](src/timeline.ts)). An event's name links to its page and a journey's to the map that starts it; the day of an event the map can mark is a link to the map on that day, `/?date=TA3019-03-15`, which opens the date control there, its panel open, and moves the view to take in that day's marked places ([site/map/lotrproject.js](site/map/lotrproject.js)).

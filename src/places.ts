@@ -3,8 +3,9 @@ import { byDate } from "./events.ts";
 import type { ArdaDate, Dataset, Place } from "./schema.ts";
 
 // A place entry as the site tells it to readers, on its page (site/pages/places/[id].astro) and in its card on the map
-// (site/map/card.js, from /places.json): its other names, kind, years, how it was placed, sources by title, and the
-// journeys and events that name it (the events earliest first).
+// (site/map/card.js, from /places.json): its other names, kind, years, how it was placed, sources by title, the
+// journeys and events that name it (the events earliest first), and the people who come there on those journeys or
+// take part in those events (by name).
 export type PlaceInfo = {
   id: string;
   name: string;
@@ -16,6 +17,7 @@ export type PlaceInfo = {
   sources: { title: string; ref: string; note?: string }[];
   journeys: { id: string; name: string; who: string; when?: string; note?: string }[];
   events: { id: string; name: string; kind: string; when: string }[];
+  people: { id: string; name: string }[];
 };
 
 const LANG: Record<string, string> = {
@@ -59,6 +61,10 @@ export function sayNames(names: NonNullable<Place["names"]> = []): PlaceInfo["na
 
 export function placeInfo(p: Place, data: Dataset): PlaceInfo {
   const title = new Map(data.works.map((w) => [w.id, w.title]));
+  const here = new Set([
+    ...data.journeys.filter((j) => j.stops.some((s) => s.place === p.id)).flatMap((j) => j.people ?? []),
+    ...data.events.filter((e) => e.places.includes(p.id)).flatMap((e) => e.people ?? []),
+  ]);
   const info: PlaceInfo = {
     id: p.id,
     name: p.name,
@@ -81,6 +87,10 @@ export function placeInfo(p: Place, data: Dataset): PlaceInfo {
       .filter((e) => e.places.includes(p.id))
       .sort(byDate)
       .map((e) => ({ id: e.id, name: e.name, kind: e.kind, when: sayDate(e.date) })),
+    people: data.people
+      .filter((x) => here.has(x.id))
+      .sort((a, b) => a.name.localeCompare(b.name, "en"))
+      .map((x) => ({ id: x.id, name: x.name })),
   };
   const when = saySpan(p.existed?.from, p.existed?.to);
   if (when) info.when = when;

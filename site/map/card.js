@@ -1,7 +1,8 @@
 // ours: a place's card on the map (its markup in site/components/ArdaMap.astro), opened by a click on the place's
 // marker, model or name, by choosing it in the search bar, or by a link to the map with ?place=<id> (its page's). For
 // a place that is an entry it tells what /places.json has (src/places.ts: other names, kind, years, summary, events,
-// each with its mark and a link to its page, and sources) and links to the place's page; for one of the base map's places, only its name and other name. Its
+// each with its mark and a link to its page, the people who came there, each linked to their page, and sources) and
+// links to the place's page; for one of the base map's places, only its name and other name. Its
 // "Directions to here" opens the directions with the place as their end (route).
 const SIZE = { city: "City", town: "Town" };
 // an event's mark, as the map draws it at its places on its day (lotrproject.js) and lists it under the date control: a
@@ -15,7 +16,7 @@ export function createCard({ root, closed, route }) {
   const card = root.querySelector(".place-card");
   if (!card) return { show() {}, hide() {}, isOpen: () => false };
   const $ = (s) => card.querySelector(s);
-  const [name, alt, meta, summary, events, sources, more, none] = [".pc-name", ".pc-alt", ".pc-meta", ".pc-summary", ".pc-events", ".pc-sources", ".pc-more", ".pc-none"].map($);
+  const [name, alt, meta, summary, events, people, sources, more, none] = [".pc-name", ".pc-alt", ".pc-meta", ".pc-summary", ".pc-events", ".pc-people", ".pc-sources", ".pc-more", ".pc-none"].map($);
   let infos = null, shown = null;
   // the entries' cards, fetched once, when the first card opens (none, where the fetch fails)
   const load = () => (infos ??= fetch("/places.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({})));
@@ -28,7 +29,7 @@ export function createCard({ root, closed, route }) {
     fill(name, L.text);
     fill(alt, L.sub);
     fill(meta, SIZE[L.kind]);
-    for (const el of [summary, events, sources, more, none]) el.hidden = true;
+    for (const el of [summary, events, people, sources, more, none]) el.hidden = true;
     if (!L.id) { none.hidden = false; return; }
     load().then((all) => {
       const p = all[L.id];
@@ -46,6 +47,14 @@ export function createCard({ root, closed, route }) {
         return li;
       }));
       events.hidden = !p.events.length;
+      const who = document.createElement("span");
+      who.className = "pc-label"; who.textContent = "People";
+      people.replaceChildren(who, " ", ...p.people.flatMap((x, i) => {
+        const a = document.createElement("a");
+        a.href = `/people/${x.id}`; a.textContent = x.name;
+        return i ? [", ", a] : [a];
+      }));
+      people.hidden = !p.people.length;
       sources.replaceChildren(...p.sources.map((s) => {
         const li = document.createElement("li"), t = document.createElement("cite");
         t.textContent = s.title;

@@ -38,6 +38,10 @@ const disclaimer = "Unofficial fan project, not affiliated with the Tolkien Esta
       <svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="7.5" r="3.5"></circle><path d="M4.5 18.5c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"></path></svg>
       <span>People</span>
     </a>
+    <a class="tab" href="/timeline">
+      <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M6 3.5h10M6 18.5h10M7.5 3.5c0 4.5 7 4 7 7.5s-7 3-7 7.5M14.5 3.5c0 4.5-7 4-7 7.5s7 3 7 7.5"></path></svg>
+      <span>Timeline</span>
+    </a>
     <span class="gap"></span>
     <button type="button" class="tab" data-page="about" aria-controls="map-sheet" aria-expanded="false">
       <svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="7.5"></circle><path d="M11 10v5.2M11 7v.2"></path></svg>
@@ -173,6 +177,7 @@ const disclaimer = "Unofficial fan project, not affiliated with the Tolkien Esta
       </button>
       <p class="pc-summary"></p>
       <ul class="pc-events" aria-label="Events"></ul>
+      <p class="pc-people"></p>
       <ul class="pc-sources" aria-label="Sources"></ul>
       <a class="pc-more" href="/places"></a>
       <p class="pc-none">No entry for this place yet: the map has only its name.</p>
@@ -372,7 +377,8 @@ const disclaimer = "Unofficial fan project, not affiliated with the Tolkien Esta
     outline-offset: 2px;
   }
 
-  /* the rail: the site's name, a tab for each of the menu's pages, and links to the lists of events and people */
+  /* the rail: the site's name, a tab for each of the menu's pages, and links to the lists of events and people and to
+     the timeline */
   .rail {
     z-index: 5;
     display: flex;
@@ -770,7 +776,7 @@ const disclaimer = "Unofficial fan project, not affiliated with the Tolkien Esta
   }
 
   /* a place's card (site/map/card.js), under the search bar, whose list opens over it: its names, kind and years,
-     the way to it, what it is, its events, its sources and a link to its page */
+     the way to it, what it is, its events, its people, its sources and a link to its page */
   .map .place-card {
     position: absolute;
     top: 59px;
@@ -893,6 +899,24 @@ const disclaimer = "Unofficial fan project, not affiliated with the Tolkien Esta
     color: var(--accent);
   }
   .pc-when {
+    color: var(--ui-muted);
+    font-size: 12.5px;
+  }
+  /* the people who came there, by name */
+  .pc-people {
+    margin: 12px 0 0;
+    padding: 10px 0 0;
+    border-top: 1px solid var(--ctl-rule);
+    font: 14px/1.45 system-ui, sans-serif;
+  }
+  .pc-people a {
+    color: var(--ui-ink);
+  }
+  .pc-people a:hover,
+  .pc-people a:focus-visible {
+    color: var(--accent);
+  }
+  .pc-label {
     color: var(--ui-muted);
     font-size: 12.5px;
   }

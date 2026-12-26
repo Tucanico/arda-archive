@@ -31,12 +31,12 @@ const data: Dataset = {
   features: [],
   regions: [],
   events: [
-    { id: "sailing", name: "The last ship", kind: "other", date: { age: "third", year: 3021, month: 9, day: 29 }, places: ["grey-havens"], summary: "x", sources: [{ work: "lotr", ref: "x" }] },
+    { id: "sailing", name: "The last ship", kind: "other", date: { age: "third", year: 3021, month: 9, day: 29 }, places: ["grey-havens"], people: ["gandalf", "frodo"], summary: "x", sources: [{ work: "lotr", ref: "x" }] },
     { id: "founding", name: "The founding", kind: "founding", date: { age: "second", year: 1 }, places: ["grey-havens"], summary: "x", sources: [{ work: "lotr", ref: "x" }] },
   ],
   journeys: [
     {
-      id: "west", name: "To the West", travellers: ["Frodo", "Bilbo"], summary: "x", sources: [{ work: "lotr", ref: "x" }],
+      id: "west", name: "To the West", travellers: ["Frodo", "Bilbo"], people: ["frodo", "bilbo"], summary: "x", sources: [{ work: "lotr", ref: "x" }],
       stops: [{ place: "bree" }, { place: "grey-havens", date: { age: "third", year: 3021, month: 9 }, note: "They sail." }],
     },
     { id: "wander", name: "Wander", travellers: ["Tom"], summary: "x", sources: [{ work: "lotr", ref: "x" }], stops: [{ place: "bree" }, { at: { x: 1, y: 1 } }] },
@@ -45,7 +45,12 @@ const data: Dataset = {
       stops: [{ at: { x: 1, y: 1 } }, { place: "bree", date: { age: "third", year: 3019, month: 10, day: 28 } }],
     },
   ],
-  people: [],
+  people: [
+    { id: "frodo", name: "Frodo Baggins", kind: "hobbit", summary: "x", sources: [{ work: "lotr", ref: "x" }] },
+    { id: "bilbo", name: "Bilbo Baggins", kind: "hobbit", summary: "x", sources: [{ work: "lotr", ref: "x" }] },
+    { id: "gandalf", name: "Gandalf", kind: "wizard", summary: "x", sources: [{ work: "lotr", ref: "x" }] },
+    { id: "tom", name: "Tom Bombadil", kind: "maia", summary: "x", sources: [{ work: "lotr", ref: "x" }] },
+  ],
 };
 
 test("a date in words gives the day and the month by name where it has them", () => {
@@ -55,7 +60,7 @@ test("a date in words gives the day and the month by name where it has them", ()
   assert.equal(sayDate({ age: "third", year: 2941, month: 6, day: 30, approx: true }), "c. 30 June TA 2941");
 });
 
-test("a place entry as readers see it: names, kind, years, how it was placed, sources by title, journeys and events", () => {
+test("a place entry as readers see it: names, kind, years, how it was placed, sources by title, journeys, events and people", () => {
   const [havens, bree] = data.places.map((p) => placeInfo(p, data));
   assert.deepEqual(havens, {
     id: "grey-havens",
@@ -69,6 +74,8 @@ test("a place entry as readers see it: names, kind, years, how it was placed, so
     journeys: [{ id: "west", name: "To the West", who: "Frodo, Bilbo", when: "September TA 3021", note: "They sail." }],
     // earliest first, whatever the order of the entries
     events: [{ id: "founding", name: "The founding", kind: "founding", when: "SA 1" }, { id: "sailing", name: "The last ship", kind: "other", when: "29 September TA 3021" }],
+    // from its journeys and events, each once, by name
+    people: [{ id: "bilbo", name: "Bilbo Baggins" }, { id: "frodo", name: "Frodo Baggins" }, { id: "gandalf", name: "Gandalf" }],
   });
   assert.equal(bree?.when, undefined);
   assert.equal(bree?.placed, "The books put it only in a land or area; the point on the map is ours.");
@@ -78,4 +85,6 @@ test("a place entry as readers see it: names, kind, years, how it was placed, so
     { id: "west", name: "To the West", who: "Frodo, Bilbo" },
     { id: "wander", name: "Wander", who: "Tom" },
   ]);
+  // a journey without people's links names no one
+  assert.deepEqual(bree?.people, [{ id: "bilbo", name: "Bilbo Baggins" }, { id: "frodo", name: "Frodo Baggins" }]);
 });
