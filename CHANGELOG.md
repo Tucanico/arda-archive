@@ -17,6 +17,12 @@ If the time is unknown, omit it: `## YYYY-MM-DD — type(scope): summary`.
 
 ---
 
+## 2026-12-26 18:24 — feat(site): a place's journeys open on the map, and a shorter date on a phone
+
+The journeys on a place's page are now links that start them on the map, as on a person's page ([site/pages/places/[id].astro](site/pages/places/[id].astro)). On a phone, with a journey drawn, the date beside the map's buttons gives the month in short ("2 Nov. TA 3019" for "2 November, TA 3019"), so that at 390 pixels wide the search bar keeps its full width; on a wider screen the date card is as it was ([site/components/ArdaMap.astro](site/components/ArdaMap.astro), [site/map/lotrproject.js](site/map/lotrproject.js)).
+
+---
+
 ## 2026-12-26 18:21 — feat(site): a People tab in the map's menu, and a person's journeys open on the map
 
 The map's menu has a People tab after Events, on every map, a link to the list of people ([site/components/ArdaMap.astro](site/components/ArdaMap.astro)). A link to the map with `?journey=<id>` starts that journey as its button in the Journeys page does, the view fitted to it; an id the map doesn't have starts nothing ([site/map/lotrproject.js](site/map/lotrproject.js)). The journeys on a person's page are now such links ([site/pages/people/[id].astro](site/pages/people/[id].astro)).

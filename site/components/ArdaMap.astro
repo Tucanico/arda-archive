@@ -185,7 +185,7 @@ const disclaimer = "Unofficial fan project, not affiliated with the Tolkien Esta
         aria-label={`Date: ${when}. ${age ? "Choose an age" : "Choose a day"}`}
         data-choose={age ? "Choose an age" : undefined}
       >
-        <span class="card-day"></span><span class="card-month"></span><span class="card-sep">, </span><span class="card-year">{when}</span>
+        <span class="card-day"></span><span class="card-month"></span><span class="card-mon"></span><span class="card-sep">, </span><span class="card-year">{when}</span>
         <span class="card-bar"><i></i></span>
       </button>
       <div class="options">
@@ -1236,8 +1236,10 @@ const disclaimer = "Unofficial fan project, not affiliated with the Tolkien Esta
   .date-card:not(:disabled):hover {
     background: #362e27;
   }
+  /* the month in short (card-mon) is the phone's, in its one line */
   .card-day,
   .card-month,
+  .card-mon,
   .card-sep,
   .card-bar {
     display: none;
@@ -1641,20 +1643,25 @@ const disclaimer = "Unofficial fan project, not affiliated with the Tolkien Esta
       line-height: 29px;
       white-space: nowrap;
     }
+    /* with a day, in short ("2 Nov. TA 3019"), so as to leave the search bar room */
     .card-year,
     .with-day .card-day,
-    .with-day .card-month,
-    .with-day .card-sep {
+    .with-day .card-mon {
       display: inline;
     }
-    .with-day .card-day,
     .with-day .card-month,
+    .with-day .card-sep {
+      display: none;
+    }
+    .with-day .card-day,
+    .with-day .card-mon,
     .card-year,
     .with-day .card-year {
       color: var(--ui-ink);
       font: 15px/1 "Alegreya SC", serif;
     }
-    .with-day .card-day {
+    .with-day .card-day,
+    .with-day .card-mon {
       margin-right: 0.25em;
     }
     .with-day .card-bar {

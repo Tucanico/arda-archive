@@ -28,7 +28,7 @@ them, with the miles, the days and the stages (Gondolin reached by the Hidden Wa
 chosen there (of that age, on the earlier ages' maps) walks the route or rides it on a horse of ours, in a ship at sea
 ([site/map/directions.js](site/map/directions.js), [src/route.ts](src/route.ts), [site/map/horses.js](site/map/horses.js)),
 and a traveller walks or rides at the head of each journey that is drawn, on every map, as `/?journey=<id>` starts one
-from a person's page ([site/map/characters.js](site/map/characters.js)). The
+from a person's or a place's page ([site/map/characters.js](site/map/characters.js)). The
 travellers are built on [Quaternius](https://quaternius.com)'s CC0 kits (Universal Base Characters, Modular Character
 Outfits - Fantasy, Universal Animation Library), in [public/models/people/](public/models/people/), with their record
 in its [LICENSE.txt](public/models/people/LICENSE.txt). Each traveller has a build, face, outfit and gear of its own made

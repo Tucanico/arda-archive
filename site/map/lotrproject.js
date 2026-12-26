@@ -2647,6 +2647,8 @@ export async function startMap(element) {
   if (iconSwitch) { labels.setIcons(iconSwitch.checked); iconSwitch.addEventListener('change', () => labels.setIcons(iconSwitch.checked)); }
   // ours: a dayNumber (src/dates.ts) as the Tale of Years gives a date, and its year with its age
   const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  // ours: the months in short, for the date card on a phone
+  const MONS = ['Jan.', 'Feb.', 'Mar.', 'Apr.', 'May', 'June', 'July', 'Aug.', 'Sept.', 'Oct.', 'Nov.', 'Dec.'];
   const AGES = ['YL', 'YT', 'FA', 'SA', 'TA', 'FoA'];   // src/dates.ts
   const yearName = (n) => { const y = Math.floor(n / 360); return `${AGES[Math.floor(y / 100000)]} ${y % 100000}`; };
   const dayName = (n) => { const y = Math.floor(n / 360), d = n - y * 360; return `${(d % 30) + 1} ${MONTHS[Math.floor(d / 30)]}, ${yearName(n)}`; };
@@ -2803,7 +2805,7 @@ export async function startMap(element) {
   // day set. With one on, the day and the month too (where its stops give them): the day its travellers have reached while it is drawn (the one
   // started last), its last day once it is drawn, or the day set; and a bar for how far through the journeys' days it is.
   const cardDay = card && card.querySelector('.card-day'), cardMonth = card && card.querySelector('.card-month');
-  const cardYear = card && card.querySelector('.card-year'), cardBar = card && card.querySelector('.card-bar i');
+  const cardYear = card && card.querySelector('.card-year'), cardBar = card && card.querySelector('.card-bar i'), cardMon = card && card.querySelector('.card-mon');
   const ownYear = cardYear ? cardYear.textContent : '';
   const index = new Map(GEO.JOURNEYS.map((j, i) => [j.id, i]));
   // the day at a share f of a journey's route, at an even pace between its dated stops
@@ -2835,6 +2837,7 @@ export async function startMap(element) {
     if (full) {
       const d = n - Math.floor(n / 360) * 360;
       cardDay.textContent = String((d % 30) + 1); cardMonth.textContent = MONTHS[Math.floor(d / 30)];
+      if (cardMon) cardMon.textContent = MONS[Math.floor(d / 30)];
       let k = 0; while (k < days.length - 1 && days[k] < n) k++;
       if (cardBar) cardBar.style.width = `${days.length > 1 ? (100 * k) / (days.length - 1) : 100}%`;
     }

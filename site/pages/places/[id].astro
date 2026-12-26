@@ -47,7 +47,7 @@ const said = (n: (typeof p.names)[number]) => [n.lang, n.meaning && `"${n.meanin
           <ul>
             {p.journeys.map((j) => (
               <li>
-                <b>{j.name}</b>
+                <a href={`/?journey=${j.id}`}>{j.name}</a>
                 <span class="small">
                   {" "}
                   ({j.who}
