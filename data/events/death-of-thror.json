@@ -1,0 +1,13 @@
+{
+  "id": "death-of-thror",
+  "name": "The death of Thrór",
+  "kind": "other",
+  "date": { "age": "third", "year": 2790 },
+  "places": ["moria"],
+  "people": ["thror"],
+  "summary": "Old Thrór goes into Moria and is slain by the Orc Azog, who brands his name on his head. The Dwarves gather for the War of the Dwarves and Orcs.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 2790" },
+    { "work": "lotr", "ref": "Appendix A, III 'Durin's Folk'" }
+  ]
+}

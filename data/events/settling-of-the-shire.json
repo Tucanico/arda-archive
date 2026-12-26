@@ -1,0 +1,12 @@
+{
+  "id": "settling-of-the-shire",
+  "name": "The Shire settled",
+  "kind": "founding",
+  "date": { "age": "third", "year": 1601 },
+  "places": ["brandywine-bridge"],
+  "summary": "Hobbits from Bree, led by the brothers Marcho and Blanco, cross the Bridge of Stonebows and settle the land beyond the Baranduin, given them by the King at Fornost. The Shire Reckoning counts from this year.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 1601" },
+    { "work": "lotr", "ref": "Prologue, 1 'Concerning Hobbits'" }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "frodo-at-henneth-annun",
+  "name": "Frodo at Henneth Annûn",
+  "kind": "other",
+  "date": { "age": "third", "year": 3019, "month": 3, "day": 7 },
+  "places": ["henneth-annun"],
+  "people": ["frodo-baggins", "samwise-gamgee", "faramir", "gollum"],
+  "summary": "Faramir's men take Frodo and Sam to their refuge behind the waterfall. Faramir learns of the Ring and lets them go on, with Gollum, whom he spares at Frodo's word.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 3019" },
+    { "work": "lotr", "ref": "Book IV, ch. 5 'The Window on the West'" },
+    { "work": "lotr", "ref": "Book IV, ch. 6 'The Forbidden Pool'" }
+  ]
+}

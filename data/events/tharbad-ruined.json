@@ -1,0 +1,9 @@
+{
+  "id": "tharbad-ruined",
+  "name": "Tharbad ruined",
+  "kind": "destruction",
+  "date": { "age": "third", "year": 2912 },
+  "places": ["tharbad"],
+  "summary": "After the Fell Winter, great floods sweep Enedwaith and Minhiriath, and Tharbad is ruined and left empty.",
+  "sources": [{ "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 2912" }]
+}

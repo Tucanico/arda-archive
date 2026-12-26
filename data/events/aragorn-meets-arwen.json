@@ -1,0 +1,13 @@
+{
+  "id": "aragorn-meets-arwen",
+  "name": "Aragorn meets Arwen",
+  "kind": "other",
+  "date": { "age": "third", "year": 2951 },
+  "places": ["rivendell"],
+  "people": ["aragorn", "elrond", "arwen"],
+  "summary": "Elrond tells Estel his true name and lineage and gives him the shards of Narsil. Soon after, Aragorn meets Arwen in the woods of Imladris and loves her.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 2951" },
+    { "work": "lotr", "ref": "Appendix A, I (v) 'Here follows a part of the Tale of Aragorn and Arwen'" }
+  ]
+}

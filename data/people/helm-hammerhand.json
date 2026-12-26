@@ -1,0 +1,12 @@
+{
+  "id": "helm-hammerhand",
+  "name": "Helm Hammerhand",
+  "kind": "man",
+  "died": { "age": "third", "year": 2759 },
+  "summary": "Ninth King of Rohan, a man of great strength. When Rohan was overrun in 2758 he held out in the Hornburg through the Long Winter, and the Deep was named after him. He died there, standing frozen on the Dike.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 2758" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 2759" },
+    { "work": "lotr", "ref": "Appendix A, II 'The House of Eorl'" }
+  ]
+}

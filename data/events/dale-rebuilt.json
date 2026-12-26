@@ -1,0 +1,10 @@
+{
+  "id": "dale-rebuilt",
+  "name": "Dale rebuilt",
+  "kind": "founding",
+  "date": { "age": "third", "year": 2944 },
+  "places": ["dale"],
+  "people": ["bard"],
+  "summary": "Bard rebuilds Dale below the Lonely Mountain and becomes its King.",
+  "sources": [{ "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 2944" }]
+}

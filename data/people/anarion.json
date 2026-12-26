@@ -1,0 +1,13 @@
+{
+  "id": "anarion",
+  "name": "Anárion",
+  "kind": "man",
+  "died": { "age": "second", "year": 3440 },
+  "summary": "Younger son of Elendil, who ruled Gondor with his brother Isildur. He held Minas Anor and Osgiliath when Sauron struck in 3429, and was slain in the siege of Barad-dûr. The Kings of Gondor came of his line.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Second Age 3429" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Second Age 3440" },
+    { "work": "lotr", "ref": "Appendix A, I (iv) 'Gondor and the Heirs of Anárion'" },
+    { "work": "silmarillion", "ref": "'Of the Rings of Power and the Third Age'" }
+  ]
+}

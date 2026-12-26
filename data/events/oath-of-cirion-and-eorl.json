@@ -1,0 +1,13 @@
+{
+  "id": "oath-of-cirion-and-eorl",
+  "name": "The Oath of Cirion and Eorl",
+  "kind": "founding",
+  "date": { "age": "third", "year": 2510 },
+  "places": ["halifirien"],
+  "people": ["eorl"],
+  "summary": "After Eorl's riders win the Field of Celebrant for Gondor, the Steward Cirion gives them Calenardhon, and on the hill of Halifirien Eorl swears his oath of friendship to Gondor. The Rohirrim settle the land, which becomes Rohan.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix A, II 'The House of Eorl'" },
+    { "work": "unfinished-tales", "ref": "Part Three, 'Cirion and Eorl and the Friendship of Gondor and Rohan'" }
+  ]
+}

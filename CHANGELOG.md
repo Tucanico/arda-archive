@@ -17,6 +17,16 @@ If the time is unknown, omit it: `## YYYY-MM-DD — type(scope): summary`.
 
 ---
 
+## 2026-12-26 19:14 — feat: more history, and people and events in the map's search
+
+49 more events, from the Tale of Years and the chapters, across the Second and Third Ages: among them the forging of the Rings and of the One, the founding of Arnor and Gondor, the Battle of Dagorlad and the siege of Barad-dûr, the Disaster of the Gladden Fields, Amon Sûl destroyed, the Kin-strife's burning of Osgiliath and the Crossings of Erui, the settling of the Shire, the Great Plague, the fall of Fornost, Durin's Bane, Eärnur's ride, the Oath of Cirion and Eorl, Helm in Helm's Deep, Saruman in Isengard, Thráin in Dol Guldur, Aragorn and Arwen, and eleven dated days of 3018 and 3019 (Gandalf in Orthanc, the raids on Crickhollow and Bree, the parley at Orthanc, Pippin and the palantír, Henneth Annûn, Cirith Ungol twice, Cormallen, Théoden's funeral and the passing of Saruman), which the map marks on their days ([data/events/](data/events/)). Seven more people: Celebrimbor, Anárion, Arwen, Eorl the Young, Helm Hammerhand, Thrór and Thráin II; Isildur's year of death ([data/people/](data/people/)). Events at a place the books name only as an area (the Gladden Fields) have no place; Dagorlad's battle is marked at the Black Gate, before which it was fought.
+
+The map's search bar finds people and events too, by their names and other names ("Strider", "Mithrandir"), each with its mark and an event with its date: a person opens their page, an event the map marks on its day sets the date control to that day and moves the view to its places, as the timeline's links do, and any other event opens its page ([site/map/search.js](site/map/search.js), [site/map/lotrproject.js](site/map/lotrproject.js); the list comes from `/search.json`, made by [src/search-index.ts](src/search-index.ts), fetched the first time the bar is used). The bar says "Search places, people, events" where it has room, and "Search" where it hasn't.
+
+Fixed: a day whose events are all at one place (8 April 3019, Cormallen) left the map black when set from a link or the search: the view was fitted to the points' spread, which for one place is nothing, and shrank to nothing. It now goes straight to the place.
+
+---
+
 ## 2026-12-26 18:48 — feat(site): a place's people on its page, and a Timeline link on the list of places
 
 A place's page has a People section after its events, as its card on the map has: the people who came there on a journey or took part in an event there, by name, each a link to their page ([site/pages/places/[id].astro](site/pages/places/[id].astro)). The list of places links to [/timeline](site/pages/timeline.astro) too ([site/pages/places/index.astro](site/pages/places/index.astro)).

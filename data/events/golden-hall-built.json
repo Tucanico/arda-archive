@@ -1,0 +1,12 @@
+{
+  "id": "golden-hall-built",
+  "name": "The Golden Hall built",
+  "kind": "founding",
+  "date": { "age": "third", "year": 2569 },
+  "places": ["edoras"],
+  "summary": "Brego, son of Eorl, finishes Meduseld, the golden hall of the Kings of Rohan at Edoras.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 2569" },
+    { "work": "lotr", "ref": "Appendix A, II 'The House of Eorl'" }
+  ]
+}

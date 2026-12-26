@@ -1,0 +1,12 @@
+{
+  "id": "great-plague",
+  "name": "The Great Plague",
+  "kind": "other",
+  "date": { "age": "third", "year": 1636 },
+  "places": ["osgiliath", "minas-tirith"],
+  "summary": "A plague comes out of the East. In Gondor King Telemnar and his children die, many in Osgiliath perish, and the White Tree withers in Minas Anor; in Eriador whole lands are left empty.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 1636" },
+    { "work": "lotr", "ref": "Appendix A, I (iv) 'Gondor and the Heirs of Anárion'" }
+  ]
+}

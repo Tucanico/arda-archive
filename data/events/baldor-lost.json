@@ -1,0 +1,13 @@
+{
+  "id": "baldor-lost",
+  "name": "Baldor lost",
+  "kind": "other",
+  "date": { "age": "third", "year": 2570 },
+  "places": ["paths-of-the-dead"],
+  "summary": "At the feast for the Golden Hall, Baldor son of Brego vows to walk the Paths of the Dead. He passes the Forbidden Door and is not seen again; the Grey Company finds his bones there in 3019.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 2570" },
+    { "work": "lotr", "ref": "Appendix A, II 'The House of Eorl'" },
+    { "work": "lotr", "ref": "Book V, ch. 2 'The Passing of the Grey Company'" }
+  ]
+}

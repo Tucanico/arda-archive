@@ -1,0 +1,13 @@
+{
+  "id": "sauron-takes-minas-ithil",
+  "name": "Sauron takes Minas Ithil",
+  "kind": "battle",
+  "date": { "age": "second", "year": 3429 },
+  "places": ["minas-morgul"],
+  "people": ["sauron", "isildur", "anarion"],
+  "summary": "Sauron attacks Gondor, takes Isildur's city of Minas Ithil and burns its White Tree. Isildur escapes down Anduin to his father in the North, while Anárion holds Minas Anor and Osgiliath.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Second Age 3429" },
+    { "work": "silmarillion", "ref": "'Of the Rings of Power and the Third Age'" }
+  ]
+}

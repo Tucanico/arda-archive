@@ -2,11 +2,13 @@
 // the map shows them (guessed places only with that switch on, and with a date set only those that stood then), and
 // the names the map writes over its lands, realms, woods, hills, waters and seas and along its mountain ranges, by their
 // names and all their other names, as one types (src/search.ts); choosing one sends it to go(), which flies there and rings a
-// place's marker. Up and down move through the list, Enter chooses, Escape closes the list and then empties the bar.
+// place's marker. It finds people and events too, by their names (more(): fetched the first time the bar is used),
+// each with what choosing it does (go). Up and down move through the list, Enter chooses, Escape closes the list and
+// then empties the bar.
 // The directions' From and To fields (site/map/directions.js) find them the same way (autocomplete).
 import { find } from "../../src/search.ts";
 
-const KIND = { city: "City", town: "Town", realm: "Realm", land: "Land", district: "Land", forest: "Forest", hills: "Hills", peak: "Peak", range: "Mountains", water: "Water", sea: "Sea" };
+const KIND = { city: "City", town: "Town", realm: "Realm", land: "Land", district: "Land", forest: "Forest", hills: "Hills", peak: "Peak", range: "Mountains", water: "Water", sea: "Sea", person: "Person", battle: "Battle", event: "Event" };
 
 // what can be found among the labels: the places, and the names of areas and ranges (not those along rivers and roads),
 // a name written twice (a range named along two of its lines) once
@@ -21,17 +23,26 @@ function findable(items) {
   });
 }
 
-export function createSearch({ root, items, shows, go, clear }) {
+export function createSearch({ root, items, shows, go, clear, more }) {
   const box = root.querySelector(".search");
   if (!box) return;
-  autocomplete({ box, input: box.querySelector("input"), list: box.querySelector(".search-list"), clearBtn: box.querySelector(".search-clear"), items, shows, id: "search-opt", choose: go, cleared: clear });
+  autocomplete({ box, input: box.querySelector("input"), list: box.querySelector(".search-list"), clearBtn: box.querySelector(".search-clear"), items, shows, id: "search-opt", choose: go, cleared: clear, more });
 }
 
 // A field that lists the places and names matching what is typed in it, under it in `list`; a press outside `box`
 // closes the list. choose(L): a label was chosen; cleared(): the field was emptied. id: the start of its options' ids.
-export function autocomplete({ box, input, list, clearBtn, items, shows, id, choose: chosen, cleared }) {
+// more(): a promise of other things to find, asked for the first time the field is used: { name, also, kind, icon (an
+// SVG), note (shown after the name, not searched), go() (what choosing it does) }.
+export function autocomplete({ box, input, list, clearBtn, items, shows, id, choose: chosen, cleared, more }) {
   const places = findable(items).map((L) => ({ name: L.text, alt: L.sub, also: L.also, kind: L.kind, L }));
-  let found = [], active = -1;
+  // (until they come, finding nothing says nothing)
+  let found = [], active = -1, others = [], asked = false, waiting = false;
+  const ask = () => {
+    if (asked || !more) return;
+    asked = waiting = true;
+    const done = (x) => { others = x; waiting = false; if (input.value.trim() && document.activeElement === input) update(); };
+    more().then(done, () => done([]));
+  };
 
   const open = (b) => {
     list.hidden = !b;
@@ -50,13 +61,13 @@ export function autocomplete({ box, input, list, clearBtn, items, shows, id, cho
   function render() {
     list.replaceChildren();
     if (!found.length) {
-      if (input.value.trim()) {
+      if (input.value.trim() && !waiting) {
         const li = document.createElement("li");
         li.className = "none";
         li.textContent = "Nothing of that name on this map";
         list.append(li);
       }
-      open(!!input.value.trim() && document.activeElement === input);
+      open(!!input.value.trim() && !waiting && document.activeElement === input);
       input.removeAttribute("aria-activedescendant");
       return;
     }
@@ -65,11 +76,12 @@ export function autocomplete({ box, input, list, clearBtn, items, shows, id, cho
       li.id = `${id}-${i}`;
       li.setAttribute("role", "option");
       li.setAttribute("aria-selected", String(i === active));
-      dot.className = `mk ${f.entry.L.dot ? f.entry.kind : "name"}`;
+      dot.className = `mk ${f.entry.icon ? "icon" : f.entry.L.dot ? f.entry.kind : "name"}`;
+      if (f.entry.icon) dot.innerHTML = f.entry.icon;
       name.className = "n";
       name.append(marked(f.entry.name, f.on === "name" ? f.at : -1, f.len));
-      // the other name that matched, or else the one the map writes under the name
-      const other = f.on === "alt" ? f.alt : f.entry.alt;
+      // the other name that matched, or else the one the map writes under the name, or else its note (an event's date)
+      const other = f.on === "alt" ? f.alt : f.entry.alt ?? f.entry.note;
       if (other) {
         const alt = document.createElement("i");
         alt.append(" · ", marked(other, f.on === "alt" ? f.at : -1, f.len));
@@ -95,7 +107,8 @@ export function autocomplete({ box, input, list, clearBtn, items, shows, id, cho
     } else input.removeAttribute("aria-activedescendant");
   }
   function update() {
-    found = find(input.value, places.filter((p) => shows(p.L)));
+    ask();
+    found = find(input.value, [...places.filter((p) => shows(p.L)), ...others]);
     active = found.length ? 0 : -1;
     if (clearBtn) clearBtn.hidden = !input.value;
     render();
@@ -107,7 +120,7 @@ export function autocomplete({ box, input, list, clearBtn, items, shows, id, cho
     if (clearBtn) clearBtn.hidden = false;
     open(false);
     input.blur();
-    chosen(f.entry.L);
+    if (f.entry.go) f.entry.go(); else chosen(f.entry.L);
   }
   function empty() {
     input.value = "";
@@ -118,7 +131,7 @@ export function autocomplete({ box, input, list, clearBtn, items, shows, id, cho
   }
 
   input.addEventListener("input", update);
-  input.addEventListener("focus", () => { if (input.value) update(); });
+  input.addEventListener("focus", () => { ask(); if (input.value) update(); });
   input.addEventListener("keydown", (e) => {
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       if (!found.length) return;

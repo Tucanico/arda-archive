@@ -1,0 +1,12 @@
+{
+  "id": "raid-on-crickhollow-and-bree",
+  "name": "The raids on Crickhollow and Bree",
+  "kind": "other",
+  "date": { "age": "third", "year": 3018, "month": 9, "day": 30 },
+  "places": ["crickhollow", "bree"],
+  "summary": "In the early hours the Black Riders break into the house at Crickhollow, finding it empty but for Fatty Bolger, who escapes, and raid the hobbits' room at the Prancing Pony, empty because Strider has had them sleep in the parlour.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 3018" },
+    { "work": "lotr", "ref": "Book I, ch. 11 'A Knife in the Dark'" }
+  ]
+}

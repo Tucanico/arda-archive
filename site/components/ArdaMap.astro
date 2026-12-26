@@ -84,8 +84,8 @@ const disclaimer = "Unofficial fan project, not affiliated with the Tolkien Esta
       <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg>
       <input
         type="text"
-        placeholder="Search places"
-        aria-label="Search places"
+        placeholder="Search places, people, events"
+        aria-label="Search places, people and events"
         role="combobox"
         aria-autocomplete="list"
         aria-expanded="false"
@@ -98,7 +98,7 @@ const disclaimer = "Unofficial fan project, not affiliated with the Tolkien Esta
       <button type="button" class="search-route" aria-label="Directions" title="Directions">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5v19M12 4.5h6.5l2.5 2.5-2.5 2.5H12M12 11.5H5.5L3 14l2.5 2.5H12" /></svg>
       </button>
-      <ul class="search-list" id="search-list" role="listbox" aria-label="Places" hidden></ul>
+      <ul class="search-list" id="search-list" role="listbox" aria-label="Results" hidden></ul>
     </div>
     <div class="directions" role="dialog" aria-label="Directions" hidden>
       <div class="dir-top">
@@ -314,7 +314,7 @@ const disclaimer = "Unofficial fan project, not affiliated with the Tolkien Esta
       element.style.setProperty("--corner", `${corner.offsetWidth}px`);
       const room = element.clientWidth - corner.offsetWidth - 38;
       bar.classList.toggle("narrow", room < 120);
-      field.placeholder = room < 175 ? "Search" : "Search places";
+      field.placeholder = room < 300 ? "Search" : "Search places, people, events";
     };
     const watch = new ResizeObserver(fit);
     watch.observe(corner);
@@ -726,6 +726,20 @@ const disclaimer = "Unofficial fan project, not affiliated with the Tolkien Esta
   /* a name has no marker on the map */
   .search-list .mk.name {
     background: none;
+  }
+  /* a person's figure, as on the People tab, and an event's mark, as the map draws it on its day */
+  .search-list .mk.icon {
+    width: 13px;
+    height: 13px;
+    margin: 0 -2px;
+    border-radius: 0;
+    background: none;
+    color: var(--ui-ink);
+  }
+  .search-list .mk.icon svg {
+    display: block;
+    width: 100%;
+    height: 100%;
   }
   .search-list .mk.city {
     box-shadow:

@@ -1,0 +1,15 @@
+{
+  "id": "thrain-in-dol-guldur",
+  "name": "Thráin in Dol Guldur",
+  "kind": "other",
+  "date": { "age": "third", "year": 2845 },
+  "end": { "age": "third", "year": 2850 },
+  "places": ["dol-guldur"],
+  "people": ["thrain-ii", "gandalf", "sauron"],
+  "summary": "Thráin II is taken and imprisoned in Dol Guldur, and the last of the Seven Rings taken from him. In 2850 Gandalf enters in secret, learns that its master is Sauron, and finds Thráin dying, who gives him the map and key of Erebor.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 2845" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 2850" },
+    { "work": "lotr", "ref": "Appendix A, III 'Durin's Folk'" }
+  ]
+}

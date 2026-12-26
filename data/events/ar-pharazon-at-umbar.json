@@ -1,0 +1,15 @@
+{
+  "id": "ar-pharazon-at-umbar",
+  "name": "Ar-Pharazôn lands at Umbar",
+  "kind": "gathering",
+  "date": { "age": "second", "year": 3261 },
+  "end": { "age": "second", "year": 3262 },
+  "places": ["umbar"],
+  "people": ["sauron"],
+  "summary": "The last King of Númenor sails with a vast host and lands at Umbar to humble Sauron. Sauron yields without a fight and is taken back to Númenor as a hostage, where he soon rules the King.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Second Age 3261" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Second Age 3262" },
+    { "work": "silmarillion", "ref": "'Akallabêth'" }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "founding-of-the-realms-in-exile",
+  "name": "The founding of Arnor and Gondor",
+  "kind": "founding",
+  "date": { "age": "second", "year": 3320 },
+  "places": ["annuminas", "osgiliath"],
+  "people": ["elendil", "isildur", "anarion"],
+  "summary": "Elendil and his sons, saved from the Downfall, found the Realms in Exile: Arnor in the north, with Annúminas, and Gondor in the south, with Osgiliath, and share out the seeing-stones. Sauron returns to Mordor.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Second Age 3320" },
+    { "work": "lotr", "ref": "Appendix A, I (iii) 'Eriador, Arnor, and the Heirs of Isildur'" },
+    { "work": "silmarillion", "ref": "'Of the Rings of Power and the Third Age'" }
+  ]
+}

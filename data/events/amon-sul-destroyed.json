@@ -1,0 +1,14 @@
+{
+  "id": "amon-sul-destroyed",
+  "name": "The tower of Amon Sûl destroyed",
+  "kind": "destruction",
+  "date": { "age": "third", "year": 1409 },
+  "places": ["weathertop"],
+  "people": ["witch-king"],
+  "summary": "The Witch-king of Angmar invades Arnor and King Arveleg I falls. The tower on Amon Sûl is burned and broken, though Fornost and the Barrow-downs hold.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 1409" },
+    { "work": "lotr", "ref": "Appendix A, I (iii) 'Eriador, Arnor, and the Heirs of Isildur'" },
+    { "work": "lotr", "ref": "Book I, ch. 11 'A Knife in the Dark'" }
+  ]
+}

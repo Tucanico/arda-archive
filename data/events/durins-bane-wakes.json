@@ -1,0 +1,15 @@
+{
+  "id": "durins-bane-wakes",
+  "name": "Durin's Bane wakes",
+  "kind": "destruction",
+  "date": { "age": "third", "year": 1980 },
+  "end": { "age": "third", "year": 1981 },
+  "places": ["moria"],
+  "people": ["durins-bane"],
+  "summary": "Delving deep for mithril, the Dwarves of Moria wake a Balrog, which slays King Durin VI and the next year his son Náin. The Dwarves flee the Dwarrowdelf.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 1980" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 1981" },
+    { "work": "lotr", "ref": "Appendix A, III 'Durin's Folk'" }
+  ]
+}

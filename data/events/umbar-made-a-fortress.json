@@ -1,0 +1,9 @@
+{
+  "id": "umbar-made-a-fortress",
+  "name": "Umbar made a fortress",
+  "kind": "founding",
+  "date": { "age": "second", "year": 2280 },
+  "places": ["umbar"],
+  "summary": "The Númenóreans make the great haven of Umbar into a fortress of their power in Middle-earth.",
+  "sources": [{ "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Second Age 2280" }]
+}

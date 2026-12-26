@@ -1,0 +1,15 @@
+{
+  "id": "siege-of-barad-dur",
+  "name": "The siege of Barad-dûr",
+  "kind": "battle",
+  "date": { "age": "second", "year": 3434 },
+  "end": { "age": "second", "year": 3441 },
+  "places": ["barad-dur"],
+  "people": ["gil-galad", "elendil", "isildur", "anarion", "sauron"],
+  "summary": "After Dagorlad the Alliance besieges the Dark Tower for seven years. Anárion is slain there in 3440; in the last year Sauron comes out himself.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Second Age 3434" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Second Age 3440" },
+    { "work": "silmarillion", "ref": "'Of the Rings of Power and the Third Age'" }
+  ]
+}

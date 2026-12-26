@@ -1,0 +1,15 @@
+{
+  "id": "forging-of-the-rings",
+  "name": "The forging of the Rings of Power",
+  "kind": "other",
+  "date": { "age": "second", "year": 1500, "approx": true },
+  "end": { "age": "second", "year": 1590, "approx": true },
+  "places": ["ost-in-edhil"],
+  "people": ["celebrimbor", "sauron"],
+  "summary": "Taught by Sauron in a fair guise, the Elven-smiths of Eregion reach the height of their craft and forge the Rings of Power. The Three are finished last, by Celebrimbor alone.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Second Age c. 1500" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Second Age c. 1590" },
+    { "work": "silmarillion", "ref": "'Of the Rings of Power and the Third Age'" }
+  ]
+}

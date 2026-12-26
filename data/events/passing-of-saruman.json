@@ -1,0 +1,14 @@
+{
+  "id": "passing-of-saruman",
+  "name": "The passing of Saruman",
+  "kind": "other",
+  "order": 1,
+  "date": { "age": "third", "year": 3019, "month": 11, "day": 3 },
+  "places": ["hobbiton"],
+  "people": ["saruman", "frodo-baggins", "samwise-gamgee", "meriadoc-brandybuck", "peregrin-took"],
+  "summary": "After the Battle of Bywater the hobbits find Saruman at Bag End. Frodo lets him go, but Wormtongue cuts his throat at the door, and his spirit blows away on the wind.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 3019" },
+    { "work": "lotr", "ref": "Book VI, ch. 8 'The Scouring of the Shire'" }
+  ]
+}

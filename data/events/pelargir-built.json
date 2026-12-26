@@ -1,0 +1,9 @@
+{
+  "id": "pelargir-built",
+  "name": "Pelargir built",
+  "kind": "founding",
+  "date": { "age": "second", "year": 2350 },
+  "places": ["pelargir"],
+  "summary": "The Númenóreans build Pelargir above the mouths of Anduin, and it becomes the chief haven of the Faithful.",
+  "sources": [{ "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Second Age 2350" }]
+}

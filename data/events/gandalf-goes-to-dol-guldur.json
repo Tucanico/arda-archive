@@ -1,0 +1,10 @@
+{
+  "id": "gandalf-goes-to-dol-guldur",
+  "name": "Gandalf goes to Dol Guldur",
+  "kind": "other",
+  "date": { "age": "third", "year": 2063 },
+  "places": ["dol-guldur"],
+  "people": ["gandalf", "sauron"],
+  "summary": "Gandalf goes to Dol Guldur, and its master retreats and hides in the East. The Watchful Peace begins.",
+  "sources": [{ "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 2063" }]
+}

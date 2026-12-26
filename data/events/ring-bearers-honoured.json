@@ -1,0 +1,13 @@
+{
+  "id": "ring-bearers-honoured",
+  "name": "The Ring-bearers honoured",
+  "kind": "gathering",
+  "date": { "age": "third", "year": 3019, "month": 4, "day": 8 },
+  "places": ["field-of-cormallen"],
+  "people": ["frodo-baggins", "samwise-gamgee", "aragorn", "gandalf", "legolas", "gimli", "meriadoc-brandybuck", "peregrin-took"],
+  "summary": "On the Field of Cormallen the host of the West hails Frodo and Sam, and a minstrel of Gondor sings the lay of Frodo of the Nine Fingers and the Ring of Doom.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 3019" },
+    { "work": "lotr", "ref": "Book VI, ch. 4 'The Field of Cormallen'" }
+  ]
+}

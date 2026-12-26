@@ -1,0 +1,12 @@
+{
+  "id": "battle-of-the-crossings-of-poros",
+  "name": "Battle of the Crossings of Poros",
+  "kind": "battle",
+  "date": { "age": "third", "year": 2885 },
+  "places": ["crossings-of-poros"],
+  "summary": "Stirred up by Sauron, the Haradrim cross the Poros and attack Gondor. The twin sons of Folcwine of Rohan, sent to help, fall in the battle.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 2885" },
+    { "work": "lotr", "ref": "Appendix A, II 'The House of Eorl'" }
+  ]
+}

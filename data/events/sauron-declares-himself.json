@@ -1,0 +1,10 @@
+{
+  "id": "sauron-declares-himself",
+  "name": "Sauron declares himself",
+  "kind": "other",
+  "date": { "age": "third", "year": 2951 },
+  "places": ["barad-dur"],
+  "people": ["sauron"],
+  "summary": "Sauron declares himself openly, gathers power in Mordor and begins to rebuild Barad-dûr. He sends three of the Nazgûl to hold Dol Guldur again.",
+  "sources": [{ "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 2951" }]
+}

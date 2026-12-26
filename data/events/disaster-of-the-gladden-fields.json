@@ -1,0 +1,14 @@
+{
+  "id": "disaster-of-the-gladden-fields",
+  "name": "The Disaster of the Gladden Fields",
+  "kind": "battle",
+  "date": { "age": "third", "year": 2 },
+  "places": [],
+  "people": ["isildur"],
+  "summary": "Marching north, Isildur and his three elder sons are ambushed by Orcs near the Gladden Fields and slain. Isildur puts on the Ring to escape, but it slips from his finger in the Anduin and is lost.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 2" },
+    { "work": "unfinished-tales", "ref": "Part Three, 'The Disaster of the Gladden Fields'" },
+    { "work": "silmarillion", "ref": "'Of the Rings of Power and the Third Age'" }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "frodo-taken-at-cirith-ungol",
+  "name": "Frodo taken at Cirith Ungol",
+  "kind": "other",
+  "date": { "age": "third", "year": 3019, "month": 3, "day": 13 },
+  "places": ["shelobs-lair", "cirith-ungol"],
+  "people": ["frodo-baggins", "samwise-gamgee", "gollum"],
+  "summary": "Gollum leads the hobbits into Shelob's lair. Shelob stings Frodo, Sam drives her off but takes him for dead, and the Orcs of the Tower of Cirith Ungol carry Frodo away.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 3019" },
+    { "work": "lotr", "ref": "Book IV, ch. 9 'Shelob's Lair'" },
+    { "work": "lotr", "ref": "Book IV, ch. 10 'The Choices of Master Samwise'" }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "id": "building-of-barad-dur",
+  "name": "Barad-dûr begun",
+  "kind": "founding",
+  "date": { "age": "second", "year": 1000, "approx": true },
+  "places": ["barad-dur"],
+  "people": ["sauron"],
+  "summary": "Alarmed by the power of Númenor, Sauron chooses Mordor for his stronghold and begins the Dark Tower.",
+  "sources": [{ "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Second Age c. 1000" }]
+}

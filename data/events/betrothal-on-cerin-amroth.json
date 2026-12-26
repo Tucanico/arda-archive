@@ -1,0 +1,14 @@
+{
+  "id": "betrothal-on-cerin-amroth",
+  "name": "The betrothal on Cerin Amroth",
+  "kind": "other",
+  "date": { "age": "third", "year": 2980 },
+  "places": ["cerin-amroth"],
+  "people": ["aragorn", "arwen"],
+  "summary": "Aragorn comes to Lórien and meets Arwen again. On the hill of Cerin Amroth they plight their troth, and he gives her the ring of Barahir.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 2980" },
+    { "work": "lotr", "ref": "Appendix A, I (v) 'Here follows a part of the Tale of Aragorn and Arwen'" },
+    { "work": "lotr", "ref": "Book II, ch. 6 'Lothlórien'" }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "gandalf-in-orthanc",
+  "name": "Gandalf imprisoned in Orthanc",
+  "kind": "other",
+  "date": { "age": "third", "year": 3018, "month": 7, "day": 10 },
+  "end": { "age": "third", "year": 3018, "month": 9, "day": 18 },
+  "places": ["isengard"],
+  "people": ["gandalf", "saruman"],
+  "summary": "Saruman, now seeking the Ring for himself, holds Gandalf prisoner on the top of Orthanc. In the early hours of 18 September the Eagle Gwaihir carries him away.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 3018" },
+    { "work": "lotr", "ref": "Book II, ch. 2 'The Council of Elrond'" }
+  ]
+}

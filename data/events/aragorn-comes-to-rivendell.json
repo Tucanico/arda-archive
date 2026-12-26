@@ -1,0 +1,13 @@
+{
+  "id": "aragorn-comes-to-rivendell",
+  "name": "Aragorn comes to Rivendell",
+  "kind": "other",
+  "date": { "age": "third", "year": 2933 },
+  "places": ["rivendell"],
+  "people": ["aragorn", "elrond"],
+  "summary": "Arathorn II is slain, and his widow Gilraen brings their two-year-old son to Imladris. Elrond fosters him and names him Estel, hiding who he is.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 2933" },
+    { "work": "lotr", "ref": "Appendix A, I (v) 'Here follows a part of the Tale of Aragorn and Arwen'" }
+  ]
+}

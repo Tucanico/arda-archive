@@ -1,0 +1,13 @@
+{
+  "id": "saruman-comes-to-isengard",
+  "name": "Saruman comes to Isengard",
+  "kind": "other",
+  "date": { "age": "third", "year": 2759 },
+  "places": ["isengard"],
+  "people": ["saruman"],
+  "summary": "Beren the Steward gives Saruman the keys of Orthanc, and he takes up his dwelling in Isengard, at first as a friend to Rohan.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 2759" },
+    { "work": "lotr", "ref": "Appendix A, II 'The House of Eorl'" }
+  ]
+}

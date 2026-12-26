@@ -2680,7 +2680,27 @@ export async function startMap(element) {
     fly({ x: L.wx - (left / 2) * k, z: L.wz, dist, az: 0, pol: HOME.pol });
     if (L.dot) placeCard.show(L); else placeCard.hide(true);
   };
-  createSearch({ root: ui, items: labels.items, shows: labels.shows, clear: () => { lastChosen = null; labels.setChosen(null); placeCard.hide(); }, go });
+  // ours: the people and events the search bar finds as well (/search.json, src/search-index.ts): a person opens their
+  //    page; an event this map marks on its day sets the date control to that day (toDay, set with the control below),
+  //    and any other event opens its page
+  let toDay = null;
+  const FIGURE = '<svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="7.5" r="3.5"/><path d="M4.5 18.5c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/></svg>';
+  const more = () => fetch('/search.json').then((r) => (r.ok ? r.json() : {})).then(({ people = [], events = [] }) => [
+    ...people.map((p) => ({ name: p.name, also: p.also, kind: 'person', icon: FIGURE, go: () => { location.href = `/people/${p.id}`; } })),
+    ...events.map((e) => {
+      const on = (GEO.EVENTS || []).find((x) => x.id === e.id), mark = e.kind === 'battle' ? 'battle' : 'other';
+      return {
+        name: e.name, also: e.also, kind: e.kind === 'battle' ? 'battle' : 'event', note: e.when, icon: `<svg viewBox="-9 -9 18 18">${MARK[mark]}</svg>`,
+        go: () => {
+          if (!on || !toDay) { location.href = `/events/${e.id}`; return; }
+          if (sheet && !sheet.hidden && tabbed()) ui.querySelector('.sheet-close')?.click();
+          lastChosen = null; labels.setChosen(null); placeCard.hide();
+          toDay(on.from);
+        },
+      };
+    }),
+  ]);
+  createSearch({ root: ui, items: labels.items, shows: labels.shows, clear: () => { lastChosen = null; labels.setChosen(null); placeCard.hide(); }, go, more });
   // a click (a press let go where it was made) on a place opens its card, and on bare land closes it; with the
   //    directions open, it fills their empty field instead, or with both filled changes their To
   let press = null;
@@ -2795,18 +2815,23 @@ export async function startMap(element) {
     };
     dateSwitch.addEventListener('change', turn);
     if (days.length) turn(); else if (card) card.disabled = true;
-    // a link to the map with ?date=TA3019-03-15 (from the timeline) sets the control to that day, or the next one it
-    //    has, with its panel open, and moves the view to the places of that day's events
-    const asked = /^(FA|SA|TA)(\d+)-(\d+)-(\d+)$/.exec(new URLSearchParams(location.search).get('date') ?? '');
-    if (asked && days.length) {
-      const n = (AGES.indexOf(asked[1]) * 100000 + +asked[2]) * 360 + (+asked[3] - 1) * 30 + (+asked[4] - 1);
+    // the control set to day n (dayNumber), or the next one it has, with its panel open, and the view moved to the
+    //    places of that day's events: for a link to the map with ?date=TA3019-03-15 (from the timeline), and for an event
+    //    chosen in the search bar
+    if (days.length) toDay = (n) => {
       let k = 0; while (k < days.length - 1 && days[k] < n) k++;
       if (card && card.getAttribute('aria-expanded') !== 'true') card.click();
       dateSwitch.checked = true; turn(); slider.value = String(k); show();
       const at = new Set((GEO.EVENTS || []).filter((e) => days[k] >= e.from && days[k] <= e.to).flatMap((e) => e.places));
       const pts = GEO.PLACES.filter((p) => at.has(p.id)).map((p) => [p.x, p.y]);
-      if (pts.length) { const v = fitView(pts, 0, HOME.pol, false, 0, 0, tabbed() ? 40 : 90); fly({ ...v, dist: Math.max(v.dist, 220) }); }
-    }
+      // (fitView needs points apart: for one place, whose spread is nothing, it shrinks the distance to nothing, and the
+      //    view to NaN; so the view goes straight to it)
+      const one = new Set(pts.map(String)).size === 1;
+      const v = !pts.length ? null : one ? { x: pts[0][0] - CX, z: CY - pts[0][1], dist: 0, az: 0, pol: HOME.pol } : fitView(pts, 0, HOME.pol, false, 0, 0, tabbed() ? 40 : 90);
+      if (v) fly({ ...v, dist: Math.max(v.dist, 220) });
+    };
+    const asked = /^(FA|SA|TA)(\d+)-(\d+)-(\d+)$/.exec(new URLSearchParams(location.search).get('date') ?? '');
+    if (asked && toDay) toDay((AGES.indexOf(asked[1]) * 100000 + +asked[2]) * 360 + (+asked[3] - 1) * 30 + (+asked[4] - 1));
   }
 
   // ours: the date card. With no journey on, it shows only the year: the map's own (as the page wrote it), or that of the

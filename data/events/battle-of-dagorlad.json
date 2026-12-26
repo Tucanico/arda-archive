@@ -1,0 +1,15 @@
+{
+  "id": "battle-of-dagorlad",
+  "name": "Battle of Dagorlad",
+  "kind": "battle",
+  "date": { "age": "second", "year": 3434 },
+  "places": ["black-gate"],
+  "people": ["gil-galad", "elendil", "isildur", "anarion", "elrond", "sauron"],
+  "summary": "The host of the Last Alliance, having crossed the Misty Mountains, defeats Sauron on the plain of Dagorlad before the Black Gate. The dead of that battle lie under the Dead Marshes.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Second Age 3434" },
+    { "work": "silmarillion", "ref": "'Of the Rings of Power and the Third Age'" },
+    { "work": "lotr", "ref": "Book II, ch. 2 'The Council of Elrond'" },
+    { "work": "lotr", "ref": "Book IV, ch. 2 'The Passage of the Marshes'" }
+  ]
+}

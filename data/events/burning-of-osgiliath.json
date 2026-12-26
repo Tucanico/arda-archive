@@ -1,0 +1,12 @@
+{
+  "id": "burning-of-osgiliath",
+  "name": "The burning of Osgiliath",
+  "kind": "destruction",
+  "date": { "age": "third", "year": 1437 },
+  "places": ["osgiliath"],
+  "summary": "In the Kin-strife, Gondor's civil war, Osgiliath is besieged and burned, its great dome destroyed and its palantír lost in the river. King Eldacar flees to Rhovanion.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 1437" },
+    { "work": "lotr", "ref": "Appendix A, I (iv) 'Gondor and the Heirs of Anárion'" }
+  ]
+}

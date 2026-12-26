@@ -1,0 +1,12 @@
+{
+  "id": "battle-of-the-crossings-of-erui",
+  "name": "Battle of the Crossings of Erui",
+  "kind": "battle",
+  "date": { "age": "third", "year": 1447 },
+  "places": ["crossings-of-erui", "pelargir"],
+  "summary": "Eldacar comes back with an army from the North and defeats the usurper Castamir at the Crossings of Erui, where Castamir is slain. His kin hold out in Pelargir, then sail away to Umbar.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 1447" },
+    { "work": "lotr", "ref": "Appendix A, I (iv) 'Gondor and the Heirs of Anárion'" }
+  ]
+}

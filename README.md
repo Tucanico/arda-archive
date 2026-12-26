@@ -23,7 +23,9 @@ a click on a place, or choosing it in the search, opens its card, which for a pl
 links to its page, and asks the directions the way to it, as the page does with `/?to=<id>`
 ([site/map/card.js](site/map/card.js), from `/places.json`, made by [src/places.ts](src/places.ts)),
 a search bar finds the places on each map by their names and all their other names, and the names of its lands, seas, rivers and
-ranges ([site/map/search.js](site/map/search.js), [src/search.ts](src/search.ts)), directions on every map find the way
+ranges, and the people and events by theirs: a person opens their page, and an event the map marks on its day sets the
+map to that day ([site/map/search.js](site/map/search.js), [src/search.ts](src/search.ts), `/search.json` from
+[src/search-index.ts](src/search-index.ts)), directions on every map find the way
 between two places across the land, on foot or by horse, or by ship between havens where no way over the land joins
 them, with the miles, the days and the stages (Gondolin reached by the Hidden Way or Cirith Thoronath), and a traveller
 chosen there (of that age, on the earlier ages' maps) walks the route or rides it on a horse of ours, in a ship at sea

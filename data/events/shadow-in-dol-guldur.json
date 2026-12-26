@@ -1,0 +1,9 @@
+{
+  "id": "shadow-in-dol-guldur",
+  "name": "The shadow in Dol Guldur",
+  "kind": "other",
+  "date": { "age": "third", "year": 1100, "approx": true },
+  "places": ["dol-guldur"],
+  "summary": "The Wise learn that an evil power has made a stronghold at Dol Guldur in Greenwood.",
+  "sources": [{ "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age c. 1100" }]
+}

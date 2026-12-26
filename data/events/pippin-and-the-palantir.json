@@ -1,0 +1,14 @@
+{
+  "id": "pippin-and-the-palantir",
+  "name": "Pippin looks in the palantír",
+  "kind": "other",
+  "order": 1,
+  "date": { "age": "third", "year": 3019, "month": 3, "day": 5 },
+  "places": ["dol-baran"],
+  "people": ["peregrin-took", "gandalf"],
+  "summary": "Camped at Dol Baran that night, Pippin takes the seeing-stone from the sleeping Gandalf, looks into it and meets Sauron's eye. Gandalf rides at once for Minas Tirith, taking Pippin with him.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 3019" },
+    { "work": "lotr", "ref": "Book III, ch. 11 'The Palantír'" }
+  ]
+}

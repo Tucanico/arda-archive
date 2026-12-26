@@ -1,0 +1,14 @@
+{
+  "id": "fall-of-fornost",
+  "name": "The fall of Fornost",
+  "kind": "battle",
+  "date": { "age": "third", "year": 1974 },
+  "places": ["fornost"],
+  "people": ["witch-king"],
+  "summary": "The Witch-king overruns Arthedain and takes Fornost, and the North-kingdom ends. King Arvedui flees north, to be drowned in the Bay of Forochel the next year.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 1974" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 1975" },
+    { "work": "lotr", "ref": "Appendix A, I (iii) 'Eriador, Arnor, and the Heirs of Isildur'" }
+  ]
+}

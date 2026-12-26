@@ -1,0 +1,13 @@
+{
+  "id": "funeral-of-king-theoden",
+  "name": "The funeral of King Théoden",
+  "kind": "other",
+  "date": { "age": "third", "year": 3019, "month": 8, "day": 10 },
+  "places": ["edoras"],
+  "people": ["eomer", "eowyn", "faramir", "aragorn", "meriadoc-brandybuck"],
+  "summary": "Théoden is laid in a mound outside Edoras with the kings before him. At the feast after, Éomer takes the kingship, and Éowyn and Faramir are betrothed.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 3019" },
+    { "work": "lotr", "ref": "Book VI, ch. 6 'Many Partings'" }
+  ]
+}

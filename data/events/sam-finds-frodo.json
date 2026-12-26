@@ -1,0 +1,13 @@
+{
+  "id": "sam-finds-frodo",
+  "name": "Sam finds Frodo in the Tower",
+  "kind": "other",
+  "date": { "age": "third", "year": 3019, "month": 3, "day": 14 },
+  "places": ["cirith-ungol"],
+  "people": ["samwise-gamgee", "frodo-baggins"],
+  "summary": "The Orcs of the Tower of Cirith Ungol fight among themselves over Frodo's mithril-coat, and Sam, getting past the Watchers at the gate with Galadriel's phial, finds him alive at the top.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 3019" },
+    { "work": "lotr", "ref": "Book VI, ch. 1 'The Tower of Cirith Ungol'" }
+  ]
+}

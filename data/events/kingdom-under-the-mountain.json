@@ -1,0 +1,12 @@
+{
+  "id": "kingdom-under-the-mountain",
+  "name": "The Kingdom under the Mountain founded",
+  "kind": "founding",
+  "date": { "age": "third", "year": 1999 },
+  "places": ["erebor"],
+  "summary": "Thráin I, of the Dwarves driven from Moria, comes to Erebor and founds a kingdom under the Mountain, where the Arkenstone is found.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 1999" },
+    { "work": "lotr", "ref": "Appendix A, III 'Durin's Folk'" }
+  ]
+}

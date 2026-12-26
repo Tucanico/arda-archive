@@ -2,10 +2,12 @@
   "id": "isildur",
   "name": "Isildur",
   "kind": "man",
+  "died": { "age": "third", "year": 2 },
   "summary": "Elendil's elder son, who cuts the One Ring from Sauron's hand and will not destroy it. Orcs fall on him at the Gladden Fields, and the Ring is lost in the Anduin.",
   "sources": [
     { "work": "silmarillion", "ref": "'Akallabêth'" },
     { "work": "silmarillion", "ref": "'Of the Rings of Power and the Third Age'" },
-    { "work": "lotr", "ref": "Book II, ch. 2 'The Council of Elrond'" }
+    { "work": "lotr", "ref": "Book II, ch. 2 'The Council of Elrond'" },
+    { "work": "unfinished-tales", "ref": "Part Three, 'The Disaster of the Gladden Fields'" }
   ]
 }

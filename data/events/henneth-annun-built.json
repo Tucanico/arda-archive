@@ -1,0 +1,9 @@
+{
+  "id": "henneth-annun-built",
+  "name": "Henneth Annûn made",
+  "kind": "founding",
+  "date": { "age": "third", "year": 2901 },
+  "places": ["henneth-annun"],
+  "summary": "As the Uruks of Mordor drive most of the people out of Ithilien, Gondor makes the secret refuge of Henneth Annûn behind its waterfall.",
+  "sources": [{ "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 2901" }]
+}

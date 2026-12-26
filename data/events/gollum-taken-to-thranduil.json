@@ -1,0 +1,13 @@
+{
+  "id": "gollum-taken-to-thranduil",
+  "name": "Gollum taken to Thranduil",
+  "kind": "other",
+  "date": { "age": "third", "year": 3017 },
+  "places": ["elvenkings-halls"],
+  "people": ["gollum", "aragorn", "thranduil"],
+  "summary": "Let go from Mordor, Gollum is caught by Aragorn in the Dead Marshes and brought to Thranduil's halls in Mirkwood, where Gandalf questions him.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 3017" },
+    { "work": "lotr", "ref": "Book II, ch. 2 'The Council of Elrond'" }
+  ]
+}

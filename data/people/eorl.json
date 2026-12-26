@@ -1,0 +1,12 @@
+{
+  "id": "eorl",
+  "name": "Eorl the Young",
+  "kind": "man",
+  "died": { "age": "third", "year": 2545 },
+  "summary": "Lord of the Éothéod, who rode south to Gondor's aid in 2510 and won the Field of Celebrant. Cirion the Steward gave his people Calenardhon, which became Rohan, and Eorl was its first King. He fell in battle in the Wold.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 2545" },
+    { "work": "lotr", "ref": "Appendix A, II 'The House of Eorl'" },
+    { "work": "unfinished-tales", "ref": "Part Three, 'Cirion and Eorl and the Friendship of Gondor and Rohan'" }
+  ]
+}

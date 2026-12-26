@@ -1,0 +1,13 @@
+{
+  "id": "thrain-ii",
+  "name": "Thráin II",
+  "kind": "dwarf",
+  "died": { "age": "third", "year": 2850 },
+  "summary": "Thrór's son and Thorin Oakenshield's father, who led the Dwarves at Azanulbizar. Setting out for Erebor, he was taken to Dol Guldur and robbed of the last of the Seven Rings, and died there after giving Gandalf the map and key of the Mountain.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 2845" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 2850" },
+    { "work": "lotr", "ref": "Appendix A, III 'Durin's Folk'" },
+    { "work": "hobbit", "ref": "ch. 1 'An Unexpected Party'" }
+  ]
+}

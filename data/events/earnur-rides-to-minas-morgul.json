@@ -1,0 +1,13 @@
+{
+  "id": "earnur-rides-to-minas-morgul",
+  "name": "Eärnur rides to Minas Morgul",
+  "kind": "other",
+  "date": { "age": "third", "year": 2050 },
+  "places": ["minas-morgul", "minas-tirith"],
+  "people": ["witch-king"],
+  "summary": "The Witch-king renews his challenge, and Eärnur, the last King of Gondor, rides to Minas Morgul with a few knights and is never seen again. Mardil the Steward rules in his name, and the Stewards after him.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 2050" },
+    { "work": "lotr", "ref": "Appendix A, I (iv) 'Gondor and the Heirs of Anárion'" }
+  ]
+}

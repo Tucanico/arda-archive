@@ -1,0 +1,15 @@
+{
+  "id": "helm-in-helms-deep",
+  "name": "Helm in Helm's Deep",
+  "kind": "battle",
+  "date": { "age": "third", "year": 2758 },
+  "end": { "age": "third", "year": 2759 },
+  "places": ["helms-deep", "edoras"],
+  "people": ["helm-hammerhand"],
+  "summary": "Rohan is overrun from east and west, Wulf the Dunlending seizes Edoras, and King Helm holds out in the Hornburg through the Long Winter, until he dies there in 2759. In spring his nephew Fréaláf takes Edoras back.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 2758" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 2759" },
+    { "work": "lotr", "ref": "Appendix A, II 'The House of Eorl'" }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "forging-of-the-one-ring",
+  "name": "The forging of the One Ring",
+  "kind": "other",
+  "date": { "age": "second", "year": 1600, "approx": true },
+  "places": ["mount-doom"],
+  "people": ["sauron", "celebrimbor"],
+  "summary": "In the fire of Orodruin Sauron makes the One Ring to rule the others, and finishes Barad-dûr. The moment he puts it on, Celebrimbor knows him, and the Elves take off their rings.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Second Age c. 1600" },
+    { "work": "silmarillion", "ref": "'Of the Rings of Power and the Third Age'" },
+    { "work": "lotr", "ref": "Book II, ch. 2 'The Council of Elrond'" }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "parley-at-orthanc",
+  "name": "The parley at Orthanc",
+  "kind": "other",
+  "date": { "age": "third", "year": 3019, "month": 3, "day": 5 },
+  "places": ["isengard"],
+  "people": ["theoden", "gandalf", "saruman", "aragorn", "legolas", "gimli", "eomer", "meriadoc-brandybuck", "peregrin-took"],
+  "summary": "Théoden and Gandalf come to ruined Isengard and speak with Saruman in Orthanc. His voice fails to sway them, Gandalf breaks his staff, and Wormtongue throws down the palantír.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 3019" },
+    { "work": "lotr", "ref": "Book III, ch. 10 'The Voice of Saruman'" }
+  ]
+}

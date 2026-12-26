@@ -1,0 +1,13 @@
+{
+  "id": "arwen",
+  "name": "Arwen",
+  "names": [{ "name": "Undómiel", "lang": "other", "meaning": "Evenstar" }],
+  "kind": "elf",
+  "born": { "age": "third", "year": 241 },
+  "summary": "Daughter of Elrond and Celebrían, held the fairest of her people in her day. She plighted her troth to Aragorn on Cerin Amroth, chose a mortal life, and wedded him when he became King.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 241" },
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Third Age 2980" },
+    { "work": "lotr", "ref": "Appendix A, I (v) 'Here follows a part of the Tale of Aragorn and Arwen'" }
+  ]
+}

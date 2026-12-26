@@ -1,0 +1,12 @@
+{
+  "id": "celebrimbor",
+  "name": "Celebrimbor",
+  "kind": "elf",
+  "died": { "age": "second", "year": 1697 },
+  "summary": "Lord of the Elven-smiths of Eregion, who made the Rings of Power with Sauron's teaching and the Three without it. He saw through Sauron when the One was made, and was slain when Eregion fell.",
+  "sources": [
+    { "work": "lotr", "ref": "Appendix B, 'The Tale of Years', Second Age 1697" },
+    { "work": "silmarillion", "ref": "'Of the Rings of Power and the Third Age'" },
+    { "work": "unfinished-tales", "ref": "Part Two, 'The History of Galadriel and Celeborn'" }
+  ]
+}
