@@ -17,6 +17,12 @@ If the time is unknown, omit it: `## YYYY-MM-DD — type(scope): summary`.
 
 ---
 
+## 2026-12-26 15:55 — feat(site): the place models take the land's own light, colours and haze
+
+The place models on every map ([site/map/places3d.js](site/map/places3d.js)) were lit by three.js's own lights and kept their colours whole, so they stood out from the land: Hobbiton's hill and Edoras's mound a brighter green than the grass, the mallorns of Caras Galadhon a deeper orange than Lórien's trees around them. They are now lit as the map's trees are, with the same light, parchment wash and shadow of the pall over Mordor; their colours are kept a little grey and pale, as the land's washes are, the darkest left dark (Barad-dûr, Orthanc); and they and their ink edges take the land's tint and some of its haze, not all, so that they still mark their places from further out (`landLook` in [site/map/lotrproject.js](site/map/lotrproject.js), used by [site/map/models.js](site/map/models.js)). The ships the travellers sail in take it too; the travellers keep their own light.
+
+---
+
 ## 2026-12-26 15:25 — feat(site): Enter in the places box opens the first match, and two more names
 
 On the [places page](site/pages/places/index.astro), Enter in the box opens the page of the first place it found, as Enter in the map's search bar flies to the first; with nothing found, or nothing typed, it does nothing.

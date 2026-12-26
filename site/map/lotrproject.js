@@ -1372,6 +1372,37 @@ const SHADERS = (() => {
   return { common, journeyVert, journeyFrag, routeFrag, terrainVert, terrainFrag, groundVert, groundFrag, skyVert, skyFrag, treeVert, treeFrag, waterVert, waterFrag, roadVert, roadFrag, solidVert, solidFrag, smokeVert, smokeFrag };
 })();
 
+// ours: the map's own look for the place models (places3d.js, models.js). Their colours are kept a little grey, and but
+// for the darkest pale, as the land's washes are, and lit as the map's trees and other solids are (SHADERS.solidFrag),
+// with the same light, parchment wash and shadow of the pall, in place of three's lighting; they and their ink edges
+// take the land's tint and some of its haze (not all, so that they still mark their places from further out); so that
+// they sit in the land rather than on it.
+// Returns look(root), for each model as it comes; U: the land's uniforms, shared so that they follow it.
+function landLook(U) {
+  const done = new WeakSet();
+  const lit = /* glsl */ `
+    float landL = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+    vec3 landC = mix(vec3(landL), diffuseColor.rgb, 0.62);
+    landC = mix(landC, vec3(0.90, 0.86, 0.74), 0.1 * smoothstep(0.08, 0.45, landL));
+    vec3 landN = inverseTransformDirection(normal, viewMatrix);
+    float landDiff = max(dot(landN, uSun), 0.0) / uSun.y;
+    vec3 landLight = vec3(0.56, 0.58, 0.63) + vec3(0.52, 0.49, 0.42) * min(landDiff, 1.35) * (1.0 - 0.26 * cloudShadow(vLand));
+    outgoingLight = mix(landC * landLight, vec3(0.92, 0.88, 0.76), 0.06) + totalEmissiveRadiance;
+  `;
+  const patch = (m) => {
+    if (done.has(m)) return;
+    done.add(m);
+    const shaded = !!m.isMeshStandardMaterial;
+    m.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, U);
+      sh.vertexShader = 'varying vec3 vLand;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n  vLand = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+      sh.fragmentShader = SHADERS.common + 'varying vec3 vLand;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', `${shaded ? lit : ''}\n  outgoingLight = mix(outgoingLight, atmosphere(outgoingLight, vLand), 0.6);\n#include <opaque_fragment>`);
+    };
+    m.customProgramCacheKey = () => (shaded ? 'land-shaded' : 'land');
+  };
+  return (root) => root.traverse((o) => { if (o.material) for (const m of [].concat(o.material)) patch(m); });
+}
+
 // ───────────────────────── Camera controls ─────────────────────────
 // Map-style: drag pans the ground, wheel or pinch zooms toward the pointer,
 // right-drag / shift-drag / twist turns, two-finger vertical drag tilts.
@@ -2464,7 +2495,7 @@ export async function startMap(element) {
   const journeys = JourneyKit.create(THREE, GEO.JOURNEYS.map((j, i) => ({ ...j, color: JOURNEY_COLOUR, pts: JourneyKit.resample(routes[i].pts, 1.5) })), { heightAt: meshHeight, U, CX, CY, width: 2.2, vert: SHADERS.journeyVert, frag: SHADERS.journeyFrag, lanes: LANES });
   scene.add(journeys.group);
   // ours: the great places' models, and a traveller walking each journey that is drawn
-  const models = createModels({ scene, camera, items, sun: sunV, journeys, routes, GEO, CX, CY, meshHeight, atSea: (x, y) => W.sample(W.SDF, x, y) < -1.5 });
+  const models = createModels({ scene, camera, items, sun: sunV, journeys, routes, GEO, CX, CY, meshHeight, atSea: (x, y) => W.sample(W.SDF, x, y) < -1.5, look: landLook(U) });
   // their stops: a red dot in a pale rim at each, under the names
   const stops = routes.flatMap((r, i) => r.stops.map(([x, y], k) => { const wx = x - CX, wz = CY - y; return { v: new THREE.Vector3(wx, meshHeight(wx, wz) + 0.3, wz), j: i, share: r.share[k] }; }));
   // the map at a date (a dayNumber, or null for every date): each journey drawn as far as its travellers had come by
