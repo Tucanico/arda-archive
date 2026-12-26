@@ -68,7 +68,7 @@ test("a place entry as readers see it: names, kind, years, how it was placed, so
     sources: [{ title: "The Lord of the Rings", ref: "Book VI, ch. 9", note: "Frodo sails." }],
     journeys: [{ id: "west", name: "To the West", who: "Frodo, Bilbo", when: "September TA 3021", note: "They sail." }],
     // earliest first, whatever the order of the entries
-    events: [{ id: "founding", name: "The founding", when: "SA 1" }, { id: "sailing", name: "The last ship", when: "29 September TA 3021" }],
+    events: [{ id: "founding", name: "The founding", kind: "founding", when: "SA 1" }, { id: "sailing", name: "The last ship", kind: "other", when: "29 September TA 3021" }],
   });
   assert.equal(bree?.when, undefined);
   assert.equal(bree?.placed, "The books put it only in a land or area; the point on the map is ours.");

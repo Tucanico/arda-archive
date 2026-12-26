@@ -172,6 +172,7 @@ const disclaimer = "Unofficial fan project, not affiliated with the Tolkien Esta
         Directions to here
       </button>
       <p class="pc-summary"></p>
+      <ul class="pc-events" aria-label="Events"></ul>
       <ul class="pc-sources" aria-label="Sources"></ul>
       <a class="pc-more" href="/places"></a>
       <p class="pc-none">No entry for this place yet: the map has only its name.</p>
@@ -769,7 +770,7 @@ const disclaimer = "Unofficial fan project, not affiliated with the Tolkien Esta
   }
 
   /* a place's card (site/map/card.js), under the search bar, whose list opens over it: its names, kind and years,
-     the way to it, what it is, its sources and a link to its page */
+     the way to it, what it is, its events, its sources and a link to its page */
   .map .place-card {
     position: absolute;
     top: 59px;
@@ -859,6 +860,41 @@ const disclaimer = "Unofficial fan project, not affiliated with the Tolkien Esta
   .pc-summary {
     margin: 10px 0 0;
     font: 16px/1.45 "Alegreya", serif;
+  }
+  /* its events, each with its mark on the map */
+  .pc-events {
+    margin: 12px 0 0;
+    padding: 10px 0 0;
+    border-top: 1px solid var(--ctl-rule);
+    list-style: none;
+  }
+  .pc-events li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 6px;
+    padding-left: 24px;
+    font: 14px/1.35 system-ui, sans-serif;
+  }
+  .pc-events li + li {
+    margin-top: 6px;
+  }
+  .pc-events svg {
+    width: 17px;
+    height: 17px;
+    margin: 0 0 0 -24px;
+    align-self: center;
+  }
+  .pc-events a {
+    color: var(--ui-ink);
+  }
+  .pc-events a:hover,
+  .pc-events a:focus-visible {
+    color: var(--accent);
+  }
+  .pc-when {
+    color: var(--ui-muted);
+    font-size: 12.5px;
   }
   .pc-sources {
     margin: 12px 0 0;

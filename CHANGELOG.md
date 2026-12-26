@@ -17,6 +17,14 @@ If the time is unknown, omit it: `## YYYY-MM-DD — type(scope): summary`.
 
 ---
 
+## 2026-12-26 18:37 — feat(site): a timeline of the events and journeys, and a place's events on its card
+
+A new page, [/timeline](site/pages/timeline.astro): every event and journey, age by age and year by year, earliest first, each with its day within the year (in full, for a journey that runs into another), what it is and where ([src/timeline.ts](src/timeline.ts)). An event's name links to its page and a journey's to the map that starts it; the day of an event the map can mark is a link to the map on that day, `/?date=TA3019-03-15`, which opens the date control there, its panel open, and moves the view to take in that day's marked places ([site/map/lotrproject.js](site/map/lotrproject.js)).
+
+A place's card on the map lists its events earliest first, each with its mark (the battle's swords or the star) and a link to its page ([site/map/card.js](site/map/card.js), which now holds the marks the date control's list uses too; [site/components/ArdaMap.astro](site/components/ArdaMap.astro); `kind` added to a place's events in [src/places.ts](src/places.ts)).
+
+---
+
 ## 2026-12-26 18:28 — fix(site): a place's journeys earliest first
 
 A place's page and its card on the map listed its journeys in the order of their files, so Edoras's showed the hobbits' road home (August 3019) before the three hunters (March 3019). They now come earliest first, by the day each comes to the place, or where that isn't given, the journey's first day; those with neither come last (`placeInfo` in [src/places.ts](src/places.ts)).

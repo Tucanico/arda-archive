@@ -15,7 +15,7 @@ export type PlaceInfo = {
   summary: string;
   sources: { title: string; ref: string; note?: string }[];
   journeys: { id: string; name: string; who: string; when?: string; note?: string }[];
-  events: { id: string; name: string; when: string }[];
+  events: { id: string; name: string; kind: string; when: string }[];
 };
 
 const LANG: Record<string, string> = {
@@ -80,7 +80,7 @@ export function placeInfo(p: Place, data: Dataset): PlaceInfo {
     events: data.events
       .filter((e) => e.places.includes(p.id))
       .sort(byDate)
-      .map((e) => ({ id: e.id, name: e.name, when: sayDate(e.date) })),
+      .map((e) => ({ id: e.id, name: e.name, kind: e.kind, when: sayDate(e.date) })),
   };
   const when = saySpan(p.existed?.from, p.existed?.to);
   if (when) info.when = when;

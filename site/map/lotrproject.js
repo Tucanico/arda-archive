@@ -16,7 +16,7 @@ import * as THREE from "three";
 import { createModels } from "./models.js";
 import { createSearch } from "./search.js";   // ours
 import { createDirections, routeWorld, overland } from "./directions.js";   // ours
-import { createCard } from "./card.js";   // ours
+import { createCard, MARK } from "./card.js";   // ours
 
 // Their data, which their code reads as a global. startMap sets it before anything reads it.
 let GEO;
@@ -2768,10 +2768,6 @@ export async function startMap(element) {
   // the map by the labels).
   const dateSwitch = ui.querySelector('.by-date'), slider = ui.querySelector('.date'), dateText = ui.querySelector('.date-text');
   const card = ui.querySelector('.date-card'), dayEvents = ui.querySelector('.day-events');
-  const MARK = {
-    battle: '<circle r="8" fill="#8e3324"/><path d="M-4.4 4.4L4 -4M4.4 4.4L-4 -4" stroke="#f3e9d2" stroke-width="1.6" stroke-linecap="round"/><path d="M-4 1.2L-1.2 4M4 1.2L1.2 4" stroke="#f3e9d2" stroke-width="1.4" stroke-linecap="round"/>',
-    other: '<circle r="8" fill="#2a1f15"/><path d="M0 -5.4L1.3 -1.3L5.4 0L1.3 1.3L0 5.4L-1.3 1.3L-5.4 0L-1.3 -1.3Z" fill="#d6a94e"/>',
-  };
   function listDay(n) {
     if (!dayEvents) return;
     const on = n === null ? [] : (GEO.EVENTS || []).filter((e) => n >= e.from && n <= e.to);
@@ -2799,6 +2795,18 @@ export async function startMap(element) {
     };
     dateSwitch.addEventListener('change', turn);
     if (days.length) turn(); else if (card) card.disabled = true;
+    // a link to the map with ?date=TA3019-03-15 (from the timeline) sets the control to that day, or the next one it
+    //    has, with its panel open, and moves the view to the places of that day's events
+    const asked = /^(FA|SA|TA)(\d+)-(\d+)-(\d+)$/.exec(new URLSearchParams(location.search).get('date') ?? '');
+    if (asked && days.length) {
+      const n = (AGES.indexOf(asked[1]) * 100000 + +asked[2]) * 360 + (+asked[3] - 1) * 30 + (+asked[4] - 1);
+      let k = 0; while (k < days.length - 1 && days[k] < n) k++;
+      if (card && card.getAttribute('aria-expanded') !== 'true') card.click();
+      dateSwitch.checked = true; turn(); slider.value = String(k); show();
+      const at = new Set((GEO.EVENTS || []).filter((e) => days[k] >= e.from && days[k] <= e.to).flatMap((e) => e.places));
+      const pts = GEO.PLACES.filter((p) => at.has(p.id)).map((p) => [p.x, p.y]);
+      if (pts.length) { const v = fitView(pts, 0, HOME.pol, false, 0, 0, tabbed() ? 40 : 90); fly({ ...v, dist: Math.max(v.dist, 220) }); }
+    }
   }
 
   // ours: the date card. With no journey on, it shows only the year: the map's own (as the page wrote it), or that of the

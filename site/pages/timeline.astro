@@ -1,0 +1,77 @@
+---
+import PlacePage from "../components/PlacePage.astro";
+import Base from "../layouts/Base.astro";
+import { timeline } from "../../src/timeline.ts";
+import { loadData } from "../lib/dataset.ts";
+
+// Every event and journey, age by age and year by year (src/timeline.ts): an event's name links to its page and its day
+// to the map on that day; a journey's name to the map that starts it.
+const data = await loadData();
+const ages = timeline(data);
+---
+
+<Base title="Timeline, Arda Archive" description="The events and journeys of Tolkien's world that the Arda Archive has entries for, age by age.">
+  <PlacePage>
+    <p class="crumb"><a href="/">The map</a> · <a href="/events">Events</a> · <a href="/people">People</a></p>
+    <h1>Timeline</h1>
+    <p class="summary">The events and journeys the archive has entries for, age by age and earliest first. A day opens the map on that day, with its events marked.</p>
+    {
+      ages.map((a) => (
+        <>
+          <h2>{a.name}</h2>
+          {a.years.map((y) => (
+            <section class="year">
+              <h3>{y.year}</h3>
+              <ul>
+                {y.items.map((i) => (
+                  <li>
+                    <span class="when">{i.day ? <a href={i.day}>{i.when}</a> : i.when}</span>
+                    <span>
+                      <a href={i.href}>{i.name}</a>
+                      <span class="small">
+                        {" "}
+                        {i.kind}
+                        {i.where && ` · ${i.where}`}
+                      </span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </>
+      ))
+    }
+  </PlacePage>
+</Base>
+
+<style>
+  .year {
+    margin-top: 18px;
+  }
+  .year h3 {
+    margin: 0 0 6px;
+    color: #8a6a2a;
+    font: 13px/1.4 system-ui, sans-serif;
+    letter-spacing: 0.08em;
+  }
+  /* the day in a column of its own, beside what happened; on a phone, above it */
+  .year li {
+    display: grid;
+    grid-template-columns: 9.5em 1fr;
+    gap: 12px;
+  }
+  .when {
+    color: #6b5d4b;
+    font: 14px/1.6 system-ui, sans-serif;
+  }
+  @media (max-width: 520px) {
+    .year li {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+    .when:empty {
+      display: none;
+    }
+  }
+</style>
