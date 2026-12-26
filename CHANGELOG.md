@@ -17,6 +17,12 @@ If the time is unknown, omit it: `## YYYY-MM-DD — type(scope): summary`.
 
 ---
 
+## 2026-12-26 18:48 — feat(site): a place's people on its page, and a Timeline link on the list of places
+
+A place's page has a People section after its events, as its card on the map has: the people who came there on a journey or took part in an event there, by name, each a link to their page ([site/pages/places/[id].astro](site/pages/places/[id].astro)). The list of places links to [/timeline](site/pages/timeline.astro) too ([site/pages/places/index.astro](site/pages/places/index.astro)).
+
+---
+
 ## 2026-12-26 18:44 — feat(site): a Timeline link in the map's menu, and a place's people on its card
 
 The map's menu has a Timeline tab (an hourglass) after People, a link to [/timeline](site/pages/timeline.astro), as the lists of events and people link to it too ([site/components/ArdaMap.astro](site/components/ArdaMap.astro), [site/pages/events/index.astro](site/pages/events/index.astro), [site/pages/people/index.astro](site/pages/people/index.astro)).

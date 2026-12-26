@@ -74,6 +74,20 @@ const said = (n: (typeof p.names)[number]) => [n.lang, n.meaning && `"${n.meanin
         </>
       )
     }
+    {
+      p.people.length > 0 && (
+        <>
+          <h2>People</h2>
+          <ul>
+            {p.people.map((x) => (
+              <li>
+                <a href={`/people/${x.id}`}>{x.name}</a>
+              </li>
+            ))}
+          </ul>
+        </>
+      )
+    }
 
     <h2>Sources</h2>
     <ul class="small">
