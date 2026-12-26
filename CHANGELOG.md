@@ -17,6 +17,12 @@ If the time is unknown, omit it: `## YYYY-MM-DD — type(scope): summary`.
 
 ---
 
+## 2026-12-26 17:40 — fix(site): a place's events earliest first
+
+A place's page and its card on the map listed its events in the order of their files, so Erebor's showed the Battle of Dale (3019) before Smaug's coming (2770). They now follow the same order as `/events`: by date, then `order`, then name (`placeInfo` in [src/places.ts](src/places.ts)).
+
+---
+
 ## 2026-12-26 17:19 — feat(site): events in the order the sources tell them, and an Events link in the map's menu
 
 Events that share a date were listed by name, so on `/events` the Battle of Five Armies came before the death of Smaug, both known only as TA 2941. An event can now have an `order` among the events of its date ([src/schema.ts](src/schema.ts), [docs/data-model.md](docs/data-model.md)), which the list follows before the names ([src/events.ts](src/events.ts)); the two have theirs, as *The Hobbit* and the Tale of Years tell them.
